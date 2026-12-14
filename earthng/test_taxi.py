@@ -11,7 +11,11 @@ WORLD = SRC.with_name('world.lua')
 class TaxiTests(unittest.TestCase):
     def test_world_lua_parses_without_executing_game_hooks(self):
         lua = LuaRuntime(unpack_returned_tuples=True)
-        chunk, error = lua.eval("function(source) return loadstring(source) end")(WORLD.read_text(encoding='utf8'))
+        loaded = lua.eval("function(source) return loadstring(source) end")(WORLD.read_text(encoding='utf8'))
+        if isinstance(loaded, tuple):
+            chunk, error = loaded
+        else:
+            chunk, error = loaded, None
         self.assertIsNotNone(chunk, error)
 
     def lua(self):

@@ -121,7 +121,9 @@ local function uniquePoints(pois, native)
     if eligible(p) then
       local key = tostring(p.id or (math.floor(p.x) .. ':' .. math.floor(p.y)))
       if not seen[key] then
-        local lat, lon = safeCall(native.toGeo, p.x, p.y)
+        local lat, lon
+        if finite(p.lat) and finite(p.lon) then lat, lon = p.lat, p.lon
+        else lat, lon = safeCall(native.toGeo, p.x, p.y) end
         if finite(lat) and finite(lon) then
           seen[key] = true
           out[#out + 1] = {raw = p, x = p.x, y = p.y, lat = lat, lon = lon, label = poiLabel(p), key = key}

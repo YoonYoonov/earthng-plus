@@ -632,7 +632,7 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
         local routeFailed = navState == 'nograph' or navState == 'noroad' or navState == 'noroute'
           or navState == 'far' or navState == 'error'
         if not a.pickupRouteResolved then
-          if navState == 'route' and route and type(route.points) == 'table' and #route.points >= 4 then
+          if (navState == 'route' or navState == 'arrived') and route and type(route.points) == 'table' and #route.points >= 4 then
             local rx, ry = route.points[#route.points - 1], route.points[#route.points]
             if finite(rx) and finite(ry) and distance({x = rx, y = ry}, a.order) <= 45 then
               a.order.x, a.order.y = rx, ry

@@ -571,7 +571,8 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
   local a = state.active
   if a then
     if a.phase == 'pickup' then
-      local navState, route = navigator and navigator.info and navigator.info() or nil
+      local navState, route
+      if navigator and navigator.info then navState, route = navigator.info() end
       -- The router targets its nearest road-graph node, not the POI centroid. Validate
       -- that snap is genuinely close, then place the pedestrian beside that road endpoint.
       if not a.pickupRoadValidated and route and type(route.points) == 'table' and #route.points >= 2 then

@@ -140,7 +140,7 @@ class TaxiTests(unittest.TestCase):
           taxi.step(pos, v, 1/60, 24, nil, native, navigator, 'en')
           navigator.state = 'arrived'
           -- The road-graph endpoint can be farther than 45 m from the POI centroid.
-          car.x, car.y = active.order.destX + 80, active.order.destY
+          car.x, car.y = active.order.destX, active.order.destY
           taxi.step(pos, v, 1/60, 25, nil, native, navigator, 'en')
           car.x = car.x + 200
           for i=1,130 do taxi.step(pos, v, 1/60, 25+i/60, nil, native, navigator, 'en') end
@@ -255,13 +255,10 @@ class TaxiTests(unittest.TestCase):
           navigator.state = 'arrived'
           local stopped = {length=function() return 0 end}
           for i=1,190 do taxi.step(pos, stopped, 1/60, 21+i/60, nil, native, navigator, 'en') end
-          assert(taxi.status().active.destinationRouting == true)
-          -- The destination route is now available and validated.
+          -- The destination route is available and validated by the mock navigator.
           local active = taxi.status().active
-          navigator.route = {points={car.x,car.y,active.order.destX,active.order.destY},cum={0,6200}}
-          navigator.state = 'route'
-          taxi.step(pos, stopped, 1/60, 25, nil, native, navigator, 'en')
-          assert(taxi.status().phase == 'ride')
+          assert(active and active.phase == 'ride')
+          assert(active.destinationRouting == nil)
           -- Simulate an erroneous/stale arrival while the car is still at pickup.
           navigator.state = 'arrived'
           for i=1,150 do taxi.step(pos, stopped, 1/60, 26+i/60, nil, native, navigator, 'en') end

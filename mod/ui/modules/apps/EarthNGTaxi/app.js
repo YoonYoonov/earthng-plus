@@ -20,18 +20,27 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
     'border:1px solid rgba(255,255,255,.2);background:rgba(12,20,32,.96);color:white;box-shadow:0 8px 26px rgba(0,0,0,.45);',
     'font-size:25px;cursor:pointer;position:relative}.taxi-dot{position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;',
     'background:#ff4d5e;border:2px solid #101722}.taxi-compact{display:flex;align-items:flex-start;justify-content:flex-end;height:100%;width:100%}',
-    '.taxi-hidden{display:none!important}.taxi-dragging{opacity:.92}'
+    '.taxi-hidden{display:none!important}.taxi-dragging{opacity:.92}',
+    '.taxi-nav{display:flex;gap:6px;padding:8px 10px;background:#111b29;border-bottom:1px solid rgba(255,255,255,.08)}',
+    '.taxi-nav button{flex:1;padding:7px 4px;border:0;border-radius:7px;background:#26364b;color:#b9c8da;font:inherit;font-weight:700;cursor:pointer}',
+    '.taxi-nav button.active{background:#2676d2;color:white}',
+    '.bank-card{padding:15px;border-radius:12px;background:linear-gradient(135deg,#126c55,#153e55);margin:8px 0 12px}',
+    '.bank-card small{display:block;color:#c5e8dc}.bank-card strong{display:block;font-size:25px;margin:6px 0}',
+    '.bank-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}',
+    '.bank-row{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.08);gap:8px}',
+    '.bank-row small{display:block;color:#9ba8ba}.bank-input{width:100%;box-sizing:border-box;padding:8px;border-radius:7px;border:1px solid #40516a;background:#101a28;color:#fff;margin:5px 0}',
+    '.bank-positive{color:#8ce0b1}.bank-negative{color:#ff9b9b}'
   ].join('');
   function node(tag, cls, value) { var e=document.createElement(tag); if(cls)e.className=cls; if(value!==undefined)e.textContent=value; return e; }
   return {
-    template:'<div class="bngApp taxi"><style>'+CSS+'</style><div class="taxi-compact"><button class="taxi-launch" title="EarthNG Taxi">🚕<i class="taxi-dot taxi-hidden"></i></button></div><div class="taxi-phone taxi-hidden"><div class="taxi-head"><span class="taxi-logo">🚕</span><span class="taxi-name">EARTHNG TAXI</span><span class="taxi-state"></span><span class="taxi-tools"><button class="taxi-tool taxi-min" title="Свернуть">−</button><button class="taxi-tool taxi-close" title="Закрыть">×</button></span></div><div class="taxi-body"></div><div class="taxi-foot"></div></div></div>',
+    template:'<div class="bngApp taxi"><style>'+CSS+'</style><div class="taxi-compact"><button class="taxi-launch" title="EarthNG Taxi">🚕<i class="taxi-dot taxi-hidden"></i></button></div><div class="taxi-phone taxi-hidden"><div class="taxi-head"><span class="taxi-logo">🚕</span><span class="taxi-name">EARTHNG TAXI</span><span class="taxi-state"></span><span class="taxi-tools"><button class="taxi-tool taxi-min" title="Свернуть">−</button><button class="taxi-tool taxi-close" title="Закрыть">×</button></span></div><div class="taxi-nav"><button class="active" data-view="taxi">🚕 Такси</button><button data-view="bank">🏦 Банк</button></div><div class="taxi-body"></div><div class="taxi-foot"></div></div></div>',
     replace:true, restrict:'EA', scope:true,
     link:function(scope, element) {
       var root=element[0], phone=root.querySelector('.taxi-phone'), compact=root.querySelector('.taxi-compact');
       var launcher=root.querySelector('.taxi-launch'), dot=root.querySelector('.taxi-dot');
       var body=root.querySelector('.taxi-body'), stateEl=root.querySelector('.taxi-state'), foot=root.querySelector('.taxi-foot');
       var data={online:false,phase:'offline',orders:[],balance:0,totalEarned:0,totalDistance:0,trips:0,averageRating:5,bestFare:0,active:null};
-      var opened=false, drag=null;
+      var opened=false, drag=null, view='taxi';
       function lua(code){bngApi.engineLua(code);}
       function button(label, cls, fn){var b=node('button','taxi-btn '+(cls||''),label);b.addEventListener('click',fn);return b;}
       function setOpen(value){
@@ -41,10 +50,45 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         root.style.width=opened?'340px':'54px';
         root.style.height=opened?'520px':'54px';
       }
+      function finance(action,value){
+        var arg=typeof value==='number'?String(Math.floor(value)):('\''+String(value||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\'');
+        lua('if e2r_world and e2r_world.taxiFinance then e2r_world.taxiFinance(\''+action+'\','+arg+') end');
+      }
+      function renderBank(){
+        var f=data.finance||{}, money=Number(data.balance||0), savings=Number(f.savings||0);
+        body.appendChild(node('div','taxi-muted','СЧЁТ · EARTHNG BANK'));
+        var card=node('div','bank-card'); card.appendChild(node('small','','Основная карта · RUB')); card.appendChild(node('strong','',money.toLocaleString('ru-RU')+' ₽')); card.appendChild(node('small','','Накопительный счёт: '+savings.toLocaleString('ru-RU')+' ₽ · '+(Number(f.interestRate||.004)*100).toFixed(2)+'% за игровой час')); body.appendChild(card);
+        var amount=node('input','bank-input'); amount.type='number'; amount.min='1'; amount.step='100'; amount.placeholder='Сумма перевода, ₽'; body.appendChild(amount);
+        var actions=node('div','bank-actions');
+        actions.appendChild(button('На накопительный','',function(){finance('deposit',Number(amount.value));}));
+        actions.appendChild(button('С накопительного','secondary',function(){finance('withdraw',Number(amount.value));})); body.appendChild(actions);
+        body.appendChild(node('div','taxi-section','КРЕДИТЫ'));
+        body.appendChild(node('div','bank-row','Задолженность: '+Number(f.loan||0).toLocaleString('ru-RU')+' ₽'));
+        var loans=node('div','bank-actions'); loans.appendChild(button('Получить 15 000 ₽','',function(){finance('loan15');})); loans.appendChild(button('Получить 50 000 ₽','',function(){finance('loan50');})); body.appendChild(loans);
+        body.appendChild(node('div','taxi-muted','Погашение автоматически удерживается из оплаты каждого заказа: '+Math.round(Number(f.loanRate||.1)*100)+'%.'));
+        body.appendChild(node('div','taxi-section','НАЛОГИ И СТРАХОВКА'));
+        var tax=node('div','bank-row'); tax.appendChild(node('span','','Налоговый режим')); tax.appendChild(node('strong','',f.taxMode==='company'?'6%':'4%')); body.appendChild(tax);
+        var taxBtns=node('div','bank-actions'); taxBtns.appendChild(button('Самозанятый · 4%','',function(){finance('taxSelf');})); taxBtns.appendChild(button('Компания · 6%','secondary',function(){finance('taxCompany');})); body.appendChild(taxBtns);
+        body.appendChild(node('div','bank-row','ОСАГО: '+(f.insurance?'оформлено':'нет полиса')));
+        if(!f.insurance) body.appendChild(button('Оформить ОСАГО · 6 000 ₽','',function(){finance('insurance');}));
+        body.appendChild(node('div','taxi-section','КАРЬЕРНЫЕ ЛИЦЕНЗИИ'));
+        var licenses=[['comfort','Комфорт','15 000'],['comfortPlus','Комфорт+','35 000'],['business','Бизнес','80 000'],['vip','Межгород VIP','120 000']];
+        licenses.forEach(function(x){var row=node('div','bank-row');row.appendChild(node('span','',x[1]+' · '+x[2]+' ₽'));row.appendChild(button(f.licenses&&f.licenses[x[0]]?'Куплено':'Купить','',function(){finance('license',x[0]);}));body.appendChild(row);});
+        body.appendChild(node('div','taxi-section','СМЕНА БЕЗ КОМИССИИ · 15%'));
+        [['commission1h','1 час · 2 500 ₽'],['commission3h','3 часа · 6 000 ₽'],['commissionDay','День · 15 000 ₽'],['taxiPlus','Такси Плюс · 10 заказов · 5 000 ₽']].forEach(function(x){body.appendChild(button(x[1],'secondary',function(){finance(x[0]);}));});
+        body.appendChild(node('div','taxi-section','ИСТОРИЯ ОПЕРАЦИЙ'));
+        (f.transactions||[]).slice(0,30).forEach(function(t){var row=node('div','bank-row');var left=node('span','',t.label||t.kind||'Операция');row.appendChild(left);row.appendChild(node('strong',Number(t.amount||0)>=0?'bank-positive':'bank-negative',(Number(t.amount||0)>0?'+':'')+Number(t.amount||0).toLocaleString('ru-RU')+' ₽'));body.appendChild(row);});
+        if(!(f.transactions||[]).length) body.appendChild(node('div','taxi-empty','Операций пока нет. Даже деньги пока не успели испортить настроение.'));
+        foot.appendChild(button('На главный экран','secondary',function(){view='taxi';render(data);}));
+      }
       function render(d){
         data=d||data; stateEl.textContent=data.online?'НА ЛИНИИ':'НЕ В СЕТИ';
         dot.classList.toggle('taxi-hidden',!(data.orders&&data.orders.length) && data.event!=='paid');
         body.innerHTML=''; foot.innerHTML='';
+        root.querySelectorAll('.taxi-nav button').forEach(function(b){b.classList.toggle('active',b.dataset.view===view);});
+        if(view==='bank'){
+          renderBank(); return;
+        }
         body.appendChild(node('div','taxi-muted','БАЛАНС'));
         body.appendChild(node('div','taxi-balance',Math.round(data.balance||0).toLocaleString('ru-RU')+' ₽'));
         var stats=node('div','taxi-line'); stats.appendChild(node('span','taxi-muted','Выполнено: '+(data.trips||0)));
@@ -83,6 +127,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
           lua('if e2r_world then e2r_world.taxiToggle('+(data.online?'false':'true')+') end');
         }));
       }
+      root.querySelectorAll('.taxi-nav button').forEach(function(b){b.addEventListener('click',function(){view=b.dataset.view;render(data);});});
       launcher.addEventListener('click',function(){setOpen(true);});
       root.querySelector('.taxi-min').addEventListener('click',function(){setOpen(false);});
       root.querySelector('.taxi-close').addEventListener('click',function(){setOpen(false);});

@@ -2,6 +2,7 @@
 -- country source packs, generates 500m tiles in Lua and streams them over several
 -- frames. See docs/NATIVE_MODS.md. Native is the only supported release runtime.
 local M = {}
+M.dependencies = {'gameplay_util_crashDetection'}
 local loadNewMaterials
 local AP = nil   -- autopilot state (route test); read by writePose for the route ahead
 local im = ui_imgui
@@ -8001,6 +8002,7 @@ end
 
 function M.onExtensionUnloaded()
   M.taxiPassengerClear()
+  M.taxiDamageStop()
   pcall(M.forestWarmSave); pcall(M.matWarmSave)
   if M.minimap then M.minimap.restore() end
   if type(M.worldmap) == 'table' and M.worldmap.closed then M.worldmap.closed() end   -- the world is rendered again
@@ -9313,6 +9315,7 @@ function M.tick(dt)
         end, native, M.navigator, lang)
         if not okTaxi and log then log('W', logTag, 'taxi step: ' .. tostring(errTaxi)) end
         local taxiState = M.taxi.status()
+        M.taxiDamageStep(taxiState)
         if taxiState.active and taxiState.active.phase == 'pickup' and not S.taxiPassenger
             and S.now >= (S.taxiPassengerTryAt or 0) then
           S.taxiPassengerTryAt = S.now + 2
@@ -10674,6 +10677,35 @@ function M.taxiPassengerClear()
   if obj then pcall(function() obj:delete() end); S.taxiPassenger = nil end
 end
 
+function M.taxiDamageStop()
+  local id = S.taxiTrackedVehicle
+  local detector = gameplay_util_crashDetection
+  if id and detector and detector.removeTrackedVehicleById then
+    pcall(detector.removeTrackedVehicleById, id)
+  end
+  S.taxiTrackedVehicle, S.taxiWasCrashing = nil, false
+end
+
+function M.taxiDamageStep(status)
+  local active = status and status.active
+  if not (active and active.phase == 'ride') then M.taxiDamageStop(); return end
+  local detector = gameplay_util_crashDetection
+  if not (detector and detector.addTrackedVehicleById and detector.isVehCrashing) then return end
+  local veh = getPlayerVehicle(0)
+  if not veh then M.taxiDamageStop(); return end
+  local id = veh:getID()
+  if S.taxiTrackedVehicle ~= id then
+    M.taxiDamageStop()
+    local ok = pcall(detector.addTrackedVehicleById, id)
+    if not ok then return end
+    S.taxiTrackedVehicle = id
+  end
+  local ok, crashing = pcall(detector.isVehCrashing, id)
+  crashing = ok and crashing == true
+  if crashing and not S.taxiWasCrashing and M.taxi then M.taxi.recordDamage(1) end
+  S.taxiWasCrashing = crashing
+end
+
 function M.taxiPassengerSpawn(order)
   M.taxiPassengerClear()
   local W = S.walk and S.walk.W
@@ -10741,6 +10773,7 @@ function M.taxiAccept(id)
 end
 function M.taxiCancel()
   M.taxiPassengerClear()
+  M.taxiDamageStop()
   return M.taxi and M.taxi.cancel(M.navigator) or false
 end
 function M.taxiStatus() return M.taxi and M.taxi.status() or {} end

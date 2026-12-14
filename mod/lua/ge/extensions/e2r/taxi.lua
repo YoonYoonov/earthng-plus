@@ -12,7 +12,10 @@ local state = {
   online = false, phase = 'offline', orders = {}, active = nil,
   balance = 0, totalEarned = 0, totalDistance = 0, trips = 0,
   ratingSum = 0, ratingCount = 0, bestFare = 0, lastAt = 0, nextId = 1,
-  demand = 1
+  demand = 1,
+  finance = {savings = 0, loan = 0, loanRate = 0.10, taxMode = 'self', insurance = false,
+    licenses = {}, commissionUntil = 0, plusOrders = 0, transactions = {}, products = {},
+    lastGameHour = nil, interestRate = 0.004}
 }
 local function finite(n)
   return type(n) == 'number' and n == n and n > -math.huge and n < math.huge
@@ -68,7 +71,8 @@ local function snapshot()
   return {
     version = VERSION, balance = state.balance, totalEarned = state.totalEarned,
     totalDistance = state.totalDistance, trips = state.trips, ratingSum = state.ratingSum,
-    ratingCount = state.ratingCount, bestFare = state.bestFare, nextId = state.nextId
+    ratingCount = state.ratingCount, bestFare = state.bestFare, nextId = state.nextId,
+    finance = state.finance
   }
 end
 local function save()
@@ -81,6 +85,17 @@ local function load()
   for _, k in ipairs({'balance','totalEarned','totalDistance','trips','ratingSum','ratingCount','bestFare','nextId'}) do
     if finite(data[k]) then state[k] = math.max(0, data[k]) end
   end
+  if type(data.finance) == 'table' then
+    local f = data.finance
+    for _, k in ipairs({'savings','loan','interestRate','commissionUntil','plusOrders','lastGameHour'}) do
+      if finite(f[k]) then state.finance[k] = math.max(0, f[k]) end
+    end
+    if f.taxMode == 'self' or f.taxMode == 'company' then state.finance.taxMode = f.taxMode end
+    state.finance.insurance = f.insurance == true
+    if type(f.licenses) == 'table' then state.finance.licenses = f.licenses end
+    if type(f.products) == 'table' then state.finance.products = f.products end
+    if type(f.transactions) == 'table' then state.finance.transactions = f.transactions end
+  end
 end
 local function emit(eventName, extra)
   local sound = SOUND[eventName]
@@ -92,7 +107,7 @@ local function emit(eventName, extra)
     online = state.online, phase = state.phase, orders = state.orders, active = state.active,
     balance = state.balance, totalEarned = state.totalEarned, totalDistance = state.totalDistance,
     trips = state.trips, averageRating = state.ratingCount > 0 and state.ratingSum / state.ratingCount or 5,
-    bestFare = state.bestFare, demand = state.demand, event = eventName
+    bestFare = state.bestFare, demand = state.demand, finance = state.finance, event = eventName
   }
   if extra then for k, v in pairs(extra) do payload[k] = v end end
   guihooks.trigger('EarthNGTaxi', payload)
@@ -340,7 +355,23 @@ function M.finishRide(navigator)
   local cleanBonus = rating >= 4.7 and round(o.fare * .15) or 0
   local tip = rating >= 4.5 and round(o.fare * (.05 + math.random() * .15)) or 0
   local fare = o.fare + cleanBonus + tip
-  state.balance, state.totalEarned = state.balance + fare, state.totalEarned + fare
+  local f = state.finance
+  local taxRate = f.taxMode == 'company' and .06 or .04
+  local tax = round(fare * taxRate)
+  local commission = (os.time() < (f.commissionUntil or 0) or (f.plusOrders or 0) > 0) and 0 or round(fare * .15)
+  if (f.plusOrders or 0) > 0 then f.plusOrders = f.plusOrders - 1 end
+  local repayment = f.loan > 0 and math.min(f.loan, round(fare * f.loanRate)) or 0
+  f.loan = math.max(0, f.loan - repayment)
+  local net = math.max(0, fare - tax - commission - repayment)
+  state.balance, state.totalEarned = state.balance + net, state.totalEarned + fare
+  local function addTx(kind, label, amount)
+    table.insert(f.transactions, 1, {kind=kind, label=label, amount=amount, balance=state.balance, at=os.time()})
+    while #f.transactions > 80 do table.remove(f.transactions) end
+  end
+  addTx('income', 'Оплата заказа', fare)
+  if tax > 0 then addTx('tax', 'Налог самозанятого', -tax) end
+  if commission > 0 then addTx('fee', 'Комиссия агрегатора', -commission) end
+  if repayment > 0 then addTx('loan', 'Погашение кредита', -repayment) end
   state.totalDistance, state.trips = state.totalDistance + a.distance, state.trips + 1
   state.ratingSum, state.ratingCount = state.ratingSum + rating, state.ratingCount + 1
   state.bestFare = math.max(state.bestFare, fare)
@@ -351,7 +382,8 @@ function M.finishRide(navigator)
     or (rating >= 4.2 and 'Хорошая поездка. Клиент доволен.'
     or (rating >= 3.2 and 'Неплохо, но поездка могла быть комфортнее.'
     or 'Клиент недоволен поездкой.'))
-  state.lastTrip = {fare = fare, baseFare = o.fare, rating = rating, tip = tip,
+  state.lastTrip = {fare = fare, grossFare = fare, netFare = net, tax = tax, commission = commission,
+    repayment = repayment, baseFare = o.fare, rating = rating, tip = tip,
     cleanBonus = cleanBonus, destination = o.label, pickup = o.pickupLabel, distance = a.distance,
     review = review}
   emit('paid', {lastTrip = state.lastTrip})
@@ -361,6 +393,7 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
   if not pos then return end
   local p = pos()
   if not p then return end
+  financeTick()
   dt = finite(dt) and math.max(0, math.min(dt, .25)) or 0
   local a = state.active
   if a then
@@ -427,12 +460,91 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
     emit(#state.orders > 0 and 'new_order' or 'dispatch')
   end
 end
+local function gameHour()
+  if core_environment and core_environment.getTimeOfDay then
+    local ok, tod = pcall(core_environment.getTimeOfDay)
+    if ok and type(tod) == 'table' and finite(tod.time) then return math.floor((tod.time * 24 + 12) % 24) end
+  end
+  return nil
+end
+local function financeTick()
+  local h = gameHour()
+  local f = state.finance
+  if h == nil then return end
+  if f.lastGameHour == nil then f.lastGameHour = h; return end
+  if h ~= f.lastGameHour then
+    local delta = (h - f.lastGameHour) % 24
+    if delta > 0 and f.savings > 0 then
+      local interest = round(f.savings * f.interestRate * delta)
+      if interest > 0 then
+        f.savings = f.savings + interest
+        table.insert(f.transactions, 1, {kind='interest',label='Проценты по накопительному счёту',amount=interest,at=os.time()})
+      end
+    end
+    f.lastGameHour = h
+    save()
+    emit('finance')
+  end
+end
+local function financeTx(kind, label, amount)
+  local f = state.finance
+  table.insert(f.transactions, 1, {kind=kind,label=label,amount=amount,balance=state.balance,at=os.time()})
+  while #f.transactions > 80 do table.remove(f.transactions) end
+end
+function M.financeAction(action, value)
+  local f = state.finance
+  value = tonumber(value) or 0
+  if action == 'deposit' then
+    local amount = math.floor(value)
+    if amount <= 0 or state.balance < amount then return false, 'Недостаточно средств' end
+    state.balance, f.savings = state.balance - amount, f.savings + amount
+    financeTx('transfer', 'Пополнение накопительного счёта', -amount); save()
+  elseif action == 'withdraw' then
+    local amount = math.floor(value)
+    if amount <= 0 or f.savings < amount then return false, 'Недостаточно средств на счёте' end
+    f.savings, state.balance = f.savings - amount, state.balance + amount
+    financeTx('transfer', 'Перевод с накопительного счёта', amount); save()
+  elseif action == 'loan15' or action == 'loan50' then
+    local amount = action == 'loan15' and 15000 or 50000
+    if f.loan > 0 then return false, 'Сначала погаси текущий кредит' end
+    f.loan, state.balance = amount, state.balance + amount
+    financeTx('loan', 'Кредит наличными', amount); save()
+  elseif action == 'taxSelf' or action == 'taxCompany' then
+    f.taxMode = action == 'taxCompany' and 'company' or 'self'; save()
+  elseif action == 'insurance' then
+    if f.insurance then return false, 'ОСАГО уже оформлено' end
+    if state.balance < 6000 then return false, 'Для ОСАГО нужно 6 000 ₽' end
+    state.balance, f.insurance = state.balance - 6000, true
+    financeTx('insurance', 'Полис ОСАГО', -6000); save()
+  elseif action == 'license' then
+    local prices = {comfort=15000, comfortPlus=35000, business=80000, vip=120000}
+    local price = prices[tostring(value)]
+    if not price then return false, 'Неизвестная лицензия' end
+    if f.licenses[tostring(value)] then return false, 'Лицензия уже куплена' end
+    if state.balance < price then return false, 'Недостаточно средств' end
+    state.balance, f.licenses[tostring(value)] = state.balance-price, true
+    financeTx('license', 'Лицензия: '..tostring(value), -price); save()
+  elseif action == 'commission1h' or action == 'commission3h' or action == 'commissionDay' then
+    local price, seconds = action == 'commission1h' and 2500 or (action == 'commission3h' and 6000 or 15000),
+      action == 'commission1h' and 3600 or (action == 'commission3h' and 10800 or 86400)
+    if state.balance < price then return false, 'Недостаточно средств' end
+    state.balance, f.commissionUntil = state.balance-price, math.max(os.time(), f.commissionUntil or 0)+seconds
+    financeTx('subscription', 'Смена без комиссии', -price); save()
+  elseif action == 'taxiPlus' then
+    if state.balance < 5000 then return false, 'Недостаточно средств' end
+    state.balance, f.plusOrders = state.balance-5000, 10
+    financeTx('subscription', 'Такси Плюс · 10 заказов', -5000); save()
+  else return false, 'Неизвестная операция' end
+  emit('finance')
+  return true
+end
 function M.status()
+  financeTick()
   return {
     online = state.online, phase = state.phase, orders = state.orders, active = state.active,
     balance = state.balance, totalEarned = state.totalEarned, totalDistance = state.totalDistance,
     trips = state.trips, averageRating = state.ratingCount > 0 and state.ratingSum / state.ratingCount or 5,
-    bestFare = state.bestFare, demand = state.demand, lastTrip = state.lastTrip
+    bestFare = state.bestFare, demand = state.demand, lastTrip = state.lastTrip, finance = state.finance
   }
 end
 return M

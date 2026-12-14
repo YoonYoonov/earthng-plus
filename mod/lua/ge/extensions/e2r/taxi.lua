@@ -688,7 +688,8 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
       elseif deceleration < 3 then
         a.hardBrakeCandidate = 0
         a.braking = false
-      elseif deceleration < 6 then
+      else
+        -- A sub-threshold frame breaks the sustained emergency-braking window.
         a.hardBrakeCandidate = 0
       end
       a.lastX, a.lastY, a.lastSpeed = p.x, p.y, speed

@@ -38,13 +38,15 @@ class TaxiTests(unittest.TestCase):
           navigator = {state='none', route=nil}
           function navigator.setDestination(x,y,lat,lon,car,lang)
             navigator.destination={x=x,y=y,lat=lat,lon=lon}
-            navigator.state='searching'
+            navigator.route={points={car.x,car.y,x,y}}
+            navigator.state='route'
           end
           function navigator.clear() navigator.state='none'; navigator.route=nil end
           function navigator.info() return navigator.state, navigator.route end
           native = {
             toGeo=function(x,y) return 50 + y/100000, 30 + x/100000 end,
-            localPoint=function(lat,lon) return (lon-30)*100000, (lat-50)*100000 end
+            localPoint=function(lat,lon) return (lon-30)*100000, (lat-50)*100000 end,
+            featuresAt=function() return {{kind='roads',distance=0,feature={tags={highway='residential'}}}} end
           }
           function makePOIs()
             return {
@@ -80,6 +82,40 @@ class TaxiTests(unittest.TestCase):
         self.assertTrue(destination)
         self.assertGreater(demand, 1.4)  # night + rain + fog
         self.assertEqual((tier1, tier2, tier3), ('Эконом', 'Эконом', 'Эконом'))
+
+    def test_dispatch_rejects_pois_without_nearby_drivable_roads(self):
+        lua = self.lua()
+        out = lua.execute("""
+          native.featuresAt = function(x)
+            if x < 1000 then
+              return {{kind='roads',distance=0,feature={tags={highway='residential'}}}}
+            end
+            return {}
+          end
+          taxi.setOnline(true)
+          local car = {x=0,y=0}
+          taxi.step(function() return car end, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
+          return #taxi.status().orders
+        """)
+        self.assertEqual(out, 0)
+
+    def test_pickup_is_moved_to_validated_road_graph_endpoint(self):
+        lua = self.lua()
+        out = lua.execute("""
+          taxi.setOnline(true)
+          local car = {x=0,y=0}
+          local pos = function() return car end
+          taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
+          local order = taxi.status().orders[1]
+          assert(order)
+          assert(taxi.accept(order.id, pos, navigator, native, 'en'))
+          local active = taxi.status().active
+          navigator.route = {points={0,0,order.x+20,order.y}}
+          navigator.state = 'route'
+          taxi.step(pos, nil, 1/60, 20, nil, native, navigator, 'en')
+          return active.order.x, active.order.y, active.order.pickupRoadValidated
+        """)
+        self.assertEqual(out, (140, 0, True))
 
     def test_accept_pickup_boarding_route_and_payment(self):
         lua = self.lua()
@@ -128,9 +164,12 @@ class TaxiTests(unittest.TestCase):
         lua = self.lua()
         out = lua.execute("""
           native.featuresAt = function()
-            return {{kind='buildings', feature={tags={
-              ['addr:street']='Main Street', ['addr:housenumber']='12', ['addr:city']='Testville'
-            }}}}
+            return {
+              {kind='roads', distance=0, feature={tags={highway='residential'}}},
+              {kind='buildings', feature={tags={
+                ['addr:street']='Main Street', ['addr:housenumber']='12', ['addr:city']='Testville'
+              }}}
+            }
           end
           taxi.setOnline(true)
           local car = {x=0,y=0}
@@ -151,10 +190,11 @@ class TaxiTests(unittest.TestCase):
         lua = self.lua()
         out = lua.execute("""
           native.featuresAt = function(x)
+            local road = {kind='roads', distance=0, feature={tags={highway='residential'}}}
             if x < 1000 then
-              return {{kind='points', feature={tags={shop='supermarket', name='Магнит'}}}}
+              return {road, {kind='points', feature={tags={shop='supermarket', name='Магнит'}}}}
             end
-            return {{kind='buildings', feature={tags={
+            return {road, {kind='buildings', feature={tags={
               ['addr:street']='Main Street', ['addr:housenumber']='12', ['addr:city']='Testville'
             }}}}
           end

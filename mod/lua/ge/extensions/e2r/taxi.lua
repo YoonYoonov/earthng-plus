@@ -582,7 +582,11 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
         -- endpoint before the passenger is considered aboard.
         if navState == 'route' and route and type(route.points) == 'table' and #route.points >= 4 then
           local rx, ry = route.points[#route.points - 1], route.points[#route.points]
-          if finite(rx) and finite(ry) and distance({x = rx, y = ry}, {x = a.order.destX, y = a.order.destY}) <= 45 then
+          local endpointGap = finite(route.destinationGap) and route.destinationGap
+            or distance({x = rx, y = ry}, {x = a.order.destX, y = a.order.destY})
+          -- The POI was already checked against a drivable road. The routing graph
+          -- may snap to a junction node farther than 45 m along that same road.
+          if finite(rx) and finite(ry) and endpointGap <= 2000 then
             a.order.destX, a.order.destY = rx, ry
             local lat, lon = safeCall(native.toGeo, rx, ry)
             if finite(lat) and finite(lon) then a.order.destLat, a.order.destLon = lat, lon end
@@ -603,7 +607,7 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
             a = nil
           end
         elseif navState == 'nograph' or navState == 'noroad' or navState == 'noroute'
-            or navState == 'far' or navState == 'error' or navState == 'arrived' then
+            or navState == 'far' or navState == 'error' then
           M.cancel(navigator)
           emit('route_failed')
           a = nil

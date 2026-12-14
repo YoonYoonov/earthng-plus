@@ -7458,7 +7458,7 @@ function LIMIT.drawTaxiRadar()
       local prefix = trip.phase == 'ride' and 'До цели по прямой: ' or 'До клиента по прямой: '
       local label = metres >= 1000 and string.format('%s%.1f км', prefix, metres / 1000)
         or string.format('%s%d м', prefix, math.floor(metres + .5))
-      im.TextColored(col(.35, .72, 1), label)
+      im.TextColored(im.ImVec4(.35, .72, 1, 1), label)
       if trip.pickupFallback then
         im.Text(L('Дорожный маршрут недоступен · следуй по синему ориентиру', 'Road route unavailable · follow the blue bearing'))
       end
@@ -7467,7 +7467,7 @@ function LIMIT.drawTaxiRadar()
       local prefix = trip.phase == 'ride' and 'До цели: ' or 'До клиента: '
       local label = remaining >= 1000 and string.format('%s%.1f км', prefix, remaining / 1000)
         or string.format('%s%d м', prefix, math.floor(remaining + .5))
-      im.TextColored(col(.35, .72, 1), label)
+      im.TextColored(im.ImVec4(.35, .72, 1, 1), label)
     elseif navState == 'searching' or navState == 'rerouting' then
       im.Text(L('Прокладываю маршрут...', 'Building route...'))
     else

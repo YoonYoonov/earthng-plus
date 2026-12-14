@@ -98,8 +98,18 @@ local function emit(eventName, extra)
   guihooks.trigger('EarthNGTaxi', payload)
 end
 local function usableLabel(value)
-  if type(value) ~= 'string' then return nil end
-  value = value:gsub('^%s+', ''):gsub('%s+
+  if type(value) ~= 'string' or value == '' then return nil end
+  value = value:gsub('^%s+', '')
+  if value == '' then return nil end
+  -- Count UTF-8 leading bytes so a single non-ASCII character is rejected too.
+  local chars = 0
+  for i = 1, #value do
+    local b = value:byte(i)
+    if b < 128 or b >= 192 then chars = chars + 1 end
+  end
+  if chars < 2 then return nil end
+  return value
+end
 local function eligible(p)
   return type(p) == 'table' and finite(p.x) and finite(p.y)
     and (p.kind == 'pin' or p.kind == 'fuel' or p.kind == 'venue'

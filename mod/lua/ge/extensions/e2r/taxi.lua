@@ -345,7 +345,9 @@ local function buildOrders(pos, pois, native, weather)
         x = pickup.x, y = pickup.y, lat = pickup.lat, lon = pickup.lon,
         destX = dest.x, destY = dest.y, destLat = dest.lat, destLon = dest.lon,
         distance = round(estimate), tier = tier, fare = round(base * factor),
-        sourceId = pickup.key .. '>' .. dest.key, pickupGap = round(pickups[pi].gap), demand = factor
+        sourceId = pickup.key .. '>' .. dest.key, pickupGap = round(pickups[pi].gap), demand = factor,
+        -- The pickup candidate reached this point only after roadAccessible() passed.
+        pickupRoadValidated = true
       }
       state.nextId = state.nextId + 1
     end
@@ -623,57 +625,92 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
         end
         if not a then return end
       else
-        -- The router targets its nearest road-graph node, not the POI centroid. Validate
-        -- that snap is genuinely close, then place the pedestrian beside that road endpoint.
-        if not a.pickupRoadValidated and route and type(route.points) == 'table' and #route.points >= 4 then
-          local rx, ry = route.points[#route.points - 1], route.points[#route.points]
-          if finite(rx) and finite(ry) and distance({x = rx, y = ry}, a.order) <= 45 then
-            a.order.x, a.order.y = rx, ry
-            local lat, lon = safeCall(native.toGeo, rx, ry)
-            if finite(lat) and finite(lon) then a.order.lat, a.order.lon = lat, lon end
-            a.order.pickupRoadValidated = true
-            a.pickupRoadValidated = true
-          else
-            M.cancel(navigator)
-            emit('route_failed')
-            a = nil
+        -- roadAccessible() has already confirmed a drivable road near this pickup.
+        -- The routing graph can be absent, disconnected, or have sparse junction nodes;
+        -- those are navigation failures, not reasons to delete an accepted order.
+        local routeFailed = navState == 'nograph' or navState == 'noroad' or navState == 'noroute'
+          or navState == 'far' or navState == 'error'
+        if not a.pickupRouteResolved then
+          if navState == 'route' and route and type(route.points) == 'table' and #route.points >= 4 then
+            local rx, ry = route.points[#route.points - 1], route.points[#route.points]
+            if finite(rx) and finite(ry) and distance({x = rx, y = ry}, a.order) <= 45 then
+              a.order.x, a.order.y = rx, ry
+              local lat, lon = safeCall(native.toGeo, rx, ry)
+              if finite(lat) and finite(lon) then a.order.lat, a.order.lon = lat, lon end
+            else
+              -- Keep the road-validated POI as the pickup point. The radar will show a
+              -- direct bearing when the graph's nearest junction is too far away.
+              a.pickupFallback = true
+              a.navigationUnavailable = 'pickup_snap_too_far'
+            end
+            a.pickupRouteResolved = true
+          elseif routeFailed or navState == 'arrived' then
+            a.pickupFallback = true
+            a.navigationUnavailable = navState or 'arrived'
+            a.pickupRouteResolved = true
           end
-        elseif navState == 'arrived' and not a.pickupRoadValidated then
-          -- Arrival without ever receiving a route we could validate is not a valid pickup.
-          M.cancel(navigator)
-          emit('route_failed')
-          a = nil
         end
-        if not a then return end
-      end
-      if navState == 'nograph' or navState == 'noroad' or navState == 'noroute' or navState == 'far' or navState == 'error' then
-        -- Once arrival has been reached, the navigator may clear its pickup target.
-        -- Do not turn that normal transition into a failed order during boarding.
-        if not a.boardingStartedAt then
-          M.cancel(navigator)
-          emit('route_failed')
+        if routeFailed then
+          a.pickupFallback = true
+          a.navigationUnavailable = navState
         end
-      elseif navState == 'arrived' and not state.waitEnabled then
-        if not velocity or velocity:length() < 1.5 then
-          a.stopped = a.stopped + dt
-          if a.stopped >= 3 then M.startRide(pos, navigator, native, lang) end
+
+        if a.pickupFallback then
+          -- Manual fallback: board only when the car is actually at the checked pickup
+          -- location and stopped. A failed route can never trigger a phantom pickup.
+          local speed = velocity and velocity:length() or 0
+          local atPickup = distance(p, a.order) <= 35
+          if state.waitEnabled then
+            if atPickup and speed < 1.5 then
+              if not a.boardingStartedAt then a.boardingStartedAt = os.time() end
+              a.boardingElapsed = math.min(a.boardingDuration or 120,
+                math.max(0, os.time() - a.boardingStartedAt))
+              a.boardingProgress = (a.boardingDuration or 120) > 0
+                and math.min(1, a.boardingElapsed / a.boardingDuration) or 1
+              if a.boardingElapsed >= (a.boardingDuration or 120) then
+                M.startRide(pos, navigator, native, lang)
+              end
+            else
+              a.boardingStartedAt = nil
+              a.boardingElapsed, a.boardingProgress, a.stopped = 0, 0, 0
+            end
+          else
+            if atPickup and speed < 1.5 then
+              a.stopped = a.stopped + dt
+              if a.stopped >= 3 then M.startRide(pos, navigator, native, lang) end
+            else
+              a.stopped = 0
+            end
+          end
         else
-          a.stopped = 0
-        end
-      elseif navState ~= 'arrived' and not a.boardingStartedAt then
-        a.stopped = 0
-      end
-      if state.waitEnabled then
-        -- Start the boarding clock once the navigator first reports arrival, then keep
-        -- it running independently of navigator state using wall-clock time.
-        if navState == 'arrived' and not a.boardingStartedAt then
-          a.boardingStartedAt = os.time()
-        end
-        if a.boardingStartedAt then
-          a.boardingElapsed = math.min(a.boardingDuration or 120, math.max(0, os.time() - a.boardingStartedAt))
-          a.boardingProgress = (a.boardingDuration or 120) > 0 and math.min(1, a.boardingElapsed / a.boardingDuration) or 1
-          if a.boardingElapsed >= (a.boardingDuration or 120) and (not velocity or velocity:length() < 1.5) then
-            M.startRide(pos, navigator, native, lang)
+          if navState == 'arrived' and not a.pickupRoadValidated then
+            a.pickupFallback = true
+            a.navigationUnavailable = 'arrived_without_pickup_validation'
+          end
+          if navState == 'arrived' and not a.pickupFallback and not state.waitEnabled then
+            if not velocity or velocity:length() < 1.5 then
+              a.stopped = a.stopped + dt
+              if a.stopped >= 3 then M.startRide(pos, navigator, native, lang) end
+            else
+              a.stopped = 0
+            end
+          elseif navState ~= 'arrived' and not a.boardingStartedAt then
+            a.stopped = 0
+          end
+          if state.waitEnabled then
+            if navState == 'arrived' and not a.boardingStartedAt then
+              a.boardingStartedAt = os.time()
+            end
+            if a.boardingStartedAt then
+              a.boardingElapsed = math.min(a.boardingDuration or 120,
+                math.max(0, os.time() - a.boardingStartedAt))
+              a.boardingProgress = (a.boardingDuration or 120) > 0
+                and math.min(1, a.boardingElapsed / a.boardingDuration) or 1
+              if a.boardingElapsed >= (a.boardingDuration or 120)
+                  and (not velocity or velocity:length() < 1.5) then
+                M.startRide(pos, navigator, native, lang)
+              end
+            end
           end
         end
       end
@@ -859,6 +896,7 @@ function M.financeAction(action, value)
   return true
 end
 function M.hasActiveOrder() return state.active ~= nil end
+function M.activeOrder() return state.active end
 
 function M.status()
   financeTick()

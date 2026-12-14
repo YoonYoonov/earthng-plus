@@ -419,6 +419,7 @@ function M.startRide(pos, navigator, native, lang)
   -- Boarding commits the order. Navigation is now guidance only, never a gate
   -- for starting, retaining, or paying for the ride.
   a.destinationRouting = nil
+  a.pickupFallback, a.pickupRouteResolved, a.navigationUnavailable = nil, nil, nil
   a.phase, a.started, a.lastX, a.lastY = 'ride', os.clock(), car.x, car.y
   a.roadQuote = false
   state.phase = 'ride'

@@ -166,6 +166,41 @@ class TaxiTests(unittest.TestCase):
         """)
         self.assertEqual(out[0], 'Магнит')
         self.assertEqual(out[1], 'Main Street 12, Testville')
+    def test_waiting_setting_and_review_history(self):
+        lua = self.lua()
+        out = lua.execute('''
+          assert(taxi.setWaitEnabled(true))
+          taxi.setOnline(true)
+          local car = {x=0,y=0}
+          local pos = function() return car end
+          taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
+          local order = taxi.status().orders[1]
+          assert(taxi.accept(order.id, pos, navigator, native, 'en'))
+          local active = taxi.status().active
+          active.boardingDuration = 10
+          navigator.state = 'arrived'
+          taxi.step(pos, nil, 1/60, 30, nil, native, navigator, 'en')
+          assert(taxi.status().active.phase == 'ride')
+          assert(taxi.status().active.waitingFee == 25)
+          taxi.recordDamage(1)
+          navigator.route = {cum={0, 6200}}
+          navigator.state = 'arrived'
+          active = taxi.status().active
+          car.x, car.y = active.order.destX, active.order.destY
+          for i=1,130 do taxi.step(pos, {length=function() return 0 end}, 1/60, 31+i/60, nil, native, navigator, 'en') end
+          local s = taxi.status()
+          return s.waitEnabled, #s.reviews, s.reviews[1].pickup, s.reviews[1].destination,
+            #s.reviews[1].violations, s.reviews[1].review ~= nil, s.lastTrip.waitingFee
+        ''')
+        enabled, count, pickup, destination, violations, has_review, waiting_fee = out
+        self.assertTrue(enabled)
+        self.assertEqual(count, 1)
+        self.assertTrue(pickup)
+        self.assertTrue(destination)
+        self.assertEqual(violations, 1)
+        self.assertTrue(has_review)
+        self.assertEqual(waiting_fee, 25)
+
     def test_cancel_clears_navigation_and_active_order(self):
         lua = self.lua()
         out = lua.execute("""

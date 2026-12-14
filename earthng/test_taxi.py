@@ -143,6 +143,29 @@ class TaxiTests(unittest.TestCase):
         self.assertEqual(out[0], 'Main Street 12, Testville')
         self.assertEqual(out[1], 'Main Street 12, Testville')
 
+    def test_dispatch_prefers_named_nearby_business_over_generic_poi_label(self):
+        lua = self.lua()
+        out = lua.execute("""
+          native.featuresAt = function(x)
+            if x < 1000 then
+              return {{kind='points', feature={tags={shop='supermarket', name='Магнит'}}}}
+            end
+            return {{kind='buildings', feature={tags={
+              ['addr:street']='Main Street', ['addr:housenumber']='12', ['addr:city']='Testville'
+            }}}}
+          end
+          taxi.setOnline(true)
+          local car = {x=0,y=0}
+          taxi.step(function() return car end, nil, 1/60, 19, {
+            {id='a',kind='pin',label='Объект карты',x=120,y=0},
+            {id='b',kind='venue',label='Общественное место',x=2200,y=0},
+            {id='c',kind='fuel',label='АЗС',x=4200,y=0}
+          }, native, navigator, 'en')
+          local s = taxi.status()
+          return s.orders[1].pickupLabel, s.orders[1].label
+        """)
+        self.assertEqual(out[0], 'Магнит')
+        self.assertEqual(out[1], 'Main Street 12, Testville')
     def test_cancel_clears_navigation_and_active_order(self):
         lua = self.lua()
         out = lua.execute("""

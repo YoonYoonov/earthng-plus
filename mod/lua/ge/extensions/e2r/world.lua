@@ -7399,12 +7399,26 @@ function LIMIT.drawTaxiRadar()
     S.taxiRadarView = nil
     return
   end
-  local car = carOnMap()
-  if not car then return end
+  -- Do not let the optional map-location helper suppress the entire radar window.
+  -- The taxi system already has the player's world position and native geo conversion.
+  local p = focus()
+  if not p then return end
+  local lat, lon
+  if native and native.toGeo then
+    local ok, a, b = pcall(native.toGeo, p.x, p.y)
+    if ok then lat, lon = a, b end
+  end
+  if not (type(lat) == 'number' and type(lon) == 'number') then
+    local car = carOnMap()
+    if car then lat, lon = car.lat, car.lon end
+  end
+  if not (type(lat) == 'number' and type(lon) == 'number') then return end
   local view = S.taxiRadarView
   if not view then
-    view = {center = {lat = car.lat, lon = car.lon}, zoom = 14, follow = true, photo = true, noPins = true}
+    view = {center = {lat = lat, lon = lon}, zoom = 14, follow = true, photo = true, noPins = true}
     S.taxiRadarView = view
+  elseif view.follow then
+    view.center.lat, view.center.lon = lat, lon
   end
   local viewport = im.GetMainViewport and im.GetMainViewport()
   if viewport and viewport.Size.x > 0 and viewport.Size.y > 0 then

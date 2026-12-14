@@ -856,6 +856,8 @@ function M.financeAction(action, value)
   emit('finance')
   return true
 end
+function M.hasActiveOrder() return state.active ~= nil end
+
 function M.status()
   financeTick()
   return {

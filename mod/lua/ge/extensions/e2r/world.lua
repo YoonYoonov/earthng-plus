@@ -10833,6 +10833,61 @@ function M.taxiFinance(action, value)
   if not (M.taxi and M.taxi.financeAction) then return false end
   return M.taxi.financeAction(action, value)
 end
+function M.taxiRefuel(grade)
+  local prices = {ai92=58, ai95=62, ai100=70, diesel=64}
+  local price = prices[tostring(grade)]
+  if not price then return false end
+  local veh = getPlayerVehicle(0)
+  if not veh or not core_vehicleBridge or not core_vehicleBridge.requestValue then return false end
+  local pos = veh:getPosition()
+  local _, serviceKind = M.services and M.services.nearest and M.services.nearest(S.tiles, pos.x, pos.y)
+  if serviceKind ~= 'fuel' then
+    if guihooks then guihooks.trigger('Message', {msg='Для заправки подъедь к реальной АЗС на карте.', category='earthng_service', icon='warning', ttl=6}) end
+    return false
+  end
+  local wantedType = grade == 'diesel' and 'diesel' or 'gasoline'
+  core_vehicleBridge.requestValue(veh, function(ret)
+    local tanks, liters = ret and ret[1] or {}, 0
+    local matching = {}
+    for _, tank in ipairs(tanks) do
+      if tank.energyType == wantedType and tonumber(tank.maxEnergy) and tonumber(tank.currentEnergy) then
+        local deficit = math.max(0, tank.maxEnergy - tank.currentEnergy)
+        local energyDensity = tonumber(tank.energyDensity) or (wantedType == 'diesel' and 42.6e6 or 43e6)
+        local liquidDensity = tonumber(tank.fuelLiquidDensity) or (wantedType == 'diesel' and .832 or .745)
+        if energyDensity > 0 and liquidDensity > 0 then
+          liters = liters + deficit / (energyDensity * liquidDensity)
+          matching[#matching + 1] = tank
+        end
+      end
+    end
+    if #matching == 0 then
+      if guihooks then guihooks.trigger('Message', {msg='В автомобиле нет совместимого топливного бака.', category='earthng_service', icon='warning', ttl=6}) end
+      return
+    end
+    local cost = math.ceil(liters * price)
+    if cost <= 0 then
+      if guihooks then guihooks.trigger('Message', {msg='Бак уже полный.', category='earthng_service', icon='check', ttl=5}) end
+      return
+    end
+    local ok = M.taxi and M.taxi.spend and M.taxi.spend(cost, 'Заправка '..string.upper(grade)..' · '..string.format('%.1f л', liters))
+    if not ok then
+      if guihooks then guihooks.trigger('Message', {msg='Недостаточно рублей для полной заправки: '..cost..' ₽.', category='earthng_service', icon='warning', ttl=6}) end
+      return
+    end
+    local filled = 0
+    for _, tank in ipairs(matching) do
+      local success = pcall(core_vehicleBridge.executeAction, veh, 'setEnergyStorageEnergy', tank.name, tank.maxEnergy)
+      if success then filled = filled + 1 end
+    end
+    if filled == 0 then
+      M.taxi.refund(cost, 'Возврат за неудачную заправку')
+      if guihooks then guihooks.trigger('Message', {msg='Не удалось выполнить заправку. Деньги возвращены.', category='earthng_service', icon='warning', ttl=6}) end
+      return
+    end
+    if guihooks then guihooks.trigger('Message', {msg='Заправлено '..string.format('%.1f л', liters)..' · '..cost..' ₽ списано с карты.', category='earthng_service', icon='check', ttl=6}) end
+  end, 'energyStorage')
+  return true
+end
 
 function M.apiBind()
   local ok, api = pcall(require, 'ge/extensions/e2r/api')

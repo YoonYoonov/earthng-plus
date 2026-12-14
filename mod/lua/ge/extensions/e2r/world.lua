@@ -9303,13 +9303,14 @@ function M.tick(dt)
       navStep()
       if M.navigator then M.navigator.step(focus, S.now, lang) end
       if M.taxi then
-        M.taxi.step(focus, select(2, focus()), S.dtSim or S.dt or dtReal, S.now, function()
+        local okTaxi, errTaxi = pcall(M.taxi.step, focus, select(2, focus()), S.dtSim or S.dt or dtReal, S.now, function()
           local list = {}
           for _, tile in pairs(S.tiles or {}) do
             for _, poi in ipairs(tile.brandPOIs or {}) do list[#list + 1] = poi end
           end
           return list
         end, native, M.navigator, lang)
+        if not okTaxi and log then log('W', logTag, 'taxi step: ' .. tostring(errTaxi)) end
       end
       local tn = timer:stop()
       M.locationStep()

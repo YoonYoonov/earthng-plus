@@ -166,27 +166,26 @@ def main() -> int:
 
         if not built.is_file() or built.stat().st_size == 0:
             raise RuntimeError("The builder did not produce a valid planet ZIP.")
-        # Fail loudly if the source widget was not packaged into the ZIP.
-        widget_path = "lua/ge/extensions/e2r/updateBanner.lua"
-        world_path = "lua/ge/extensions/e2r/world.lua"
+        # Verify the taxi feature files are present in the build archive.
+        required_files = (
+            "lua/ge/extensions/e2r/taxi.lua",
+            "lua/ge/extensions/e2r/world.lua",
+            "ui/modules/apps/EarthNGTaxi/app.js",
+            "ui/modules/apps/EarthNGTaxi/app.json",
+            "lua/ge/extensions/core/input/actions/earthng_taxi.json",
+            "settings/inputmaps/keyboard_earthng_taxi.json",
+        )
         with zipfile.ZipFile(built, "r") as archive:
             bad = archive.testzip()
             if bad:
                 raise RuntimeError(f"Built planet ZIP is damaged at: {bad}")
             names = set(archive.namelist())
-            missing = [name for name in (widget_path, world_path) if name not in names]
+            missing = [name for name in required_files if name not in names]
             if missing:
                 raise RuntimeError(
-                    "The build ZIP is missing required EarthNG Lua files: " + ", ".join(missing)
+                    "The build ZIP is missing required taxi files: " + ", ".join(missing)
                 )
-            widget_source = archive.read(widget_path).decode("utf-8")
-            world_source = archive.read(world_path).decode("utf-8")
-            if "EARTHNG TEST: UPDATE OK" not in widget_source:
-                raise RuntimeError("The standalone update banner source is missing from the build ZIP.")
-            if "require('ge/extensions/e2r/updateBanner')" not in world_source or "M.updateBanner.draw(im)" not in world_source:
-                raise RuntimeError("world.lua does not load and draw the standalone update banner.")
-            say(f"Build verification passed: {widget_path} ({len(widget_source)} bytes)")
-            say(f"Build verification passed: {world_path} ({len(world_source)} bytes)")
+        say("Build verification passed: all taxi files are present.")
 
         if installed_zip.exists():
             backup = installed_zip.with_suffix(".zip.backup")
@@ -196,19 +195,17 @@ def main() -> int:
         build_mod.install(built, installed_zip)
         # Verify the actual destination, not just the intermediate build artifact.
         with zipfile.ZipFile(installed_zip, "r") as installed:
+            bad = installed.testzip()
+            if bad:
+                raise RuntimeError(f"Installed planet ZIP is damaged at: {bad}")
             installed_names = set(installed.namelist())
-            if widget_path not in installed_names or world_path not in installed_names:
-                raise RuntimeError("Installed ZIP is missing the standalone banner files.")
-            installed_widget = installed.read(widget_path).decode("utf-8")
-            installed_world = installed.read(world_path).decode("utf-8")
-            if "EARTHNG TEST: UPDATE OK" not in installed_widget:
-                raise RuntimeError("Installed ZIP does not contain the expected banner text.")
-            if "M.updateBanner.draw(im)" not in installed_world:
-                raise RuntimeError("Installed world.lua does not call the banner widget.")
+            missing = [name for name in required_files if name not in installed_names]
+            if missing:
+                raise RuntimeError(
+                    "Installed ZIP is missing required taxi files: " + ", ".join(missing)
+                )
         say(f"Installed ZIP verified: {installed_zip}")
-        say(f"  - {widget_path}")
-        say(f"  - {world_path}")
-        say(f"  - banner text found inside installed archive")
+        say("  - all required taxi files are present")
 
         legacy = mods_dir / "earth2road_world.zip"
         if legacy.exists():

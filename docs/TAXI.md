@@ -1,0 +1,35 @@
+# EarthNG Taxi
+
+EarthNG Taxi is an in-game dispatch and ride-economy app for the native EarthNG world.
+
+## Install and open
+
+1. Install the mod as usual and launch a native EarthNG world.
+2. Add **EarthNG Taxi** from the in-game UI Apps menu.
+3. Press **P** to show or hide the phone. The key is also available as the `EarthNG Taxi: open phone` gameplay action and can be rebound in Controls.
+4. Open the phone and select **Выйти на линию**. Orders are generated from the real POI records in loaded EarthNG scene tiles.
+
+The phone can be collapsed with the minus or close control and dragged by its title bar. Closing the phone does not take the driver offline.
+
+## Orders and routes
+
+Dispatch uses the actual `brandPOIs` records emitted by the EarthNG generator: mapped pins, fuel locations and named venues. Their names are used when the source map has them; unnamed POIs receive a category label. The system does not invent street numbers or claim an exact postal address where the source data has none.
+
+The pickup and destination are converted through the active region's geographic projection. The existing EarthNG navigator calculates the route over the installed routing graphs, including neighbouring installed regions where available. The displayed distance and fare are estimates until the road route is available; the quote is then recalculated from route length.
+
+The driver must reach the pickup route endpoint and remain stopped for three seconds before the passenger is considered aboard. The destination is then sent to the same navigator. A route graph failure cancels the offer cleanly rather than silently paying for a trip that was never routed.
+
+## Economy
+
+- Currency: RUB.
+- Economy, Comfort, Business and Intercity tiers are selected from estimated trip length.
+- Rush-hour and late-night dispatch multipliers affect the quote.
+- Speeding and repeated hard braking reduce the ride rating.
+- High-rated rides may receive a tip and a careful-driving bonus.
+- Balance, lifetime earnings, passenger mileage, completed rides, average rating and best fare are saved to `settings/earthng_taxi_save.json`.
+
+## Data and current limits
+
+Dispatch is intentionally based on POIs in scene tiles currently loaded by EarthNG. It does not query an external geocoder or invent addresses. A destination still has to be close enough to a road in an installed routing graph for the game's router to reach it.
+
+The passenger is currently represented by the pickup waypoint and the three-second boarding state. A dedicated, persistent 3D passenger actor, collision-damage scoring, weather-based demand and recorded notification audio are not part of this implementation yet. These need verified BeamNG actor/audio/weather APIs and in-game validation; they are not simulated with fake assets or fake success states.

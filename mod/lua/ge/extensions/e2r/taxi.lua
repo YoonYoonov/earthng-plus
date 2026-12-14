@@ -388,7 +388,8 @@ function M.accept(id, pos, navigator, native, lang)
     distance = 0, damage = 0, speeding = 0, hardBrakes = 0,
     lastX = car.x, lastY = car.y, lastSpeed = 0, stopped = 0,
     boardingDuration = state.waitEnabled and math.random(3, 120) or 3,
-    boardingElapsed = 0, boardingProgress = 0
+    boardingElapsed = 0, boardingProgress = 0,
+    pickupRoadValidated = order.pickupRoadValidated == true
   }
   state.phase, state.orders, state.ordersAt = 'pickup', {}, nil
   emit('accepted')
@@ -644,6 +645,8 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
             local rx, ry = route.points[#route.points - 1], route.points[#route.points]
             if finite(rx) and finite(ry) and distance({x = rx, y = ry}, a.order) <= 45 then
               a.order.x, a.order.y = rx, ry
+              a.order.pickupRoadValidated = true
+              a.pickupRoadValidated = true
               local lat, lon = safeCall(native.toGeo, rx, ry)
               if finite(lat) and finite(lon) then a.order.lat, a.order.lon = lat, lon end
             else

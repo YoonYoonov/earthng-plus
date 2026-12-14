@@ -716,10 +716,10 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
         end
         -- The navigator snaps destinations to the road graph. Remember its actual arrival
         -- position instead of comparing against the POI/building centroid.
-        if navState == 'arrived' and not a.routeCompleted
+        if not a.routeCompleted
             and distance(p, {x = a.order.destX, y = a.order.destY}) <= 60 then
-          -- A stale or unrelated "arrived" state must never complete a ride at pickup.
-          -- Only accept arrival when the car is physically beside the validated destination.
+          -- Physical arrival is authoritative. Navigation may fail or be unavailable;
+          -- once the passenger is aboard, reaching the saved destination completes the ride.
           a.routeCompleted, a.arrivalX, a.arrivalY = true, p.x, p.y
         end
         local atArrival = a.routeCompleted and distance(p, {x = a.arrivalX, y = a.arrivalY}) < 50

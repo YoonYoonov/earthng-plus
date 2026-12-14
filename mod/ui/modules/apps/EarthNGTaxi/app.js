@@ -33,14 +33,14 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
   ].join('');
   function node(tag, cls, value) { var e=document.createElement(tag); if(cls)e.className=cls; if(value!==undefined)e.textContent=value; return e; }
   return {
-    template:'<div class="bngApp taxi"><style>'+CSS+'</style><div class="taxi-compact"><button class="taxi-launch" title="EarthNG Taxi">🚕<i class="taxi-dot taxi-hidden"></i></button></div><div class="taxi-phone taxi-hidden"><div class="taxi-head"><span class="taxi-logo">🚕</span><span class="taxi-name">EARTHNG TAXI</span><span class="taxi-state"></span><span class="taxi-tools"><button class="taxi-tool taxi-min" title="Свернуть">−</button><button class="taxi-tool taxi-close" title="Закрыть">×</button></span></div><div class="taxi-nav"><button class="active" data-view="taxi">🚕 Такси</button><button data-view="bank">🏦 Банк</button><button data-view="auto">⛽ АЗС</button></div><div class="taxi-body"></div><div class="taxi-foot"></div></div></div>',
+    template:'<div class="bngApp taxi"><style>'+CSS+'</style><div class="taxi-compact"><button class="taxi-launch" title="EarthNG Taxi">🚕<i class="taxi-dot taxi-hidden"></i></button></div><div class="taxi-phone taxi-hidden"><div class="taxi-head"><span class="taxi-logo">🚕</span><span class="taxi-name">EARTHNG TAXI</span><span class="taxi-state"></span><span class="taxi-tools"><button class="taxi-tool taxi-min" title="Свернуть">−</button><button class="taxi-tool taxi-close" title="Закрыть">×</button></span></div><div class="taxi-nav"><button class="active" data-view="home">⌂ Домой</button><button data-view="taxi">🚕 Такси</button><button data-view="bank">🏦 Банк</button><button data-view="auto">⛽ АЗС</button></div><div class="taxi-body"></div><div class="taxi-foot"></div></div></div>',
     replace:true, restrict:'EA', scope:true,
     link:function(scope, element) {
       var root=element[0], phone=root.querySelector('.taxi-phone'), compact=root.querySelector('.taxi-compact');
       var launcher=root.querySelector('.taxi-launch'), dot=root.querySelector('.taxi-dot');
       var body=root.querySelector('.taxi-body'), stateEl=root.querySelector('.taxi-state'), foot=root.querySelector('.taxi-foot');
       var data={online:false,phase:'offline',orders:[],balance:0,totalEarned:0,totalDistance:0,trips:0,averageRating:5,bestFare:0,active:null};
-      var opened=false, drag=null, view='taxi';
+      var opened=false, drag=null, view='home';
       function lua(code){bngApi.engineLua(code);}
       function button(label, cls, fn){var b=node('button','taxi-btn '+(cls||''),label);b.addEventListener('click',fn);return b;}
       function setOpen(value){
@@ -53,6 +53,15 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
       function finance(action,value){
         var arg=typeof value==='number'?String(Math.floor(value)):('\''+String(value||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\'');
         lua('if e2r_world and e2r_world.taxiFinance then e2r_world.taxiFinance(\''+action+'\','+arg+') end');
+      }
+      function renderHome(){
+        body.appendChild(node('div','taxi-muted','EARTHNG PHONE · ГЛАВНЫЙ ЭКРАН'));
+        var card=node('div','bank-card');card.appendChild(node('small','','Доступно на карте'));card.appendChild(node('strong','',Number(data.balance||0).toLocaleString('ru-RU')+' ₽'));card.appendChild(node('small','',data.online?'Такси на линии':'Такси не в сети'));body.appendChild(card);
+        var apps=node('div','bank-actions');
+        [['🚕','Такси','taxi'],['🏦','Банк','bank'],['⛽','АЗС','auto']].forEach(function(x){var b=button(x[0]+'\\n'+x[1],'secondary',function(){view=x[2];render(data);});b.style.minHeight='76px';b.style.whiteSpace='pre-line';b.style.fontSize='15px';apps.appendChild(b);});
+        body.appendChild(apps);
+        body.appendChild(node('div','taxi-muted','Другие сервисы появятся на главном экране после подключения реальных игровых механик. Нерабочих иконок здесь не будет.'));
+        foot.appendChild(button('Открыть такси','green',function(){view='home';render(data);}));
       }
       function renderAuto(){
         body.appendChild(node('div','taxi-muted','АЗС · ОПЛАТА С КАРТЫ'));
@@ -95,6 +104,9 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         dot.classList.toggle('taxi-hidden',!(data.orders&&data.orders.length) && data.event!=='paid');
         body.innerHTML=''; foot.innerHTML='';
         root.querySelectorAll('.taxi-nav button').forEach(function(b){b.classList.toggle('active',b.dataset.view===view);});
+        if(view==='home'){
+          renderHome(); return;
+        }
         if(view==='bank'){
           renderBank(); return;
         }

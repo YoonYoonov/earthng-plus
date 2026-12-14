@@ -240,6 +240,43 @@ class TaxiTests(unittest.TestCase):
         self.assertAlmostEqual(out[0], 0.5)
         self.assertEqual(out[1], 'ride')
 
+    def test_moderate_braking_is_not_reported_but_emergency_braking_is(self):
+        lua = self.lua()
+        out = lua.execute("""
+          taxi.setOnline(true)
+          local car = {x=0,y=0}
+          local pos = function() return car end
+          local speed = 0
+          local velocity = {length=function() return speed end}
+          taxi.step(pos, velocity, 1/60, 19, makePOIs(), native, navigator, 'en')
+          assert(taxi.accept(taxi.status().orders[1].id, pos, navigator, native, 'en'))
+          taxi.step(pos, velocity, 1/60, 20, nil, native, navigator, 'en')
+          navigator.state = 'arrived'
+          for i=1,190 do taxi.step(pos, velocity, 1/60, 21+i/60, nil, native, navigator, 'en') end
+          local active = taxi.status().active
+          assert(active and active.phase == 'ride')
+          navigator.state = 'route'
+          navigator.route = {points={car.x,car.y,active.order.destX,active.order.destY},cum={0,6200}}
+          speed = 20
+          taxi.step(pos, velocity, 1/60, 25, nil, native, navigator, 'en')
+          -- Ordinary firm braking: 6 m/s², must not count.
+          for i=1,60 do
+            speed = 20 - 6*i/60
+            taxi.step(pos, velocity, 1/60, 25+i/60, nil, native, navigator, 'en')
+          end
+          local moderate = active.hardBrakes
+          -- Recover speed, then apply sustained emergency braking at 10 m/s².
+          speed = 20
+          taxi.step(pos, velocity, 1/60, 27, nil, native, navigator, 'en')
+          for i=1,30 do
+            speed = 20 - 10*i/60
+            taxi.step(pos, velocity, 1/60, 27+i/60, nil, native, navigator, 'en')
+          end
+          return moderate, active.hardBrakes
+        """)
+        self.assertEqual(out[0], 0)
+        self.assertEqual(out[1], 1)
+
     def test_stale_arrived_state_at_pickup_does_not_finish_destination_ride(self):
         lua = self.lua()
         out = lua.execute("""

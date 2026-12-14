@@ -327,12 +327,14 @@ local function buildOrders(pos, pois, native, weather)
     end
     sortChoices(choices)
     sortChoices(fallback)
-    local function firstRoadChoice(list)
-      for _, candidate in ipairs(list) do
-        if hasRoad(candidate.point) then return candidate end
-      end
+    -- Destination POIs can be far outside the currently loaded native feature window.
+    -- featuresAt() only sees that local window, so using it to reject remote destinations
+    -- silently removes every offer. Keep the road-access gate on pickups only; destinations
+    -- are real OSM POIs and navigation remains guidance after boarding.
+    local function firstDestination(list)
+      return list[1]
     end
-    local choice = firstRoadChoice(choices) or firstRoadChoice(fallback)
+    local choice = firstDestination(choices) or firstDestination(fallback)
     if choice then
       local dest = choice.point
       usedDest[dest.key] = true

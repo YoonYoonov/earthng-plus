@@ -7391,6 +7391,19 @@ end
 local function drawWindow()
   if test and test.clean then return end   -- a clean screen for recorded video
   M.compassOffset = M.compassDraw()
+  -- Temporary install/update smoke test; independent of street-name detection.
+  if S.state == 'driving' then
+    local viewport = im.GetMainViewport and im.GetMainViewport()
+    if viewport then
+      im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x / 2, viewport.Pos.y + 10), im.Cond_Always, im.ImVec2(.5, 0))
+      local flags = im.WindowFlags_NoDecoration + im.WindowFlags_NoInputs + im.WindowFlags_NoNav
+        + im.WindowFlags_NoSavedSettings + im.WindowFlags_NoFocusOnAppearing + im.WindowFlags_NoBringToFrontOnFocus
+        + im.WindowFlags_AlwaysAutoResize + im.WindowFlags_NoDocking
+      M.winguard.begin(im, 'EarthNG##updateTest', flags)
+      im.TextColored(im.ImVec4(.35, 1, .55, 1), 'EARTHNG TEST: UPDATE OK')
+      im.End()
+    end
+  end
   if M.location and S.location and S.state == 'driving' and not S.locationOff then
     M.location.draw(im, S.location, M.navigator and M.navigator.lines(L), M.compassOffset)
   end

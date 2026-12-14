@@ -51,6 +51,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
           last.appendChild(node('strong','','Последняя поездка · '+Number(data.lastTrip.rating||5).toFixed(1)+' ★'));
           last.appendChild(node('small','',(data.lastTrip.pickup||'Посадка')+' → '+(data.lastTrip.destination||'Назначение')));
           last.appendChild(node('div','taxi-price','Оплата '+Number(data.lastTrip.fare||0).toLocaleString('ru-RU')+' ₽ · чаевые '+Number(data.lastTrip.tip||0).toLocaleString('ru-RU')+' ₽'));
+          last.appendChild(node('small','',data.lastTrip.review||''));
           body.appendChild(last);
         }
         body.appendChild(node('div','taxi-section',data.active?'ТЕКУЩАЯ ПОЕЗДКА':'ЗАКАЗЫ РЯДОМ'));

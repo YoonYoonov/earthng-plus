@@ -391,7 +391,7 @@ function M.accept(id, pos, navigator, native, lang)
   return true
 end
 function M.cancel(navigator)
-  if not state.active then return false end
+  if not state.active or state.active.phase == 'ride' then return false end
   state.active = nil
   state.phase = state.online and 'dispatch' or 'offline'
   if navigator and navigator.clear then navigator.clear() end
@@ -402,16 +402,23 @@ function M.startRide(pos, navigator, native, lang)
   local a = state.active
   if not a or a.phase ~= 'pickup' or not (pos and navigator and native) then return false end
   local car = pos()
+  if not car then return false end
   local x, y = safeCall(native.localPoint, a.order.destLat, a.order.destLon)
-  if not (car and finite(x) and finite(y)) then return false end
-  navigator.setDestination(x, y, a.order.destLat, a.order.destLon, car, lang or 'uk')
+  -- The passenger is already aboard. A missing routing conversion must never
+  -- turn boarding into a cancelled order; retain the destination's saved world point.
+  if not (finite(x) and finite(y)) then x, y = a.order.destX, a.order.destY end
+  if finite(x) and finite(y) and navigator.setDestination then
+    pcall(navigator.setDestination, x, y, a.order.destLat, a.order.destLon, car, lang or 'uk')
+  end
   a.waitingFee = state.waitEnabled and math.min(300, math.floor((a.boardingElapsed or 0) / 10) * 25) or 0
-  -- The passenger has reached the car. Hide the pedestrian now, but keep the
-  -- order in pickup phase until the destination route is validated below.
   a.boardingProgress = 1
-  -- Do not start a paid ride until the actual routing graph confirms a route to the destination.
-  a.destinationRouting = true
-  emit('destination_routing')
+  -- Boarding commits the order. Navigation is now guidance only, never a gate
+  -- for starting, retaining, or paying for the ride.
+  a.destinationRouting = nil
+  a.phase, a.started, a.lastX, a.lastY = 'ride', os.clock(), car.x, car.y
+  a.roadQuote = false
+  state.phase = 'ride'
+  emit('passenger_boarded')
   return true
 end
 function M.recordDamage(amount)

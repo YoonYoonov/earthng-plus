@@ -9323,6 +9323,7 @@ function M.tick(dt)
           M.taxiPassengerClear()
           S.taxiPassengerTryAt = nil
         end
+        M.taxiPassengerStep(taxiState)
       end
       local tn = timer:stop()
       M.locationStep()
@@ -10674,6 +10675,7 @@ end
 function M.taxiPassengerClear()
   local obj = S.taxiPassenger
   if obj then pcall(function() obj:delete() end); S.taxiPassenger = nil end
+  S.taxiPassengerStart = nil
 end
 
 function M.taxiWeather()
@@ -10810,7 +10812,33 @@ function M.taxiPassengerSpawn(order)
   end
   group:addObject(obj)
   S.taxiPassenger = obj
+  S.taxiPassengerStart = {x = best.x, y = best.y, z = best.z + .08, qx = qx, qy = qy, qz = qz, qw = qw}
   return true
+end
+
+-- Move the spawned pedestrian from the sidewalk to the player's car over the passenger's
+-- randomized boarding interval. This is a cheap pose update, not a skeletal animation.
+function M.taxiPassengerStep(status)
+  local active, obj, start = status and status.active, S.taxiPassenger, S.taxiPassengerStart
+  if not (active and active.phase == 'pickup' and obj and start and M.taxi and M.taxi.status().waitEnabled) then return end
+  local progress = math.max(0, math.min(1, tonumber(active.boardingProgress) or 0))
+  if progress <= 0 then return end
+  local car = focus()
+  if not car then return end
+  local targetX, targetY, targetZ = car.x, car.y, car.z - .7
+  local veh = getPlayerVehicle(0)
+  if veh then
+    local dir = veh:getDirectionVector()
+    targetX, targetY = car.x - dir.y * 1.35, car.y + dir.x * 1.35
+    local ok, ground = pcall(be.getSurfaceHeightBelow, be, vec3(targetX, targetY, car.z + 2))
+    if ok and type(ground) == 'number' and ground > -1e6 then targetZ = ground + .08 end
+  end
+  -- Smoothstep keeps the pedestrian from starting/stopping abruptly.
+  local k = progress * progress * (3 - 2 * progress)
+  local x = start.x + (targetX - start.x) * k
+  local y = start.y + (targetY - start.y) * k
+  local z = start.z + (targetZ - start.z) * k
+  pcall(obj.setPosRot, obj, x, y, z, start.qx, start.qy, start.qz, start.qw)
 end
 
 -- EarthNG for other mods (api.lua, docs/API.md; the extension `earthng` forwards to M.api): what
@@ -10829,6 +10857,9 @@ function M.taxiCancel()
   return M.taxi and M.taxi.cancel(M.navigator) or false
 end
 function M.taxiStatus() return M.taxi and M.taxi.status() or {} end
+function M.taxiSetWaitEnabled(on)
+  return M.taxi and M.taxi.setWaitEnabled and M.taxi.setWaitEnabled(on) or false
+end
 function M.taxiFinance(action, value)
   if not (M.taxi and M.taxi.financeAction) then return false end
   local ok, reason = M.taxi.financeAction(action, value)

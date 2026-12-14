@@ -6,7 +6,7 @@ local VERSION = 2
 local SOUND = {
   new_order = 'event:UI_Checkpoint',
   passenger_boarded = 'event:UI_CountdownGo',
-  paid = 'event:UI_Checkpoint'
+  paid = 'event:UI_Countdown1'
 }
 local state = {
   online = false, phase = 'offline', orders = {}, active = nil,

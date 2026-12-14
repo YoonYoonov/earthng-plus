@@ -10831,7 +10831,11 @@ end
 function M.taxiStatus() return M.taxi and M.taxi.status() or {} end
 function M.taxiFinance(action, value)
   if not (M.taxi and M.taxi.financeAction) then return false end
-  return M.taxi.financeAction(action, value)
+  local ok, reason = M.taxi.financeAction(action, value)
+  if not ok and guihooks then
+    guihooks.trigger('Message', {msg = reason or 'Операция отклонена', category = 'earthng_bank', icon = 'warning', ttl = 6})
+  end
+  return ok
 end
 function M.taxiRefuel(grade)
   local prices = {ai92=58, ai95=62, ai100=70, diesel=64}

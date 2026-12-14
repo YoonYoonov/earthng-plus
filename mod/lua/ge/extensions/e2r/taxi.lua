@@ -341,7 +341,7 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
           emit('route_ready')
         end
         if navState == 'arrived' then a.routeCompleted = true end
-        local nearDestination = distance(p, {x = a.order.destX, y = a.order.destY}) < 35
+        local nearDestination = distance(p, {x = a.order.destX, y = a.order.destY}) < 45
         if a.routeCompleted and nearDestination and speed < 1.5 then
           a.finishStopped = (a.finishStopped or 0) + dt
         else

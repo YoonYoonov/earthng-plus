@@ -31,6 +31,9 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         data=d||data; stateEl.textContent=data.online?'НА ЛИНИИ':'НЕ В СЕТИ'; body.innerHTML=''; foot.innerHTML='';
         var bal=node('div','taxi-muted','БАЛАНС'); body.appendChild(bal); body.appendChild(node('div','taxi-balance',Math.round(data.balance||0).toLocaleString('ru-RU')+' ₽'));
         var stats=node('div','taxi-line'); stats.appendChild(node('span','taxi-muted','Заказы: '+(data.trips||0))); stats.appendChild(node('span','taxi-muted','Рейтинг: '+Number(data.averageRating||5).toFixed(2)+' ★')); body.appendChild(stats);
+        var earned=node('div','taxi-line'); earned.appendChild(node('span','taxi-muted','Всего заработано')); earned.appendChild(node('strong','',(data.totalEarned||0).toLocaleString('ru-RU')+' ₽')); body.appendChild(earned);
+        var driven=node('div','taxi-line'); driven.appendChild(node('span','taxi-muted','Пробег с пассажирами')); driven.appendChild(node('strong','',((data.totalDistance||0)/1000).toFixed(1)+' км')); body.appendChild(driven);
+        var record=node('div','taxi-line'); record.appendChild(node('span','taxi-muted','Рекордный чек')); record.appendChild(node('strong','',(data.bestFare||0).toLocaleString('ru-RU')+' ₽')); body.appendChild(record);
         body.appendChild(node('div','taxi-section',data.active?'ТЕКУЩИЙ ЗАКАЗ':'ДОСТУПНЫЕ ЗАКАЗЫ'));
         if(data.active){
           var a=data.active.order||{}, card=node('div','taxi-order');

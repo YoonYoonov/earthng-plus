@@ -240,7 +240,7 @@ def build(out, lang='en'):
 
 
 def install(source, target):
-    """Put the planet into the game's mods folder whole or not at all.
+    """Atomically install the planet ZIP and its unpacked Vue UI overlay.
 
     The game unmounts every ZIP mod when one ZIP in mods/ is not a valid archive. A plain copy cut
     short (23.11.2026: the machine went down in the middle of one) left half a planet under the

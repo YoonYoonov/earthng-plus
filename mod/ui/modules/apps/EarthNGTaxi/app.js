@@ -81,6 +81,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
       head.addEventListener('pointerdown',function(e){
         if(e.target.closest('button'))return;
         var r=root.getBoundingClientRect(); drag={x:e.clientX-r.left,y:e.clientY-r.top};
+        root.style.width=r.width+'px'; root.style.height=r.height+'px';
         head.setPointerCapture(e.pointerId); root.classList.add('taxi-dragging');
       });
       head.addEventListener('pointermove',function(e){

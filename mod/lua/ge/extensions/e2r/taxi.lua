@@ -199,14 +199,17 @@ function M.finishRide()
     + math.min(.8, a.hardBrakes * .08)
   local rating = math.max(1, math.min(5, 5 - penalty))
   local cleanBonus = rating >= 4.7 and round(o.fare * .15) or 0
-  local fare = o.fare + cleanBonus
+  local tip = rating >= 4.5 and round(o.fare * (.05 + math.random() * .15)) or 0
+  local fare = o.fare + cleanBonus + tip
   state.balance, state.totalEarned = state.balance + fare, state.totalEarned + fare
   state.totalDistance, state.trips = state.totalDistance + a.distance, state.trips + 1
   state.ratingSum, state.ratingCount = state.ratingSum + rating, state.ratingCount + 1
   state.bestFare = math.max(state.bestFare, fare)
   state.active, state.phase = nil, state.online and 'dispatch' or 'offline'
   save()
-  emit('paid', {lastFare = fare, lastRating = rating, tip = 0, cleanBonus = cleanBonus})
+  state.lastTrip = {fare = fare, baseFare = o.fare, rating = rating, tip = tip,
+    cleanBonus = cleanBonus, destination = o.label, pickup = o.pickupLabel, distance = a.distance}
+  emit('paid', {lastTrip = state.lastTrip})
   return fare, rating
 end
 function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
@@ -218,7 +221,10 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
   if a then
     if a.phase == 'pickup' then
       local navState = navigator and navigator.info and navigator.info() or nil
-      if navState == 'arrived' and (not velocity or velocity:length() < 1.5) then
+      if navState == 'nograph' or navState == 'noroad' or navState == 'noroute' or navState == 'far' or navState == 'error' then
+        M.cancel(navigator)
+        emit('route_failed')
+      elseif navState == 'arrived' and (not velocity or velocity:length() < 1.5) then
         a.stopped = a.stopped + dt
         if a.stopped >= 3 then M.startRide(pos, navigator, native, lang) end
       else
@@ -257,7 +263,7 @@ function M.status()
     online = state.online, phase = state.phase, orders = state.orders, active = state.active,
     balance = state.balance, totalEarned = state.totalEarned, totalDistance = state.totalDistance,
     trips = state.trips, averageRating = state.ratingCount > 0 and state.ratingSum / state.ratingCount or 5,
-    bestFare = state.bestFare, demand = state.demand
+    bestFare = state.bestFare, demand = state.demand, lastTrip = state.lastTrip
   }
 end
 return M

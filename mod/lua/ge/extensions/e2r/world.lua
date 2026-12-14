@@ -10763,7 +10763,7 @@ end
 function M.taxiPassengerSpawn(order)
   M.taxiPassengerClear()
   local W = S.walk and S.walk.W
-  if not (order and W and type(W.list) == 'table' and createObject and scenetree) then return false end
+  if not (order and order.pickupRoadValidated and W and type(W.list) == 'table' and createObject and scenetree) then return false end
   local best, bestD2
   for _, piece in ipairs(W.list) do
     local line = piece.line

@@ -35,7 +35,7 @@ The phone's Bank screen uses the same taxi save file and preserves the original 
 - Ride payouts are settled as gross fare, tax (4% self-employed or 6% company), aggregator commission (15%), and automatic loan repayment (10% of gross fare while a loan is active). The wallet receives the net amount.
 - The player can take one outstanding 15,000 ₽ or 50,000 ₽ loan. Repayment is withheld from later ride payouts until the debt reaches zero.
 - Money can be moved between the wallet and a savings account. The savings account earns 0.4% per in-game hour when the native TimeOfDay clock advances.
-- OSAGO costs 6,000 ₽ and its purchase state is saved.
+- OSAGO costs 6,000 ₽ for seven in-game days. The Bank screen shows the remaining game hours and the driver receives a warning 24 game hours before expiry, then an expiry notification.
 - Comfort, Comfort+, Business and Intercity VIP career licenses are persistent purchases at 15,000 ₽, 35,000 ₽, 80,000 ₽ and 120,000 ₽. Each license unlocks its corresponding fare tier, and higher licenses require the previous tier.
 - Commission-free shift passes and the 10-order Taxi Plus package are purchasable in the Bank screen. Their balances and remaining time/orders persist across restarts.
 - The transaction journal is capped at the latest 80 entries to keep the save file bounded.

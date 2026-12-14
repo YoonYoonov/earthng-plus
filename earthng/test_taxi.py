@@ -83,6 +83,7 @@ class TaxiTests(unittest.TestCase):
           assert(taxi.status().phase == 'ride')
           navigator.route = {cum={0, 6200}}
           navigator.state = 'route'
+          taxi.recordDamage(1)
           taxi.step(pos, v, 1/60, 24, nil, native, navigator, 'en')
           navigator.state = 'arrived'
           taxi.step(pos, v, 1/60, 25, nil, native, navigator, 'en')

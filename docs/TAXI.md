@@ -13,7 +13,7 @@ The phone can be collapsed with the minus or close control and dragged by its ti
 
 ## Orders and routes
 
-Dispatch uses the actual `brandPOIs` records emitted by the EarthNG generator: mapped pins, fuel locations and named venues. Their names are used when the source map has them; unnamed POIs receive a category label. The system does not invent street numbers or claim an exact postal address where the source data has none.
+Dispatch uses the actual `brandPOIs` records emitted by the EarthNG generator: mapped pins, fuel locations and named venues. A pickup or destination is offered only when its mapped point is within 12 m of a drivable OSM road; pedestrian-only ways and rail/platform areas are excluded. After the pickup route is built, its actual road-graph endpoint must be within 45 m of the POI. The passenger is then placed beside that validated endpoint rather than at an inaccessible POI centroid. Their names are used when the source map has them; unnamed POIs receive a category label. The system does not invent street numbers or claim an exact postal address where the source data has none.
 
 The pickup and destination are converted through the active region's geographic projection. The existing EarthNG navigator calculates the route over the installed routing graphs, including neighbouring installed regions where available. Nearby pickup points come from streamed EarthNG scene POIs; destination choices also use the installed world-map POI index, so longer regional/intercity rides can use real mapped destinations outside the currently streamed tiles. The displayed distance and fare are estimates until the road route is available; the quote is then recalculated from route length.
 

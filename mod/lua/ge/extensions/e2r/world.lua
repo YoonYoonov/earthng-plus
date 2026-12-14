@@ -10840,7 +10840,8 @@ function M.taxiRefuel(grade)
   local veh = getPlayerVehicle(0)
   if not veh or not core_vehicleBridge or not core_vehicleBridge.requestValue then return false end
   local pos = veh:getPosition()
-  local _, serviceKind = M.services and M.services.nearest and M.services.nearest(S.tiles, pos.x, pos.y)
+  local serviceKind
+  if M.services and M.services.nearest then local _, kind = M.services.nearest(S.tiles, pos.x, pos.y); serviceKind = kind end
   if serviceKind ~= 'fuel' then
     if guihooks then guihooks.trigger('Message', {msg='Для заправки подъедь к реальной АЗС на карте.', category='earthng_service', icon='warning', ttl=6}) end
     return false

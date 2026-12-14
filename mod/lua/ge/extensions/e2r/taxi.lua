@@ -133,6 +133,26 @@ local function uniquePoints(pois, native)
   end
   return out
 end
+local function mappedSpeedLimit(native, p)
+  if not (native and native.featuresAt) then return nil end
+  local hits = safeCall(native.featuresAt, p.x, p.y, 35)
+  for _, hit in ipairs(hits or {}) do
+    if hit.kind == 'roads' then
+      local tags = hit.feature and hit.feature.tags
+      local raw = tags and (tags.maxspeed or tags['maxspeed:forward'])
+      if raw then
+        local value = tostring(raw)
+        local kmh = tonumber(value:match('[%d%.]+'))
+        if kmh and kmh > 0 then
+          if value:find('mph', 1, true) then kmh = kmh * 1.609344 end
+          return kmh / 3.6
+        end
+      end
+    end
+  end
+  return nil
+end
+
 local function buildOrders(pos, pois, native)
   if not state.online or state.active or type(pois) ~= 'table' or not native or not native.toGeo then return end
   local points = uniquePoints(pois, native)
@@ -284,7 +304,11 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
       local moved = math.sqrt(dx * dx + dy * dy)
       if moved < 80 then a.distance = a.distance + moved end
       local speed = velocity and velocity:length() or 0
-      if speed > 16.67 then a.speeding = a.speeding + dt end
+      if not a.limitAt or (now or 0) >= a.limitAt then
+        a.speedLimit = mappedSpeedLimit(native, p)
+        a.limitAt = (now or 0) + 1
+      end
+      if a.speedLimit and speed > a.speedLimit + 1.4 then a.speeding = a.speeding + dt end
       if a.lastSpeed > 12 and speed < a.lastSpeed - 8 then a.hardBrakes = a.hardBrakes + 1 end
       a.lastX, a.lastY, a.lastSpeed = p.x, p.y, speed
       if navigator and navigator.info then

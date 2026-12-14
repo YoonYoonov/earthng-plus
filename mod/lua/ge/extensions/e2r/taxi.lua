@@ -579,11 +579,11 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
       if a.destinationRouting then
         -- A destination is not accepted merely because a POI happens to sit near a mapped
         -- road. Require the installed routing graph to produce a real route and a nearby
-        -- endpoint before the passenger is considered aboard.
+        -- road-connected endpoint before the passenger is considered aboard.
         if navState == 'route' and route and type(route.points) == 'table' and #route.points >= 4 then
           local rx, ry = route.points[#route.points - 1], route.points[#route.points]
           local endpointGap = finite(route.destinationGap) and route.destinationGap
-            or distance({x = rx, y = ry}, {x = a.order.destX, y = a.order.destY})
+            or (finite(rx) and finite(ry) and distance({x = rx, y = ry}, {x = a.order.destX, y = a.order.destY}) or math.huge)
           -- The POI was already checked against a drivable road. The routing graph
           -- may snap to a junction node farther than 45 m along that same road.
           if finite(rx) and finite(ry) and endpointGap <= 2000 then

@@ -232,12 +232,34 @@ class TaxiTests(unittest.TestCase):
           local progress = taxi.status().active.boardingProgress
           clock = 110
           taxi.step(pos, {length=function() return 0 end}, 1/60, 22, nil, native, navigator, 'en')
+          taxi.step(pos, {length=function() return 0 end}, 1/60, 22.1, nil, native, navigator, 'en')
           local phase = taxi.status().active.phase
           os.time = originalTime
           return progress, phase
         """)
         self.assertAlmostEqual(out[0], 0.5)
         self.assertEqual(out[1], 'ride')
+
+    def test_destination_route_failure_cancels_before_trip_starts(self):
+        lua = self.lua()
+        out = lua.execute("""
+          taxi.setOnline(true)
+          local car = {x=0,y=0}
+          local pos = function() return car end
+          taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
+          local order = taxi.status().orders[1]
+          assert(order and taxi.accept(order.id, pos, navigator, native, 'en'))
+          taxi.step(pos, nil, 1/60, 20, nil, native, navigator, 'en') -- validate pickup route
+          navigator.state = 'arrived'
+          local stopped = {length=function() return 0 end}
+          for i=1,12 do taxi.step(pos, stopped, .25, 21+i*.25, nil, native, navigator, 'en') end
+          assert(taxi.status().active.destinationRouting == true)
+          navigator.state = 'noroute'
+          taxi.step(pos, stopped, 1/60, 25, nil, native, navigator, 'en')
+          local s = taxi.status()
+          return s.active == nil, s.phase, s.trips
+        """)
+        self.assertEqual(out, (True, 'dispatch', 0))
 
     def test_waiting_setting_and_review_history(self):
         lua = self.lua()
@@ -254,6 +276,7 @@ class TaxiTests(unittest.TestCase):
           active.boardingStartedAt = 20
           navigator.state = 'arrived'
           taxi.step(pos, nil, 1/60, 30, nil, native, navigator, 'en')
+          taxi.step(pos, nil, 1/60, 30.1, nil, native, navigator, 'en')
           assert(taxi.status().active.phase == 'ride')
           assert(taxi.status().active.waitingFee == 25)
           taxi.recordDamage(1)

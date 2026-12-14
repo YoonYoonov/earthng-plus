@@ -78,7 +78,8 @@ def patch_existing_planet(base_zip: Path, output_zip: Path, lang: str) -> None:
             continue
         name = source.relative_to(ROOT / "mod").as_posix()
         if name.startswith((
-            "earthng/countries/", "earthng/planet/maps/", "earthng/planet/far/"
+            "earthng/countries/", "earthng/planet/maps/", "earthng/planet/far/",
+            "ui/ui-vue/mods/earthng/",
         )) or name == "earthng/planet/guide.json":
             continue
         if name == build_mod.WORLD_LUA:
@@ -102,8 +103,10 @@ def patch_existing_planet(base_zip: Path, output_zip: Path, lang: str) -> None:
         with zipfile.ZipFile(base_zip, "r") as source_zip:
             if source_zip.testzip() is not None:
                 raise RuntimeError(f"The existing planet archive is damaged: {base_zip}")
+            vue_prefix = "ui/ui-vue/mods/earthng/"
             entries = {item.filename: source_zip.read(item.filename)
-                       for item in source_zip.infolist() if not item.is_dir()}
+                       for item in source_zip.infolist()
+                       if not item.is_dir() and not item.filename.startswith(vue_prefix)}
         entries.update(replacements)
         with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED,
                              compresslevel=6) as target_zip:
@@ -118,6 +121,40 @@ def patch_existing_planet(base_zip: Path, output_zip: Path, lang: str) -> None:
         if temporary.exists():
             temporary.unlink()
 
+
+def install_vue_ui_overlay(game_dir: Path) -> None:
+    """Install the runtime-compiled Vue UI as an unpacked mod.
+
+    BeamNG 0.40.6 registers this Vue mod from the planet ZIP but CEF then
+    returns 404 when requesting its source files. Keep this small UI tree
+    unpacked while the large planet data remains in the ZIP.
+    """
+    source = ROOT / "mod" / "ui" / "ui-vue" / "mods" / "earthng"
+    required = ("index.js", "Lab.vue", "Knob.vue", "Edits.vue", "Polygon.vue", "Settings.vue")
+    missing = [name for name in required if not (source / name).is_file()]
+    if missing:
+        raise RuntimeError("Vue UI source is incomplete: " + ", ".join(missing))
+
+    unpacked = game_dir / "mods" / "unpacked"
+    target_root = unpacked / "earthng_planet_ui"
+    temporary = unpacked / ".earthng_planet_ui.installing"
+    target = target_root / "ui" / "ui-vue" / "mods" / "earthng"
+    staged = temporary / "ui" / "ui-vue" / "mods" / "earthng"
+
+    unpacked.mkdir(parents=True, exist_ok=True)
+    if temporary.exists():
+        shutil.rmtree(temporary)
+    staged.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source, staged)
+    staged_missing = [name for name in required if not (staged / name).is_file()]
+    if staged_missing:
+        shutil.rmtree(temporary, ignore_errors=True)
+        raise RuntimeError("Unpacked Vue UI verification failed: " + ", ".join(staged_missing))
+
+    if target_root.exists():
+        shutil.rmtree(target_root)
+    os.replace(temporary, target_root)
+    say(f"Installed Vue UI overlay: {target}")
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build and install the EarthNG mod.")
@@ -206,6 +243,7 @@ def main() -> int:
                 )
         say(f"Installed ZIP verified: {installed_zip}")
         say("  - all required taxi files are present")
+        install_vue_ui_overlay(game_dir)
 
         legacy = mods_dir / "earth2road_world.zip"
         if legacy.exists():

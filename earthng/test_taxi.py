@@ -326,12 +326,19 @@ class TaxiTests(unittest.TestCase):
           navigator.route = {points={0,0,order.x+20,order.y}}
           navigator.state = 'route'
           taxi.step(pos, nil, 1/60, 20, nil, native, navigator, 'en')
+          local originalSetDestination = navigator.setDestination
+          navigator.setDestination = function(...)
+            originalSetDestination(...)
+            navigator.route = nil
+            navigator.state = 'searching'
+          end
           navigator.state = 'arrived'
           local stopped = {length=function() return 0 end}
           for i=1,190 do taxi.step(pos, stopped, 1/60, 21+i/60, nil, native, navigator, 'en') end
           local active = taxi.status().active
           assert(active and active.destinationRouting == true)
           -- A stale pickup arrival must not cancel the newly requested destination route.
+          navigator.state = 'arrived'
           taxi.step(pos, stopped, 1/60, 25, nil, native, navigator, 'en')
           assert(taxi.status().active ~= nil)
           local dx, dy = active.order.destX, active.order.destY

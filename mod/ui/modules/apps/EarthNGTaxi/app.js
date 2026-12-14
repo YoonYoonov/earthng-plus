@@ -97,7 +97,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         body.appendChild(node('div','taxi-section','ИСТОРИЯ ОПЕРАЦИЙ'));
         (f.transactions||[]).slice(0,30).forEach(function(t){var row=node('div','bank-row');var left=node('span','',t.label||t.kind||'Операция');row.appendChild(left);row.appendChild(node('strong',Number(t.amount||0)>=0?'bank-positive':'bank-negative',(Number(t.amount||0)>0?'+':'')+Number(t.amount||0).toLocaleString('ru-RU')+' ₽'));body.appendChild(row);});
         if(!(f.transactions||[]).length) body.appendChild(node('div','taxi-empty','Операций пока нет. Даже деньги пока не успели испортить настроение.'));
-        foot.appendChild(button('На главный экран','secondary',function(){view='taxi';render(data);}));
+        foot.appendChild(button('На главный экран','secondary',function(){view='home';render(data);}));
       }
       function render(d){
         data=d||data; stateEl.textContent=data.online?'НА ЛИНИИ':'НЕ В СЕТИ';

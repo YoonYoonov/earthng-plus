@@ -10822,11 +10822,19 @@ end
 -- randomized boarding interval. This is a cheap pose update, not a skeletal animation.
 function M.taxiPassengerStep(status)
   local active, obj, start = status and status.active, S.taxiPassenger, S.taxiPassengerStart
-  if not (active and active.phase == 'pickup' and obj and start and M.taxi and M.taxi.status().waitEnabled) then return end
+  if not (active and active.phase == 'pickup' and obj and start) then return end
   local progress = math.max(0, math.min(1, tonumber(active.boardingProgress) or 0))
   if progress <= 0 then return end
-  -- Keep the pedestrian visible at the car after completing the walk.
-  -- The world update loop removes it only when taxi.lua confirms phase='ride'.
+  if progress >= 1 then
+    -- The pedestrian disappears visually as soon as they reach the car.
+    -- Keep the boarded flag set while the destination route is being built,
+    -- so the pickup update loop cannot spawn the same pedestrian again.
+    pcall(obj.delete, obj)
+    S.taxiPassenger = nil
+    S.taxiPassengerStart = nil
+    S.taxiPassengerBoarded = true
+    return
+  end
   local veh = getPlayerVehicle(0)
   local car = veh and veh:getPosition()
   if not car then return end

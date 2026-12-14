@@ -122,40 +122,6 @@ def patch_existing_planet(base_zip: Path, output_zip: Path, lang: str) -> None:
             temporary.unlink()
 
 
-def install_vue_ui_overlay(game_dir: Path) -> None:
-    """Install the runtime-compiled Vue UI as an unpacked mod.
-
-    BeamNG 0.40.6 registers this Vue mod from the planet ZIP but CEF then
-    returns 404 when requesting its source files. Keep this small UI tree
-    unpacked while the large planet data remains in the ZIP.
-    """
-    source = ROOT / "mod" / "ui" / "ui-vue" / "mods" / "earthng"
-    required = ("index.js", "Lab.vue", "Knob.vue", "Edits.vue", "Polygon.vue", "Settings.vue")
-    missing = [name for name in required if not (source / name).is_file()]
-    if missing:
-        raise RuntimeError("Vue UI source is incomplete: " + ", ".join(missing))
-
-    unpacked = game_dir / "mods" / "unpacked"
-    target_root = unpacked / "earthng_planet_ui"
-    temporary = unpacked / ".earthng_planet_ui.installing"
-    target = target_root / "ui" / "ui-vue" / "mods" / "earthng"
-    staged = temporary / "ui" / "ui-vue" / "mods" / "earthng"
-
-    unpacked.mkdir(parents=True, exist_ok=True)
-    if temporary.exists():
-        shutil.rmtree(temporary)
-    staged.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(source, staged)
-    staged_missing = [name for name in required if not (staged / name).is_file()]
-    if staged_missing:
-        shutil.rmtree(temporary, ignore_errors=True)
-        raise RuntimeError("Unpacked Vue UI verification failed: " + ", ".join(staged_missing))
-
-    if target_root.exists():
-        shutil.rmtree(target_root)
-    os.replace(temporary, target_root)
-    say(f"Installed Vue UI overlay: {target}")
-
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build and install the EarthNG mod.")
     parser.add_argument("--game-dir", type=Path, help="BeamNG user folder (the folder containing mods/).")
@@ -243,7 +209,6 @@ def main() -> int:
                 )
         say(f"Installed ZIP verified: {installed_zip}")
         say("  - all required taxi files are present")
-        install_vue_ui_overlay(game_dir)
 
         legacy = mods_dir / "earth2road_world.zip"
         if legacy.exists():

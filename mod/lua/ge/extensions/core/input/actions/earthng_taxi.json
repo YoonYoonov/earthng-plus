@@ -4,17 +4,8 @@
     "order": 950,
     "ctx": "tlua",
     "actionMap": "Normal",
-    "onDown": "if e2r_world and e2r_world.taxiToggle then e2r_world.taxiToggle(not (e2r_world.taxiStatus and e2r_world.taxiStatus().online)) end",
-    "title": "EarthNG Taxi: toggle online",
-    "desc": "Start or stop receiving taxi orders"
-  },
-  "earthngTaxi_open": {
-    "cat": "gameplay",
-    "order": 951,
-    "ctx": "tlua",
-    "actionMap": "Normal",
-    "onDown": "if guihooks then guihooks.trigger('ChangeState', {state = 'apps'}) end",
-    "title": "EarthNG Taxi: open app",
-    "desc": "Open the in-game apps menu"
+    "onDown": "if guihooks then guihooks.trigger('EarthNGTaxiPhoneToggle') end",
+    "title": "EarthNG Taxi: open phone",
+    "desc": "Show or hide the EarthNG Taxi phone"
   }
 }

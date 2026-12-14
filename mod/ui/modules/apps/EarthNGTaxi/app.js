@@ -34,7 +34,13 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
       var opened=false, drag=null;
       function lua(code){bngApi.engineLua(code);}
       function button(label, cls, fn){var b=node('button','taxi-btn '+(cls||''),label);b.addEventListener('click',fn);return b;}
-      function setOpen(value){opened=!!value;phone.classList.toggle('taxi-hidden',!opened);compact.classList.toggle('taxi-hidden',opened);}
+      function setOpen(value){
+        opened=!!value;
+        phone.classList.toggle('taxi-hidden',!opened);
+        compact.classList.toggle('taxi-hidden',opened);
+        root.style.width=opened?'340px':'54px';
+        root.style.height=opened?'520px':'54px';
+      }
       function render(d){
         data=d||data; stateEl.textContent=data.online?'НА ЛИНИИ':'НЕ В СЕТИ';
         dot.classList.toggle('taxi-hidden',!(data.orders&&data.orders.length) && data.event!=='paid');

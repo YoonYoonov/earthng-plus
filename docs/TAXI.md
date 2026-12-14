@@ -6,7 +6,7 @@ EarthNG Taxi is an in-game dispatch and ride-economy app for the native EarthNG 
 
 1. Install the mod as usual and launch a native EarthNG world.
 2. Add **EarthNG Taxi** from the in-game UI Apps menu.
-3. Press **P** to show or hide the phone. The key is also available as the `EarthNG Taxi: open phone` gameplay action and can be rebound in Controls.
+3. Press **F9** to show or hide the phone. The key is available as the `EarthNG Taxi: open phone` gameplay action and can be rebound in Controls. F9 is used deliberately because P is BeamNG's default parking-brake toggle.
 4. Open the phone and select **Выйти на линию**. Orders are generated from the real POI records in loaded EarthNG scene tiles.
 
 The phone can be collapsed with the minus or close control and dragged by its title bar. Closing the phone does not take the driver offline.

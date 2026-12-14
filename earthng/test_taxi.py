@@ -65,9 +65,9 @@ class TaxiTests(unittest.TestCase):
           local pos = function() return car end
           taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en', weather)
           local s = taxi.status()
-          return #s.orders, s.online, s.phase, s.orders[1].pickupLabel, s.orders[1].label, s.demand
+          return #s.orders, s.online, s.phase, s.orders[1].pickupLabel, s.orders[1].label, s.demand, s.orders[1].tier, s.orders[2].tier, s.orders[3].tier
         """)
-        count, online, phase, pickup, destination, demand = out
+        count, online, phase, pickup, destination, demand, tier1, tier2, tier3 = out
         self.assertTrue(online)
         self.assertEqual(phase, 'dispatch')
         self.assertGreaterEqual(count, 1)
@@ -75,6 +75,7 @@ class TaxiTests(unittest.TestCase):
         self.assertTrue(pickup)
         self.assertTrue(destination)
         self.assertGreater(demand, 1.4)  # night + rain + fog
+        self.assertEqual((tier1, tier2, tier3), ('Эконом', 'Комфорт', 'Межгород'))
 
     def test_accept_pickup_boarding_route_and_payment(self):
         lua = self.lua()

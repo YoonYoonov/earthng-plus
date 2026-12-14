@@ -178,38 +178,45 @@ local function buildOrders(pos, pois, native, weather)
   end
   table.sort(pickups, function(a, b) return a.gap < b.gap end)
   if #pickups == 0 or #destinations < 2 then state.orders = {}; return end
-  local orders, used, factor = {}, {}, demandFactor(weather)
-  -- Rotate through nearby real POIs instead of offering five copies of the same pickup.
+  local orders, usedDest, factor = {}, {}, demandFactor(weather)
+  -- Offer a spread of real route lengths: local, city, long city and intercity.
+  -- Bounds account for the 1.22 road-detour estimate used in the displayed quote.
+  local bands = {{1200, 3600}, {3600, 9800}, {9800, 24500}, {24500, 120000}, {1200, 120000}}
   local pickupLimit = math.min(#pickups, 8)
   for pi = 1, pickupLimit do
     local pickup = pickups[pi].point
-    local choices = {}
+    local band = bands[math.min(pi, #bands)]
+    local choices, fallback = {}, {}
     for _, dest in ipairs(destinations) do
-      if dest.key ~= pickup.key then
+      if dest.key ~= pickup.key and not usedDest[dest.key] then
         local metres = distance(pickup, dest)
         if metres >= 1200 and metres <= 120000 then
-          choices[#choices + 1] = {point = dest, metres = metres}
+          local choice = {point = dest, metres = metres}
+          fallback[#fallback + 1] = choice
+          if metres >= band[1] and metres <= band[2] then choices[#choices + 1] = choice end
         end
       end
     end
-    table.sort(choices, function(a, b) return a.metres < b.metres end)
-    for _, choice in ipairs(choices) do
+    if #choices == 0 then choices = fallback end
+    table.sort(choices, function(a, b)
+      if band[1] == 1200 and band[2] == 120000 then return a.metres < b.metres end
+      local centre = (band[1] + band[2]) / 2
+      return math.abs(a.metres - centre) < math.abs(b.metres - centre)
+    end)
+    local choice = choices[1]
+    if choice then
       local dest = choice.point
-      local key = pickup.key .. '>' .. dest.key
-      if not used[key] then
-        used[key] = true
-        local estimate = choice.metres * 1.22 -- display estimate; final fare is recalculated from road route
-        local tier, base = quote(estimate)
-        orders[#orders + 1] = {
-          id = state.nextId, label = mappedLabel(dest, native), pickupLabel = mappedLabel(pickup, native),
-          x = pickup.x, y = pickup.y, lat = pickup.lat, lon = pickup.lon,
-          destX = dest.x, destY = dest.y, destLat = dest.lat, destLon = dest.lon,
-          distance = round(estimate), tier = tier, fare = round(base * factor),
-          sourceId = key, pickupGap = round(pickups[pi].gap), demand = factor
-        }
-        state.nextId = state.nextId + 1
-        break
-      end
+      usedDest[dest.key] = true
+      local estimate = choice.metres * 1.22 -- display estimate; final fare is recalculated from road route
+      local tier, base = quote(estimate)
+      orders[#orders + 1] = {
+        id = state.nextId, label = mappedLabel(dest, native), pickupLabel = mappedLabel(pickup, native),
+        x = pickup.x, y = pickup.y, lat = pickup.lat, lon = pickup.lon,
+        destX = dest.x, destY = dest.y, destLat = dest.lat, destLon = dest.lon,
+        distance = round(estimate), tier = tier, fare = round(base * factor),
+        sourceId = pickup.key .. '>' .. dest.key, pickupGap = round(pickups[pi].gap), demand = factor
+      }
+      state.nextId = state.nextId + 1
     end
     if #orders >= 5 then break end
   end

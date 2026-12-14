@@ -61,7 +61,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         [['🚕','Такси','taxi'],['🏦','Банк','bank'],['⛽','АЗС','auto']].forEach(function(x){var b=button(x[0]+'\\n'+x[1],'secondary',function(){view=x[2];render(data);});b.style.minHeight='76px';b.style.whiteSpace='pre-line';b.style.fontSize='15px';apps.appendChild(b);});
         body.appendChild(apps);
         body.appendChild(node('div','taxi-muted','Другие сервисы появятся на главном экране после подключения реальных игровых механик. Нерабочих иконок здесь не будет.'));
-        foot.appendChild(button('Открыть такси','green',function(){view='home';render(data);}));
+        foot.appendChild(button('Открыть такси','green',function(){view='taxi';render(data);}));
       }
       function renderAuto(){
         body.appendChild(node('div','taxi-muted','АЗС · ОПЛАТА С КАРТЫ'));
@@ -69,7 +69,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         body.appendChild(node('div','taxi-section','ВЫБРАТЬ ТАРИФ ТОПЛИВА'));
         [['ai92','АИ-92 · 58 ₽/л'],['ai95','АИ-95 · 62 ₽/л'],['ai100','АИ-100 · 70 ₽/л'],['diesel','ДТ · 64 ₽/л']].forEach(function(x){body.appendChild(button(x[1],'',function(){lua('if e2r_world and e2r_world.taxiRefuel then e2r_world.taxiRefuel(\''+x[0]+'\') end');}));});
         body.appendChild(node('div','taxi-muted','Для бензиновых баков выбирается тариф АИ, для дизельных баков ДТ. В BeamNG тип gasoline не моделирует октановое число отдельно, поэтому разница АИ-92/95/100 пока только в цене, а не в характеристиках двигателя.'));
-        foot.appendChild(button('На главный экран','secondary',function(){view='taxi';render(data);}));
+        foot.appendChild(button('На главный экран','secondary',function(){view='home';render(data);}));
       }
       function renderBank(){
         var f=data.finance||{}, money=Number(data.balance||0), savings=Number(f.savings||0);

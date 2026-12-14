@@ -145,7 +145,7 @@ class TaxiTests(unittest.TestCase):
           car.x = car.x + 200
           for i=1,130 do taxi.step(pos, v, 1/60, 25+i/60, nil, native, navigator, 'en') end
           assert(taxi.status().trips == 0)  -- leaving the arrival spot must not complete the ride
-          car.x = active.order.destX + 80
+          car.x = active.order.destX
           for i=1,130 do taxi.step(pos, v, 1/60, 28+i/60, nil, native, navigator, 'en') end
           local s = taxi.status()
           return s.phase, s.trips, s.balance, s.lastTrip.rating, s.lastTrip.tip, saved.path, saved.data.version

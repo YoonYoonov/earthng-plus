@@ -389,6 +389,7 @@ function M.finishRide(navigator)
   emit('paid', {lastTrip = state.lastTrip})
   return fare, rating
 end
+local financeTick
 function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
   if not pos then return end
   local p = pos()
@@ -467,7 +468,7 @@ local function gameHour()
   end
   return nil
 end
-local function financeTick()
+financeTick = function()
   local h = gameHour()
   local f = state.finance
   if h == nil then return end

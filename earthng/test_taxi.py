@@ -83,7 +83,7 @@ class TaxiTests(unittest.TestCase):
         self.assertGreater(demand, 1.4)  # night + rain + fog
         self.assertEqual((tier1, tier2, tier3), ('Эконом', 'Эконом', 'Эконом'))
 
-    def test_dispatch_rejects_pois_without_nearby_drivable_roads(self):
+    def test_dispatch_keeps_remote_destinations_outside_local_feature_window(self):
         lua = self.lua()
         out = lua.execute("""
           native.featuresAt = function(x)
@@ -97,7 +97,7 @@ class TaxiTests(unittest.TestCase):
           taxi.step(function() return car end, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
           return #taxi.status().orders
         """)
-        self.assertEqual(out, 0)
+        self.assertGreaterEqual(out, 1)
 
     def test_pickup_is_moved_to_validated_road_graph_endpoint(self):
         lua = self.lua()

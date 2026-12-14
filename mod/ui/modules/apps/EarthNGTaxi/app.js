@@ -33,7 +33,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
   ].join('');
   function node(tag, cls, value) { var e=document.createElement(tag); if(cls)e.className=cls; if(value!==undefined)e.textContent=value; return e; }
   return {
-    template:'<div class="bngApp taxi"><style>'+CSS+'</style><div class="taxi-compact"><button class="taxi-launch" title="EarthNG Taxi">🚕<i class="taxi-dot taxi-hidden"></i></button></div><div class="taxi-phone taxi-hidden"><div class="taxi-head"><span class="taxi-logo">🚕</span><span class="taxi-name">EARTHNG TAXI</span><span class="taxi-state"></span><span class="taxi-tools"><button class="taxi-tool taxi-min" title="Свернуть">−</button><button class="taxi-tool taxi-close" title="Закрыть">×</button></span></div><div class="taxi-nav"><button class="active" data-view="home">⌂ Домой</button><button data-view="taxi">🚕 Такси</button><button data-view="bank">🏦 Банк</button><button data-view="auto">⛽ АЗС</button></div><div class="taxi-body"></div><div class="taxi-foot"></div></div></div>',
+    template:'<div class="bngApp taxi"><style>'+CSS+'</style><div class="taxi-compact"><button class="taxi-launch" title="EarthNG Taxi">🚕<i class="taxi-dot taxi-hidden"></i></button></div><div class="taxi-phone taxi-hidden"><div class="taxi-head"><span class="taxi-logo">🚕</span><span class="taxi-name">EARTHNG TAXI</span><span class="taxi-state"></span><span class="taxi-tools"><button class="taxi-tool taxi-min" title="Свернуть">−</button><button class="taxi-tool taxi-close" title="Закрыть">×</button></span></div><div class="taxi-nav"><button class="active" data-view="home">⌂ Домой</button><button data-view="taxi">🚕 Такси</button><button data-view="reviews">★ Отзывы</button><button data-view="bank">🏦 Банк</button><button data-view="auto">⛽ АЗС</button></div><div class="taxi-body"></div><div class="taxi-foot"></div></div></div>',
     replace:true, restrict:'EA', scope:true,
     link:function(scope, element) {
       var root=element[0], phone=root.querySelector('.taxi-phone'), compact=root.querySelector('.taxi-compact');
@@ -58,7 +58,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         body.appendChild(node('div','taxi-muted','EARTHNG PHONE · ГЛАВНЫЙ ЭКРАН'));
         var card=node('div','bank-card');card.appendChild(node('small','','Доступно на карте'));card.appendChild(node('strong','',Number(data.balance||0).toLocaleString('ru-RU')+' ₽'));card.appendChild(node('small','',data.online?'Такси на линии':'Такси не в сети'));body.appendChild(card);
         var apps=node('div','bank-actions');
-        [['🚕','Такси','taxi'],['🏦','Банк','bank'],['⛽','АЗС','auto']].forEach(function(x){var b=button(x[0]+'\n'+x[1],'secondary',function(){view=x[2];render(data);});b.style.minHeight='76px';b.style.whiteSpace='pre-line';b.style.fontSize='15px';apps.appendChild(b);});
+        [['🚕','Такси','taxi'],['★','Отзывы','reviews'],['🏦','Банк','bank'],['⛽','АЗС','auto']].forEach(function(x){var b=button(x[0]+'\n'+x[1],'secondary',function(){view=x[2];render(data);});b.style.minHeight='76px';b.style.whiteSpace='pre-line';b.style.fontSize='15px';apps.appendChild(b);});
         body.appendChild(apps);
         body.appendChild(node('div','taxi-muted','Другие сервисы появятся на главном экране после подключения реальных игровых механик. Нерабочих иконок здесь не будет.'));
         foot.appendChild(button('Открыть такси','green',function(){view='taxi';render(data);}));
@@ -69,6 +69,21 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         body.appendChild(node('div','taxi-section','ВЫБРАТЬ ТАРИФ ТОПЛИВА'));
         [['ai92','АИ-92 · 58 ₽/л'],['ai95','АИ-95 · 62 ₽/л'],['ai100','АИ-100 · 70 ₽/л'],['diesel','ДТ · 64 ₽/л']].forEach(function(x){body.appendChild(button(x[1],'',function(){lua('if e2r_world and e2r_world.taxiRefuel then e2r_world.taxiRefuel(\''+x[0]+'\') end');}));});
         body.appendChild(node('div','taxi-muted','Для бензиновых баков выбирается тариф АИ, для дизельных баков ДТ. В BeamNG тип gasoline не моделирует октановое число отдельно, поэтому разница АИ-92/95/100 пока только в цене, а не в характеристиках двигателя.'));
+        foot.appendChild(button('На главный экран','secondary',function(){view='home';render(data);}));
+      }
+      function renderReviews(){
+        body.appendChild(node('div','taxi-muted','ПОСЛЕДНИЕ ОТЗЫВЫ · EARTHNG TAXI'));
+        var reviews=data.reviews||[];
+        if(!reviews.length){body.appendChild(node('div','taxi-empty','Отзывов пока нет. Сначала придётся кого-нибудь довезти.'));}
+        reviews.slice(0,20).forEach(function(r){
+          var card=node('div','taxi-order');
+          card.appendChild(node('strong','',(Number(r.rating||0).toFixed(1)+' ★')));
+          card.appendChild(node('small','',(r.pickup||'Адрес подачи не указан')+' → '+(r.destination||'Адрес назначения не указан')));
+          var violations=r.violations||[];
+          card.appendChild(node('small',violations.length?'bank-negative':'bank-positive',violations.length?'Нарушения: '+violations.join(', '):'Нарушений не зафиксировано'));
+          card.appendChild(node('div','',r.review||'Клиент не оставил текстовый отзыв.'));
+          body.appendChild(card);
+        });
         foot.appendChild(button('На главный экран','secondary',function(){view='home';render(data);}));
       }
       function renderBank(){
@@ -107,6 +122,9 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         if(view==='home'){
           renderHome(); return;
         }
+        if(view==='reviews'){
+          renderReviews(); return;
+        }
         if(view==='bank'){
           renderBank(); return;
         }
@@ -115,6 +133,14 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         }
         body.appendChild(node('div','taxi-muted','БАЛАНС'));
         body.appendChild(node('div','taxi-balance',Math.round(data.balance||0).toLocaleString('ru-RU')+' ₽'));
+        if(!data.online && !data.active){
+          var waitRow=node('label','bank-row');
+          var waitLabel=node('span','','Ожидание клиента');
+          var waitToggle=node('input',''); waitToggle.type='checkbox'; waitToggle.checked=data.waitEnabled===true;
+          waitToggle.addEventListener('change',function(){lua('if e2r_world then e2r_world.taxiSetWaitEnabled('+(waitToggle.checked?'true':'false')+') end');});
+          waitRow.appendChild(waitLabel); waitRow.appendChild(waitToggle); body.appendChild(waitRow);
+          body.appendChild(node('div','taxi-muted','Посадка займёт случайное время до 2 минут. Первые 10 секунд бесплатны, затем +25 ₽ за каждые полные 10 секунд ожидания (максимум 300 ₽).'));
+        }
         var stats=node('div','taxi-line'); stats.appendChild(node('span','taxi-muted','Выполнено: '+(data.trips||0)));
         stats.appendChild(node('span','taxi-muted','Рейтинг: '+Number(data.averageRating||5).toFixed(2)+' ★')); body.appendChild(stats);
         if(Number(data.demand||1)>1.01) body.appendChild(node('div','taxi-muted','Повышенный спрос · коэффициент ×'+Number(data.demand).toFixed(2)));
@@ -127,6 +153,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
           last.appendChild(node('small','',(data.lastTrip.pickup||'Посадка')+' → '+(data.lastTrip.destination||'Назначение')));
           last.appendChild(node('div','taxi-price','Начислено до удержаний '+Number(data.lastTrip.grossFare||data.lastTrip.fare||0).toLocaleString('ru-RU')+' ₽'));
           last.appendChild(node('small','','На карту '+Number(data.lastTrip.netFare||data.lastTrip.fare||0).toLocaleString('ru-RU')+' ₽ · налог '+Number(data.lastTrip.tax||0).toLocaleString('ru-RU')+' ₽ · комиссия '+Number(data.lastTrip.commission||0).toLocaleString('ru-RU')+' ₽ · кредит '+Number(data.lastTrip.repayment||0).toLocaleString('ru-RU')+' ₽ · чаевые '+Number(data.lastTrip.tip||0).toLocaleString('ru-RU')+' ₽'));
+          if(Number(data.lastTrip.waitingFee||0)>0) last.appendChild(node('small','','Ожидание клиента: '+Number(data.lastTrip.waitingSeconds||0)+' сек · доплата '+Number(data.lastTrip.waitingFee||0).toLocaleString('ru-RU')+' ₽'));
           last.appendChild(node('small','',data.lastTrip.review||''));
           body.appendChild(last);
         }
@@ -138,6 +165,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
           card.appendChild(node('small','', 'Тариф '+(a.tier||'')+' · '+((a.distance||0)/1000).toFixed(1)+' км'));
           card.appendChild(node('div','taxi-price',(a.fare||0).toLocaleString('ru-RU')+' ₽')); body.appendChild(card);
           if(data.active.phase==='ride') body.appendChild(node('div','taxi-muted','С пассажиром: '+((data.active.distance||0)/1000).toFixed(2)+' км'));
+          if(data.active.phase==='pickup' && data.waitEnabled) body.appendChild(node('div','taxi-muted','Клиент идёт к машине: '+Math.round((data.active.boardingProgress||0)*100)+'%'));
           body.appendChild(node('div','taxi-muted',data.active.phase==='pickup'?'Следуй к точке. После остановки клиент сядет автоматически.':'Вези пассажира по маршруту навигатора. Остановись у точки назначения для завершения.'));
           foot.appendChild(button('Отменить заказ','secondary',function(){lua('if e2r_world then e2r_world.taxiCancel() end');}));
         } else if(data.orders&&data.orders.length){

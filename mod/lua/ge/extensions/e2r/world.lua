@@ -7394,13 +7394,11 @@ end
 -- route chunks and the map's own cached Mercator projections. The window only exists while
 -- a taxi order is active; it does not poll or rebuild route geometry itself.
 function LIMIT.drawTaxiRadar()
-  local active = M.taxi and M.taxi.hasActiveOrder and M.taxi.hasActiveOrder()
-  if not (S.state == 'driving' and active) then
+  local trip = M.taxi and M.taxi.activeOrder and M.taxi.activeOrder()
+  if not (S.state == 'driving' and trip) then
     S.taxiRadarView = nil
     return
   end
-  -- Do not let the optional map-location helper suppress the entire radar window.
-  -- The taxi system already has the player's world position and native geo conversion.
   local p = focus()
   if not p then return end
   local lat, lon
@@ -7420,6 +7418,29 @@ function LIMIT.drawTaxiRadar()
   elseif view.follow then
     view.center.lat, view.center.lon = lat, lon
   end
+  -- If the road graph cannot provide a route, keep a clearly labelled direct bearing to
+  -- the actual pickup/destination. This is a fallback indicator, never presented as a road route.
+  if not view.overlay then
+    view.overlay = function(dl, screen)
+      local activeTrip = M.taxi and M.taxi.activeOrder and M.taxi.activeOrder()
+      if not activeTrip then return end
+      local navState, route = M.navigator and M.navigator.info()
+      if route and not activeTrip.pickupFallback then return end
+      local carPos = focus()
+      if not carPos or not (native and native.toGeo) then return end
+      local ok, carLat, carLon = pcall(native.toGeo, carPos.x, carPos.y)
+      if not (ok and type(carLat) == 'number' and type(carLon) == 'number') then return end
+      local order = activeTrip.order
+      local targetLat = activeTrip.phase == 'ride' and order.destLat or order.lat
+      local targetLon = activeTrip.phase == 'ride' and order.destLon or order.lon
+      if type(targetLat) ~= 'number' or type(targetLon) ~= 'number' then return end
+      local x1, y1 = screen(carLat, carLon)
+      local x2, y2 = screen(targetLat, targetLon)
+      im.ImDrawList_AddLine(dl, im.ImVec2(x1, y1), im.ImVec2(x2, y2), col(1, 1, 1, .95), 7)
+      im.ImDrawList_AddLine(dl, im.ImVec2(x1, y1), im.ImVec2(x2, y2), col(.12, .48, 1, 1), 4)
+      im.ImDrawList_AddCircleFilled(dl, im.ImVec2(x2, y2), 5, col(.12, .48, 1, 1))
+    end
+  end
   local viewport = im.GetMainViewport and im.GetMainViewport()
   if viewport and viewport.Size.x > 0 and viewport.Size.y > 0 then
     im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 390, viewport.Pos.y + viewport.Size.y - 330), im.Cond_FirstUseEver)
@@ -7428,10 +7449,23 @@ function LIMIT.drawTaxiRadar()
   if M.winguard.begin(im, L('Такси · радар', 'Taxi · radar') .. '###earthngTaxiRadar', 0) then
     local navState, route, along
     if M.navigator then navState, route, along = M.navigator.info() end
-    if route and route.cum and #route.cum > 0 then
+    local order = trip.order
+    local targetX = trip.phase == 'ride' and order.destX or order.x
+    local targetY = trip.phase == 'ride' and order.destY or order.y
+    if (not route or trip.pickupFallback) and type(targetX) == 'number' and type(targetY) == 'number' then
+      local metres = math.sqrt((p.x - targetX) ^ 2 + (p.y - targetY) ^ 2)
+      local prefix = trip.phase == 'ride' and 'До цели по прямой: ' or 'До клиента по прямой: '
+      local label = metres >= 1000 and string.format('%s%.1f км', prefix, metres / 1000)
+        or string.format('%s%d м', prefix, math.floor(metres + .5))
+      im.TextColored(col(.35, .72, 1), label)
+      if trip.pickupFallback then
+        im.Text(L('Дорожный маршрут недоступен · следуй по синему ориентиру', 'Road route unavailable · follow the blue bearing'))
+      end
+    elseif route and route.cum and #route.cum > 0 then
       local remaining = math.max(0, route.cum[#route.cum] - (along or 0))
-      local label = remaining >= 1000 and string.format('До цели: %.1f км', remaining / 1000)
-        or string.format('До цели: %d м', math.floor(remaining + .5))
+      local prefix = trip.phase == 'ride' and 'До цели: ' or 'До клиента: '
+      local label = remaining >= 1000 and string.format('%s%.1f км', prefix, remaining / 1000)
+        or string.format('%s%d м', prefix, math.floor(remaining + .5))
       im.TextColored(col(.35, .72, 1), label)
     elseif navState == 'searching' or navState == 'rerouting' then
       im.Text(L('Прокладываю маршрут...', 'Building route...'))

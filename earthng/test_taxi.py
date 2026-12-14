@@ -207,5 +207,19 @@ class TaxiTests(unittest.TestCase):
         self.assertEqual(saved_loan, 50000)
 
 
+    def test_savings_interest_accrues_on_game_hour_change(self):
+        lua = self.lua()
+        out = lua.execute("""
+          assert(taxi.financeAction('loan50'))
+          assert(taxi.financeAction('deposit', 20000))
+          core_environment = {getTimeOfDay=function() return {time=0} end}
+          taxi.status() -- establish the first in-game hour
+          core_environment.getTimeOfDay = function() return {time=1/24} end
+          local s = taxi.status()
+          return s.finance.savings, saved.data.finance.savings
+        """)
+        self.assertEqual(out, (20080, 20080))
+
+
 if __name__ == '__main__':
     unittest.main()

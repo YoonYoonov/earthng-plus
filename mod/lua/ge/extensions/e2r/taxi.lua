@@ -27,7 +27,7 @@ local function safeCall(fn, ...)
   local ok, a, b = pcall(fn, ...)
   if ok then return a, b end
 end
-local function demandFactor()
+local function demandFactor(weatherSource)
   local hour
   -- BeamNG TimeOfDay is normalized with noon at 0 and midnight at .5.
   if core_environment and core_environment.getTimeOfDay then
@@ -40,8 +40,22 @@ local function demandFactor()
     local t = os.date('*t')
     hour = t and t.hour or 12
   end
-  return (hour >= 7 and hour <= 9 or hour >= 16 and hour <= 19) and 1.28
+  local factor = (hour >= 7 and hour <= 9 or hour >= 16 and hour <= 19) and 1.28
     or ((hour >= 22 or hour < 6) and 1.18 or 1)
+  local weather = type(weatherSource) == 'function' and safeCall(weatherSource) or nil
+  if type(weather) == 'table' then
+    local rain = weather.rain or weather.snow or (tonumber(weather.numOfDrops) or 0) > 0
+    local fog = (tonumber(weather.fogDensity) or 0) > .0003
+    if rain then factor = factor * 1.15 end
+    if fog then factor = factor * 1.10 end
+  elseif core_environment and core_environment.getState then
+    local ok, env = pcall(core_environment.getState)
+    if ok and type(env) == 'table' then
+      if (tonumber(env.numOfDrops) or 0) > 0 then factor = factor * 1.15 end
+      if (tonumber(env.fogDensity) or 0) > .0003 then factor = factor * 1.10 end
+    end
+  end
+  return factor
 end
 local function quote(metres)
   local tier = metres > 30000 and 'Межгород'
@@ -153,7 +167,7 @@ local function mappedSpeedLimit(native, p)
   return nil
 end
 
-local function buildOrders(pos, pois, native)
+local function buildOrders(pos, pois, native, weather)
   if not state.online or state.active or type(pois) ~= 'table' or not native or not native.toGeo then return end
   local points = uniquePoints(pois, native)
   local pickups, destinations = {}, {}
@@ -186,7 +200,7 @@ local function buildOrders(pos, pois, native)
         used[key] = true
         local estimate = choice.metres * 1.22 -- display estimate; final fare is recalculated from road route
         local tier, base = quote(estimate)
-        local factor = demandFactor()
+        local factor = demandFactor(weather)
         orders[#orders + 1] = {
           id = state.nextId, label = mappedLabel(dest, native), pickupLabel = mappedLabel(pickup, native),
           x = pickup.x, y = pickup.y, lat = pickup.lat, lon = pickup.lon,
@@ -200,7 +214,7 @@ local function buildOrders(pos, pois, native)
     end
     if #orders >= 5 then break end
   end
-  state.orders, state.demand = orders, demandFactor()
+  state.orders, state.demand = orders, demandFactor(weather)
 end
 function M.load() load(); emit() end
 function M.setOnline(on)
@@ -286,7 +300,7 @@ function M.finishRide()
   emit('paid', {lastTrip = state.lastTrip})
   return fare, rating
 end
-function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
+function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
   if not pos then return end
   local p = pos()
   if not p then return end
@@ -344,7 +358,7 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
       and (now or 0) - state.lastAt > 18 then
     state.lastAt = now or 0
     local list = type(pois) == 'function' and safeCall(pois) or pois
-    buildOrders(p, list, native)
+    buildOrders(p, list, native, weather)
     state.ordersAt = now or 0
     emit(#state.orders > 0 and 'new_order' or 'dispatch')
   end

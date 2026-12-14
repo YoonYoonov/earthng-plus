@@ -493,7 +493,7 @@ local function financeTx(kind, label, amount)
 end
 function M.financeAction(action, value)
   local f = state.finance
-  value = tonumber(value) or 0
+  if type(value) == 'number' then value = math.floor(value) end
   if action == 'deposit' then
     local amount = math.floor(value)
     if amount <= 0 or state.balance < amount then return false, 'Недостаточно средств' end

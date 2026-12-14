@@ -17,7 +17,7 @@ Dispatch uses the actual `brandPOIs` records emitted by the EarthNG generator: m
 
 The pickup and destination are converted through the active region's geographic projection. The existing EarthNG navigator calculates the route over the installed routing graphs, including neighbouring installed regions where available. Nearby pickup points come from streamed EarthNG scene POIs; destination choices also use the installed world-map POI index, so longer regional/intercity rides can use real mapped destinations outside the currently streamed tiles. The displayed distance and fare are estimates until the road route is available; the quote is then recalculated from route length.
 
-The driver must reach the pickup route endpoint and remain stopped for three seconds before the passenger is considered aboard. The destination is then sent to the same navigator. A route graph failure cancels the offer cleanly rather than silently paying for a trip that was never routed.
+With passenger waiting disabled, the driver keeps the original three-second stopped boarding. The optional pre-shift passenger-wait setting makes boarding take a random 3–120 real seconds after arrival; the pedestrian walks from the sidewalk to the car during that interval. The first 10 seconds are free, then each full 10-second block adds 25 ₽ (up to 300 ₽). The destination is then sent to the same navigator. A route graph failure cancels the offer cleanly rather than silently paying for a trip that was never routed.
 
 ## Economy
 
@@ -26,6 +26,7 @@ The driver must reach the pickup route endpoint and remain stopped for three sec
 - Rush-hour and late-night multipliers use the in-game TimeOfDay clock. Native rain, snow and fog raise demand using EarthNG's existing weather-state adapter.
 - Speeding above a mapped OSM maxspeed, repeated hard braking and crash-detection events on the player's vehicle reduce the ride rating. Roads without a mapped speed limit are not assigned an invented legal limit.
 - High-rated rides may receive a tip and a careful-driving bonus.
+- The phone keeps the latest 20 passenger reviews with pickup/destination, rating, detected violations and a generated passenger comment. Review wording varies by passenger style and specifically names speeding, hard braking or collisions.
 - Balance, lifetime earnings, passenger mileage, completed rides, average rating and best fare are saved to `settings/earthng_taxi_save.json`.
 
 ## Smartphone bank and career economy

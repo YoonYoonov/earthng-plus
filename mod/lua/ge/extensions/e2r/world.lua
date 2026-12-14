@@ -8003,6 +8003,7 @@ end
 function M.onExtensionUnloaded()
   M.taxiPassengerClear()
   M.taxiDamageStop()
+  if M.taxi then M.taxi.cancel(M.navigator); M.taxi.setOnline(false) end
   pcall(M.forestWarmSave); pcall(M.matWarmSave)
   if M.minimap then M.minimap.restore() end
   if type(M.worldmap) == 'table' and M.worldmap.closed then M.worldmap.closed() end   -- the world is rendered again
@@ -8018,6 +8019,9 @@ function M.onExtensionUnloaded()
 end
 
 function M.onClientEndMission()
+  M.taxiPassengerClear()
+  M.taxiDamageStop()
+  if M.taxi then M.taxi.cancel(M.navigator); M.taxi.setOnline(false) end
   if M.minimap then M.minimap.restore(); M.minimap.clear() end
   if M.services and S.svc then pcall(M.services.stop, S.svc) end
   if type(M.worldmap) == 'table' and M.worldmap.closed then M.worldmap.closed() end

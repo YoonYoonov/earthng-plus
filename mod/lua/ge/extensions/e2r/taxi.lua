@@ -406,6 +406,9 @@ function M.startRide(pos, navigator, native, lang)
   if not (car and finite(x) and finite(y)) then return false end
   navigator.setDestination(x, y, a.order.destLat, a.order.destLon, car, lang or 'uk')
   a.waitingFee = state.waitEnabled and math.min(300, math.floor((a.boardingElapsed or 0) / 10) * 25) or 0
+  -- The passenger has reached the car. Hide the pedestrian now, but keep the
+  -- order in pickup phase until the destination route is validated below.
+  a.boardingProgress = 1
   -- Do not start a paid ride until the actual routing graph confirms a route to the destination.
   a.destinationRouting = true
   emit('destination_routing')
@@ -672,9 +675,22 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
       end
       if a.speedLimit and speed > a.speedLimit + 1.4 then a.speeding = a.speeding + dt end
       local deceleration = dt > 0 and (a.lastSpeed - speed) / dt or 0
-      local hardBraking = deceleration > 4.5 and a.lastSpeed > 5
-      if hardBraking and not a.braking then a.hardBrakes = a.hardBrakes + 1 end
-      a.braking = hardBraking
+      -- Count only sustained emergency braking: over 8 m/s² (about 0.82 g),
+      -- starting above 12 m/s (43 km/h), for at least 0.18 seconds.
+      -- Hysteresis prevents small frame-to-frame speed fluctuations from
+      -- repeatedly arming the same braking event.
+      if deceleration > 8 and a.lastSpeed > 12 then
+        a.hardBrakeCandidate = (a.hardBrakeCandidate or 0) + math.min(dt, 0.1)
+        if a.hardBrakeCandidate >= 0.18 and not a.braking then
+          a.hardBrakes = a.hardBrakes + 1
+          a.braking = true
+        end
+      elseif deceleration < 3 then
+        a.hardBrakeCandidate = 0
+        a.braking = false
+      elseif deceleration < 6 then
+        a.hardBrakeCandidate = 0
+      end
       a.lastX, a.lastY, a.lastSpeed = p.x, p.y, speed
       if navigator and navigator.info then
         local navState, route = navigator.info()

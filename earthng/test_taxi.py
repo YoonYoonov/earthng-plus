@@ -273,6 +273,9 @@ class TaxiTests(unittest.TestCase):
           navigator.state = 'arrived'
           taxi.step(pos, {length=function() return 0 end}, 1/60, 20, nil, native, navigator, 'en')
           assert(taxi.status().active.boardingProgress == 0)
+          local fallbackAtArrival = active.pickupFallback
+          local resolvedAtArrival = active.pickupRouteResolved
+          local boardingStartedAt = active.boardingStartedAt
           navigator.state = 'none' -- navigator removes its pickup target after arrival
           clock = 105
           taxi.step(pos, {length=function() return 0 end}, 1/60, 21, nil, native, navigator, 'en')
@@ -282,10 +285,9 @@ class TaxiTests(unittest.TestCase):
           taxi.step(pos, {length=function() return 0 end}, 1/60, 22.1, nil, native, navigator, 'en')
           local phase = taxi.status().active.phase
           os.time = originalTime
-          return progress, phase
+          return fallbackAtArrival, resolvedAtArrival, boardingStartedAt, progress, phase
         """)
-        self.assertAlmostEqual(out[0], 0.5)
-        self.assertEqual(out[1], 'ride')
+        self.assertEqual(out, (None, True, 100, 0.5, 'ride'))
 
     def test_moderate_braking_is_not_reported_but_emergency_braking_is(self):
         lua = self.lua()

@@ -160,7 +160,8 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
   local a = state.active
   if a then
     if a.phase == 'pickup' then
-      if distance(p, {x = a.order.x, y = a.order.y}) < 24 and (not velocity or velocity:length() < 1.5) then
+      local navState = navigator and navigator.info and navigator.info() or nil
+      if navState == 'arrived' and (not velocity or velocity:length() < 1.5) then
         a.stopped = (a.stopped or 0) + (dt or 0)
         if a.stopped >= 3 then M.startRide(pos, navigator, native, lang) end
       else a.stopped = 0 end

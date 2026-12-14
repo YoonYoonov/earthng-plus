@@ -49,6 +49,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         body.appendChild(node('div','taxi-balance',Math.round(data.balance||0).toLocaleString('ru-RU')+' ₽'));
         var stats=node('div','taxi-line'); stats.appendChild(node('span','taxi-muted','Выполнено: '+(data.trips||0)));
         stats.appendChild(node('span','taxi-muted','Рейтинг: '+Number(data.averageRating||5).toFixed(2)+' ★')); body.appendChild(stats);
+        if(Number(data.demand||1)>1.01) body.appendChild(node('div','taxi-muted','Повышенный спрос · коэффициент ×'+Number(data.demand).toFixed(2)));
         var earned=node('div','taxi-line'); earned.appendChild(node('span','taxi-muted','Всего заработано')); earned.appendChild(node('strong','',(data.totalEarned||0).toLocaleString('ru-RU')+' ₽')); body.appendChild(earned);
         var driven=node('div','taxi-line'); driven.appendChild(node('span','taxi-muted','Пробег с пассажирами')); driven.appendChild(node('strong','',((data.totalDistance||0)/1000).toFixed(1)+' км')); body.appendChild(driven);
         var record=node('div','taxi-line'); record.appendChild(node('span','taxi-muted','Рекордный чек')); record.appendChild(node('strong','',(data.bestFare||0).toLocaleString('ru-RU')+' ₽')); body.appendChild(record);

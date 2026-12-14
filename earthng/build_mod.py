@@ -191,7 +191,7 @@ def build(out, lang='en'):
                 continue
             name = src.relative_to(MOD).as_posix()
             if name.startswith('ui/ui-vue/mods/earthng/'):
-                # Installed separately under mods/unpacked; see install.py.
+                # Installed separately under mods/unpacked by install() below.
                 continue
             if name.startswith(('earthng/countries/', 'earthng/planet/maps/', 'earthng/planet/far/')) or name == 'earthng/planet/guide.json':
                 raise ValueError(f'Regional data belongs in country/section packs: {name}')

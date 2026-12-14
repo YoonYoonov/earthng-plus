@@ -529,24 +529,35 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
     if a.phase == 'pickup' then
       local navState = navigator and navigator.info and navigator.info() or nil
       if navState == 'nograph' or navState == 'noroad' or navState == 'noroute' or navState == 'far' or navState == 'error' then
-        M.cancel(navigator)
-        emit('route_failed')
-      elseif navState == 'arrived' then
-        if state.waitEnabled then
-          a.boardingStartedAt = a.boardingStartedAt or (now or 0)
-          a.boardingElapsed = math.min(a.boardingDuration or 120, math.max(0, (now or a.boardingStartedAt) - a.boardingStartedAt))
-          a.boardingProgress = (a.boardingDuration or 120) > 0 and math.min(1, a.boardingElapsed / a.boardingDuration) or 1
-          if a.boardingElapsed >= (a.boardingDuration or 120) and (not velocity or velocity:length() < 1.5) then
-            M.startRide(pos, navigator, native, lang)
-          end
-        elseif not velocity or velocity:length() < 1.5 then
+        -- Once arrival has been reached, the navigator may clear its pickup target.
+        -- Do not turn that normal transition into a failed order during boarding.
+        if not a.boardingStartedAt then
+          M.cancel(navigator)
+          emit('route_failed')
+        end
+      elseif navState == 'arrived' and not state.waitEnabled then
+        if not velocity or velocity:length() < 1.5 then
           a.stopped = a.stopped + dt
           if a.stopped >= 3 then M.startRide(pos, navigator, native, lang) end
         else
           a.stopped = 0
         end
-      else
+      elseif navState ~= 'arrived' and not a.boardingStartedAt then
         a.stopped = 0
+      end
+      if state.waitEnabled then
+        -- Start the boarding clock once the navigator first reports arrival, then keep
+        -- it running independently of navigator state using wall-clock time.
+        if navState == 'arrived' and not a.boardingStartedAt then
+          a.boardingStartedAt = os.time()
+        end
+        if a.boardingStartedAt then
+          a.boardingElapsed = math.min(a.boardingDuration or 120, math.max(0, os.time() - a.boardingStartedAt))
+          a.boardingProgress = (a.boardingDuration or 120) > 0 and math.min(1, a.boardingElapsed / a.boardingDuration) or 1
+          if a.boardingElapsed >= (a.boardingDuration or 120) and (not velocity or velocity:length() < 1.5) then
+            M.startRide(pos, navigator, native, lang)
+          end
+        end
       end
     elseif a.phase == 'ride' then
       local dx, dy = p.x - a.lastX, p.y - a.lastY

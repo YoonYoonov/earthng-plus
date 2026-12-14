@@ -232,6 +232,26 @@ local function uniquePoints(pois, native)
   end
   return out
 end
+-- Taxi stops must be close to a genuinely drivable OSM road. POI centroids on
+-- platforms, rail yards and pedestrian-only areas are not valid pickup/drop-off points.
+local NON_DRIVING_HIGHWAYS = {
+  footway = true, path = true, pedestrian = true, steps = true, cycleway = true,
+  bridleway = true, corridor = true, platform = true, raceway = true,
+  construction = true, proposed = true
+}
+local function roadAccessible(point, native)
+  if not (native and native.featuresAt) then return false end
+  local hits = safeCall(native.featuresAt, point.x, point.y, 18)
+  for _, hit in ipairs(hits or {}) do
+    if hit.kind == 'roads' and finite(hit.distance) and hit.distance <= 12 then
+      local tags = hit.feature and hit.feature.tags
+      local highway = tags and tags.highway
+      if type(highway) == 'string' and not NON_DRIVING_HIGHWAYS[highway] then return true end
+    end
+  end
+  return false
+end
+
 local function mappedSpeedLimit(native, p)
   if not (native and native.featuresAt) then return nil end
   local hits = safeCall(native.featuresAt, p.x, p.y, 35)
@@ -255,7 +275,7 @@ end
 local function buildOrders(pos, pois, native, weather)
   if not state.online or state.active or type(pois) ~= 'table' or not native or not native.toGeo then return end
   local points = uniquePoints(pois, native)
-  local pickups, destinations = {}, {}
+  local pickups, destinations, roadCache = {}, {}, {}
   for _, p in ipairs(points) do
     local d = distance(pos, p)
     if d >= 100 and d <= 5000 then pickups[#pickups + 1] = {point = p, gap = d} end
@@ -263,13 +283,28 @@ local function buildOrders(pos, pois, native, weather)
   end
   table.sort(pickups, function(a, b) return a.gap < b.gap end)
   if #pickups == 0 or #destinations < 2 then state.orders = {}; return end
+  local function hasRoad(p)
+    local cached = roadCache[p.key]
+    if cached == nil then cached = roadAccessible(p, native); roadCache[p.key] = cached end
+    return cached
+  end
+  -- Keep only the nearest eight pickup candidates that have a nearby drivable road.
+  -- This rejects station platforms, rail infrastructure and pedestrian-only plazas.
+  local usablePickups = {}
+  for _, candidate in ipairs(pickups) do
+    if hasRoad(candidate.point) then
+      usablePickups[#usablePickups + 1] = candidate
+      if #usablePickups >= 8 then break end
+    end
+  end
+  if #usablePickups == 0 then state.orders = {}; return end
   local orders, usedDest, factor = {}, {}, demandFactor(weather)
   -- Offer a spread of real route lengths: local, city, long city and intercity.
   -- Bounds account for the 1.22 road-detour estimate used in the displayed quote.
   local bands = {{1200, 3600}, {3600, 9800}, {9800, 24500}, {24500, 120000}, {1200, 120000}}
-  local pickupLimit = math.min(#pickups, 8)
+  local pickupLimit = #usablePickups
   for pi = 1, pickupLimit do
-    local pickup = pickups[pi].point
+    local pickup = usablePickups[pi].point
     local band = bands[math.min(pi, #bands)]
     local choices, fallback = {}, {}
     for _, dest in ipairs(destinations) do
@@ -283,12 +318,21 @@ local function buildOrders(pos, pois, native, weather)
       end
     end
     if #choices == 0 then choices = fallback end
-    table.sort(choices, function(a, b)
-      if band[1] == 1200 and band[2] == 120000 then return a.metres < b.metres end
-      local centre = (band[1] + band[2]) / 2
-      return math.abs(a.metres - centre) < math.abs(b.metres - centre)
-    end)
-    local choice = choices[1]
+    local function sortChoices(list)
+      table.sort(list, function(a, b)
+        if band[1] == 1200 and band[2] == 120000 then return a.metres < b.metres end
+        local centre = (band[1] + band[2]) / 2
+        return math.abs(a.metres - centre) < math.abs(b.metres - centre)
+      end)
+    end
+    sortChoices(choices)
+    sortChoices(fallback)
+    local function firstRoadChoice(list)
+      for _, candidate in ipairs(list) do
+        if hasRoad(candidate.point) then return candidate end
+      end
+    end
+    local choice = firstRoadChoice(choices) or firstRoadChoice(fallback)
     if choice then
       local dest = choice.point
       usedDest[dest.key] = true
@@ -527,7 +571,29 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
   local a = state.active
   if a then
     if a.phase == 'pickup' then
-      local navState = navigator and navigator.info and navigator.info() or nil
+      local navState, route = navigator and navigator.info and navigator.info() or nil
+      -- The router targets its nearest road-graph node, not the POI centroid. Validate
+      -- that snap is genuinely close, then place the pedestrian beside that road endpoint.
+      if not a.pickupRoadValidated and route and type(route.points) == 'table' and #route.points >= 2 then
+        local rx, ry = route.points[#route.points - 1], route.points[#route.points]
+        if finite(rx) and finite(ry) and distance({x = rx, y = ry}, a.order) <= 45 then
+          a.order.x, a.order.y = rx, ry
+          local lat, lon = safeCall(native.toGeo, rx, ry)
+          if finite(lat) and finite(lon) then a.order.lat, a.order.lon = lat, lon end
+          a.order.pickupRoadValidated = true
+          a.pickupRoadValidated = true
+        else
+          M.cancel(navigator)
+          emit('route_failed')
+          a = nil
+        end
+      elseif navState == 'arrived' and not a.pickupRoadValidated then
+        -- Arrival without ever receiving a route we could validate is not a valid pickup.
+        M.cancel(navigator)
+        emit('route_failed')
+        a = nil
+      end
+      if not a then return end
       if navState == 'nograph' or navState == 'noroad' or navState == 'noroute' or navState == 'far' or navState == 'error' then
         -- Once arrival has been reached, the navigator may clear its pickup target.
         -- Do not turn that normal transition into a failed order during boarding.

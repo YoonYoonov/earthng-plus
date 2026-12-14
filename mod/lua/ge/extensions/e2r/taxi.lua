@@ -377,11 +377,13 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
           a.roadQuote = true
           emit('route_ready')
         end
-        -- The navigator snaps destinations to the road graph, so its arrival point can
-        -- legitimately be more than 45 m from the original POI/building centroid.
-        -- Latch arrival before the navigator expires its short-lived 'arrived' state.
-        if navState == 'arrived' then a.routeCompleted = true end
-        if a.routeCompleted and speed < 1.5 then
+        -- The navigator snaps destinations to the road graph. Remember its actual arrival
+        -- position instead of comparing against the POI/building centroid.
+        if navState == 'arrived' and not a.routeCompleted then
+          a.routeCompleted, a.arrivalX, a.arrivalY = true, p.x, p.y
+        end
+        local atArrival = a.routeCompleted and distance(p, {x = a.arrivalX, y = a.arrivalY}) < 50
+        if atArrival and speed < 1.5 then
           a.finishStopped = (a.finishStopped or 0) + dt
         else
           a.finishStopped = 0

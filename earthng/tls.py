@@ -192,7 +192,21 @@ def _load_system(ctx):
                 continue
 
 
-def build_context(system=True):
+def _mozilla_bundle():
+    """Path to the Mozilla CA bundle, preferring certifi and falling back to pip's copy."""
+    try:
+        import certifi
+        return certifi.where()
+    except ImportError:
+        pass
+    try:
+        from pip._vendor import certifi
+        return certifi.where()
+    except (ImportError, AttributeError):
+        return None
+
+
+def build_context(system=True, mozilla=False):
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ctx.verify_mode = ssl.CERT_REQUIRED
     ctx.check_hostname = True
@@ -204,6 +218,10 @@ def build_context(system=True):
     if system:
         _load_system(ctx)
     ctx.load_verify_locations(cadata=_ROOTS)
+    if mozilla:
+        bundle = _mozilla_bundle()
+        if bundle:
+            ctx.load_verify_locations(cafile=bundle)
     return ctx
 
 
@@ -212,5 +230,5 @@ def context():
     global _context
     with _lock:
         if _context is None:
-            _context = build_context()
+            _context = build_context(mozilla=True)
         return _context

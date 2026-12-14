@@ -58,7 +58,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         body.appendChild(node('div','taxi-muted','EARTHNG PHONE · ГЛАВНЫЙ ЭКРАН'));
         var card=node('div','bank-card');card.appendChild(node('small','','Доступно на карте'));card.appendChild(node('strong','',Number(data.balance||0).toLocaleString('ru-RU')+' ₽'));card.appendChild(node('small','',data.online?'Такси на линии':'Такси не в сети'));body.appendChild(card);
         var apps=node('div','bank-actions');
-        [['🚕','Такси','taxi'],['🏦','Банк','bank'],['⛽','АЗС','auto']].forEach(function(x){var b=button(x[0]+'\\n'+x[1],'secondary',function(){view=x[2];render(data);});b.style.minHeight='76px';b.style.whiteSpace='pre-line';b.style.fontSize='15px';apps.appendChild(b);});
+        [['🚕','Такси','taxi'],['🏦','Банк','bank'],['⛽','АЗС','auto']].forEach(function(x){var b=button(x[0]+'\n'+x[1],'secondary',function(){view=x[2];render(data);});b.style.minHeight='76px';b.style.whiteSpace='pre-line';b.style.fontSize='15px';apps.appendChild(b);});
         body.appendChild(apps);
         body.appendChild(node('div','taxi-muted','Другие сервисы появятся на главном экране после подключения реальных игровых механик. Нерабочих иконок здесь не будет.'));
         foot.appendChild(button('Открыть такси','green',function(){view='taxi';render(data);}));

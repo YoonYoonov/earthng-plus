@@ -27,6 +27,7 @@ M.pins = NATIVE and require('ge/extensions/e2r/pins') or nil   -- points of inte
 M.pinBox = {}
 -- the route to a point picked on the map (docs/NAVIGATION.md); on M for the same reason
 M.navigator = NATIVE and require('ge/extensions/e2r/navigator') or nil
+M.taxi = require('ge/extensions/e2r/taxi')
 -- where the car will be in the next seconds (predict.lua): sent to native.lua with the pose
 M.predict = NATIVE and require('ge/extensions/e2r/predict') or nil
 M.location = NATIVE and require('ge/extensions/e2r/location') or nil
@@ -9301,6 +9302,15 @@ function M.tick(dt)
     if S.state == 'driving' then
       navStep()
       if M.navigator then M.navigator.step(focus, S.now, lang) end
+      if M.taxi then
+        M.taxi.step(focus, select(2, focus()), S.dtSim or S.dt or dtReal, S.now, function()
+          local list = {}
+          for _, tile in pairs(S.tiles or {}) do
+            for _, poi in ipairs(tile.brandPOIs or {}) do list[#list + 1] = poi end
+          end
+          return list
+        end, native, M.navigator, lang)
+      end
       local tn = timer:stop()
       M.locationStep()
       local tl = timer:stop()
@@ -10648,6 +10658,12 @@ end
 
 -- EarthNG for other mods (api.lua, docs/API.md; the extension `earthng` forwards to M.api): what
 -- it reads of the running world.
+-- Taxi controls exposed to the UI app and the gameplay input action.
+function M.taxiToggle(on) return M.taxi and M.taxi.setOnline(on) or false end
+function M.taxiAccept(id) return M.taxi and M.taxi.accept(id, focus, M.navigator, native, lang) or false end
+function M.taxiCancel() return M.taxi and M.taxi.cancel(M.navigator) or false end
+function M.taxiStatus() return M.taxi and M.taxi.status() or {} end
+
 function M.apiBind()
   local ok, api = pcall(require, 'ge/extensions/e2r/api')
   if not (ok and type(api) == 'table' and api.bind) then return end
@@ -10689,6 +10705,7 @@ end
 
 function M.onExtensionLoaded()
   setExtensionUnloadMode(M, 'manual')
+  if M.taxi then M.taxi.load() end
   loadLang()
   pcall(M.apiBind)
   if NATIVE then

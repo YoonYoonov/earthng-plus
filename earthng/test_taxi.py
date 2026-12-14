@@ -117,6 +117,30 @@ class TaxiTests(unittest.TestCase):
         """)
         self.assertEqual(out, (140, 0, True))
 
+
+    def test_pickup_route_failure_keeps_order_and_allows_physical_boarding(self):
+        lua = self.lua()
+        out = lua.execute("""
+          taxi.setOnline(true)
+          local car = {x=0,y=0}
+          local pos = function() return car end
+          taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
+          local order = taxi.status().orders[1]
+          assert(order and taxi.accept(order.id, pos, navigator, native, 'en'))
+          -- Simulate a region with map features but no usable road routing graph.
+          navigator.state, navigator.route = 'nograph', nil
+          local stopped = {length=function() return 0 end}
+          taxi.step(pos, stopped, 1/60, 20, nil, native, navigator, 'en')
+          local active = taxi.activeOrder()
+          assert(active and active.pickupFallback and active.navigationUnavailable == 'nograph')
+          local stillActive = taxi.hasActiveOrder()
+          -- The fallback point is still the road-validated pickup POI.
+          car.x, car.y = order.x, order.y
+          for i=1,190 do taxi.step(pos, stopped, 1/60, 21+i/60, nil, native, navigator, 'en') end
+          return stillActive, taxi.status().phase, taxi.status().active.phase
+        """)
+        self.assertEqual(out, (True, 'ride', 'ride'))
+
     def test_accept_pickup_boarding_route_and_payment(self):
         lua = self.lua()
         out = lua.execute("""

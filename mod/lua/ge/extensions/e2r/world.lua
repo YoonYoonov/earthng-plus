@@ -10829,6 +10829,10 @@ function M.taxiCancel()
   return M.taxi and M.taxi.cancel(M.navigator) or false
 end
 function M.taxiStatus() return M.taxi and M.taxi.status() or {} end
+function M.taxiFinance(action, value)
+  if not (M.taxi and M.taxi.financeAction) then return false end
+  return M.taxi.financeAction(action, value)
+end
 
 function M.apiBind()
   local ok, api = pcall(require, 'ge/extensions/e2r/api')

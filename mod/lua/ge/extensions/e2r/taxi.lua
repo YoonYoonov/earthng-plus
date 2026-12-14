@@ -321,7 +321,14 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
           a.roadQuote = true
           emit('route_ready')
         end
-        if navState == 'arrived' then M.finishRide() end
+        if navState == 'arrived' then a.routeCompleted = true end
+        local nearDestination = distance(p, {x = a.order.destX, y = a.order.destY}) < 35
+        if a.routeCompleted and nearDestination and speed < 1.5 then
+          a.finishStopped = (a.finishStopped or 0) + dt
+        else
+          a.finishStopped = 0
+        end
+        if a.finishStopped >= 2 then M.finishRide() end
       end
     end
   elseif state.online and #state.orders == 0 and (now or 0) - state.lastAt > 18 then

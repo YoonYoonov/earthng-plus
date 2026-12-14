@@ -1,0 +1,13 @@
+Archive: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.zip
+
+=== REQUIRED FILES ===
+OK      ui/ui-vue/mods/earthng/index.js
+OK      ui/ui-vue/mods/earthng/Lab.vue
+OK      ui/ui-vue/mods/earthng/Knob.vue
+OK      ui/ui-vue/mods/earthng/Edits.vue
+OK      ui/ui-vue/mods/earthng/Polygon.vue
+OK      ui/ui-vue/mods/earthng/Settings.vue
+
+=== ARCHIVE INFO ===
+Entries: 22031
+Size: 552085171 bytes

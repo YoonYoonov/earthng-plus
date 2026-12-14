@@ -183,7 +183,7 @@ class TaxiTests(unittest.TestCase):
         lua = self.lua()
         out = lua.execute("""
           assert(taxi.financeAction('loan50'))
-          assert(taxi.status().balance == 15000)
+          assert(taxi.status().balance == 50000)
           assert(taxi.financeAction('insurance'))
           assert(taxi.financeAction('deposit', 2000))
           assert(taxi.financeAction('withdraw', 500))

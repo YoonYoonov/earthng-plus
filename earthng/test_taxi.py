@@ -231,5 +231,17 @@ class TaxiTests(unittest.TestCase):
         self.assertEqual(out, (False, False))
 
 
+    def test_wallet_spending_and_refunds_are_persisted(self):
+        lua = self.lua()
+        out = lua.execute("""
+          assert(taxi.financeAction('loan15'))
+          assert(taxi.spend(1000, 'Тестовая покупка'))
+          assert(taxi.refund(200, 'Возврат'))
+          local s = taxi.status()
+          return s.balance, s.finance.transactions[1].amount, saved.data.balance
+        """)
+        self.assertEqual(out, (14200, 200, 14200))
+
+
 if __name__ == '__main__':
     unittest.main()

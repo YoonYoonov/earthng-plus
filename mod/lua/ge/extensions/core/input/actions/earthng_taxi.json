@@ -5,7 +5,7 @@
     "ctx": "tlua",
     "actionMap": "Normal",
     "onDown": "if guihooks then guihooks.trigger('EarthNGTaxiPhoneToggle') end",
-    "title": "EarthNG Taxi: open phone",
-    "desc": "Show or hide the EarthNG Taxi phone"
+    "title": "EarthNG Taxi: open phone (F9)",
+    "desc": "Show or hide the EarthNG Taxi phone; rebind in Controls if desired"
   }
 }

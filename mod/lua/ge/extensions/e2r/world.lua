@@ -10823,10 +10823,10 @@ function M.taxiPassengerStep(status)
   if not (active and active.phase == 'pickup' and obj and start and M.taxi and M.taxi.status().waitEnabled) then return end
   local progress = math.max(0, math.min(1, tonumber(active.boardingProgress) or 0))
   if progress <= 0 then return end
-  local car = focus()
+  local veh = getPlayerVehicle(0)
+  local car = veh and veh:getPosition()
   if not car then return end
   local targetX, targetY, targetZ = car.x, car.y, car.z - .7
-  local veh = getPlayerVehicle(0)
   if veh then
     local dir = veh:getDirectionVector()
     targetX, targetY = car.x - dir.y * 1.35, car.y + dir.x * 1.35

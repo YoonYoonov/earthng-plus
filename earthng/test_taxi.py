@@ -53,19 +53,22 @@ class TaxiTests(unittest.TestCase):
         lua = self.lua()
         out = lua.execute("""
           taxi.setOnline(true)
+          core_environment = {getTimeOfDay=function() return {time=.5} end}
+          local weather = function() return {numOfDrops=1, fogDensity=.0004} end
           local car = {x=0,y=0}
           local pos = function() return car end
-          taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
+          taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en', weather)
           local s = taxi.status()
-          return #s.orders, s.online, s.phase, s.orders[1].pickupLabel, s.orders[1].label
+          return #s.orders, s.online, s.phase, s.orders[1].pickupLabel, s.orders[1].label, s.demand
         """)
-        count, online, phase, pickup, destination = out
+        count, online, phase, pickup, destination, demand = out
         self.assertTrue(online)
         self.assertEqual(phase, 'dispatch')
         self.assertGreaterEqual(count, 1)
         self.assertLessEqual(count, 5)
         self.assertTrue(pickup)
         self.assertTrue(destination)
+        self.assertGreater(demand, 1.4)  # night + rain + fog
 
     def test_accept_pickup_boarding_route_and_payment(self):
         lua = self.lua()

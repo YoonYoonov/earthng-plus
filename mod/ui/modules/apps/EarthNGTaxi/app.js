@@ -1,59 +1,91 @@
-// EarthNG Taxi phone: the UI is a view; dispatch, navigation and money live in GE Lua.
+// EarthNG Taxi phone. The GE Lua extension owns dispatch, navigation and persistent money.
 angular.module('beamng.apps').directive('earthngTaxi', [function () {
   var CSS = [
-    '.taxi{height:100%;width:100%;display:flex;flex-direction:column;background:rgba(10,15,24,.94);color:#f5f7fb;',
-    'font:13px/1.35 "Overpass",sans-serif;border:1px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden;',
-    'box-shadow:0 8px 28px rgba(0,0,0,.4);user-select:none}',
-    '.taxi *{box-sizing:border-box}.taxi-head{padding:12px 14px;background:linear-gradient(120deg,#17263b,#101722);',
-    'border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px}',
-    '.taxi-logo{font-size:20px}.taxi-name{font-weight:800;font-size:15px;letter-spacing:.04em}',
-    '.taxi-state{margin-left:auto;font-size:11px;color:#9daabd}.taxi-body{padding:12px;overflow:auto;flex:1}',
-    '.taxi-balance{font-size:25px;font-weight:800;color:#8ce0b1}.taxi-muted{color:#9ba8ba;font-size:11px}',
-    '.taxi-line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}',
+    '.taxi{position:relative;height:100%;width:100%;font:13px/1.35 "Overpass",sans-serif;color:#f5f7fb;user-select:none}',
+    '.taxi-phone{height:100%;width:100%;display:flex;flex-direction:column;background:rgba(10,15,24,.96);',
+    'border:1px solid rgba(255,255,255,.14);border-radius:14px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.48)}',
+    '.taxi-head{padding:11px 12px;background:linear-gradient(120deg,#1b3450,#101722);border-bottom:1px solid rgba(255,255,255,.1);',
+    'display:flex;align-items:center;gap:9px;cursor:move;touch-action:none}',
+    '.taxi-logo{font-size:21px}.taxi-name{font-weight:800;font-size:14px;letter-spacing:.06em}.taxi-state{margin-left:auto;font-size:10px;color:#aab8ca}',
+    '.taxi-tools{display:flex;gap:4px}.taxi-tool{width:24px;height:24px;border:0;border-radius:6px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:15px}',
+    '.taxi-body{padding:12px;overflow:auto;flex:1}.taxi-balance{font-size:25px;font-weight:800;color:#8ce0b1}',
+    '.taxi-muted{color:#9ba8ba;font-size:11px}.taxi-line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}',
     '.taxi-btn{border:0;border-radius:7px;padding:8px 11px;background:#2676d2;color:white;font:inherit;font-weight:700;cursor:pointer}',
     '.taxi-btn:disabled{opacity:.4;cursor:default}.taxi-btn.secondary{background:#344256}.taxi-btn.green{background:#188653}',
     '.taxi-order{background:#1b2635;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px;margin:8px 0}',
     '.taxi-order strong{display:block;font-size:13px}.taxi-order small{display:block;color:#aab7c8;margin:3px 0 8px}',
-    '.taxi-price{color:#8ce0b1;font-weight:800}.taxi-section{font-size:10px;color:#8c9bb0;letter-spacing:.12em;text-transform:uppercase;margin:15px 0 6px}',
+    '.taxi-price{color:#8ce0b1;font-weight:800}.taxi-section{font-size:10px;color:#8c9bb0;letter-spacing:.12em;margin:15px 0 6px}',
     '.taxi-foot{padding:9px 12px;border-top:1px solid rgba(255,255,255,.1);display:flex;gap:8px}',
-    '.taxi-empty{padding:20px 8px;text-align:center;color:#aab7c8}'
+    '.taxi-empty{padding:20px 8px;text-align:center;color:#aab7c8}.taxi-launch{height:54px;width:54px;border-radius:16px;',
+    'border:1px solid rgba(255,255,255,.2);background:rgba(12,20,32,.96);color:white;box-shadow:0 8px 26px rgba(0,0,0,.45);',
+    'font-size:25px;cursor:pointer;position:relative}.taxi-dot{position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;',
+    'background:#ff4d5e;border:2px solid #101722}.taxi-compact{display:flex;align-items:flex-start;justify-content:flex-end;height:100%;width:100%}',
+    '.taxi-hidden{display:none!important}.taxi-dragging{opacity:.92}'
   ].join('');
   function node(tag, cls, value) { var e=document.createElement(tag); if(cls)e.className=cls; if(value!==undefined)e.textContent=value; return e; }
   return {
-    template:'<div class="bngApp taxi"><style>'+CSS+'</style><div class="taxi-head"><span class="taxi-logo">🚕</span><span class="taxi-name">EARTHNG TAXI</span><span class="taxi-state"></span></div><div class="taxi-body"></div><div class="taxi-foot"></div></div>',
+    template:'<div class="bngApp taxi"><style>'+CSS+'</style><div class="taxi-compact"><button class="taxi-launch" title="EarthNG Taxi">🚕<i class="taxi-dot taxi-hidden"></i></button></div><div class="taxi-phone taxi-hidden"><div class="taxi-head"><span class="taxi-logo">🚕</span><span class="taxi-name">EARTHNG TAXI</span><span class="taxi-state"></span><span class="taxi-tools"><button class="taxi-tool taxi-min" title="Свернуть">−</button><button class="taxi-tool taxi-close" title="Закрыть">×</button></span></div><div class="taxi-body"></div><div class="taxi-foot"></div></div></div>',
     replace:true, restrict:'EA', scope:true,
     link:function(scope, element) {
-      var root=element[0], body=root.querySelector('.taxi-body'), stateEl=root.querySelector('.taxi-state'), foot=root.querySelector('.taxi-foot');
+      var root=element[0], phone=root.querySelector('.taxi-phone'), compact=root.querySelector('.taxi-compact');
+      var launcher=root.querySelector('.taxi-launch'), dot=root.querySelector('.taxi-dot');
+      var body=root.querySelector('.taxi-body'), stateEl=root.querySelector('.taxi-state'), foot=root.querySelector('.taxi-foot');
       var data={online:false,phase:'offline',orders:[],balance:0,totalEarned:0,totalDistance:0,trips:0,averageRating:5,bestFare:0,active:null};
+      var opened=false, drag=null;
       function lua(code){bngApi.engineLua(code);}
       function button(label, cls, fn){var b=node('button','taxi-btn '+(cls||''),label);b.addEventListener('click',fn);return b;}
+      function setOpen(value){opened=!!value;phone.classList.toggle('taxi-hidden',!opened);compact.classList.toggle('taxi-hidden',opened);}
       function render(d){
-        data=d||data; stateEl.textContent=data.online?'НА ЛИНИИ':'НЕ В СЕТИ'; body.innerHTML=''; foot.innerHTML='';
-        var bal=node('div','taxi-muted','БАЛАНС'); body.appendChild(bal); body.appendChild(node('div','taxi-balance',Math.round(data.balance||0).toLocaleString('ru-RU')+' ₽'));
-        var stats=node('div','taxi-line'); stats.appendChild(node('span','taxi-muted','Заказы: '+(data.trips||0))); stats.appendChild(node('span','taxi-muted','Рейтинг: '+Number(data.averageRating||5).toFixed(2)+' ★')); body.appendChild(stats);
+        data=d||data; stateEl.textContent=data.online?'НА ЛИНИИ':'НЕ В СЕТИ';
+        dot.classList.toggle('taxi-hidden',!(data.orders&&data.orders.length));
+        body.innerHTML=''; foot.innerHTML='';
+        body.appendChild(node('div','taxi-muted','БАЛАНС'));
+        body.appendChild(node('div','taxi-balance',Math.round(data.balance||0).toLocaleString('ru-RU')+' ₽'));
+        var stats=node('div','taxi-line'); stats.appendChild(node('span','taxi-muted','Выполнено: '+(data.trips||0)));
+        stats.appendChild(node('span','taxi-muted','Рейтинг: '+Number(data.averageRating||5).toFixed(2)+' ★')); body.appendChild(stats);
         var earned=node('div','taxi-line'); earned.appendChild(node('span','taxi-muted','Всего заработано')); earned.appendChild(node('strong','',(data.totalEarned||0).toLocaleString('ru-RU')+' ₽')); body.appendChild(earned);
         var driven=node('div','taxi-line'); driven.appendChild(node('span','taxi-muted','Пробег с пассажирами')); driven.appendChild(node('strong','',((data.totalDistance||0)/1000).toFixed(1)+' км')); body.appendChild(driven);
         var record=node('div','taxi-line'); record.appendChild(node('span','taxi-muted','Рекордный чек')); record.appendChild(node('strong','',(data.bestFare||0).toLocaleString('ru-RU')+' ₽')); body.appendChild(record);
-        body.appendChild(node('div','taxi-section',data.active?'ТЕКУЩИЙ ЗАКАЗ':'ДОСТУПНЫЕ ЗАКАЗЫ'));
+        body.appendChild(node('div','taxi-section',data.active?'ТЕКУЩАЯ ПОЕЗДКА':'ЗАКАЗЫ РЯДОМ'));
         if(data.active){
           var a=data.active.order||{}, card=node('div','taxi-order');
-          card.appendChild(node('strong', '', (data.active.phase==='pickup'?'Забрать клиента: ':'Куда везём: ')+(data.active.phase==='pickup'?(a.pickupLabel||'Точка посадки'):(a.label||'Назначение'))));
-          card.appendChild(node('small','', 'Тариф '+(a.tier||'')+' · '+((a.distance||0)/1000).toFixed(1)+' км'));
+          card.appendChild(node('strong','',(data.active.phase==='pickup'?'Забрать клиента: ':'Назначение: ')+(data.active.phase==='pickup'?(a.pickupLabel||'Точка посадки'):(a.label||'Адрес'))));
+          card.appendChild(node('small','', 'Тариф '+(a.tier||'')+' · '+((a.distance||0)/1000).toFixed(1)+' км · '+(a.pickupLabel||'')));
           card.appendChild(node('div','taxi-price',(a.fare||0).toLocaleString('ru-RU')+' ₽')); body.appendChild(card);
+          body.appendChild(node('div','taxi-muted',data.active.phase==='pickup'?'Следуй к точке. После остановки клиент сядет автоматически.':'Вези пассажира по маршруту навигатора.'));
           foot.appendChild(button('Отменить заказ','secondary',function(){lua('if e2r_world then e2r_world.taxiCancel() end');}));
         } else if(data.orders&&data.orders.length){
           data.orders.forEach(function(o){
-            var card=node('div','taxi-order');
-            card.appendChild(node('strong','',o.label||'Поездка'));
+            var card=node('div','taxi-order'); card.appendChild(node('strong','',o.label||'Поездка'));
             card.appendChild(node('small','', 'Посадка: '+(o.pickupLabel||'рядом')+' · '+o.tier+' · '+(o.distance/1000).toFixed(1)+' км'));
             var line=node('div','taxi-line'); line.appendChild(node('span','taxi-price',o.fare.toLocaleString('ru-RU')+' ₽'));
             line.appendChild(button('Принять','',function(){lua('if e2r_world then e2r_world.taxiAccept('+Number(o.id)+') end');})); card.appendChild(line); body.appendChild(card);
           });
-        } else body.appendChild(node('div','taxi-empty',data.online?'Ищем реальные точки поблизости. Заказы появятся после загрузки данных карты.':'Включи режим «На линии», чтобы получать заказы.'));
-        var toggle=button(data.online?'Сойти с линии':'Выйти на линию',data.online?'secondary':'green',function(){lua('if e2r_world then e2r_world.taxiToggle('+(data.online?'false':'true')+') end');});
-        foot.appendChild(toggle);
+        } else body.appendChild(node('div','taxi-empty',data.online?'Ищем доступные точки на загруженных картах EarthNG.':'Выйди на линию, чтобы получать заказы.'));
+        foot.appendChild(button(data.online?'Сойти с линии':'Выйти на линию',data.online?'secondary':'green',function(){
+          lua('if e2r_world then e2r_world.taxiToggle('+(data.online?'false':'true')+') end');
+        }));
       }
+      launcher.addEventListener('click',function(){setOpen(true);});
+      root.querySelector('.taxi-min').addEventListener('click',function(){setOpen(false);});
+      root.querySelector('.taxi-close').addEventListener('click',function(){setOpen(false);});
+      // Drag the phone by its title bar. Pointer capture keeps the drag smooth outside the header.
+      var head=root.querySelector('.taxi-head');
+      head.addEventListener('pointerdown',function(e){
+        if(e.target.closest('button'))return;
+        var r=root.getBoundingClientRect(); drag={x:e.clientX-r.left,y:e.clientY-r.top};
+        head.setPointerCapture(e.pointerId); root.classList.add('taxi-dragging');
+      });
+      head.addEventListener('pointermove',function(e){
+        if(!drag)return;
+        root.style.position='fixed'; root.style.left=(e.clientX-drag.x)+'px'; root.style.top=(e.clientY-drag.y)+'px';
+        root.style.right='auto'; root.style.bottom='auto';
+      });
+      function endDrag(){drag=null;root.classList.remove('taxi-dragging');}
+      head.addEventListener('pointerup',endDrag); head.addEventListener('pointercancel',endDrag);
       scope.$on('EarthNGTaxi',function(event,payload){scope.$evalAsync(function(){render(payload);});});
+      scope.$on('EarthNGTaxiPhoneToggle',function(){scope.$evalAsync(function(){setOpen(!opened);});});
+      setOpen(false);
       lua('if e2r_world and e2r_world.taxiStatus then guihooks.trigger("EarthNGTaxi", e2r_world.taxiStatus()) end');
     }
   };

@@ -75,7 +75,7 @@ class TaxiTests(unittest.TestCase):
         self.assertTrue(pickup)
         self.assertTrue(destination)
         self.assertGreater(demand, 1.4)  # night + rain + fog
-        self.assertEqual((tier1, tier2, tier3), ('Эконом', 'Комфорт', 'Межгород'))
+        self.assertEqual((tier1, tier2, tier3), ('Эконом', 'Эконом', 'Эконом'))
 
     def test_accept_pickup_boarding_route_and_payment(self):
         lua = self.lua()
@@ -219,6 +219,16 @@ class TaxiTests(unittest.TestCase):
           return s.finance.savings, saved.data.finance.savings
         """)
         self.assertEqual(out, (20080, 20080))
+
+
+    def test_career_licenses_require_progression(self):
+        lua = self.lua()
+        out = lua.execute("""
+          local okBusiness = taxi.financeAction('license', 'business')
+          local okComfortPlus = taxi.financeAction('license', 'comfortPlus')
+          return okBusiness, okComfortPlus
+        """)
+        self.assertEqual(out, (False, False))
 
 
 if __name__ == '__main__':

@@ -33,7 +33,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
   ].join('');
   function node(tag, cls, value) { var e=document.createElement(tag); if(cls)e.className=cls; if(value!==undefined)e.textContent=value; return e; }
   return {
-    template:'<div class="bngApp taxi"><style>'+CSS+'</style><div class="taxi-compact"><button class="taxi-launch" title="EarthNG Taxi">🚕<i class="taxi-dot taxi-hidden"></i></button></div><div class="taxi-phone taxi-hidden"><div class="taxi-head"><span class="taxi-logo">🚕</span><span class="taxi-name">EARTHNG TAXI</span><span class="taxi-state"></span><span class="taxi-tools"><button class="taxi-tool taxi-min" title="Свернуть">−</button><button class="taxi-tool taxi-close" title="Закрыть">×</button></span></div><div class="taxi-nav"><button class="active" data-view="taxi">🚕 Такси</button><button data-view="bank">🏦 Банк</button></div><div class="taxi-body"></div><div class="taxi-foot"></div></div></div>',
+    template:'<div class="bngApp taxi"><style>'+CSS+'</style><div class="taxi-compact"><button class="taxi-launch" title="EarthNG Taxi">🚕<i class="taxi-dot taxi-hidden"></i></button></div><div class="taxi-phone taxi-hidden"><div class="taxi-head"><span class="taxi-logo">🚕</span><span class="taxi-name">EARTHNG TAXI</span><span class="taxi-state"></span><span class="taxi-tools"><button class="taxi-tool taxi-min" title="Свернуть">−</button><button class="taxi-tool taxi-close" title="Закрыть">×</button></span></div><div class="taxi-nav"><button class="active" data-view="taxi">🚕 Такси</button><button data-view="bank">🏦 Банк</button><button data-view="auto">⛽ АЗС</button></div><div class="taxi-body"></div><div class="taxi-foot"></div></div></div>',
     replace:true, restrict:'EA', scope:true,
     link:function(scope, element) {
       var root=element[0], phone=root.querySelector('.taxi-phone'), compact=root.querySelector('.taxi-compact');
@@ -53,6 +53,14 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
       function finance(action,value){
         var arg=typeof value==='number'?String(Math.floor(value)):('\''+String(value||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\'');
         lua('if e2r_world and e2r_world.taxiFinance then e2r_world.taxiFinance(\''+action+'\','+arg+') end');
+      }
+      function renderAuto(){
+        body.appendChild(node('div','taxi-muted','АЗС · ОПЛАТА С КАРТЫ'));
+        var card=node('div','bank-card');card.appendChild(node('small','','Доступно на карте'));card.appendChild(node('strong','',Number(data.balance||0).toLocaleString('ru-RU')+' ₽'));card.appendChild(node('small','','Заправка доступна только рядом с реальной АЗС EarthNG. Списывается стоимость недостающего топлива.'));body.appendChild(card);
+        body.appendChild(node('div','taxi-section','ВЫБРАТЬ ТАРИФ ТОПЛИВА'));
+        [['ai92','АИ-92 · 58 ₽/л'],['ai95','АИ-95 · 62 ₽/л'],['ai100','АИ-100 · 70 ₽/л'],['diesel','ДТ · 64 ₽/л']].forEach(function(x){body.appendChild(button(x[1],'',function(){lua('if e2r_world and e2r_world.taxiRefuel then e2r_world.taxiRefuel(\''+x[0]+'\') end');}));});
+        body.appendChild(node('div','taxi-muted','Для бензиновых баков выбирается тариф АИ, для дизельных баков ДТ. В BeamNG тип gasoline не моделирует октановое число отдельно, поэтому разница АИ-92/95/100 пока только в цене, а не в характеристиках двигателя.'));
+        foot.appendChild(button('На главный экран','secondary',function(){view='taxi';render(data);}));
       }
       function renderBank(){
         var f=data.finance||{}, money=Number(data.balance||0), savings=Number(f.savings||0);
@@ -89,6 +97,9 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         root.querySelectorAll('.taxi-nav button').forEach(function(b){b.classList.toggle('active',b.dataset.view===view);});
         if(view==='bank'){
           renderBank(); return;
+        }
+        if(view==='auto'){
+          renderAuto(); return;
         }
         body.appendChild(node('div','taxi-muted','БАЛАНС'));
         body.appendChild(node('div','taxi-balance',Math.round(data.balance||0).toLocaleString('ru-RU')+' ₽'));

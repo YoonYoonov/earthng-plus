@@ -30,6 +30,6 @@ The driver must reach the pickup route endpoint and remain stopped for three sec
 
 ## Data and current limits
 
-Dispatch is intentionally based on POIs in scene tiles currently loaded by EarthNG. It does not query an external geocoder or invent addresses. A destination still has to be close enough to a road in an installed routing graph for the game's router to reach it.
+Pickup candidates come from scene POIs in streamed EarthNG tiles; destination candidates additionally come from the installed world-map POI index. Neither source uses an external geocoder, and the mod does not invent addresses. A destination still has to be close enough to a road in an installed routing graph for the game's router to reach it.
 
 The passenger is represented by a standing 3D pedestrian placed on the nearest segment of EarthNG's generated pedestrian walk graph within 28 m of the pickup POI. The placement is retried while the pickup is active in case the sidewalk graph is still streaming in. This deliberately uses sidewalk geometry rather than placing a person at a building centroid or in a traffic lane. The actor is shown only when the pedestrian graph is active; the pickup route and boarding state still work when pedestrians are disabled. Crash events are read through BeamNG's gameplay crash-detection extension while a passenger is aboard. New-order, boarding and payment events use built-in BeamNG UI sound events; custom recorded audio is not bundled.

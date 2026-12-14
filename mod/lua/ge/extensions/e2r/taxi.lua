@@ -191,6 +191,14 @@ function M.startRide(pos, navigator, native, lang)
   emit('passenger_boarded')
   return true
 end
+function M.recordDamage(amount)
+  local a = state.active
+  if not a or a.phase ~= 'ride' then return false end
+  amount = finite(amount) and math.max(0, amount) or 1
+  a.damage = a.damage + amount
+  emit('collision')
+  return true
+end
 function M.finishRide()
   local a = state.active
   if not a or a.phase ~= 'ride' then return false end

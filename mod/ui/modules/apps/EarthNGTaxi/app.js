@@ -91,7 +91,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         body.appendChild(node('div','taxi-section','КАРЬЕРНЫЕ ЛИЦЕНЗИИ'));
         var licenses=[['comfort','Комфорт','15 000'],['comfortPlus','Комфорт+','35 000'],['business','Бизнес','80 000'],['vip','Межгород VIP','120 000']];
         licenses.forEach(function(x){var row=node('div','bank-row');row.appendChild(node('span','',x[1]+' · '+x[2]+' ₽'));row.appendChild(button(f.licenses&&f.licenses[x[0]]?'Куплено':'Купить','',function(){finance('license',x[0]);}));body.appendChild(row);});
-        body.appendChild(node('div','taxi-muted','Заказы без комиссии осталось: '+Math.max(0,Number(f.plusOrders||0))+' · смена действует до '+(Number(f.commissionUntil||0)>Date.now()/1000?new Date(Number(f.commissionUntil)*1000).toLocaleString('ru-RU'):'не активна'));
+        body.appendChild(node('div','taxi-muted','Заказы без комиссии осталось: '+Math.max(0,Number(f.plusOrders||0))+' · смена действует до '+(Number(f.commissionUntil||0)>Date.now()/1000?new Date(Number(f.commissionUntil)*1000).toLocaleString('ru-RU'):'не активна')));
         body.appendChild(node('div','taxi-section','СМЕНА БЕЗ КОМИССИИ · 15%'));
         [['commission1h','1 час · 2 500 ₽'],['commission3h','3 часа · 6 000 ₽'],['commissionDay','День · 15 000 ₽'],['taxiPlus','Такси Плюс · 10 заказов · 5 000 ₽']].forEach(function(x){body.appendChild(button(x[1],'secondary',function(){finance(x[0]);}));});
         body.appendChild(node('div','taxi-section','ИСТОРИЯ ОПЕРАЦИЙ'));

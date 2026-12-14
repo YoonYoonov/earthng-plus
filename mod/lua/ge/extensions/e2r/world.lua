@@ -7424,7 +7424,8 @@ function LIMIT.drawTaxiRadar()
     view.overlay = function(dl, screen)
       local activeTrip = M.taxi and M.taxi.activeOrder and M.taxi.activeOrder()
       if not activeTrip then return end
-      local navState, route = M.navigator and M.navigator.info()
+      local navState, route
+      if M.navigator then navState, route = M.navigator.info() end
       if route and not activeTrip.pickupFallback then return end
       local carPos = focus()
       if not carPos or not (native and native.toGeo) then return end

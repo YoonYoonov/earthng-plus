@@ -169,7 +169,7 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
     end
   elseif state.online and (now or 0) - state.lastAt > 18 then
     state.lastAt = now or 0
-    buildOrders(p, pois, native)
+    local list = type(pois) == 'function' and pois() or pois\n    buildOrders(p, list, native)
     emit()
   end
 end

@@ -179,5 +179,33 @@ class TaxiTests(unittest.TestCase):
         self.assertEqual(out, (True, 'dispatch', 'none'))
 
 
+    def test_bank_persists_savings_loans_tax_insurance_and_licenses(self):
+        lua = self.lua()
+        out = lua.execute("""
+          assert(taxi.financeAction('loan15'))
+          assert(taxi.status().balance == 15000)
+          assert(taxi.financeAction('insurance'))
+          assert(taxi.financeAction('deposit', 2000))
+          assert(taxi.financeAction('withdraw', 500))
+          assert(taxi.financeAction('taxCompany'))
+          assert(taxi.financeAction('license', 'comfort'))
+          local s = taxi.status()
+          return s.balance, s.finance.savings, s.finance.loan, s.finance.taxMode,
+            s.finance.insurance, s.finance.licenses.comfort, #s.finance.transactions,
+            saved.path, saved.data.finance.savings, saved.data.finance.loan
+        """)
+        balance, savings, loan, tax_mode, insurance, comfort, tx_count, path, saved_savings, saved_loan = out
+        self.assertEqual(balance, 1500)
+        self.assertEqual(savings, 1500)
+        self.assertEqual(loan, 15000)
+        self.assertEqual(tax_mode, 'company')
+        self.assertTrue(insurance)
+        self.assertTrue(comfort)
+        self.assertGreaterEqual(tx_count, 5)
+        self.assertEqual(path, 'settings/earthng_taxi_save.json')
+        self.assertEqual(saved_savings, 1500)
+        self.assertEqual(saved_loan, 15000)
+
+
 if __name__ == '__main__':
     unittest.main()

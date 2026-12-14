@@ -94,6 +94,27 @@ local function eligible(p)
     and (p.kind == 'pin' or p.kind == 'fuel' or p.kind == 'venue'
       or p.kind == 'shop' or p.kind == 'service')
 end
+local function mappedLabel(point, native)
+  local base = point.label or 'Точка на карте'
+  if not (native and native.featuresAt) then return base end
+  local hits = safeCall(native.featuresAt, point.x, point.y, 45)
+  local street
+  for _, hit in ipairs(hits or {}) do
+    local feature = hit.feature
+    local tags = feature and feature.tags
+    if type(tags) == 'table' then
+      if hit.kind == 'buildings' and tags['addr:housenumber'] then
+        local road = tags['addr:street'] or tags['addr:place']
+        if road then return tostring(road) .. ' ' .. tostring(tags['addr:housenumber']) end
+        return tostring(tags['addr:housenumber']) .. ', ' .. base
+      elseif hit.kind == 'roads' and not street then
+        street = tags.name or tags['name:uk'] or tags['name:en'] or tags.ref
+      end
+    end
+  end
+  return street and (base .. ' · ' .. tostring(street)) or base
+end
+
 local function uniquePoints(pois, native)
   local out, seen = {}, {}
   for _, p in ipairs(pois or {}) do
@@ -145,7 +166,7 @@ local function buildOrders(pos, pois, native)
         local tier, base = quote(estimate)
         local factor = demandFactor()
         orders[#orders + 1] = {
-          id = state.nextId, label = dest.label, pickupLabel = pickup.label,
+          id = state.nextId, label = mappedLabel(dest, native), pickupLabel = mappedLabel(pickup, native),
           x = pickup.x, y = pickup.y, lat = pickup.lat, lon = pickup.lon,
           destX = dest.x, destY = dest.y, destLat = dest.lat, destLon = dest.lon,
           distance = round(estimate), tier = tier, fare = round(base * factor),

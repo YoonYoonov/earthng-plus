@@ -327,7 +327,10 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
         a.limitAt = (now or 0) + 1
       end
       if a.speedLimit and speed > a.speedLimit + 1.4 then a.speeding = a.speeding + dt end
-      if a.lastSpeed > 12 and speed < a.lastSpeed - 8 then a.hardBrakes = a.hardBrakes + 1 end
+      local deceleration = dt > 0 and (a.lastSpeed - speed) / dt or 0
+      local hardBraking = deceleration > 4.5 and a.lastSpeed > 5
+      if hardBraking and not a.braking then a.hardBrakes = a.hardBrakes + 1 end
+      a.braking = hardBraking
       a.lastX, a.lastY, a.lastSpeed = p.x, p.y, speed
       if navigator and navigator.info then
         local navState, route = navigator.info()

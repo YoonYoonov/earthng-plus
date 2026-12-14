@@ -178,7 +178,7 @@ local function buildOrders(pos, pois, native, weather)
   end
   table.sort(pickups, function(a, b) return a.gap < b.gap end)
   if #pickups == 0 or #destinations < 2 then state.orders = {}; return end
-  local orders, used = {}, {}
+  local orders, used, factor = {}, {}, demandFactor(weather)
   -- Rotate through nearby real POIs instead of offering five copies of the same pickup.
   local pickupLimit = math.min(#pickups, 8)
   for pi = 1, pickupLimit do
@@ -200,7 +200,6 @@ local function buildOrders(pos, pois, native, weather)
         used[key] = true
         local estimate = choice.metres * 1.22 -- display estimate; final fare is recalculated from road route
         local tier, base = quote(estimate)
-        local factor = demandFactor(weather)
         orders[#orders + 1] = {
           id = state.nextId, label = mappedLabel(dest, native), pickupLabel = mappedLabel(pickup, native),
           x = pickup.x, y = pickup.y, lat = pickup.lat, lon = pickup.lon,
@@ -214,7 +213,7 @@ local function buildOrders(pos, pois, native, weather)
     end
     if #orders >= 5 then break end
   end
-  state.orders, state.demand = orders, demandFactor(weather)
+  state.orders, state.demand = orders, factor
 end
 function M.load() load(); emit() end
 function M.setOnline(on)

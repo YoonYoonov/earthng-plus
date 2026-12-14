@@ -28,11 +28,20 @@ local function safeCall(fn, ...)
   if ok then return a, b end
 end
 local function demandFactor()
-  local t = os.date('*t')
-  local hour = t and t.hour or 12
-  local factor = (hour >= 7 and hour <= 9 or hour >= 16 and hour <= 19) and 1.28
+  local hour
+  -- BeamNG TimeOfDay is normalized with noon at 0 and midnight at .5.
+  if core_environment and core_environment.getTimeOfDay then
+    local ok, tod = pcall(core_environment.getTimeOfDay)
+    if ok and type(tod) == 'table' and finite(tod.time) then
+      hour = (tod.time * 24 + 12) % 24
+    end
+  end
+  if not hour then
+    local t = os.date('*t')
+    hour = t and t.hour or 12
+  end
+  return (hour >= 7 and hour <= 9 or hour >= 16 and hour <= 19) and 1.28
     or ((hour >= 22 or hour < 6) and 1.18 or 1)
-  return factor
 end
 local function quote(metres)
   local tier = metres > 30000 and 'Межгород'

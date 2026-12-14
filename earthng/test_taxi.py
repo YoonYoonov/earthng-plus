@@ -170,6 +170,35 @@ class TaxiTests(unittest.TestCase):
         """)
         self.assertEqual(out[0], 'Магнит')
         self.assertEqual(out[1], 'Main Street 12, Testville')
+    def test_boarding_clock_continues_after_navigator_clears_arrival(self):
+        lua = self.lua()
+        out = lua.execute("""
+          taxi.setWaitEnabled(true)
+          taxi.setOnline(true)
+          local car = {x=0,y=0}
+          local pos = function() return car end
+          taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
+          assert(taxi.accept(taxi.status().orders[1].id, pos, navigator, native, 'en'))
+          local active = taxi.status().active
+          active.boardingDuration = 10
+          local originalTime, clock = os.time, 100
+          os.time = function() return clock end
+          navigator.state = 'arrived'
+          taxi.step(pos, {length=function() return 0 end}, 1/60, 20, nil, native, navigator, 'en')
+          assert(taxi.status().active.boardingProgress == 0)
+          navigator.state = 'none' -- navigator removes its pickup target after arrival
+          clock = 105
+          taxi.step(pos, {length=function() return 0 end}, 1/60, 21, nil, native, navigator, 'en')
+          local progress = taxi.status().active.boardingProgress
+          clock = 110
+          taxi.step(pos, {length=function() return 0 end}, 1/60, 22, nil, native, navigator, 'en')
+          local phase = taxi.status().active.phase
+          os.time = originalTime
+          return progress, phase
+        """)
+        self.assertAlmostEqual(out[0], 0.5)
+        self.assertEqual(out[1], 'ride')
+
     def test_waiting_setting_and_review_history(self):
         lua = self.lua()
         out = lua.execute('''

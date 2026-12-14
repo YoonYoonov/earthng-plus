@@ -10704,7 +10704,7 @@ function M.taxiPOIs()
           list[#list + 1] = {
             id = tostring(entry.c and entry.c.id or 'map') .. ':' .. tostring(i),
             kind = 'pin', cat = index.category(entry, i),
-            label = index.name(entry, i, lang), x = x, y = y
+            label = index.name(entry, i, lang), x = x, y = y, lat = plat, lon = plon
           }
         end
       end

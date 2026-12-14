@@ -9306,13 +9306,8 @@ function M.tick(dt)
       navStep()
       if M.navigator then M.navigator.step(focus, S.now, lang) end
       if M.taxi then
-        local okTaxi, errTaxi = pcall(M.taxi.step, focus, select(2, focus()), S.dtSim or S.dt or dtReal, S.now, function()
-          local list = {}
-          for _, tile in pairs(S.tiles or {}) do
-            for _, poi in ipairs(tile.brandPOIs or {}) do list[#list + 1] = poi end
-          end
-          return list
-        end, native, M.navigator, lang)
+        local okTaxi, errTaxi = pcall(M.taxi.step, focus, select(2, focus()), S.dtSim or S.dt or dtReal, S.now,
+          M.taxiPOIs, native, M.navigator, lang)
         if not okTaxi and log then log('W', logTag, 'taxi step: ' .. tostring(errTaxi)) end
         local taxiState = M.taxi.status()
         M.taxiDamageStep(taxiState)
@@ -10675,6 +10670,49 @@ end
 function M.taxiPassengerClear()
   local obj = S.taxiPassenger
   if obj then pcall(function() obj:delete() end); S.taxiPassenger = nil end
+end
+
+function M.taxiPOIs()
+  local list = {}
+  for _, tile in pairs(S.tiles or {}) do
+    for _, poi in ipairs(tile.brandPOIs or {}) do list[#list + 1] = poi end
+  end
+  -- The installed map-sidecar index covers POIs beyond the currently streamed scene tiles.
+  -- This supplies real regional destinations for longer rides without inventing coordinates.
+  local index = M.worldmap and M.worldmap.index
+  local car = focus()
+  if index and index.collect and index.CATS and car and native and native.toGeo and native.localPoint then
+    local okGeo, lat, lon = pcall(native.toGeo, car.x, car.y)
+    if okGeo and lat and lon then
+      local spanLat = 1.08
+      local spanLon = math.min(180, spanLat / math.max(.08, math.abs(math.cos(math.rad(lat)))))
+      local allowed = {
+        food = true, sight = true, station_map = true, service_map = true, shop_map = true,
+        mall = true, diy = true, clinic = true, monument = true, castle = true,
+        station = true, airfield = true, ferry = true, hotel = true, motel = true,
+        hospital = true, library = true, culture = true, car_dealer = true, rest_area = true,
+        leisure_map = true
+      }
+      local enabled = {}
+      for id, category in ipairs(index.CATS) do
+        if allowed[category] or allowed[index.PARENT[id]] then enabled[id] = true end
+      end
+      local function add(entry, i)
+        local plat, plon = index.position(entry, i)
+        local x, y = native.localPoint(plat, plon)
+        if x and y then
+          list[#list + 1] = {
+            id = tostring(entry.c and entry.c.id or 'map') .. ':' .. tostring(i),
+            kind = 'pin', cat = index.category(entry, i),
+            label = index.name(entry, i, lang), x = x, y = y
+          }
+        end
+      end
+      pcall(index.collect, lon - spanLon, lat - spanLat, lon + spanLon, lat + spanLat,
+        1, enabled, add)
+    end
+  end
+  return list
 end
 
 function M.taxiDamageStop()

@@ -141,6 +141,29 @@ class TaxiTests(unittest.TestCase):
         """)
         self.assertEqual(out, (True, 'ride', 'ride'))
 
+
+    def test_sparse_pickup_route_node_uses_manual_bearing_without_cancel(self):
+        lua = self.lua()
+        out = lua.execute("""
+          taxi.setOnline(true)
+          local car = {x=0,y=0}
+          local pos = function() return car end
+          taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
+          local order = taxi.status().orders[1]
+          assert(order and taxi.accept(order.id, pos, navigator, native, 'en'))
+          -- A valid route graph can still snap to a junction more than 45 m away.
+          navigator.route = {points={0,0,order.x+80,order.y}}
+          navigator.state = 'route'
+          local stopped = {length=function() return 0 end}
+          taxi.step(pos, stopped, 1/60, 20, nil, native, navigator, 'en')
+          local active = taxi.activeOrder()
+          assert(active and active.pickupFallback)
+          car.x, car.y = order.x, order.y
+          for i=1,190 do taxi.step(pos, stopped, 1/60, 21+i/60, nil, native, navigator, 'en') end
+          return taxi.status().phase, taxi.status().active.phase
+        """)
+        self.assertEqual(out, ('ride', 'ride'))
+
     def test_accept_pickup_boarding_route_and_payment(self):
         lua = self.lua()
         out = lua.execute("""

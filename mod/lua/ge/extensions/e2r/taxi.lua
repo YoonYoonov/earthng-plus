@@ -331,6 +331,10 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
         if a.finishStopped >= 2 then M.finishRide() end
       end
     end
+    if state.active == a and (not a.uiAt or (now or 0) >= a.uiAt) then
+      a.uiAt = (now or 0) + 1
+      emit('progress')
+    end
   elseif state.online and #state.orders == 0 and (now or 0) - state.lastAt > 18 then
     state.lastAt = now or 0
     local list = type(pois) == 'function' and safeCall(pois) or pois

@@ -10825,15 +10825,8 @@ function M.taxiPassengerStep(status)
   if not (active and active.phase == 'pickup' and obj and start and M.taxi and M.taxi.status().waitEnabled) then return end
   local progress = math.max(0, math.min(1, tonumber(active.boardingProgress) or 0))
   if progress <= 0 then return end
-  -- Once the passenger has reached the car, remove the pedestrian model immediately.
-  -- Keep a boarded flag so the world update loop does not respawn the same passenger
-  -- while taxi.lua is still validating the destination route.
-  if progress >= 1 then
-    pcall(function() obj:delete() end)
-    S.taxiPassenger, S.taxiPassengerStart = nil, nil
-    S.taxiPassengerBoarded = true
-    return
-  end
+  -- Keep the pedestrian visible at the car after completing the walk.
+  -- The world update loop removes it only when taxi.lua confirms phase='ride'.
   local veh = getPlayerVehicle(0)
   local car = veh and veh:getPosition()
   if not car then return end

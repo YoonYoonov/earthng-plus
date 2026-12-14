@@ -240,6 +240,46 @@ class TaxiTests(unittest.TestCase):
         self.assertAlmostEqual(out[0], 0.5)
         self.assertEqual(out[1], 'ride')
 
+    def test_stale_arrived_state_at_pickup_does_not_finish_destination_ride(self):
+        lua = self.lua()
+        out = lua.execute("""
+          taxi.setOnline(true)
+          local car = {x=0,y=0}
+          local pos = function() return car end
+          taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
+          local order = taxi.status().orders[1]
+          assert(order and taxi.accept(order.id, pos, navigator, native, 'en'))
+          navigator.route = {points={0,0,order.x+20,order.y}}
+          navigator.state = 'route'
+          taxi.step(pos, nil, 1/60, 20, nil, native, navigator, 'en')
+          navigator.state = 'arrived'
+          local stopped = {length=function() return 0 end}
+          for i=1,190 do taxi.step(pos, stopped, 1/60, 21+i/60, nil, native, navigator, 'en') end
+          assert(taxi.status().active.destinationRouting == true)
+          -- The destination route is now available and validated.
+          local active = taxi.status().active
+          navigator.route = {points={car.x,car.y,active.order.destX,active.order.destY},cum={0,6200}}
+          navigator.state = 'route'
+          taxi.step(pos, stopped, 1/60, 25, nil, native, navigator, 'en')
+          assert(taxi.status().phase == 'ride')
+          -- Simulate an erroneous/stale arrival while the car is still at pickup.
+          navigator.state = 'arrived'
+          for i=1,150 do taxi.step(pos, stopped, 1/60, 26+i/60, nil, native, navigator, 'en') end
+          local stillActive = taxi.status().active ~= nil
+          local tripsAtPickup = taxi.status().trips
+          -- Only arrival at the validated destination may finish the trip.
+          car.x, car.y = active.order.destX, active.order.destY
+          for i=1,130 do taxi.step(pos, stopped, 1/60, 29+i/60, nil, native, navigator, 'en') end
+          local s = taxi.status()
+          return stillActive, tripsAtPickup, s.trips, s.balance, s.phase
+        """)
+        self.assertEqual(out[0], True)
+        self.assertEqual(out[1], 0)
+        self.assertEqual(out[2], 1)
+        self.assertGreater(out[3], 0)
+        self.assertEqual(out[4], 'dispatch')
+
+
     def test_destination_route_failure_cancels_before_trip_starts(self):
         lua = self.lua()
         out = lua.execute("""

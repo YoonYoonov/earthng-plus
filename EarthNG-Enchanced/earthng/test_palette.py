@@ -1,0 +1,240 @@
+"""The land's colours by place: earthng/palette.py and mod/lua/ge/extensions/e2r/palette.lua (its pure
+parts; the game side is seen in the dev session). Needs lupa and Pillow."""
+import io
+import json
+import sys
+import unittest
+from pathlib import Path
+
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import palette  # noqa: E402
+
+try:
+    from lupa.luajit21 import LuaRuntime
+except ImportError:
+    LuaRuntime = None
+
+MOD = HERE.parent / 'mod/lua'
+
+
+def load():
+    lua = LuaRuntime(unpack_returned_tuples=True)
+    lua.execute(f"package.path = '{MOD.as_posix()}/?.lua;' .. package.path")
+    return lua, lua.eval("require('ge/extensions/e2r/palette')")
+
+
+class PalettePyTests(unittest.TestCase):
+    def test_the_generated_library_is_the_regions_file(self):
+        regions = json.loads(palette.REGIONS.read_text(encoding='utf8'))
+        self.assertEqual(palette.LUA.read_text(encoding='utf8'), palette.lua_text(regions))
+
+    def test_the_base_place_keeps_its_own_colours(self):
+        regions = json.loads(palette.REGIONS.read_text(encoding='utf8'))
+        base = regions['places'][regions['base']]
+        own, made = palette.base_palette(base), palette.palette_of(base, base)
+        for key, c in made.items():
+            self.assertLessEqual(max(abs(a - b) for a, b in zip(c, own[key])), 1, key)
+
+    def test_a_desert_is_tan_not_salmon(self):
+        regions = json.loads(palette.REGIONS.read_text(encoding='utf8'))
+        base = regions['places'][regions['base']]
+        reno = palette.palette_of(regions['places']['us-nv-reno'], base)
+        r, g, b = reno['dry']
+        # straw to tan: red over green over blue, and not far apart (the salmon was 1.5 red to green)
+        self.assertGreater(r, g)
+        self.assertGreater(g, b)
+        self.assertLess(r / g, 1.25)
+
+    def test_srgb_round_trip_and_unsaturate(self):
+        for v in (0, 12, 128, 255):
+            self.assertEqual(palette.enc(palette.lin(v)), v)
+        grey = palette.unsaturate([90, 90, 90])
+        self.assertEqual([round(v) for v in grey], [90, 90, 90])
+        a = palette.unsaturate([60, 120, 40])
+        self.assertLess(max(a) - min(a), 80)
+
+
+@unittest.skipIf(LuaRuntime is None, 'needs lupa')
+class PaletteLuaTests(unittest.TestCase):
+    def setUp(self):
+        self.lua, self.P = load()
+
+    def test_a_reference_place_is_its_own_palette(self):
+        lib = self.P.LIB
+        place = lib.places[1]
+        pal, label = self.P.at(place.lon, place.lat, self.lua.table_from({'class': place['class'], 'group': place.group}))
+        self.assertEqual(label.split('+')[0], place.id)
+        self.assertLessEqual(self.P.distance(pal, place.colours), 6)
+
+    def test_nowhere_near_falls_back_by_class_then_group_then_base(self):
+        lib = self.P.LIB
+        any_place = lib.places[1]
+        far = (-150.0, -75.0)           # the Southern Ocean: nothing within reach
+        _, label = self.P.at(*far, self.lua.table_from({'class': any_place['class'], 'group': 'zzz'}))
+        self.assertEqual(label, f"class:{any_place['class']}")
+        _, label = self.P.at(*far, self.lua.table_from({'class': 999, 'group': any_place.group}))
+        self.assertEqual(label, f'group:{any_place.group}')
+        pal, label = self.P.at(*far, self.lua.table_from({'class': 999, 'group': 'zzz'}))
+        self.assertEqual(label, 'base')
+        self.assertEqual(self.P.distance(pal, lib.base), 0)
+
+    def test_the_base_has_unit_gains_and_the_layers_their_planet_colours(self):
+        base = self.P.LIB.base
+        for key in ('grass', 'crop', 'forest', 'sand'):
+            g = self.P.gainOf(base, key, base)
+            self.assertEqual([round(g[i], 6) for i in (1, 2, 3)], [1, 1, 1], key)
+        ones = self.lua.table_from({k: self.lua.table_from([1, 1, 1]) for k in self.P.KEYS.values()})
+        colours = self.P.layerColours(ones)
+        layers = self.P.LIB.layers
+        for name in ('e2rLandGrass', 'e2rLandForest', 'e2rLandPine', 'e2rLandSand'):
+            self.assertEqual(list(colours[name].values()), list(layers[name].values()), name)
+
+    def test_a_palette_drifts_toward_another_by_steps(self):
+        a = self.P.LIB.places[1].colours
+        b = self.P.LIB.places[2].colours
+        d = self.P.distance(a, b)
+        step = self.P.toward(a, b, 5)
+        if d > 5:
+            self.assertLessEqual(self.P.distance(a, step), 6)
+            self.assertLess(self.P.distance(step, b), d)
+        self.assertEqual(self.P.distance(self.P.toward(a, b, 1000), b), 0)
+
+    def test_materials_by_name_and_factors(self):
+        key = self.P.keyOf
+        self.assertEqual(key('e2rfar_tex_12_7'), 'farmap')
+        self.assertEqual(key('e2rTurf_m_grass_green_short_01'), 'blades')
+        self.assertEqual(key('e2rf_cut_dry3'), 'dry')
+        self.assertEqual(key('e2rf_trodden'), 'soil')     # a footpath's earth is the place's soil
+        self.assertIsNone(key('m_tree_oak'))
+        self.assertEqual(self.P.scaled('1 1 1 0.5', self.lua.table_from([1, 1, 1])), '1.0000 1.0000 1.0000 0.5')
+        # half the light is 0.7354 as the engine reads a factor
+        self.assertEqual(self.P.scaled('1 1 1 1', self.lua.table_from([.5, .5, .5])).split()[0], '0.7354')
+
+    def test_layers_wait_for_a_calm_car_and_reloads_are_few_a_frame(self):
+        # (5.12, the world tour's drive: the block's texture array built again stalled the next
+        # frame 0.4-0.9 s, every palette met while driving; ~20 reloads a frame 100-360 ms)
+        self.lua.execute('''
+          E2R_T = {updates = 0, reloads = 0, writes = 0, mats = {}}
+          local function mat(name)
+            local m = {f = {baseColorFactor = '1 1 1 1', baseColorBaseTex = '/old.png'}}
+            function m:getField(k) return self.f[k] end
+            function m:setField(k, _, v) self.f[k] = v end
+            function m:flush() end
+            function m:reload() E2R_T.reloads = E2R_T.reloads + 1 end
+            E2R_T.mats[name] = m
+          end
+          for k = 1, 12 do mat('e2rf_cut_dry' .. k) end
+          mat('e2rLandGrass'); mat('e2rLandSand')
+          local block = {updateMaterial = function() E2R_T.updates = E2R_T.updates + 1 end}
+          scenetree = {findObject = function(n) return n == 'e2rTurf' and block or E2R_T.mats[n] end,
+            findClassObjects = function()
+              local out = {}
+              for n in pairs(E2R_T.mats) do out[#out + 1] = n end
+              return out
+            end}
+          writeFile = function() E2R_T.writes = E2R_T.writes + 1 end
+        ''')
+        P, T = self.P, self.lua.eval('E2R_T')
+        P.reset()
+        names = self.lua.table_from(['e2rLandGrass', 'e2rLandSand'])
+        far =self.lua.eval("function(P) local d, best = 0, nil for _, p in ipairs(P.LIB.places) do "
+                            "local x = P.distance(P.LIB.base, p.colours) if x > d then d, best = x, p end end return best end")(P)
+        P.calm = False
+        P.apply(far.colours, 'test', names)
+        for _ in range(40):
+            before = T.reloads
+            P.step(0, 0, 0, names)
+            self.assertLessEqual(T.reloads - before, P.PER_FRAME)
+        self.assertEqual(T.updates, 0)
+        self.assertGreater(T.reloads, 0)
+        self.assertIsNotNone(P.S.held)
+        self.assertEqual(T.writes, 0)        # layers that wait are not written
+        P.calm = True
+        for _ in range(4):                   # a map a frame, then the swap
+            P.step(0, 0, 0, names)
+        self.assertEqual(T.updates, 1)
+        self.assertEqual(T.writes, 2)
+        self.assertIsNone(P.S.held)
+        self.lua.execute('scenetree, writeFile, E2R_T = nil, nil, nil')
+        P.reset()
+
+    def test_a_standing_car_gets_its_place_in_one_swap(self):
+        # (9.12, the user on the world tour: a calm car took the layers of every step of the drift,
+        # a 3.0-3.6 s frame each in the player's game, one every look or two for as long as it stood)
+        self.lua.execute('''
+          E2R_T = {updates = 0, writes = 0, mats = {}}
+          local function mat(name)
+            local m = {f = {baseColorFactor = '1 1 1 1', baseColorBaseTex = '/old.png'}}
+            function m:getField(k) return self.f[k] end
+            function m:setField(k, _, v) self.f[k] = v end
+            function m:flush() end
+            function m:reload() end
+            E2R_T.mats[name] = m
+          end
+          mat('e2rLandGrass'); mat('e2rLandSand'); mat('e2rf_ground')
+          local block = {updateMaterial = function() E2R_T.updates = E2R_T.updates + 1 end}
+          scenetree = {findObject = function(n) return n == 'e2rTurf' and block or E2R_T.mats[n] end,
+            findClassObjects = function() return {'e2rLandGrass', 'e2rLandSand', 'e2rf_ground'} end}
+          writeFile = function() E2R_T.writes = E2R_T.writes + 1 end
+        ''')
+        P, T = self.P, self.lua.eval('E2R_T')
+        P.reset()
+        names = self.lua.table_from(['e2rLandGrass', 'e2rLandSand'])
+        pick = self.lua.eval('''function(P)
+          local a, b, d = nil, nil, 0
+          for _, p in ipairs(P.LIB.places) do
+            for _, q in ipairs(P.LIB.places) do
+              local x = P.distance(p.colours, q.colours)
+              if x > d then a, b, d = p, q, x end
+            end
+          end
+          return a, b, d
+        end''')
+        a, b, d = pick(P)
+        self.assertGreater(d, 3 * P.DRIFT)   # the drift would be many steps
+        at = {'p': a}
+        P.where = lambda x, y: (at['p'].lon, at['p'].lat, self.lua.table_from({'class': at['p']['class'],
+                                                                                 'group': at['p'].group}))
+        P.calm = True
+        now = 0.0
+
+        def run(seconds):
+            nonlocal now
+            for _ in range(int(seconds * 10)):
+                now += .1
+                P.step(now, 0, 0, names)
+
+        run(20)                              # the landing: the place's palette, one swap
+        self.assertEqual(T.updates, 1)
+        at['p'] = b                          # the car stands at another place of the tour
+        run(P.SWAP_EVERY - 25)
+        self.assertEqual(T.updates, 1)       # too soon after the last swap: the layers wait
+        self.assertIsNotNone(P.S.held)
+        self.assertLess(P.distance(P.S.current, b.colours), P.CHANGE + 7)   # its materials at once
+        run(120)                             # and it stands on: one swap, however long
+        self.assertEqual(T.updates, 2)
+        self.assertIsNone(P.S.held)
+        P.calm = False                       # driving on to a third place: the drift, no swap
+        at['p'] = a
+        run(60)
+        self.assertEqual(T.updates, 2)
+        P.where = None
+        self.lua.execute('scenetree, writeFile, E2R_T = nil, nil, nil')
+        P.reset()
+
+    def test_a_layers_map_is_a_png_of_its_colour(self):
+        # the PNG's bytes as numbers (lupa would read the string as UTF-8)
+        png = self.lua.eval('function(P, c, n) local s, t = P.flatPng(c, n), {} '
+                            'for i = 1, #s do t[i] = s:byte(i) end return t end')
+        raw = bytes(png(self.P, self.lua.table_from([58, 54, 38]), 16).values())
+        img = Image.open(io.BytesIO(raw))
+        img.load()
+        self.assertEqual(img.size, (16, 16))
+        self.assertEqual({c for _, c in img.convert('RGB').getcolors()}, {(58, 54, 38)})
+
+
+if __name__ == '__main__':
+    unittest.main()

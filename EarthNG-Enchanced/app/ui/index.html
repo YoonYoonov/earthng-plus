@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>EarthNG — Map Builder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<nav class="rail" aria-label="sections">
+  <div class="brand" title="EarthNG"><img src="logo.png" alt="EarthNG"></div>
+  <button class="rail-btn active" data-section="map" data-i18n-title="nav.map">🗺</button>
+  <button class="rail-btn" data-section="projects" data-i18n-title="nav.projects">📁</button>
+  <button class="rail-btn" data-section="ready" data-i18n-title="nav.ready">🌍</button>
+  <button class="rail-btn" data-section="settings" data-i18n-title="nav.settings">⚙</button>
+  <div class="grow"></div>
+  <button class="rail-btn small" id="lang" title="Мова / Language">УК</button>
+</nav>
+
+<main class="map-wrap">
+  <div id="map"></div>
+  <div class="map-tools">
+    <div class="search">
+      <input id="search" type="search" data-i18n-placeholder="search.placeholder" autocomplete="off">
+      <ul id="search-results" hidden></ul>
+    </div>
+    <button id="tool-box" class="tool" data-i18n="tool.box"></button>
+    <button id="tool-route" class="tool" data-i18n="tool.route"></button>
+    <button id="tool-edit" class="tool" data-i18n="tool.edit"></button>
+  </div>
+  <div class="legend" id="hint" data-i18n="hint.select"></div>
+</main>
+
+<aside class="panel" id="panel">
+  <!-- section: map -->
+  <section data-panel="map">
+    <div class="setup" id="setup">
+      <div class="setup-row" id="setup-game"></div>
+      <div class="setup-row" id="setup-planet"></div>
+      <div id="setup-addons"></div>
+    </div>
+    <div id="banner"></div>
+
+    <div class="card" id="card-empty">
+      <div class="step"><span class="num">1</span><h2 data-i18n="empty.title"></h2></div>
+      <p class="muted" data-i18n="empty.body"></p>
+      <button class="primary big" id="empty-draw" data-i18n="empty.draw"></button>
+      <p class="muted small" data-i18n="empty.tip"></p>
+      <div id="recent"></div>
+    </div>
+
+    <div class="card" id="card-route" hidden>
+      <h2 data-i18n="tool.route"></h2>
+      <p class="muted" data-i18n="route.instructions"></p>
+      <div class="actions"><button id="route-import" data-i18n="route.import"></button>
+        <button id="route-undo" data-i18n="route.undo"></button></div>
+      <input id="route-file" type="file" accept=".gpx,.geojson,.json" hidden>
+      <p class="small muted" id="route-count" aria-live="polite"></p>
+      <label class="field"><span data-i18n="route.width"></span><select id="route-width">
+        <option value="1">1 km</option><option value="10" selected>10 km</option><option value="100">100 km</option>
+      </select></label>
+      <p class="note bad" id="route-error" role="alert" hidden></p>
+      <div class="actions"><button id="route-use" class="primary" data-i18n="route.use"></button>
+        <button id="route-cancel" data-i18n="route.cancel"></button></div>
+    </div>
+
+    <div class="card" id="card-area" hidden>
+      <div class="row between">
+        <div class="step"><span class="num">2</span><h2 id="area-title"></h2></div>
+        <button class="link" id="area-clear" data-i18n="area.clear"></button>
+      </div>
+      <dl class="facts">
+        <dt data-i18n="area.size"></dt><dd id="area-km2">—</dd>
+        <dt data-i18n="area.source"></dt><dd id="area-source">—</dd>
+        <dt data-i18n="area.time"></dt><dd id="area-time">—</dd>
+      </dl>
+      <div id="area-notes"></div>
+      <button id="edit-route" class="link" data-i18n="route.change" hidden></button>
+      <button class="primary big" id="build" data-i18n="area.build"></button>
+      <div id="ready-offer" hidden>
+        <p class="note info" id="ready-offer-text"></p>
+        <button class="big" id="ready-download"></button>
+        <button class="link" id="ready-whole" hidden></button>
+      </div>
+
+      <details class="more" id="more-look">
+        <summary data-i18n="look.title"></summary>
+        <label class="field"><span data-i18n="look.block"></span><select id="look-block"></select></label>
+        <div id="look-slots" class="grid2"></div>
+        <h3 data-i18n="layers.title"></h3>
+        <div id="layers" class="toggles"></div>
+      </details>
+
+      <details class="more" id="more-project">
+        <summary data-i18n="project.title"></summary>
+        <label class="field"><span data-i18n="area.name"></span><input id="project-title"></label>
+        <p class="muted small" id="edits-count"></p>
+        <div class="actions"><button id="save-project" data-i18n="area.save"></button></div>
+      </details>
+    </div>
+
+    <div class="card" id="card-edits" hidden>
+      <div class="row between"><h2 data-i18n="ed.title"></h2><button class="link" id="ed-close" data-i18n="ed.close"></button></div>
+      <p class="muted small" data-i18n="ed.about"></p>
+      <label class="field"><span data-i18n="ed.layer"></span><select id="ed-layer"></select></label>
+      <div class="actions"><button id="ed-open" data-i18n="ed.open"></button>
+        <input id="ed-new" data-i18n-placeholder="ed.newName">
+        <button id="ed-save" class="primary" data-i18n="ed.save"></button></div>
+      <p class="small muted" id="ed-count"></p>
+      <h3 data-i18n="ed.draw"></h3>
+      <div class="chips" id="ed-tools">
+        <button class="chip" data-tool="pick" data-i18n="ed.t.pick"></button>
+        <button class="chip" data-tool="clear" data-i18n="ed.t.clear"></button>
+        <button class="chip" data-tool="cover" data-i18n="ed.t.cover"></button>
+        <button class="chip" data-tool="building" data-i18n="ed.t.building"></button>
+        <button class="chip" data-tool="road" data-i18n="ed.t.road"></button>
+      </div>
+      <select id="ed-cover-kind" hidden></select>
+      <select id="ed-road-class" hidden></select>
+      <div id="ed-draft" hidden>
+        <div id="ed-clear" class="toggles">
+          <label><input type="checkbox" value="trees" checked> <span data-i18n="ed.c.trees"></span></label>
+          <label><input type="checkbox" value="props" checked> <span data-i18n="ed.c.props"></span></label>
+          <label><input type="checkbox" value="fences"> <span data-i18n="ed.c.fences"></span></label>
+          <label><input type="checkbox" value="buildings"> <span data-i18n="ed.c.buildings"></span></label>
+        </div>
+        <label class="field"><span data-i18n="ed.levels"></span><input id="ed-levels" type="number" min="1" max="60" value="3"></label>
+        <p class="small muted" id="ed-draft-count"></p>
+        <div class="actions"><button id="ed-finish" class="primary" data-i18n="ed.finish"></button>
+          <button id="ed-undo" data-i18n="route.undo"></button><button id="ed-cancel" data-i18n="route.cancel"></button></div>
+      </div>
+      <h3 data-i18n="ed.pack"></h3>
+      <label class="field"><span data-i18n="ed.packLabel"></span><select id="ed-pack"></select></label>
+      <div class="actions"><button id="ed-features" data-i18n="ed.features"></button>
+        <button id="ed-osm" data-i18n="ed.osm"></button></div>
+      <div id="ed-inspector"></div>
+      <p class="small muted" id="ed-status" aria-live="polite"></p>
+      <details class="more publish" id="ed-publish-box"><summary data-i18n="ed.publish"></summary>
+        <p class="small muted" data-i18n="ed.pubNote"></p>
+        <label class="field"><span data-i18n="ed.pubTitle"></span><input id="ed-pub-title" maxlength="120"></label>
+        <label class="field"><span data-i18n="ed.pubNature"></span><select id="ed-pub-nature">
+          <option value="fix" data-i18n="ed.pubFix"></option><option value="variant" data-i18n="ed.pubVariant"></option></select></label>
+        <label class="field" id="ed-pub-alias-row" hidden><span data-i18n="ed.pubAlias"></span><input id="ed-pub-alias" maxlength="40"></label>
+        <label class="check"><input type="checkbox" id="ed-pub-catalog"> <span data-i18n="ed.pubCatalog"></span></label>
+        <label class="check"><input type="checkbox" id="ed-pub-rights"> <span data-i18n="ed.pubRights"></span></label>
+        <div class="actions"><button id="ed-pub-go" class="primary" data-i18n="ed.pubGo"></button>
+          <button id="ed-pub-key" class="link" data-i18n="ed.pubKey"></button></div>
+        <p class="small" id="ed-pub-status" aria-live="polite"></p>
+      </details>
+      <details class="more"><summary data-i18n="ed.list"></summary><ul class="list" id="ed-list"></ul></details>
+      <details class="more"><summary data-i18n="ed.more"></summary>
+        <div class="actions column"><button id="ed-osc" data-i18n="ed.osc"></button>
+          <button id="ed-share" data-i18n="ed.share"></button><button id="ed-bake" data-i18n="ed.bake"></button></div>
+        <input id="ed-osc-file" type="file" accept=".osc,.xml" hidden>
+      </details>
+      <details class="more" id="ed-catalog-box"><summary data-i18n="ed.catalog"></summary>
+        <p class="small muted" id="ed-catalog-note"></p>
+        <ul class="list" id="ed-catalog"></ul>
+      </details>
+    </div>
+
+    <div class="card" id="card-pbf" hidden>
+      <div class="step"><span class="num">2</span><h2 data-i18n="pbf.title"></h2></div>
+      <p id="pbf-lead"></p>
+      <p class="muted small" id="pbf-reason"></p>
+      <dl class="facts">
+        <dt data-i18n="pbf.file"></dt><dd id="pbf-file">—</dd>
+        <dt data-i18n="pbf.size"></dt><dd id="pbf-size">—</dd>
+        <dt data-i18n="pbf.time"></dt><dd id="pbf-time">—</dd>
+      </dl>
+      <p class="note info" data-i18n="pbf.kept"></p>
+      <div class="actions column">
+        <button class="primary big" id="pbf-go" data-i18n="pbf.go"></button>
+        <button id="pbf-back" data-i18n="pbf.back"></button>
+      </div>
+    </div>
+
+    <div class="card" id="card-build" hidden>
+      <div class="row between">
+        <div class="step"><span class="num">3</span><h2 id="build-title" data-i18n="build.title"></h2></div>
+        <span class="muted" id="build-elapsed"></span>
+      </div>
+      <p id="build-part" class="small muted" aria-live="polite" hidden></p>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <ol id="stages" class="stages"></ol>
+      <div id="build-error"></div>
+      <details class="more" id="log-box">
+        <summary data-i18n="build.log"></summary>
+        <pre id="log" class="log"></pre>
+      </details>
+      <div class="actions">
+        <button class="danger" id="stop" data-i18n="build.stop"></button>
+        <button class="primary" id="build-retry" data-i18n="build.retry" hidden></button>
+        <button id="build-back" data-i18n="build.back" hidden></button>
+      </div>
+    </div>
+
+    <div class="card" id="card-done" hidden>
+      <div class="done-mark">✓</div>
+      <h2 id="done-title" data-i18n="done.title"></h2>
+      <p id="done-body"></p>
+      <p class="muted small path" id="done-path"></p>
+      <div id="done-notes"></div>
+      <div class="actions column">
+        <button class="primary big" id="launch-game" data-i18n="done.launch"></button>
+        <button id="open-mods" data-i18n="build.open"></button>
+        <button class="link" id="done-another" data-i18n="done.another"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- section: projects -->
+  <section data-panel="projects" hidden>
+    <div class="card">
+      <h2 data-i18n="projects.title"></h2>
+      <p class="muted" data-i18n="projects.body"></p>
+      <ul id="projects" class="list"></ul>
+    </div>
+  </section>
+
+  <section data-panel="ready" hidden>
+    <div class="card">
+      <h2 data-i18n="ready.title"></h2>
+      <p class="muted" data-i18n="ready.body"></p>
+      <h3 data-i18n="ready.published"></h3>
+      <p class="small muted" id="published-note"></p>
+      <ul id="published-packs" class="list"></ul>
+      <h3 data-i18n="ready.local"></h3>
+      <ul id="ready-packs" class="list"></ul>
+    </div>
+  </section>
+
+  <!-- section: settings -->
+  <section data-panel="settings" hidden>
+    <div class="card">
+      <h2 data-i18n="settings.title"></h2>
+      <label class="field"><span data-i18n="settings.game"></span>
+        <select id="game-folders"></select></label>
+      <label class="field"><span data-i18n="settings.other"></span>
+        <div class="row"><input id="game-folder"><button id="game-folder-set" data-i18n="settings.apply"></button></div></label>
+      <p class="muted small" id="game-folder-state"></p>
+      <h3 data-i18n="settings.planet"></h3>
+      <p id="planet-state" class="small"></p>
+      <button id="planet-install" data-i18n="planet.install"></button>
+      <h3 data-i18n="settings.data"></h3>
+      <p class="muted small" id="home-path"></p>
+      <button id="open-home" data-i18n="settings.openHome"></button>
+      <h3 data-i18n="settings.app"></h3>
+      <div id="settings-update"></div>
+      <p class="muted small" id="about"></p>
+      <button id="check-update" data-i18n="update.check"></button>
+    </div>
+  </section>
+</aside>
+
+<footer class="status">
+  <span id="st-game"></span>
+  <span id="st-planet"></span>
+  <span id="st-disk"></span>
+  <span class="grow"></span>
+  <span id="st-task"></span>
+</footer>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="i18n.js"></script>
+<script src="route.js"></script>
+<script src="app.js"></script>
+<script src="edit.js"></script>
+</body>
+</html>

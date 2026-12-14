@@ -1,0 +1,16 @@
+out/
+data/
+__pycache__/
+*.pyc
+launcher.json
+country_setup.json
+.venv/
+.venv-linux/
+python/
+graphify-out/
+research_notes/
+%LOCALAPPDATA%/
+reports/cleanup-*/
+cloud/node_modules/
+cloud/**/.wrangler/
+*.env

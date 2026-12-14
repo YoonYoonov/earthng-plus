@@ -59,7 +59,8 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
           card.appendChild(node('strong','',(data.active.phase==='pickup'?'Забрать клиента: ':'Назначение: ')+(data.active.phase==='pickup'?(a.pickupLabel||'Точка посадки'):(a.label||'Адрес'))));
           card.appendChild(node('small','', 'Тариф '+(a.tier||'')+' · '+((a.distance||0)/1000).toFixed(1)+' км · '+(a.pickupLabel||'')));
           card.appendChild(node('div','taxi-price',(a.fare||0).toLocaleString('ru-RU')+' ₽')); body.appendChild(card);
-          body.appendChild(node('div','taxi-muted',data.active.phase==='pickup'?'Следуй к точке. После остановки клиент сядет автоматически.':'Вези пассажира по маршруту навигатора.'));
+          if(data.active.phase==='ride') body.appendChild(node('div','taxi-muted','С пассажиром: '+((data.active.distance||0)/1000).toFixed(2)+' км'));
+          body.appendChild(node('div','taxi-muted',data.active.phase==='pickup'?'Следуй к точке. После остановки клиент сядет автоматически.':'Вези пассажира по маршруту навигатора. Остановись у точки назначения для завершения.'));
           foot.appendChild(button('Отменить заказ','secondary',function(){lua('if e2r_world then e2r_world.taxiCancel() end');}));
         } else if(data.orders&&data.orders.length){
           data.orders.forEach(function(o){

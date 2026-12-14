@@ -1,35 +1,47 @@
--- EarthNG Taxi: persistent dispatch/economy state. World integration is deliberately injected
--- by world.lua; this module never owns or changes the planet's streaming/nav systems.
+-- EarthNG Taxi: dispatch, road navigation hand-off, ride scoring and persistent economy.
+-- POIs are the actual OSM-backed records produced by generator.lua; no fabricated addresses.
 local M = {}
 local SAVE = 'settings/earthng_taxi_save.json'
-local VERSION = 1
+local VERSION = 2
 local state = {
   online = false, phase = 'offline', orders = {}, active = nil,
   balance = 0, totalEarned = 0, totalDistance = 0, trips = 0,
-  ratingSum = 0, ratingCount = 0, bestFare = 0, lastAt = 0,
-  nextId = 1
+  ratingSum = 0, ratingCount = 0, bestFare = 0, lastAt = 0, nextId = 1,
+  demand = 1
 }
-local function finite(n) return type(n) == 'number' and n == n and n > -math.huge and n < math.huge end
+local function finite(n)
+  return type(n) == 'number' and n == n and n > -math.huge and n < math.huge
+end
 local function round(n) return math.floor(n + .5) end
 local function distance(a, b)
   local dx, dy = a.x - b.x, a.y - b.y
   return math.sqrt(dx * dx + dy * dy)
 end
-local function cleanNumber(v, fallback)
-  return finite(v) and v or fallback
+local function safeCall(fn, ...)
+  if type(fn) ~= 'function' then return nil end
+  local ok, a, b = pcall(fn, ...)
+  if ok then return a, b end
+end
+local function demandFactor()
+  local t = os.date('*t')
+  local hour = t and t.hour or 12
+  local factor = (hour >= 7 and hour <= 9 or hour >= 16 and hour <= 19) and 1.28
+    or ((hour >= 22 or hour < 6) and 1.18 or 1)
+  return factor
 end
 local function quote(metres)
-  local tier = metres > 30000 and 'Межгород' or (metres > 12000 and 'Бизнес' or (metres > 4500 and 'Комфорт' or 'Эконом'))
+  local tier = metres > 30000 and 'Межгород'
+    or (metres > 12000 and 'Бизнес' or (metres > 4500 and 'Комфорт' or 'Эконом'))
   local rate = tier == 'Межгород' and 92 or (tier == 'Бизнес' and 76 or (tier == 'Комфорт' and 55 or 38))
-  return tier, math.max(180, round(metres * rate / 1000 + 90))
+  local fare = math.max(180, round(metres * rate / 1000 + 90))
+  return tier, fare
 end
 local function snapshot()
-  local s = {}
-  for k, v in pairs(state) do
-    if k ~= 'orders' and k ~= 'active' then s[k] = v end
-  end
-  s.version = VERSION
-  return s
+  return {
+    version = VERSION, balance = state.balance, totalEarned = state.totalEarned,
+    totalDistance = state.totalDistance, trips = state.trips, ratingSum = state.ratingSum,
+    ratingCount = state.ratingCount, bestFare = state.bestFare, nextId = state.nextId
+  }
 end
 local function save()
   if jsonWriteFile then pcall(jsonWriteFile, SAVE, snapshot(), true) end
@@ -37,86 +49,126 @@ end
 local function load()
   if not jsonReadFile then return end
   local ok, data = pcall(jsonReadFile, SAVE)
-  if not ok or type(data) ~= 'table' or data.version ~= VERSION then return end
+  if not ok or type(data) ~= 'table' or (data.version ~= 1 and data.version ~= VERSION) then return end
   for _, k in ipairs({'balance','totalEarned','totalDistance','trips','ratingSum','ratingCount','bestFare','nextId'}) do
-    if finite(data[k]) then state[k] = data[k] end
+    if finite(data[k]) then state[k] = math.max(0, data[k]) end
   end
 end
-local function emit()
-  if guihooks and guihooks.trigger then
-    guihooks.trigger('EarthNGTaxi', {
-      online = state.online, phase = state.phase, orders = state.orders, active = state.active,
-      balance = state.balance, totalEarned = state.totalEarned, totalDistance = state.totalDistance,
-      trips = state.trips, averageRating = state.ratingCount > 0 and state.ratingSum / state.ratingCount or 5,
-      bestFare = state.bestFare
-    })
-  end
+local function emit(eventName, extra)
+  if not (guihooks and guihooks.trigger) then return end
+  local payload = {
+    online = state.online, phase = state.phase, orders = state.orders, active = state.active,
+    balance = state.balance, totalEarned = state.totalEarned, totalDistance = state.totalDistance,
+    trips = state.trips, averageRating = state.ratingCount > 0 and state.ratingSum / state.ratingCount or 5,
+    bestFare = state.bestFare, demand = state.demand, event = eventName
+  }
+  if extra then for k, v in pairs(extra) do payload[k] = v end end
+  guihooks.trigger('EarthNGTaxi', payload)
 end
 local function poiLabel(p)
-  return p.label or p.name or p.brand or (p.cat and tostring(p.cat)) or 'Точка на карте'
+  local label = p.label or p.name or p.brand
+  if type(label) == 'string' and label ~= '' then return label end
+  local names = {fuel = 'АЗС', venue = 'Общественное место', pin = 'Объект карты'}
+  return names[p.kind] or 'Точка на карте'
 end
 local function eligible(p)
   return type(p) == 'table' and finite(p.x) and finite(p.y)
-    and (p.label or p.name or p.brand or p.kind == 'pin' or p.kind == 'fuel' or p.kind == 'venue')
+    and (p.kind == 'pin' or p.kind == 'fuel' or p.kind == 'venue'
+      or p.kind == 'shop' or p.kind == 'service')
 end
-local function buildOrders(pos, pois, native)
-  if not state.online or state.active or type(pois) ~= 'table' or not native then return end
-  local candidates = {}
-  for _, p in ipairs(pois) do
+local function uniquePoints(pois, native)
+  local out, seen = {}, {}
+  for _, p in ipairs(pois or {}) do
     if eligible(p) then
-      local d = distance(pos, p)
-      if d > 80 and d < 18000 then
-        local lat, lon = native.toGeo(p.x, p.y)
-        if lat and lon then candidates[#candidates + 1] = {p = p, d = d, lat = lat, lon = lon} end
+      local key = tostring(p.id or (math.floor(p.x) .. ':' .. math.floor(p.y)))
+      if not seen[key] then
+        local lat, lon = safeCall(native.toGeo, p.x, p.y)
+        if finite(lat) and finite(lon) then
+          seen[key] = true
+          out[#out + 1] = {raw = p, x = p.x, y = p.y, lat = lat, lon = lon, label = poiLabel(p), key = key}
+        end
       end
     end
   end
-  table.sort(candidates, function(a,b) return a.d < b.d end)
-  local pickup = candidates[1]
-  if not pickup then state.orders = {}; return end
-  local orders, used = {}, {}
-  for i = 2, #candidates do
-    local c = candidates[i]
-    local tripDistance = distance(pickup.p, c.p)
-    local key = tostring(c.p.id or (math.floor(c.p.x) .. ':' .. math.floor(c.p.y)))
-    if not used[key] and tripDistance >= 1400 and tripDistance < 120000 then
-      used[key] = true
-      local tier, fare = quote(tripDistance)
-      orders[#orders + 1] = {
-        id = state.nextId, label = poiLabel(c.p), pickupLabel = poiLabel(pickup.p),
-        x = pickup.p.x, y = pickup.p.y, lat = pickup.lat, lon = pickup.lon,
-        destX = c.p.x, destY = c.p.y, destLat = c.lat, destLon = c.lon,
-        distance = round(tripDistance), tier = tier, fare = fare, sourceId = key
-      }
-      state.nextId = state.nextId + 1
-      if #orders >= 5 then break end
-    end
-  end
-  state.orders = orders
+  return out
 end
-function M.load() load() end
+local function buildOrders(pos, pois, native)
+  if not state.online or state.active or type(pois) ~= 'table' or not native or not native.toGeo then return end
+  local points = uniquePoints(pois, native)
+  local pickups, destinations = {}, {}
+  for _, p in ipairs(points) do
+    local d = distance(pos, p)
+    if d >= 100 and d <= 5000 then pickups[#pickups + 1] = {point = p, gap = d} end
+    if d >= 350 and d <= 120000 then destinations[#destinations + 1] = p end
+  end
+  table.sort(pickups, function(a, b) return a.gap < b.gap end)
+  if #pickups == 0 or #destinations < 2 then state.orders = {}; return end
+  local orders, used = {}, {}
+  -- Rotate through nearby real POIs instead of offering five copies of the same pickup.
+  local pickupLimit = math.min(#pickups, 8)
+  for pi = 1, pickupLimit do
+    local pickup = pickups[pi].point
+    local choices = {}
+    for _, dest in ipairs(destinations) do
+      if dest.key ~= pickup.key then
+        local metres = distance(pickup, dest)
+        if metres >= 1200 and metres <= 120000 then
+          choices[#choices + 1] = {point = dest, metres = metres}
+        end
+      end
+    end
+    table.sort(choices, function(a, b) return a.metres < b.metres end)
+    for _, choice in ipairs(choices) do
+      local dest = choice.point
+      local key = pickup.key .. '>' .. dest.key
+      if not used[key] then
+        used[key] = true
+        local estimate = choice.metres * 1.22 -- display estimate; final fare is recalculated from road route
+        local tier, base = quote(estimate)
+        local factor = demandFactor()
+        orders[#orders + 1] = {
+          id = state.nextId, label = dest.label, pickupLabel = pickup.label,
+          x = pickup.x, y = pickup.y, lat = pickup.lat, lon = pickup.lon,
+          destX = dest.x, destY = dest.y, destLat = dest.lat, destLon = dest.lon,
+          distance = round(estimate), tier = tier, fare = round(base * factor),
+          sourceId = key, pickupGap = round(pickups[pi].gap), demand = factor
+        }
+        state.nextId = state.nextId + 1
+        break
+      end
+    end
+    if #orders >= 5 then break end
+  end
+  state.orders, state.demand = orders, demandFactor()
+end
+function M.load() load(); emit() end
 function M.setOnline(on)
   state.online = on == true
-  if state.online then state.phase = state.active and state.phase or 'dispatch'
-  else if not state.active then state.phase = 'offline' end end
-  emit()
+  if state.online then
+    state.phase = state.active and state.phase or 'dispatch'
+    state.lastAt = 0
+  elseif not state.active then
+    state.phase, state.orders = 'offline', {}
+  end
+  emit(state.online and 'online' or 'offline')
   return state.online
 end
 function M.accept(id, pos, navigator, native, lang)
   if not state.online or state.active then return false end
   local order
-  for _, o in ipairs(state.orders) do if o.id == tonumber(id) then order = o break end end
-  if not order or not (navigator and native and native.localPoint) then return false end
-  local x, y = native.localPoint(order.lat, order.lon)
-  if not x then return false end
-  local car = pos()
-  if not car then return false end
+  for _, o in ipairs(state.orders) do if o.id == tonumber(id) then order = o; break end end
+  if not order or not (navigator and navigator.setDestination and native and native.localPoint) then return false end
+  local x, y = safeCall(native.localPoint, order.lat, order.lon)
+  local car = pos and pos()
+  if not (finite(x) and finite(y) and car) then return false end
   navigator.setDestination(x, y, order.lat, order.lon, car, lang or 'uk')
-  state.active = {order = order, phase = 'pickup', started = nil, startX = car.x, startY = car.y,
-    distance = 0, damage = 0, speeding = 0, lastX = car.x, lastY = car.y, lastSpeed = 0}
-  state.phase = 'pickup'
-  state.orders = {}
-  emit()
+  state.active = {
+    order = order, phase = 'pickup', started = nil, startX = car.x, startY = car.y,
+    distance = 0, damage = 0, speeding = 0, hardBrakes = 0,
+    lastX = car.x, lastY = car.y, lastSpeed = 0, stopped = 0
+  }
+  state.phase, state.orders = 'pickup', {}
+  emit('accepted')
   return true
 end
 function M.cancel(navigator)
@@ -124,27 +176,28 @@ function M.cancel(navigator)
   state.active = nil
   state.phase = state.online and 'dispatch' or 'offline'
   if navigator and navigator.clear then navigator.clear() end
-  emit()
+  emit('cancelled')
   return true
 end
 function M.startRide(pos, navigator, native, lang)
   local a = state.active
   if not a or a.phase ~= 'pickup' or not (pos and navigator and native) then return false end
   local car = pos()
-  local x, y = native.localPoint(a.order.destLat, a.order.destLon)
-  if not (car and x) then return false end
+  local x, y = safeCall(native.localPoint, a.order.destLat, a.order.destLon)
+  if not (car and finite(x) and finite(y)) then return false end
   navigator.setDestination(x, y, a.order.destLat, a.order.destLon, car, lang or 'uk')
-  a.phase, a.started = 'ride', os.clock()
-  a.lastX, a.lastY = car.x, car.y
+  a.phase, a.started, a.lastX, a.lastY = 'ride', os.clock(), car.x, car.y
   state.phase = 'ride'
-  emit()
+  emit('passenger_boarded')
   return true
 end
 function M.finishRide()
   local a = state.active
   if not a or a.phase ~= 'ride' then return false end
   local o = a.order
-  local rating = math.max(1, math.min(5, 5 - math.min(3, a.damage * .12) - math.min(1.5, a.speeding * .025)))
+  local penalty = math.min(3, a.damage * .12) + math.min(1.5, a.speeding * .025)
+    + math.min(.8, a.hardBrakes * .08)
+  local rating = math.max(1, math.min(5, 5 - penalty))
   local cleanBonus = rating >= 4.7 and round(o.fare * .15) or 0
   local fare = o.fare + cleanBonus
   state.balance, state.totalEarned = state.balance + fare, state.totalEarned + fare
@@ -153,49 +206,58 @@ function M.finishRide()
   state.bestFare = math.max(state.bestFare, fare)
   state.active, state.phase = nil, state.online and 'dispatch' or 'offline'
   save()
-  emit()
+  emit('paid', {lastFare = fare, lastRating = rating, tip = 0, cleanBonus = cleanBonus})
   return fare, rating
 end
 function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
   if not pos then return end
   local p = pos()
   if not p then return end
+  dt = finite(dt) and math.max(0, math.min(dt, .25)) or 0
   local a = state.active
   if a then
     if a.phase == 'pickup' then
       local navState = navigator and navigator.info and navigator.info() or nil
       if navState == 'arrived' and (not velocity or velocity:length() < 1.5) then
-        a.stopped = (a.stopped or 0) + (dt or 0)
+        a.stopped = a.stopped + dt
         if a.stopped >= 3 then M.startRide(pos, navigator, native, lang) end
-      else a.stopped = 0 end
+      else
+        a.stopped = 0
+      end
     elseif a.phase == 'ride' then
       local dx, dy = p.x - a.lastX, p.y - a.lastY
       local moved = math.sqrt(dx * dx + dy * dy)
       if moved < 80 then a.distance = a.distance + moved end
       local speed = velocity and velocity:length() or 0
-      if speed > 16.67 then a.speeding = a.speeding + (dt or 0) end
+      if speed > 16.67 then a.speeding = a.speeding + dt end
+      if a.lastSpeed > 12 and speed < a.lastSpeed - 8 then a.hardBrakes = a.hardBrakes + 1 end
       a.lastX, a.lastY, a.lastSpeed = p.x, p.y, speed
       if navigator and navigator.info then
         local navState, route = navigator.info()
         if route and route.cum and #route.cum > 0 and not a.roadQuote then
-          a.order.distance = route.cum[#route.cum]
-          a.order.tier, a.order.fare = quote(a.order.distance)
+          local roadDistance = route.cum[#route.cum]
+          a.order.distance = round(roadDistance)
+          a.order.tier, a.order.fare = quote(roadDistance)
+          a.order.fare = round(a.order.fare * (a.order.demand or 1))
           a.roadQuote = true
-          emit()
+          emit('route_ready')
         end
         if navState == 'arrived' then M.finishRide() end
       end
     end
   elseif state.online and (now or 0) - state.lastAt > 18 then
     state.lastAt = now or 0
-    local list = type(pois) == 'function' and pois() or pois\n    buildOrders(p, list, native)
-    emit()
+    local list = type(pois) == 'function' and safeCall(pois) or pois
+    buildOrders(p, list, native)
+    emit('dispatch')
   end
 end
 function M.status()
-  return {online = state.online, phase = state.phase, orders = state.orders, active = state.active,
+  return {
+    online = state.online, phase = state.phase, orders = state.orders, active = state.active,
     balance = state.balance, totalEarned = state.totalEarned, totalDistance = state.totalDistance,
     trips = state.trips, averageRating = state.ratingCount > 0 and state.ratingSum / state.ratingCount or 5,
-    bestFare = state.bestFare}
+    bestFare = state.bestFare, demand = state.demand
+  }
 end
 return M

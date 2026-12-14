@@ -9313,7 +9313,14 @@ function M.tick(dt)
         end, native, M.navigator, lang)
         if not okTaxi and log then log('W', logTag, 'taxi step: ' .. tostring(errTaxi)) end
         local taxiState = M.taxi.status()
-        if not taxiState.active or taxiState.active.phase ~= 'pickup' then M.taxiPassengerClear() end
+        if taxiState.active and taxiState.active.phase == 'pickup' and not S.taxiPassenger
+            and S.now >= (S.taxiPassengerTryAt or 0) then
+          S.taxiPassengerTryAt = S.now + 2
+          M.taxiPassengerSpawn(taxiState.active.order)
+        elseif not taxiState.active or taxiState.active.phase ~= 'pickup' then
+          M.taxiPassengerClear()
+          S.taxiPassengerTryAt = nil
+        end
       end
       local tn = timer:stop()
       M.locationStep()

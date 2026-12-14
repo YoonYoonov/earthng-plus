@@ -99,7 +99,8 @@ class TaxiTests(unittest.TestCase):
           taxi.recordDamage(1)
           taxi.step(pos, v, 1/60, 24, nil, native, navigator, 'en')
           navigator.state = 'arrived'
-          car.x, car.y = active.order.destX, active.order.destY
+          -- The road-graph endpoint can be farther than 45 m from the POI centroid.
+          car.x, car.y = active.order.destX + 80, active.order.destY
           for i=1,130 do taxi.step(pos, v, 1/60, 25+i/60, nil, native, navigator, 'en') end
           local s = taxi.status()
           return s.phase, s.trips, s.balance, s.lastTrip.rating, s.lastTrip.tip, saved.path, saved.data.version
@@ -113,6 +114,29 @@ class TaxiTests(unittest.TestCase):
         self.assertGreaterEqual(tip, 0)
         self.assertEqual(path, 'settings/earthng_taxi_save.json')
         self.assertEqual(version, 2)
+
+    def test_dispatch_uses_full_osm_address_and_ignores_one_character_names(self):
+        lua = self.lua()
+        out = lua.execute("""
+          native.featuresAt = function()
+            return {{kind='buildings', feature={tags={
+              ['addr:street']='Main Street', ['addr:housenumber']='12', ['addr:city']='Testville'
+            }}}}
+          end
+          taxi.setOnline(true)
+          local car = {x=0,y=0}
+          local pos = function() return car end
+          local pois = {
+            {id='a',kind='fuel',label='S',x=120,y=0},
+            {id='b',kind='venue',label='Museum',x=2200,y=0},
+            {id='c',kind='fuel',label='Fuel Stop',x=4200,y=0}
+          }
+          taxi.step(pos, nil, 1/60, 19, pois, native, navigator, 'en')
+          local s = taxi.status()
+          return s.orders[1].pickupLabel, s.orders[1].label
+        """)
+        self.assertEqual(out[0], 'Main Street 12, Testville')
+        self.assertEqual(out[1], 'Main Street 12, Testville')
 
     def test_cancel_clears_navigation_and_active_order(self):
         lua = self.lua()

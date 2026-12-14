@@ -100,6 +100,9 @@ end
 local function usableLabel(value)
   if type(value) ~= 'string' or value == '' then return nil end
   value = value:gsub('^%s+', '')
+  local last = #value
+  while last > 0 and value:byte(last) <= 32 do last = last - 1 end
+  value = value:sub(1, last)
   if value == '' then return nil end
   -- Count UTF-8 leading bytes so a single non-ASCII character is rejected too.
   local chars = 0

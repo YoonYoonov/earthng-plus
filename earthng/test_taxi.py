@@ -5,9 +5,15 @@ from pathlib import Path
 from lupa.luajit21 import LuaRuntime
 
 SRC = Path(__file__).resolve().parents[1] / 'mod/lua/ge/extensions/e2r/taxi.lua'
+WORLD = SRC.with_name('world.lua')
 
 
 class TaxiTests(unittest.TestCase):
+    def test_world_lua_parses_without_executing_game_hooks(self):
+        lua = LuaRuntime(unpack_returned_tuples=True)
+        chunk, error = lua.eval("function(source) return loadstring(source) end")(WORLD.read_text(encoding='utf8'))
+        self.assertIsNotNone(chunk, error)
+
     def lua(self):
         lua = LuaRuntime(unpack_returned_tuples=True)
         lua.execute("""

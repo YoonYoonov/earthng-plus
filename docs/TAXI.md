@@ -28,6 +28,20 @@ The driver must reach the pickup route endpoint and remain stopped for three sec
 - High-rated rides may receive a tip and a careful-driving bonus.
 - Balance, lifetime earnings, passenger mileage, completed rides, average rating and best fare are saved to `settings/earthng_taxi_save.json`.
 
+## Smartphone bank and career economy
+
+The phone's Bank screen uses the same taxi save file and preserves the original taxi statistics. The finance data is stored under the `finance` object in `settings/earthng_taxi_save.json`; older version 1 and 2 saves without that object are migrated in memory with empty finance defaults.
+
+- Ride payouts are settled as gross fare, tax (4% self-employed or 6% company), aggregator commission (15%), and automatic loan repayment (10% of gross fare while a loan is active). The wallet receives the net amount.
+- The player can take one outstanding 15,000 ₽ or 50,000 ₽ loan. Repayment is withheld from later ride payouts until the debt reaches zero.
+- Money can be moved between the wallet and a savings account. The savings account earns 0.4% per in-game hour when the native TimeOfDay clock advances.
+- OSAGO costs 6,000 ₽ and its purchase state is saved.
+- Comfort, Comfort+, Business and Intercity VIP career licenses are persistent purchases at 15,000 ₽, 35,000 ₽, 80,000 ₽ and 120,000 ₽.
+- Commission-free shift passes and the 10-order Taxi Plus package are purchasable in the Bank screen. Their balances and remaining time/orders persist across restarts.
+- The transaction journal is capped at the latest 80 entries to keep the save file bounded.
+
+The phone currently exposes the Taxi and Bank screens. Vehicle fuel/repair billing, marketplace inventory, property ownership and teleport services are not represented as working features yet; those are being integrated against BeamNG's actual vehicle and world APIs rather than shown as decorative buttons.
+
 ## Data and current limits
 
 Pickup candidates come from scene POIs in streamed EarthNG tiles; destination candidates additionally come from the installed world-map POI index. Neither source uses an external geocoder, and the mod does not invent addresses. A destination still has to be close enough to a road in an installed routing graph for the game's router to reach it.

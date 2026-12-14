@@ -276,8 +276,13 @@ function M.finishRide()
   state.bestFare = math.max(state.bestFare, fare)
   state.active, state.phase = nil, state.online and 'dispatch' or 'offline'
   save()
+  local review = rating >= 4.8 and 'Отличная поездка, спасибо за аккуратное вождение!'
+    or (rating >= 4.2 and 'Хорошая поездка. Клиент доволен.'
+    or (rating >= 3.2 and 'Неплохо, но поездка могла быть комфортнее.'
+    or 'Клиент недоволен поездкой.'))
   state.lastTrip = {fare = fare, baseFare = o.fare, rating = rating, tip = tip,
-    cleanBonus = cleanBonus, destination = o.label, pickup = o.pickupLabel, distance = a.distance}
+    cleanBonus = cleanBonus, destination = o.label, pickup = o.pickupLabel, distance = a.distance,
+    review = review}
   emit('paid', {lastTrip = state.lastTrip})
   return fare, rating
 end

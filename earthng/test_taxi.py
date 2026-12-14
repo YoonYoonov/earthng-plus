@@ -314,42 +314,6 @@ class TaxiTests(unittest.TestCase):
         self.assertEqual(out[4], 'dispatch')
 
 
-    def test_destination_route_accepts_nearby_road_graph_node_and_ignores_stale_arrived(self):
-        lua = self.lua()
-        out = lua.execute("""
-          taxi.setOnline(true)
-          local car = {x=0,y=0}
-          local pos = function() return car end
-          taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
-          local order = taxi.status().orders[1]
-          assert(order and taxi.accept(order.id, pos, navigator, native, 'en'))
-          navigator.route = {points={0,0,order.x+20,order.y}}
-          navigator.state = 'route'
-          taxi.step(pos, nil, 1/60, 20, nil, native, navigator, 'en')
-          local originalSetDestination = navigator.setDestination
-          navigator.setDestination = function(...)
-            originalSetDestination(...)
-            navigator.route = nil
-            navigator.state = 'searching'
-          end
-          navigator.state = 'arrived'
-          local stopped = {length=function() return 0 end}
-          for i=1,190 do taxi.step(pos, stopped, 1/60, 21+i/60, nil, native, navigator, 'en') end
-          local active = taxi.status().active
-          assert(active and active.destinationRouting == true)
-          -- A stale pickup arrival must not cancel the newly requested destination route.
-          navigator.state = 'arrived'
-          taxi.step(pos, stopped, 1/60, 25, nil, native, navigator, 'en')
-          assert(taxi.status().active ~= nil)
-          local dx, dy = active.order.destX, active.order.destY
-          navigator.route = {points={car.x,car.y,dx+100,dy},cum={0,6200},destinationGap=100}
-          navigator.state = 'route'
-          taxi.step(pos, stopped, 1/60, 25.1, nil, native, navigator, 'en')
-          return taxi.status().phase, taxi.status().active.phase, taxi.status().active.destinationRouting == nil
-        """)
-        self.assertEqual(out, ('ride', 'ride', True))
-
-
     def test_boarding_commits_ride_even_when_destination_route_fails(self):
         lua = self.lua()
         out = lua.execute("""

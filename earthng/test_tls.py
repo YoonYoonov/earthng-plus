@@ -68,6 +68,15 @@ class TlsTests(unittest.TestCase):
         self.assertTrue(tls.certificate_current(current, datetime(2026, 10, 24, tzinfo=timezone.utc)))
         self.assertTrue(tls.certificate_current(b'not a certificate'))
 
+    def test_mozilla_bundle_is_added_to_the_runtime_context(self):
+        bundle = tls._mozilla_bundle()
+        if not bundle:
+            raise unittest.SkipTest('certifi and pip bundled certifi are unavailable')
+        ctx = tls.build_context(system=False, mozilla=True)
+        self.assertGreater(len(ctx.get_ca_certs()), 3)
+        self.assertTrue(ctx.check_hostname)
+        self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+
     def test_context_trusts_isrg_and_drops_expired_anchors(self):
         ctx = tls.build_context()
         certs = ctx.get_ca_certs()

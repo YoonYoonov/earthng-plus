@@ -182,7 +182,7 @@ class TaxiTests(unittest.TestCase):
     def test_bank_persists_savings_loans_tax_insurance_and_licenses(self):
         lua = self.lua()
         out = lua.execute("""
-          assert(taxi.financeAction('loan15'))
+          assert(taxi.financeAction('loan50'))
           assert(taxi.status().balance == 15000)
           assert(taxi.financeAction('insurance'))
           assert(taxi.financeAction('deposit', 2000))
@@ -195,16 +195,16 @@ class TaxiTests(unittest.TestCase):
             saved.path, saved.data.finance.savings, saved.data.finance.loan
         """)
         balance, savings, loan, tax_mode, insurance, comfort, tx_count, path, saved_savings, saved_loan = out
-        self.assertEqual(balance, 1500)
+        self.assertEqual(balance, 27500)
         self.assertEqual(savings, 1500)
-        self.assertEqual(loan, 15000)
+        self.assertEqual(loan, 50000)
         self.assertEqual(tax_mode, 'company')
         self.assertTrue(insurance)
         self.assertTrue(comfort)
         self.assertGreaterEqual(tx_count, 5)
         self.assertEqual(path, 'settings/earthng_taxi_save.json')
         self.assertEqual(saved_savings, 1500)
-        self.assertEqual(saved_loan, 15000)
+        self.assertEqual(saved_loan, 50000)
 
 
 if __name__ == '__main__':

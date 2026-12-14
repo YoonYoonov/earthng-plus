@@ -8000,6 +8000,7 @@ function LIMIT.poolStop()
 end
 
 function M.onExtensionUnloaded()
+  M.taxiPassengerClear()
   pcall(M.forestWarmSave); pcall(M.matWarmSave)
   if M.minimap then M.minimap.restore() end
   if type(M.worldmap) == 'table' and M.worldmap.closed then M.worldmap.closed() end   -- the world is rendered again
@@ -9311,6 +9312,8 @@ function M.tick(dt)
           return list
         end, native, M.navigator, lang)
         if not okTaxi and log then log('W', logTag, 'taxi step: ' .. tostring(errTaxi)) end
+        local taxiState = M.taxi.status()
+        if not taxiState.active or taxiState.active.phase ~= 'pickup' then M.taxiPassengerClear() end
       end
       local tn = timer:stop()
       M.locationStep()
@@ -10657,12 +10660,82 @@ function M.pauseTab()
   return true
 end
 
+-- A taxi customer is placed on the actual pedestrian walk graph, never on a road or at
+-- an arbitrary POI centroid. The graph exists when EarthNG pedestrians are enabled.
+function M.taxiPassengerClear()
+  local obj = S.taxiPassenger
+  if obj then pcall(function() obj:delete() end); S.taxiPassenger = nil end
+end
+
+function M.taxiPassengerSpawn(order)
+  M.taxiPassengerClear()
+  local W = S.walk and S.walk.W
+  if not (order and W and type(W.list) == 'table' and createObject and scenetree) then return false end
+  local best, bestD2
+  for _, piece in ipairs(W.list) do
+    local line = piece.line
+    if line then
+      for k = 1, #line - 5, 3 do
+        local ax, ay, az = line[k], line[k + 1], line[k + 2]
+        local bx, by, bz = line[k + 3], line[k + 4], line[k + 5]
+        local dx, dy = bx - ax, by - ay
+        local l2 = dx * dx + dy * dy
+        if l2 > 1e-6 then
+          local t = math.max(0, math.min(1, ((order.x - ax) * dx + (order.y - ay) * dy) / l2))
+          local x, y = ax + dx * t, ay + dy * t
+          local d2 = (x - order.x) ^ 2 + (y - order.y) ^ 2
+          if d2 <= 28 * 28 and (not bestD2 or d2 < bestD2) then
+            local inv = 1 / math.sqrt(l2)
+            best = {x = x, y = y, z = az + (bz - az) * t, hx = dx * inv, hy = dy * inv}
+            bestD2 = d2
+          end
+        end
+      end
+    end
+  end
+  if not best then return false end
+  local shapes = M.peopleShapes()
+  local shape = shapes[M.walkSim.STAND + 1]
+  if not shape then return false end
+  local ok, obj = pcall(createObject, 'TSStatic')
+  if not ok or not obj then return false end
+  local qx, qy, qz, qw = M.walkSim.quat(best.hx, best.hy)
+  local setup = pcall(function()
+    obj:setField('shapeName', 0, shape)
+    obj:setField('collisionType', 0, 'None')
+    obj:setField('decalType', 0, 'None')
+    obj.useInstanceRenderData = true
+    obj.canSave = false
+    obj:setPosRot(best.x, best.y, best.z + .08, qx, qy, qz, qw)
+    obj:setScale(vec3(1, 1, 1))
+    obj.instanceColor = ColorF(.18, .42, .78, 1):asLinear4F()
+    obj:registerObject('e2r_taxi_passenger')
+  end)
+  if not setup then pcall(function() obj:delete() end); return false end
+  local group = scenetree.findObject('E2R_taxi')
+  if not group then
+    group = createObject('SimGroup')
+    group:registerObject('E2R_taxi')
+  end
+  group:addObject(obj)
+  S.taxiPassenger = obj
+  return true
+end
+
 -- EarthNG for other mods (api.lua, docs/API.md; the extension `earthng` forwards to M.api): what
 -- it reads of the running world.
 -- Taxi controls exposed to the UI app and the gameplay input action.
 function M.taxiToggle(on) return M.taxi and M.taxi.setOnline(on) or false end
-function M.taxiAccept(id) return M.taxi and M.taxi.accept(id, focus, M.navigator, native, lang) or false end
-function M.taxiCancel() return M.taxi and M.taxi.cancel(M.navigator) or false end
+function M.taxiAccept(id)
+  if not (M.taxi and M.taxi.accept(id, focus, M.navigator, native, lang)) then return false end
+  local active = M.taxi.status().active
+  if active then M.taxiPassengerSpawn(active.order) end
+  return true
+end
+function M.taxiCancel()
+  M.taxiPassengerClear()
+  return M.taxi and M.taxi.cancel(M.navigator) or false
+end
 function M.taxiStatus() return M.taxi and M.taxi.status() or {} end
 
 function M.apiBind()

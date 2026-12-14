@@ -243,5 +243,27 @@ class TaxiTests(unittest.TestCase):
         self.assertEqual(out, (14200, 200, 14200))
 
 
+    def test_osago_expires_after_seven_game_days_and_notifies(self):
+        lua = self.lua()
+        out = lua.execute("""
+          core_environment = {getTimeOfDay=function() return {time=0} end}
+          assert(taxi.financeAction('loan50'))
+          taxi.status()
+          assert(taxi.financeAction('insurance'))
+          local warning = false
+          for i=1,168 do
+            local tod = (i / 24) % 1
+            core_environment.getTimeOfDay = function() return {time=tod} end
+            taxi.status()
+          end
+          for _, event in ipairs(guihooks.events) do
+            local msg = event.data and event.data.msg or ''
+            if msg:find('ОСАГО скоро закончится', 1, true) then warning = true end
+          end
+          return taxi.status().finance.insurance, taxi.status().finance.gameHours, warning
+        """)
+        self.assertEqual(out, (False, 168, True))
+
+
 if __name__ == '__main__':
     unittest.main()

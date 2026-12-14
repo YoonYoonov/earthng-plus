@@ -259,6 +259,31 @@ def install(source, target):
         raise SystemExit(f'{target}: the copy is {size} bytes, not {source.stat().st_size}')
     shutil.copystat(source, partial)
     os.replace(partial, target)
+
+    # Runtime-compiled Vue modules are served reliably from an unpacked mod overlay.
+    source_ui = MOD / 'ui' / 'ui-vue' / 'mods' / 'earthng'
+    required_ui = ('index.js', 'Lab.vue', 'Knob.vue', 'Edits.vue', 'Polygon.vue', 'Settings.vue')
+    missing_ui = [name for name in required_ui if not (source_ui / name).is_file()]
+    if missing_ui:
+        raise SystemExit('Vue UI source is incomplete: ' + ', '.join(missing_ui))
+
+    unpacked = target.parent / 'unpacked'
+    overlay = unpacked / 'earthng_planet_ui'
+    staging = unpacked / '.earthng_planet_ui.installing'
+    staged_ui = staging / 'ui' / 'ui-vue' / 'mods' / 'earthng'
+    unpacked.mkdir(parents=True, exist_ok=True)
+    if staging.exists():
+        shutil.rmtree(staging)
+    staged_ui.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source_ui, staged_ui)
+    missing_staged = [name for name in required_ui if not (staged_ui / name).is_file()]
+    if missing_staged:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise SystemExit('Unpacked Vue UI verification failed: ' + ', '.join(missing_staged))
+    if overlay.exists():
+        shutil.rmtree(overlay)
+    os.replace(staging, overlay)
+    print('installed Vue UI overlay', overlay)
     return target
 
 

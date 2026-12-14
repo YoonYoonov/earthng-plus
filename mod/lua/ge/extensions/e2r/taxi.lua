@@ -67,6 +67,17 @@ local function quote(metres)
   local fare = math.max(180, round(metres * rate / 1000 + 90))
   return tier, fare
 end
+local function careerQuote(metres)
+  local tier = metres > 30000 and 'Межгород'
+    or (metres > 18000 and 'Бизнес' or (metres > 9000 and 'Комфорт+' or (metres > 4500 and 'Комфорт' or 'Эконом')))
+  local f = state.finance.licenses
+  if tier == 'Межгород' and not f.vip then tier = f.business and 'Бизнес' or (f.comfortPlus and 'Комфорт+' or (f.comfort and 'Комфорт' or 'Эконом')) end
+  if tier == 'Бизнес' and not f.business then tier = f.comfortPlus and 'Комфорт+' or (f.comfort and 'Комфорт' or 'Эконом') end
+  if tier == 'Комфорт+' and not f.comfortPlus then tier = f.comfort and 'Комфорт' or 'Эконом' end
+  if tier == 'Комфорт' and not f.comfort then tier = 'Эконом' end
+  local rate = tier == 'Межгород' and 92 or (tier == 'Бизнес' and 76 or (tier == 'Комфорт+' and 65 or (tier == 'Комфорт' and 55 or 38)))
+  return tier, math.max(180, round(metres * rate / 1000 + 90))
+end
 local function snapshot()
   return {
     version = VERSION, balance = state.balance, totalEarned = state.totalEarned,
@@ -273,7 +284,7 @@ local function buildOrders(pos, pois, native, weather)
       local dest = choice.point
       usedDest[dest.key] = true
       local estimate = choice.metres * 1.22 -- display estimate; final fare is recalculated from road route
-      local tier, base = quote(estimate)
+      local tier, base = careerQuote(estimate)
       orders[#orders + 1] = {
         id = state.nextId, label = mappedLabel(dest, native), pickupLabel = mappedLabel(pickup, native),
         x = pickup.x, y = pickup.y, lat = pickup.lat, lon = pickup.lon,
@@ -429,7 +440,7 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
         if route and route.cum and #route.cum > 0 and not a.roadQuote then
           local roadDistance = route.cum[#route.cum]
           a.order.distance = round(roadDistance)
-          a.order.tier, a.order.fare = quote(roadDistance)
+          a.order.tier, a.order.fare = careerQuote(roadDistance)
           a.order.fare = round(a.order.fare * (a.order.demand or 1))
           a.roadQuote = true
           emit('route_ready')
@@ -519,9 +530,13 @@ function M.financeAction(action, value)
     financeTx('insurance', 'Полис ОСАГО', -6000); save()
   elseif action == 'license' then
     local prices = {comfort=15000, comfortPlus=35000, business=80000, vip=120000}
-    local price = prices[tostring(value)]
+    local key = tostring(value)
+    local price = prices[key]
     if not price then return false, 'Неизвестная лицензия' end
-    if f.licenses[tostring(value)] then return false, 'Лицензия уже куплена' end
+    if f.licenses[key] then return false, 'Лицензия уже куплена' end
+    local prerequisites = {comfortPlus='comfort', business='comfortPlus', vip='business'}
+    local required = prerequisites[key]
+    if required and not f.licenses[required] then return false, 'Сначала нужна лицензия: '..required end
     if state.balance < price then return false, 'Недостаточно средств' end
     state.balance, f.licenses[tostring(value)] = state.balance-price, true
     financeTx('license', 'Лицензия: '..tostring(value), -price); save()

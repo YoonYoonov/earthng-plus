@@ -18,6 +18,11 @@ end
 local function cleanNumber(v, fallback)
   return finite(v) and v or fallback
 end
+local function quote(metres)
+  local tier = metres > 30000 and 'Межгород' or (metres > 12000 and 'Бизнес' or (metres > 4500 and 'Комфорт' or 'Эконом'))
+  local rate = tier == 'Межгород' and 92 or (tier == 'Бизнес' and 76 or (tier == 'Комфорт' and 55 or 38))
+  return tier, math.max(180, round(metres * rate / 1000 + 90))
+end
 local function snapshot()
   local s = {}
   for k, v in pairs(state) do
@@ -76,9 +81,7 @@ local function buildOrders(pos, pois, native)
     local key = tostring(c.p.id or (math.floor(c.p.x) .. ':' .. math.floor(c.p.y)))
     if not used[key] and tripDistance >= 1400 and tripDistance < 120000 then
       used[key] = true
-      local tier = tripDistance > 30000 and 'Межгород' or (tripDistance > 12000 and 'Бизнес' or (tripDistance > 4500 and 'Комфорт' or 'Эконом'))
-      local rate = tier == 'Межгород' and 92 or (tier == 'Бизнес' and 76 or (tier == 'Комфорт' and 55 or 38))
-      local fare = math.max(180, round(tripDistance * rate / 1000 + 90))
+      local tier, fare = quote(tripDistance)
       orders[#orders + 1] = {
         id = state.nextId, label = poiLabel(c.p), pickupLabel = poiLabel(pickup.p),
         x = pickup.p.x, y = pickup.p.y, lat = pickup.lat, lon = pickup.lon,
@@ -172,7 +175,16 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
       local speed = velocity and velocity:length() or 0
       if speed > 16.67 then a.speeding = a.speeding + (dt or 0) end
       a.lastX, a.lastY, a.lastSpeed = p.x, p.y, speed
-      if navigator and navigator.info then local navState = navigator.info(); if navState == 'arrived' then M.finishRide() end end
+      if navigator and navigator.info then
+        local navState, route = navigator.info()
+        if route and route.cum and #route.cum > 0 and not a.roadQuote then
+          a.order.distance = route.cum[#route.cum]
+          a.order.tier, a.order.fare = quote(a.order.distance)
+          a.roadQuote = true
+          emit()
+        end
+        if navState == 'arrived' then M.finishRide() end
+      end
     end
   elseif state.online and (now or 0) - state.lastAt > 18 then
     state.lastAt = now or 0

@@ -631,6 +631,14 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
         -- those are navigation failures, not reasons to delete an accepted order.
         local routeFailed = navState == 'nograph' or navState == 'noroad' or navState == 'noroute'
           or navState == 'far' or navState == 'error'
+        if not a.pickupRouteResolved and (navState == 'searching' or navState == 'rerouting') then
+          a.pickupSearchAt = a.pickupSearchAt or (now or 0)
+          if (now or 0) - a.pickupSearchAt >= 30 then
+            a.pickupFallback = true
+            a.navigationUnavailable = 'search_timeout'
+            a.pickupRouteResolved = true
+          end
+        end
         if not a.pickupRouteResolved then
           if (navState == 'route' or navState == 'arrived') and route and type(route.points) == 'table' and #route.points >= 4 then
             local rx, ry = route.points[#route.points - 1], route.points[#route.points]

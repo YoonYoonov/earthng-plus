@@ -36,13 +36,13 @@ The phone's Bank screen uses the same taxi save file and preserves the original 
 - The player can take one outstanding 15,000 ₽ or 50,000 ₽ loan. Repayment is withheld from later ride payouts until the debt reaches zero.
 - Money can be moved between the wallet and a savings account. The savings account earns 0.4% per in-game hour when the native TimeOfDay clock advances.
 - OSAGO costs 6,000 ₽ and its purchase state is saved.
-- Comfort, Comfort+, Business and Intercity VIP career licenses are persistent purchases at 15,000 ₽, 35,000 ₽, 80,000 ₽ and 120,000 ₽.
+- Comfort, Comfort+, Business and Intercity VIP career licenses are persistent purchases at 15,000 ₽, 35,000 ₽, 80,000 ₽ and 120,000 ₽. Each license unlocks its corresponding fare tier, and higher licenses require the previous tier.
 - Commission-free shift passes and the 10-order Taxi Plus package are purchasable in the Bank screen. Their balances and remaining time/orders persist across restarts.
 - The transaction journal is capped at the latest 80 entries to keep the save file bounded.
 
 The phone also exposes an **АЗС** screen. At a mapped EarthNG fuel-service POI, it reads the player's actual BeamNG `energyStorage` tanks, calculates the missing fuel from their energy capacity and fuel density, debits the wallet and fills compatible gasoline or diesel tanks through the same vehicle bridge action used by EarthNG's native service layer. It does not refill the vehicle from anywhere on the map. The AИ-92/95/100 choices are currently different price bands only: BeamNG's generic gasoline energy type does not model octane grade as a separate engine-performance property. Diesel vehicles must choose ДТ.
 
-The phone currently exposes the Taxi, Bank and АЗС screens. Vehicle fuel/repair billing, marketplace inventory, property ownership and teleport services are not represented as working features yet; those are being integrated against BeamNG's actual vehicle and world APIs rather than shown as decorative buttons.
+The phone currently exposes the Taxi, Bank and АЗС screens. Dynamic vehicle repair billing, marketplace inventory, property ownership and property teleport services are not represented as working features yet; those are being integrated against BeamNG's actual vehicle and world APIs rather than shown as decorative buttons.
 
 ## Data and current limits
 

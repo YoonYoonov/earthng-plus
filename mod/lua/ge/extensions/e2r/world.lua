@@ -30,8 +30,6 @@ M.navigator = NATIVE and require('ge/extensions/e2r/navigator') or nil
 -- where the car will be in the next seconds (predict.lua): sent to native.lua with the pose
 M.predict = NATIVE and require('ge/extensions/e2r/predict') or nil
 M.location = NATIVE and require('ge/extensions/e2r/location') or nil
--- A standalone screen-space test widget, independent of the location HUD.
-M.updateBanner = require('ge/extensions/e2r/updateBanner')
 -- the card of the point of interest by the car and the journal of found places (poicard.lua)
 M.poicard = NATIVE and select(2, pcall(require, 'ge/extensions/e2r/poicard')) or nil
 if type(M.poicard) ~= 'table' then M.poicard = nil end
@@ -7393,7 +7391,6 @@ end
 local function drawWindow()
   if test and test.clean then return end   -- a clean screen for recorded video
   M.compassOffset = M.compassDraw()
-  if M.updateBanner then M.updateBanner.draw(im) end
   if M.location and S.location and S.state == 'driving' and not S.locationOff then
     M.location.draw(im, S.location, M.navigator and M.navigator.lines(L), M.compassOffset)
   end

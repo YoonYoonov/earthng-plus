@@ -472,10 +472,6 @@ function M.draw(im, t, route, topOffset)
   im.PushStyleVar2(im.StyleVar_WindowPadding, v.pad)
   im.Begin('EarthNG##location', nil, v.flags)
   local dl = im.GetWindowDrawList()
-  -- Temporary install/update smoke test: keep this banner visible above the street label.
-  im.PushStyleColor2(im.Col_Text, im.GetColorU322(im.ImVec4(.35, 1, .55, 1)))
-  im.TextUnformatted('EARTHNG TEST: UPDATE OK')
-  im.PopStyleColor(1)
   if t.limit then
     local height = im.GetTextLineHeight() * (t.rest and 2.4 or 1.5)
     local r = height / 2

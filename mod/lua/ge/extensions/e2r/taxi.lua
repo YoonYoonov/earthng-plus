@@ -406,9 +406,9 @@ function M.startRide(pos, navigator, native, lang)
   if not (car and finite(x) and finite(y)) then return false end
   navigator.setDestination(x, y, a.order.destLat, a.order.destLon, car, lang or 'uk')
   a.waitingFee = state.waitEnabled and math.min(300, math.floor((a.boardingElapsed or 0) / 10) * 25) or 0
-  a.phase, a.started, a.lastX, a.lastY = 'ride', os.clock(), car.x, car.y
-  state.phase = 'ride'
-  emit('passenger_boarded')
+  -- Do not start a paid ride until the actual routing graph confirms a route to the destination.
+  a.destinationRouting = true
+  emit('destination_routing')
   return true
 end
 function M.recordDamage(amount)
@@ -573,28 +573,63 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
     if a.phase == 'pickup' then
       local navState, route
       if navigator and navigator.info then navState, route = navigator.info() end
-      -- The router targets its nearest road-graph node, not the POI centroid. Validate
-      -- that snap is genuinely close, then place the pedestrian beside that road endpoint.
-      if not a.pickupRoadValidated and route and type(route.points) == 'table' and #route.points >= 2 then
-        local rx, ry = route.points[#route.points - 1], route.points[#route.points]
-        if finite(rx) and finite(ry) and distance({x = rx, y = ry}, a.order) <= 45 then
-          a.order.x, a.order.y = rx, ry
-          local lat, lon = safeCall(native.toGeo, rx, ry)
-          if finite(lat) and finite(lon) then a.order.lat, a.order.lon = lat, lon end
-          a.order.pickupRoadValidated = true
-          a.pickupRoadValidated = true
-        else
+      if a.destinationRouting then
+        -- A destination is not accepted merely because a POI happens to sit near a mapped
+        -- road. Require the installed routing graph to produce a real route and a nearby
+        -- endpoint before the passenger is considered aboard.
+        if navState == 'route' and route and type(route.points) == 'table' and #route.points >= 4 then
+          local rx, ry = route.points[#route.points - 1], route.points[#route.points]
+          if finite(rx) and finite(ry) and distance({x = rx, y = ry}, {x = a.order.destX, y = a.order.destY}) <= 45 then
+            a.order.destX, a.order.destY = rx, ry
+            local lat, lon = safeCall(native.toGeo, rx, ry)
+            if finite(lat) and finite(lon) then a.order.destLat, a.order.destLon = lat, lon end
+            local roadDistance = route.cum and route.cum[#route.cum] or route.length
+            if finite(roadDistance) and roadDistance > 0 then
+              a.order.distance = round(roadDistance)
+              a.order.tier, a.order.fare = careerQuote(roadDistance)
+              a.order.fare = round(a.order.fare * (a.order.demand or 1))
+              a.roadQuote = true
+            end
+            a.destinationRouting = nil
+            a.phase, a.started, a.lastX, a.lastY = 'ride', os.clock(), p.x, p.y
+            state.phase = 'ride'
+            emit('passenger_boarded')
+          else
+            M.cancel(navigator)
+            emit('route_failed')
+            a = nil
+          end
+        elseif navState == 'nograph' or navState == 'noroad' or navState == 'noroute'
+            or navState == 'far' or navState == 'error' then
           M.cancel(navigator)
           emit('route_failed')
           a = nil
         end
-      elseif navState == 'arrived' and not a.pickupRoadValidated then
-        -- Arrival without ever receiving a route we could validate is not a valid pickup.
-        M.cancel(navigator)
-        emit('route_failed')
-        a = nil
+        if not a then return end
+      else
+        -- The router targets its nearest road-graph node, not the POI centroid. Validate
+        -- that snap is genuinely close, then place the pedestrian beside that road endpoint.
+        if not a.pickupRoadValidated and route and type(route.points) == 'table' and #route.points >= 4 then
+          local rx, ry = route.points[#route.points - 1], route.points[#route.points]
+          if finite(rx) and finite(ry) and distance({x = rx, y = ry}, a.order) <= 45 then
+            a.order.x, a.order.y = rx, ry
+            local lat, lon = safeCall(native.toGeo, rx, ry)
+            if finite(lat) and finite(lon) then a.order.lat, a.order.lon = lat, lon end
+            a.order.pickupRoadValidated = true
+            a.pickupRoadValidated = true
+          else
+            M.cancel(navigator)
+            emit('route_failed')
+            a = nil
+          end
+        elseif navState == 'arrived' and not a.pickupRoadValidated then
+          -- Arrival without ever receiving a route we could validate is not a valid pickup.
+          M.cancel(navigator)
+          emit('route_failed')
+          a = nil
+        end
+        if not a then return end
       end
-      if not a then return end
       if navState == 'nograph' or navState == 'noroad' or navState == 'noroute' or navState == 'far' or navState == 'error' then
         -- Once arrival has been reached, the navigator may clear its pickup target.
         -- Do not turn that normal transition into a failed order during boarding.

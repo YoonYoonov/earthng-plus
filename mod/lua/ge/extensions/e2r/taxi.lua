@@ -128,35 +128,55 @@ local function eligible(p)
       or p.kind == 'shop' or p.kind == 'service')
 end
 local function mappedLabel(point, native)
-  local base = usableLabel(point.label) or 'Точка на карте'
-  if not (native and native.featuresAt) then return base end
+  local base = usableLabel(point.label)
+  if not (native and native.featuresAt) then return base or 'Адрес не указан' end
   local hits = safeCall(native.featuresAt, point.x, point.y, 60)
-  local street
+  local street, address
+  -- featuresAt is nearest-first. Prefer the actual named business at this point,
+  -- rather than the generic POI kind label such as 'Объект карты'.
   for _, hit in ipairs(hits or {}) do
     local feature = hit.feature
     local tags = feature and feature.tags
     if type(tags) == 'table' then
-      if hit.kind == 'buildings' then
-        local road = tags['addr:street'] or tags['addr:place']
-        local number = tags['addr:housenumber']
-        local city = tags['addr:city'] or tags['addr:town'] or tags['addr:village'] or tags['addr:municipality']
-        local postcode = tags['addr:postcode']
+      if hit.kind == 'points' then
+        local name = usableLabel(tags.name) or usableLabel(tags['name:uk'])
+          or usableLabel(tags['name:en']) or usableLabel(tags.brand)
+          or usableLabel(tags.operator)
+        local isBusiness = tags.shop or tags.amenity or tags.tourism or tags.leisure
+          or tags.office or tags.craft or tags.healthcare
+        if name and isBusiness then return name end
+      elseif hit.kind == 'buildings' then
+        local road = usableLabel(tags['addr:street']) or usableLabel(tags['addr:place'])
+        local number = usableLabel(tags['addr:housenumber'])
+        local city = usableLabel(tags['addr:city']) or usableLabel(tags['addr:town'])
+          or usableLabel(tags['addr:village']) or usableLabel(tags['addr:municipality'])
+        local postcode = usableLabel(tags['addr:postcode'])
         if road and number then
-          local address = tostring(road) .. ' ' .. tostring(number)
-          if city then address = address .. ', ' .. tostring(city) end
-          if postcode then address = address .. ', ' .. tostring(postcode) end
-          return address
+          address = road .. ' ' .. number
+          if city then address = address .. ', ' .. city end
+          if postcode then address = address .. ', ' .. postcode end
+          break
         elseif road and not street then
-          street = tostring(road)
-          if city then street = street .. ', ' .. tostring(city) end
+          street = road
+          if city then street = street .. ', ' .. city end
         end
       elseif hit.kind == 'roads' and not street then
-        street = tags.name or tags['name:uk'] or tags['name:en'] or tags.ref
+        street = usableLabel(tags.name) or usableLabel(tags['name:uk'])
+          or usableLabel(tags['name:en']) or usableLabel(tags.ref)
       end
     end
   end
-  if street then return base .. ' · ' .. tostring(street) end
-  return base
+  if address then return address end
+  if street then return street .. ' · без номера дома' end
+  -- Keep a real POI label only as a last resort; never expose generic map labels.
+  if base and base ~= 'Объект карты' and base ~= 'Точка на карте'
+      and base ~= 'Общественное место' and base ~= 'Магазин' and base ~= 'АЗС'
+      and base ~= 'Автосервис' then return base end
+  local lat, lon = safeCall(native.toGeo, point.x, point.y)
+  if finite(lat) and finite(lon) then
+    return string.format('Локация %.5f, %.5f', lat, lon)
+  end
+  return 'Адрес не указан'
 end
 
 local function uniquePoints(pois, native)

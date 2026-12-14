@@ -15,7 +15,7 @@ local state = {
   demand = 1,
   finance = {savings = 0, loan = 0, loanRate = 0.10, taxMode = 'self', insurance = false,
     licenses = {}, commissionUntil = 0, plusOrders = 0, transactions = {}, products = {},
-    lastGameHour = nil, interestRate = 0.004}
+    lastGameHour = nil, interestRate = 0.004, gameHours = 0, insuranceUntilHour = 0, insuranceNotified = false}
 }
 local function finite(n)
   return type(n) == 'number' and n == n and n > -math.huge and n < math.huge
@@ -98,11 +98,13 @@ local function load()
   end
   if type(data.finance) == 'table' then
     local f = data.finance
-    for _, k in ipairs({'savings','loan','interestRate','commissionUntil','plusOrders','lastGameHour'}) do
+    for _, k in ipairs({'savings','loan','interestRate','commissionUntil','plusOrders','lastGameHour','gameHours','insuranceUntilHour'}) do
       if finite(f[k]) then state.finance[k] = math.max(0, f[k]) end
     end
     if f.taxMode == 'self' or f.taxMode == 'company' then state.finance.taxMode = f.taxMode end
     state.finance.insurance = f.insurance == true
+    state.finance.insuranceNotified = f.insuranceNotified == true
+    if state.finance.insurance and state.finance.insuranceUntilHour <= 0 then state.finance.insuranceUntilHour = state.finance.gameHours + 168 end
     if type(f.licenses) == 'table' then state.finance.licenses = f.licenses end
     if type(f.products) == 'table' then state.finance.products = f.products end
     if type(f.transactions) == 'table' then state.finance.transactions = f.transactions end
@@ -486,11 +488,23 @@ financeTick = function()
   if f.lastGameHour == nil then f.lastGameHour = h; return end
   if h ~= f.lastGameHour then
     local delta = (h - f.lastGameHour) % 24
-    if delta > 0 and f.savings > 0 then
-      local interest = round(f.savings * f.interestRate * delta)
-      if interest > 0 then
-        f.savings = f.savings + interest
-        table.insert(f.transactions, 1, {kind='interest',label='Проценты по накопительному счёту',amount=interest,at=os.time()})
+    if delta > 0 then
+      f.gameHours = (f.gameHours or 0) + delta
+      if f.savings > 0 then
+        local interest = round(f.savings * f.interestRate * delta)
+        if interest > 0 then
+          f.savings = f.savings + interest
+          table.insert(f.transactions, 1, {kind='interest',label='Проценты по накопительному счёту',amount=interest,at=os.time()})
+        end
+      end
+      if f.insurance and not f.insuranceNotified and f.insuranceUntilHour - f.gameHours <= 24 then
+        f.insuranceNotified = true
+        if guihooks and guihooks.trigger then guihooks.trigger('Message', {msg='ОСАГО скоро закончится. Продли полис в приложении Банка.', category='earthng_bank', icon='warning', ttl=8}) end
+      end
+      if f.insurance and f.gameHours >= f.insuranceUntilHour then
+        f.insurance = false
+        f.insuranceNotified = false
+        if guihooks and guihooks.trigger then guihooks.trigger('Message', {msg='Срок действия ОСАГО истёк. Оформи новый полис в Банке.', category='earthng_bank', icon='warning', ttl=8}) end
       end
     end
     f.lastGameHour = h
@@ -544,7 +558,8 @@ function M.financeAction(action, value)
     if f.insurance then return false, 'ОСАГО уже оформлено' end
     if state.balance < 6000 then return false, 'Для ОСАГО нужно 6 000 ₽' end
     state.balance, f.insurance = state.balance - 6000, true
-    financeTx('insurance', 'Полис ОСАГО', -6000); save()
+    f.insuranceUntilHour, f.insuranceNotified = (f.gameHours or 0) + 168, false
+    financeTx('insurance', 'Полис ОСАГО · 7 игровых дней', -6000); save()
   elseif action == 'license' then
     local prices = {comfort=15000, comfortPlus=35000, business=80000, vip=120000}
     local key = tostring(value)

@@ -350,7 +350,7 @@ class TaxiTests(unittest.TestCase):
         self.assertEqual(out, ('ride', 'ride', True))
 
 
-    def test_destination_route_failure_cancels_before_trip_starts(self):
+    def test_boarding_commits_ride_even_when_destination_route_fails(self):
         lua = self.lua()
         out = lua.execute("""
           taxi.setOnline(true)
@@ -359,17 +359,28 @@ class TaxiTests(unittest.TestCase):
           taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
           local order = taxi.status().orders[1]
           assert(order and taxi.accept(order.id, pos, navigator, native, 'en'))
-          taxi.step(pos, nil, 1/60, 20, nil, native, navigator, 'en') -- validate pickup route
+          taxi.step(pos, nil, 1/60, 20, nil, native, navigator, 'en')
           navigator.state = 'arrived'
           local stopped = {length=function() return 0 end}
-          for i=1,12 do taxi.step(pos, stopped, .25, 21+i*.25, nil, native, navigator, 'en') end
-          assert(taxi.status().active.destinationRouting == true)
+          for i=1,190 do taxi.step(pos, stopped, 1/60, 21+i/60, nil, native, navigator, 'en') end
+          local active = taxi.status().active
+          assert(active and active.phase == 'ride')
+          -- Once boarded, even a failed/missing destination route cannot cancel the trip.
           navigator.state = 'noroute'
           taxi.step(pos, stopped, 1/60, 25, nil, native, navigator, 'en')
+          local remainsActive = taxi.status().active == active
+          local cancelRejected = taxi.cancel(navigator) == false
+          car.x, car.y = active.order.destX, active.order.destY
+          navigator.state = 'arrived'
+          for i=1,130 do taxi.step(pos, stopped, 1/60, 26+i/60, nil, native, navigator, 'en') end
           local s = taxi.status()
-          return s.active == nil, s.phase, s.trips
+          return remainsActive, cancelRejected, s.trips, s.balance, s.phase
         """)
-        self.assertEqual(out, (True, 'dispatch', 0))
+        self.assertEqual(out[0], True)
+        self.assertEqual(out[1], True)
+        self.assertEqual(out[2], 1)
+        self.assertGreater(out[3], 0)
+        self.assertEqual(out[4], 'dispatch')
 
     def test_waiting_setting_and_review_history(self):
         lua = self.lua()

@@ -495,12 +495,12 @@ function M.financeAction(action, value)
   local f = state.finance
   if type(value) == 'number' then value = math.floor(value) end
   if action == 'deposit' then
-    local amount = math.floor(value)
+    local amount = math.floor(tonumber(value) or 0)
     if amount <= 0 or state.balance < amount then return false, 'Недостаточно средств' end
     state.balance, f.savings = state.balance - amount, f.savings + amount
     financeTx('transfer', 'Пополнение накопительного счёта', -amount); save()
   elseif action == 'withdraw' then
-    local amount = math.floor(value)
+    local amount = math.floor(tonumber(value) or 0)
     if amount <= 0 or f.savings < amount then return false, 'Недостаточно средств на счёте' end
     f.savings, state.balance = f.savings - amount, state.balance + amount
     financeTx('transfer', 'Перевод с накопительного счёта', amount); save()

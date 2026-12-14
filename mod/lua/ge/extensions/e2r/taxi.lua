@@ -60,29 +60,33 @@ local function buildOrders(pos, pois, native)
   for _, p in ipairs(pois) do
     if eligible(p) then
       local d = distance(pos, p)
-      if d > 450 and d < 18000 then candidates[#candidates + 1] = {p = p, d = d} end
+      if d > 80 and d < 18000 then
+        local lat, lon = native.toGeo(p.x, p.y)
+        if lat and lon then candidates[#candidates + 1] = {p = p, d = d, lat = lat, lon = lon} end
+      end
     end
   end
   table.sort(candidates, function(a,b) return a.d < b.d end)
+  local pickup = candidates[1]
+  if not pickup then state.orders = {}; return end
   local orders, used = {}, {}
-  for _, c in ipairs(candidates) do
-    local p = c.p
-    local key = tostring(p.id or (math.floor(p.x) .. ':' .. math.floor(p.y)))
-    if not used[key] then
+  for i = 2, #candidates do
+    local c = candidates[i]
+    local tripDistance = distance(pickup.p, c.p)
+    local key = tostring(c.p.id or (math.floor(c.p.x) .. ':' .. math.floor(c.p.y)))
+    if not used[key] and tripDistance >= 1400 and tripDistance < 120000 then
       used[key] = true
-      local d = c.d
-      local tier = d > 12000 and 'Межгород' or (d > 5000 and 'Бизнес' or (d > 2200 and 'Комфорт' or 'Эконом'))
+      local tier = tripDistance > 30000 and 'Межгород' or (tripDistance > 12000 and 'Бизнес' or (tripDistance > 4500 and 'Комфорт' or 'Эконом'))
       local rate = tier == 'Межгород' and 92 or (tier == 'Бизнес' and 76 or (tier == 'Комфорт' and 55 or 38))
-      local fare = math.max(180, round(d * rate / 1000 + 90))
-      local lat, lon = native.toGeo(p.x, p.y)
-      if lat and lon then
-        orders[#orders + 1] = {
-          id = state.nextId, label = poiLabel(p), x = p.x, y = p.y, lat = lat, lon = lon,
-          distance = round(d), tier = tier, fare = fare, sourceId = key
-        }
-        state.nextId = state.nextId + 1
-        if #orders >= 5 then break end
-      end
+      local fare = math.max(180, round(tripDistance * rate / 1000 + 90))
+      orders[#orders + 1] = {
+        id = state.nextId, label = poiLabel(c.p), pickupLabel = poiLabel(pickup.p),
+        x = pickup.p.x, y = pickup.p.y, lat = pickup.lat, lon = pickup.lon,
+        destX = c.p.x, destY = c.p.y, destLat = c.lat, destLon = c.lon,
+        distance = round(tripDistance), tier = tier, fare = fare, sourceId = key
+      }
+      state.nextId = state.nextId + 1
+      if #orders >= 5 then break end
     end
   end
   state.orders = orders
@@ -152,7 +156,7 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
     if a.phase == 'pickup' then
       if distance(p, {x = a.order.x, y = a.order.y}) < 24 and (not velocity or velocity:length() < 1.5) then
         a.stopped = (a.stopped or 0) + (dt or 0)
-        if a.stopped >= 3 then M.startRide() end
+        if a.stopped >= 3 then M.startRide(pos, navigator, native, lang) end
       else a.stopped = 0 end
     elseif a.phase == 'ride' then
       local dx, dy = p.x - a.lastX, p.y - a.lastY
@@ -161,7 +165,7 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
       local speed = velocity and velocity:length() or 0
       if speed > 16.67 then a.speeding = a.speeding + (dt or 0) end
       a.lastX, a.lastY, a.lastSpeed = p.x, p.y, speed
-      if navigator and navigator.state and navigator.state == 'arrived' then M.finishRide() end
+      if navigator and navigator.info then local navState = navigator.info(); if navState == 'arrived' then M.finishRide() end end
     end
   elseif state.online and (now or 0) - state.lastAt > 18 then
     state.lastAt = now or 0

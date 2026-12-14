@@ -64,16 +64,17 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         body.appendChild(node('div','taxi-section',data.active?'ТЕКУЩАЯ ПОЕЗДКА':'ЗАКАЗЫ РЯДОМ'));
         if(data.active){
           var a=data.active.order||{}, card=node('div','taxi-order');
-          card.appendChild(node('strong','',(data.active.phase==='pickup'?'Забрать клиента: ':'Назначение: ')+(data.active.phase==='pickup'?(a.pickupLabel||'Точка посадки'):(a.label||'Адрес'))));
-          card.appendChild(node('small','', 'Тариф '+(a.tier||'')+' · '+((a.distance||0)/1000).toFixed(1)+' км · '+(a.pickupLabel||'')));
+          card.appendChild(node('strong','','Откуда: '+(a.pickupLabel||'Адрес подачи не указан')));
+          card.appendChild(node('small','','Куда: '+(a.label||'Адрес назначения не указан')));
+          card.appendChild(node('small','', 'Тариф '+(a.tier||'')+' · '+((a.distance||0)/1000).toFixed(1)+' км'));
           card.appendChild(node('div','taxi-price',(a.fare||0).toLocaleString('ru-RU')+' ₽')); body.appendChild(card);
           if(data.active.phase==='ride') body.appendChild(node('div','taxi-muted','С пассажиром: '+((data.active.distance||0)/1000).toFixed(2)+' км'));
           body.appendChild(node('div','taxi-muted',data.active.phase==='pickup'?'Следуй к точке. После остановки клиент сядет автоматически.':'Вези пассажира по маршруту навигатора. Остановись у точки назначения для завершения.'));
           foot.appendChild(button('Отменить заказ','secondary',function(){lua('if e2r_world then e2r_world.taxiCancel() end');}));
         } else if(data.orders&&data.orders.length){
           data.orders.forEach(function(o){
-            var card=node('div','taxi-order'); card.appendChild(node('strong','',o.label||'Поездка'));
-            card.appendChild(node('small','', 'Посадка: '+(o.pickupLabel||'рядом')+' · до клиента '+(o.pickupGap||0)+' м · '+o.tier+' · '+(o.distance/1000).toFixed(1)+' км'));
+            var card=node('div','taxi-order'); card.appendChild(node('strong','','Куда: '+(o.label||'Адрес назначения не указан')));
+            card.appendChild(node('small','', 'Откуда: '+(o.pickupLabel||'Адрес подачи не указан')+' · до клиента '+(o.pickupGap||0)+' м · '+o.tier+' · '+(o.distance/1000).toFixed(1)+' км'));
             var line=node('div','taxi-line'); line.appendChild(node('span','taxi-price',o.fare.toLocaleString('ru-RU')+' ₽'));
             line.appendChild(button('Принять','',function(){lua('if e2r_world then e2r_world.taxiAccept('+Number(o.id)+') end');})); card.appendChild(line); body.appendChild(card);
           });

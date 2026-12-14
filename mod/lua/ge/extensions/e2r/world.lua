@@ -9316,7 +9316,7 @@ function M.tick(dt)
         local taxiState = M.taxi.status()
         M.taxiDamageStep(taxiState)
         if taxiState.active and taxiState.active.phase == 'pickup' and not S.taxiPassenger
-            and S.now >= (S.taxiPassengerTryAt or 0) then
+            and not S.taxiPassengerBoarded and S.now >= (S.taxiPassengerTryAt or 0) then
           S.taxiPassengerTryAt = S.now + 2
           M.taxiPassengerSpawn(taxiState.active.order)
         elseif not taxiState.active or taxiState.active.phase ~= 'pickup' then
@@ -10676,6 +10676,7 @@ function M.taxiPassengerClear()
   local obj = S.taxiPassenger
   if obj then pcall(function() obj:delete() end); S.taxiPassenger = nil end
   S.taxiPassengerStart = nil
+  S.taxiPassengerBoarded = false
 end
 
 function M.taxiWeather()
@@ -10812,6 +10813,7 @@ function M.taxiPassengerSpawn(order)
   end
   group:addObject(obj)
   S.taxiPassenger = obj
+  S.taxiPassengerBoarded = false
   S.taxiPassengerStart = {x = best.x, y = best.y, z = best.z + .08, qx = qx, qy = qy, qz = qz, qw = qw}
   return true
 end
@@ -10823,6 +10825,15 @@ function M.taxiPassengerStep(status)
   if not (active and active.phase == 'pickup' and obj and start and M.taxi and M.taxi.status().waitEnabled) then return end
   local progress = math.max(0, math.min(1, tonumber(active.boardingProgress) or 0))
   if progress <= 0 then return end
+  -- Once the passenger has reached the car, remove the pedestrian model immediately.
+  -- Keep a boarded flag so the world update loop does not respawn the same passenger
+  -- while taxi.lua is still validating the destination route.
+  if progress >= 1 then
+    pcall(function() obj:delete() end)
+    S.taxiPassenger, S.taxiPassengerStart = nil, nil
+    S.taxiPassengerBoarded = true
+    return
+  end
   local veh = getPlayerVehicle(0)
   local car = veh and veh:getPosition()
   if not car then return end

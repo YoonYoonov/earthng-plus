@@ -53,7 +53,8 @@ class TaxiTests(unittest.TestCase):
         lua = self.lua()
         out = lua.execute("""
           taxi.setOnline(true)
-          local pos = function() return {x=0,y=0} end
+          local car = {x=0,y=0}
+          local pos = function() return car end
           taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
           local s = taxi.status()
           return #s.orders, s.online, s.phase, s.orders[1].pickupLabel, s.orders[1].label
@@ -86,7 +87,8 @@ class TaxiTests(unittest.TestCase):
           taxi.recordDamage(1)
           taxi.step(pos, v, 1/60, 24, nil, native, navigator, 'en')
           navigator.state = 'arrived'
-          taxi.step(pos, v, 1/60, 25, nil, native, navigator, 'en')
+          car.x, car.y = s.active.order.destX, s.active.order.destY
+          for i=1,130 do taxi.step(pos, v, 1/60, 25+i/60, nil, native, navigator, 'en') end
           local s = taxi.status()
           return s.phase, s.trips, s.balance, s.lastTrip.rating, s.lastTrip.tip, saved.path, saved.data.version
         """)

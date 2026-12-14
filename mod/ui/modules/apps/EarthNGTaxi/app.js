@@ -86,7 +86,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         body.appendChild(node('div','taxi-section','НАЛОГИ И СТРАХОВКА'));
         var tax=node('div','bank-row'); tax.appendChild(node('span','','Налоговый режим')); tax.appendChild(node('strong','',f.taxMode==='company'?'6%':'4%')); body.appendChild(tax);
         var taxBtns=node('div','bank-actions'); taxBtns.appendChild(button('Самозанятый · 4%','',function(){finance('taxSelf');})); taxBtns.appendChild(button('Компания · 6%','secondary',function(){finance('taxCompany');})); body.appendChild(taxBtns);
-        body.appendChild(node('div','bank-row','ОСАГО: '+(f.insurance?'оформлено':'нет полиса')));
+        body.appendChild(node('div','bank-row','ОСАГО: '+(f.insurance?'оформлено · осталось '+Math.max(0,Number(f.insuranceUntilHour||0)-Number(f.gameHours||0))+' игровых ч.':'нет полиса')));
         if(!f.insurance) body.appendChild(button('Оформить ОСАГО · 6 000 ₽','',function(){finance('insurance');}));
         body.appendChild(node('div','taxi-section','КАРЬЕРНЫЕ ЛИЦЕНЗИИ'));
         var licenses=[['comfort','Комфорт','15 000'],['comfortPlus','Комфорт+','35 000'],['business','Бизнес','80 000'],['vip','Межгород VIP','120 000']];

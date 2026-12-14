@@ -118,7 +118,7 @@ class TaxiTests(unittest.TestCase):
         self.assertLessEqual(rating, 5)
         self.assertGreaterEqual(tip, 0)
         self.assertEqual(path, 'settings/earthng_taxi_save.json')
-        self.assertEqual(version, 2)
+        self.assertEqual(version, 3)
 
     def test_dispatch_uses_full_osm_address_and_ignores_one_character_names(self):
         lua = self.lua()
@@ -178,6 +178,7 @@ class TaxiTests(unittest.TestCase):
           assert(taxi.accept(order.id, pos, navigator, native, 'en'))
           local active = taxi.status().active
           active.boardingDuration = 10
+          active.boardingStartedAt = 20
           navigator.state = 'arrived'
           taxi.step(pos, nil, 1/60, 30, nil, native, navigator, 'en')
           assert(taxi.status().active.phase == 'ride')

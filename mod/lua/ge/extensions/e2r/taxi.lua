@@ -124,9 +124,15 @@ function M.cancel(navigator)
   emit()
   return true
 end
-function M.startRide()
-  if not state.active or state.active.phase ~= 'pickup' then return false end
-  state.active.phase, state.active.started = 'ride', os.clock()
+function M.startRide(pos, navigator, native, lang)
+  local a = state.active
+  if not a or a.phase ~= 'pickup' or not (pos and navigator and native) then return false end
+  local car = pos()
+  local x, y = native.localPoint(a.order.destLat, a.order.destLon)
+  if not (car and x) then return false end
+  navigator.setDestination(x, y, a.order.destLat, a.order.destLon, car, lang or 'uk')
+  a.phase, a.started = 'ride', os.clock()
+  a.lastX, a.lastY = car.x, car.y
   state.phase = 'ride'
   emit()
   return true

@@ -3,6 +3,11 @@
 local M = {}
 local SAVE = 'settings/earthng_taxi_save.json'
 local VERSION = 2
+local SOUND = {
+  new_order = 'event:UI_Checkpoint',
+  passenger_boarded = 'event:UI_CountdownGo',
+  paid = 'event:UI_Checkpoint'
+}
 local state = {
   online = false, phase = 'offline', orders = {}, active = nil,
   balance = 0, totalEarned = 0, totalDistance = 0, trips = 0,
@@ -55,6 +60,10 @@ local function load()
   end
 end
 local function emit(eventName, extra)
+  local sound = SOUND[eventName]
+  if sound and Engine and Engine.Audio and Engine.Audio.playOnce then
+    pcall(Engine.Audio.playOnce, 'AudioGui', sound)
+  end
   if not (guihooks and guihooks.trigger) then return end
   local payload = {
     online = state.online, phase = state.phase, orders = state.orders, active = state.active,
@@ -259,11 +268,11 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
         if navState == 'arrived' then M.finishRide() end
       end
     end
-  elseif state.online and (now or 0) - state.lastAt > 18 then
+  elseif state.online and #state.orders == 0 and (now or 0) - state.lastAt > 18 then
     state.lastAt = now or 0
     local list = type(pois) == 'function' and safeCall(pois) or pois
     buildOrders(p, list, native)
-    emit('dispatch')
+    emit(#state.orders > 0 and 'new_order' or 'dispatch')
   end
 end
 function M.status()

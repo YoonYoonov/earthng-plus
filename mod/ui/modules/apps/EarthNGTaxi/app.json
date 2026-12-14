@@ -6,7 +6,7 @@
   "types": ["ui.apps.categories.gameplay"],
   "css": {"right": "24px", "top": "110px", "width": "340px", "height": "520px"},
   "author": "EarthNG",
-  "version": "0.1",
+  "version": "0.2",
   "category": "Gameplay",
   "preserveAspectRatio": false,
   "isAuxiliary": false,

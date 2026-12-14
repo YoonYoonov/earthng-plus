@@ -2,7 +2,7 @@
 -- POIs are the actual OSM-backed records produced by generator.lua; no fabricated addresses.
 local M = {}
 local SAVE = 'settings/earthng_taxi_save.json'
-local VERSION = 2
+local VERSION = 3
 local SOUND = {
   new_order = 'event:UI_Checkpoint',
   passenger_boarded = 'event:UI_CountdownGo',
@@ -12,7 +12,7 @@ local state = {
   online = false, phase = 'offline', orders = {}, active = nil,
   balance = 0, totalEarned = 0, totalDistance = 0, trips = 0,
   ratingSum = 0, ratingCount = 0, bestFare = 0, lastAt = 0, nextId = 1,
-  demand = 1,
+  demand = 1, waitEnabled = false, reviews = {},
   finance = {savings = 0, loan = 0, loanRate = 0.10, taxMode = 'self', insurance = false,
     licenses = {}, commissionUntil = 0, plusOrders = 0, transactions = {}, products = {},
     lastGameHour = nil, interestRate = 0.004, gameHours = 0, insuranceUntilHour = 0, insuranceNotified = false}
@@ -81,6 +81,7 @@ end
 local function snapshot()
   return {
     version = VERSION, balance = state.balance, totalEarned = state.totalEarned,
+    waitEnabled = state.waitEnabled, reviews = state.reviews,
     totalDistance = state.totalDistance, trips = state.trips, ratingSum = state.ratingSum,
     ratingCount = state.ratingCount, bestFare = state.bestFare, nextId = state.nextId,
     finance = state.finance
@@ -92,9 +93,14 @@ end
 local function load()
   if not jsonReadFile then return end
   local ok, data = pcall(jsonReadFile, SAVE)
-  if not ok or type(data) ~= 'table' or (data.version ~= 1 and data.version ~= VERSION) then return end
+  if not ok or type(data) ~= 'table' or (data.version ~= 1 and data.version ~= 2 and data.version ~= VERSION) then return end
   for _, k in ipairs({'balance','totalEarned','totalDistance','trips','ratingSum','ratingCount','bestFare','nextId'}) do
     if finite(data[k]) then state[k] = math.max(0, data[k]) end
+  end
+  state.waitEnabled = data.waitEnabled == true
+  if type(data.reviews) == 'table' then
+    state.reviews = data.reviews
+    while #state.reviews > 20 do table.remove(state.reviews) end
   end
   if type(data.finance) == 'table' then
     local f = data.finance
@@ -120,7 +126,8 @@ local function emit(eventName, extra)
     online = state.online, phase = state.phase, orders = state.orders, active = state.active,
     balance = state.balance, totalEarned = state.totalEarned, totalDistance = state.totalDistance,
     trips = state.trips, averageRating = state.ratingCount > 0 and state.ratingSum / state.ratingCount or 5,
-    bestFare = state.bestFare, demand = state.demand, finance = state.finance, event = eventName
+    bestFare = state.bestFare, demand = state.demand, finance = state.finance,
+    waitEnabled = state.waitEnabled, reviews = state.reviews, event = eventName
   }
   if extra then for k, v in pairs(extra) do payload[k] = v end end
   guihooks.trigger('EarthNGTaxi', payload)
@@ -301,6 +308,13 @@ local function buildOrders(pos, pois, native, weather)
   state.orders, state.demand = orders, factor
 end
 function M.load() load(); emit() end
+function M.setWaitEnabled(on)
+  if state.online or state.active then return false end
+  state.waitEnabled = on == true
+  save()
+  emit('settings')
+  return true
+end
 function M.setOnline(on)
   state.online = on == true
   if state.online then
@@ -324,7 +338,9 @@ function M.accept(id, pos, navigator, native, lang)
   state.active = {
     order = order, phase = 'pickup', started = nil, startX = car.x, startY = car.y,
     distance = 0, damage = 0, speeding = 0, hardBrakes = 0,
-    lastX = car.x, lastY = car.y, lastSpeed = 0, stopped = 0
+    lastX = car.x, lastY = car.y, lastSpeed = 0, stopped = 0,
+    boardingDuration = state.waitEnabled and math.random(3, 120) or 3,
+    boardingElapsed = 0, boardingProgress = 0
   }
   state.phase, state.orders, state.ordersAt = 'pickup', {}, nil
   emit('accepted')
@@ -345,6 +361,7 @@ function M.startRide(pos, navigator, native, lang)
   local x, y = safeCall(native.localPoint, a.order.destLat, a.order.destLon)
   if not (car and finite(x) and finite(y)) then return false end
   navigator.setDestination(x, y, a.order.destLat, a.order.destLon, car, lang or 'uk')
+  a.waitingFee = state.waitEnabled and math.min(300, math.floor((a.boardingElapsed or 0) / 10) * 25) or 0
   a.phase, a.started, a.lastX, a.lastY = 'ride', os.clock(), car.x, car.y
   state.phase = 'ride'
   emit('passenger_boarded')
@@ -358,6 +375,94 @@ function M.recordDamage(amount)
   emit('collision')
   return true
 end
+
+-- Passenger reviews: compact phrase banks form thousands of combinations without a huge
+-- per-ride allocation. Each violation has its own concrete complaint pool.
+local REVIEW = {
+  goodOpen = {
+    'Спасибо за поездку! ', 'Добрый вечер, водитель. ', 'Редко пишу отзывы, но тут надо. ',
+    'Всё прошло отлично. ', 'Пять звёзд без вопросов. ', 'Ну что, ', 'Респект водителю. ',
+    'Очень приятная поездка. ', 'Доехал спокойно и вовремя. ', 'За такую поездку не жалко чаевых. ',
+    'Водитель, выручили! ', 'Нормально прокатились, '
+  },
+  goodCore = {
+    'ехали плавно и без нервов.', 'дорога прошла комфортно, спасибо.',
+    'аккуратное вождение, чистое впечатление.', 'даже пробки не испортили настроение.',
+    'всё спокойно, музыка мысленно играла подходящая.', 'доехал и ничего не уронил, уже успех.',
+    'водитель знает, что педаль газа не выключатель.', 'поездка лучше, чем мой сегодняшний день.',
+    'вежливо, спокойно и по делу.', 'всё чётко, как будто так и задумано.',
+    'спасибо, что не устроили ралли по городу.', 'приятный человек и уверенная езда.',
+    'комфортно настолько, что я почти не смотрел на дорогу.', 'всё хорошо, даже придраться не к чему.',
+    'водитель красавчик, но без лишнего пафоса.', 'доехали мягко, вещи и нервы целы.',
+    'пять звёзд, и это не ошибка приложения.', 'очень достойный сервис.',
+    'я обычно ворчу, но сегодня повода нет.', 'поездка огонь, в хорошем смысле.'
+  },
+  goodEnd = {
+    ' Спасибо ещё раз!', ' Рекомендую.', ' Удачных смен!', ' Так держать.',
+    ' Берегите себя.', ' Буду рад снова попасть к вам.', ''
+  },
+  badOpen = {
+    'Хочу оставить отзыв. ', 'Вежливо замечу: ', 'Ну это было лишнее. ',
+    'Пишу как есть. ', 'Без обид, но ', 'Я не эксперт, однако ', 'Пожалуйста, обратите внимание: ',
+    'Слушайте, '
+  },
+  badEnd = {
+    ' Больше так не надо.', ' Надеюсь, в следующий раз будет лучше.',
+    ' Пассажиры вообще-то не груз в кузове.', ' Поездка запомнилась не с лучшей стороны.',
+    ' Пожалуйста, аккуратнее.', ' Не рекомендую такой стиль езды.'
+  },
+  damage = {
+    'произошло столкновение, и это было ощутимо.', 'машина получила удар во время поездки.',
+    'вы задели препятствие, пассажиру было неприятно.', 'после удара стало тревожно.',
+    'столкновение испортило всё впечатление.', 'было несколько неприятных ударов.',
+    'вы не избежали аварийной ситуации.', 'машину тряхнуло от столкновения.',
+    'хотелось бы доехать без контакта с окружающими объектами.', 'удар был совсем не к месту.',
+    'поездка вышла с приключением, которого я не заказывал.', 'столкновение заставило меня напрячься.',
+    'вы явно недооценили расстояние до препятствия.', 'после столкновения доверия стало меньше.',
+    'было ощущение, что мы проверяем прочность кузова.', 'пожалуйста, следите за дорогой.',
+    'удар получился довольно грубым.', 'мне не понравилось, как вы контролировали машину.',
+    'не ожидал, что обычная поездка закончится таким контактом.', 'аккуратности в этот раз не хватило.'
+  },
+  speeding = {
+    'вы заметно превышали скорость.', 'мы ехали быстрее разрешённого.',
+    'скоростной режим вас, похоже, не интересовал.', 'на некоторых участках было слишком быстро.',
+    'я не просил превращать поездку в гонку.', 'превышение скорости было постоянным.',
+    'хотелось бы поменьше риска на дороге.', 'вы явно торопились сильнее пассажира.',
+    'скорость была неуместной для городской улицы.', 'несколько раз было откровенно страшно.',
+    'ограничения существуют не для украшения.', 'пожалуйста, смотрите на знаки скорости.',
+    'мы ехали так, будто опаздываем на запуск ракеты.', 'скорость не добавила поездке комфорта.',
+    'вы слишком часто выходили за лимит.', 'я предпочитаю доезжать, а не устанавливать рекорды.',
+    'нарушение скоростного режима испортило впечатление.', 'не нужно так разгоняться с пассажиром.',
+    'дорога не гоночный трек.', 'я бы предпочёл более спокойный темп.'
+  },
+  hardBrakes = {
+    'вы очень резко тормозили.', 'торможения были слишком жёсткими.',
+    'меня несколько раз бросило вперёд.', 'плавности при остановках совсем не хватило.',
+    'каждый светофор ощущался как экстренная посадка самолёта.', 'вы тормозили в последний момент.',
+    'резкие остановки были неприятны.', 'я едва удержал свои вещи из-за торможений.',
+    'пожалуйста, начинайте тормозить заранее.', 'тормозная педаль у вас, кажется, без промежуточных режимов.',
+    'несколько остановок вышли слишком грубыми.', 'поездка напоминала учебный полигон.',
+    'комфорт пропадал при каждом резком торможении.', 'мне не понравились ваши манёвры перед остановками.',
+    'вы слишком резко сбрасывали скорость.', 'сзади сидеть было совсем не комфортно.',
+    'плавное торможение явно не ваш конёк сегодня.', 'я приехал, но чуть не приехал на переднее сиденье.',
+    'нужно держать дистанцию и тормозить заранее.', 'резкие торможения испортили поездку.'
+  }
+}
+local function choosePhrase(list)
+  return list[math.random(#list)]
+end
+local function makeReview(violations)
+  if #violations == 0 then
+    return choosePhrase(REVIEW.goodOpen) .. choosePhrase(REVIEW.goodCore) .. choosePhrase(REVIEW.goodEnd)
+  end
+  local text = choosePhrase(REVIEW.badOpen)
+  for i, violation in ipairs(violations) do
+    if i > 1 then text = text .. ' Кроме того, ' end
+    text = text .. choosePhrase(REVIEW[violation])
+  end
+  return text .. choosePhrase(REVIEW.badEnd)
+end
+
 function M.finishRide(navigator)
   local a = state.active
   if not a or a.phase ~= 'ride' then return false end
@@ -367,7 +472,8 @@ function M.finishRide(navigator)
   local rating = math.max(1, math.min(5, 5 - penalty))
   local cleanBonus = rating >= 4.7 and round(o.fare * .15) or 0
   local tip = rating >= 4.5 and round(o.fare * (.05 + math.random() * .15)) or 0
-  local fare = o.fare + cleanBonus + tip
+  local waitingFee = state.waitEnabled and math.min(300, math.floor((a.boardingElapsed or 0) / 10) * 25) or 0
+  local fare = o.fare + waitingFee + cleanBonus + tip
   local f = state.finance
   local taxRate = f.taxMode == 'company' and .06 or .04
   local tax = round(fare * taxRate)
@@ -387,17 +493,26 @@ function M.finishRide(navigator)
   if repayment > 0 then addTx('loan', 'Погашение кредита', -repayment) end
   state.totalDistance, state.trips = state.totalDistance + a.distance, state.trips + 1
   state.ratingSum, state.ratingCount = state.ratingSum + rating, state.ratingCount + 1
+  local violations = {}
+  if a.damage > 0 then violations[#violations + 1] = 'damage' end
+  if a.speeding > 0 then violations[#violations + 1] = 'speeding' end
+  if a.hardBrakes > 0 then violations[#violations + 1] = 'hardBrakes' end
+  local violationLabels = {damage = 'Столкновения', speeding = 'Превышение скорости', hardBrakes = 'Резкое торможение'}
+  local violationText = {}
+  for _, key in ipairs(violations) do violationText[#violationText + 1] = violationLabels[key] end
+  local review = makeReview(violations)
+  local reviewRecord = {pickup = o.pickupLabel, destination = o.label, rating = rating,
+    violations = violationText, review = review, at = os.time(), waitingSeconds = math.floor(a.boardingElapsed or 0), waitingFee = waitingFee}
+  table.insert(state.reviews, 1, reviewRecord)
+  while #state.reviews > 20 do table.remove(state.reviews) end
   state.bestFare = math.max(state.bestFare, fare)
   state.active, state.phase = nil, state.online and 'dispatch' or 'offline'
   if navigator and navigator.clear then pcall(navigator.clear) end
   save()
-  local review = rating >= 4.8 and 'Отличная поездка, спасибо за аккуратное вождение!'
-    or (rating >= 4.2 and 'Хорошая поездка. Клиент доволен.'
-    or (rating >= 3.2 and 'Неплохо, но поездка могла быть комфортнее.'
-    or 'Клиент недоволен поездкой.'))
   state.lastTrip = {fare = fare, grossFare = fare, netFare = net, tax = tax, commission = commission,
     repayment = repayment, baseFare = o.fare, rating = rating, tip = tip,
-    cleanBonus = cleanBonus, destination = o.label, pickup = o.pickupLabel, distance = a.distance,
+    cleanBonus = cleanBonus, waitingFee = waitingFee, waitingSeconds = math.floor(a.boardingElapsed or 0),
+    violations = violationText, destination = o.label, pickup = o.pickupLabel, distance = a.distance,
     review = review}
   emit('paid', {lastTrip = state.lastTrip})
   return fare, rating
@@ -416,9 +531,20 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
       if navState == 'nograph' or navState == 'noroad' or navState == 'noroute' or navState == 'far' or navState == 'error' then
         M.cancel(navigator)
         emit('route_failed')
-      elseif navState == 'arrived' and (not velocity or velocity:length() < 1.5) then
-        a.stopped = a.stopped + dt
-        if a.stopped >= 3 then M.startRide(pos, navigator, native, lang) end
+      elseif navState == 'arrived' then
+        if state.waitEnabled then
+          a.boardingStartedAt = a.boardingStartedAt or (now or 0)
+          a.boardingElapsed = math.min(a.boardingDuration or 120, math.max(0, (now or a.boardingStartedAt) - a.boardingStartedAt))
+          a.boardingProgress = (a.boardingDuration or 120) > 0 and math.min(1, a.boardingElapsed / a.boardingDuration) or 1
+          if a.boardingElapsed >= (a.boardingDuration or 120) and (not velocity or velocity:length() < 1.5) then
+            M.startRide(pos, navigator, native, lang)
+          end
+        elseif not velocity or velocity:length() < 1.5 then
+          a.stopped = a.stopped + dt
+          if a.stopped >= 3 then M.startRide(pos, navigator, native, lang) end
+        else
+          a.stopped = 0
+        end
       else
         a.stopped = 0
       end
@@ -592,7 +718,8 @@ function M.status()
     online = state.online, phase = state.phase, orders = state.orders, active = state.active,
     balance = state.balance, totalEarned = state.totalEarned, totalDistance = state.totalDistance,
     trips = state.trips, averageRating = state.ratingCount > 0 and state.ratingSum / state.ratingCount or 5,
-    bestFare = state.bestFare, demand = state.demand, lastTrip = state.lastTrip, finance = state.finance
+    bestFare = state.bestFare, demand = state.demand, lastTrip = state.lastTrip, finance = state.finance,
+    waitEnabled = state.waitEnabled, reviews = state.reviews
   }
 end
 return M

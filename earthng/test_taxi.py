@@ -1,0 +1,116 @@
+"""Taxi dispatch/economy state machine against the game's Lua module."""
+import unittest
+from pathlib import Path
+
+from lupa.luajit21 import LuaRuntime
+
+SRC = Path(__file__).resolve().parents[1] / 'mod/lua/ge/extensions/e2r/taxi.lua'
+
+
+class TaxiTests(unittest.TestCase):
+    def lua(self):
+        lua = LuaRuntime(unpack_returned_tuples=True)
+        lua.execute("""
+          saved = nil
+          jsonWriteFile = function(path, data) saved = {path=path, data=data}; return true end
+          jsonReadFile = function() return nil end
+          guihooks = {events={}}
+          function guihooks.trigger(name, data)
+            guihooks.events[#guihooks.events + 1] = {name=name, data=data}
+          end
+          taxi = nil
+          function makeCar(x, y, speed)
+            local p = {x=x, y=y}
+            local v = {x=speed or 0, y=0}
+            function v:length() return math.sqrt(self.x*self.x + self.y*self.y) end
+            return function() return p, v end, p, v
+          end
+          navigator = {state='none', route=nil}
+          function navigator.setDestination(x,y,lat,lon,car,lang)
+            navigator.destination={x=x,y=y,lat=lat,lon=lon}
+            navigator.state='searching'
+          end
+          function navigator.clear() navigator.state='none'; navigator.route=nil end
+          function navigator.info() return navigator.state, navigator.route end
+          native = {
+            toGeo=function(x,y) return 50 + y/100000, 30 + x/100000 end,
+            localPoint=function(lat,lon) return (lon-30)*100000, (lat-50)*100000 end
+          }
+          function makePOIs()
+            return {
+              {id='a',kind='pin',label='Central Station',x=120,y=0},
+              {id='b',kind='venue',label='City Hall',x=2200,y=0},
+              {id='c',kind='fuel',label='Fuel Stop',x=4200,y=0},
+              {id='d',kind='pin',label='Museum',x=7200,y=0},
+              {id='e',kind='venue',label='Airport',x=35000,y=0}
+            }
+          end
+        """)
+        lua.globals().taxi = lua.execute(SRC.read_text(encoding='utf8'))
+        return lua
+
+    def test_dispatch_uses_real_poi_records_and_creates_up_to_five_offers(self):
+        lua = self.lua()
+        out = lua.execute("""
+          taxi.setOnline(true)
+          local pos = function() return {x=0,y=0} end
+          taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
+          local s = taxi.status()
+          return #s.orders, s.online, s.phase, s.orders[1].pickupLabel, s.orders[1].label
+        """)
+        count, online, phase, pickup, destination = out
+        self.assertTrue(online)
+        self.assertEqual(phase, 'dispatch')
+        self.assertGreaterEqual(count, 1)
+        self.assertLessEqual(count, 5)
+        self.assertTrue(pickup)
+        self.assertTrue(destination)
+
+    def test_accept_pickup_boarding_route_and_payment(self):
+        lua = self.lua()
+        out = lua.execute("""
+          taxi.setOnline(true)
+          local pos = function() return {x=0,y=0} end
+          taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
+          local s = taxi.status()
+          assert(#s.orders > 0)
+          local id = s.orders[1].id
+          assert(taxi.accept(id, pos, navigator, native, 'en'))
+          assert(taxi.status().phase == 'pickup')
+          navigator.state = 'arrived'
+          local v = {length=function() return 0 end}
+          for i=1,190 do taxi.step(pos, v, 1/60, 20+i/60, nil, native, navigator, 'en') end
+          assert(taxi.status().phase == 'ride')
+          navigator.route = {cum={0, 6200}}
+          navigator.state = 'route'
+          taxi.step(pos, v, 1/60, 24, nil, native, navigator, 'en')
+          navigator.state = 'arrived'
+          taxi.step(pos, v, 1/60, 25, nil, native, navigator, 'en')
+          local s = taxi.status()
+          return s.phase, s.trips, s.balance, s.lastTrip.rating, s.lastTrip.tip, saved.path, saved.data.version
+        """)
+        phase, trips, balance, rating, tip, path, version = out
+        self.assertEqual(phase, 'dispatch')
+        self.assertEqual(trips, 1)
+        self.assertGreater(balance, 0)
+        self.assertGreaterEqual(rating, 1)
+        self.assertLessEqual(rating, 5)
+        self.assertGreaterEqual(tip, 0)
+        self.assertEqual(path, 'settings/earthng_taxi_save.json')
+        self.assertEqual(version, 2)
+
+    def test_cancel_clears_navigation_and_active_order(self):
+        lua = self.lua()
+        out = lua.execute("""
+          taxi.setOnline(true)
+          local pos = function() return {x=0,y=0} end
+          taxi.step(pos, nil, 1/60, 19, makePOIs(), native, navigator, 'en')
+          assert(taxi.accept(taxi.status().orders[1].id, pos, navigator, native, 'en'))
+          assert(taxi.cancel(navigator))
+          return taxi.status().active == nil, taxi.status().phase, navigator.state
+        """)
+        self.assertEqual(out, (True, 'dispatch', 'none'))
+
+
+if __name__ == '__main__':
+    unittest.main()

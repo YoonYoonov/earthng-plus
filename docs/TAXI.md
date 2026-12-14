@@ -15,7 +15,7 @@ The phone can be collapsed with the minus or close control and dragged by its ti
 
 Dispatch uses the actual `brandPOIs` records emitted by the EarthNG generator: mapped pins, fuel locations and named venues. Their names are used when the source map has them; unnamed POIs receive a category label. The system does not invent street numbers or claim an exact postal address where the source data has none.
 
-The pickup and destination are converted through the active region's geographic projection. The existing EarthNG navigator calculates the route over the installed routing graphs, including neighbouring installed regions where available. The displayed distance and fare are estimates until the road route is available; the quote is then recalculated from route length.
+The pickup and destination are converted through the active region's geographic projection. The existing EarthNG navigator calculates the route over the installed routing graphs, including neighbouring installed regions where available. Nearby pickup points come from streamed EarthNG scene POIs; destination choices also use the installed world-map POI index, so longer regional/intercity rides can use real mapped destinations outside the currently streamed tiles. The displayed distance and fare are estimates until the road route is available; the quote is then recalculated from route length.
 
 The driver must reach the pickup route endpoint and remain stopped for three seconds before the passenger is considered aboard. The destination is then sent to the same navigator. A route graph failure cancels the offer cleanly rather than silently paying for a trip that was never routed.
 
@@ -24,7 +24,7 @@ The driver must reach the pickup route endpoint and remain stopped for three sec
 - Currency: RUB.
 - Economy, Comfort, Business and Intercity tiers are selected from estimated trip length.
 - Rush-hour and late-night dispatch multipliers affect the quote.
-- Speeding, repeated hard braking and crash-detection events on the player's vehicle reduce the ride rating.
+- Speeding above a mapped OSM maxspeed, repeated hard braking and crash-detection events on the player's vehicle reduce the ride rating. Roads without a mapped speed limit are not assigned an invented legal limit.
 - High-rated rides may receive a tip and a careful-driving bonus.
 - Balance, lifetime earnings, passenger mileage, completed rides, average rating and best fare are saved to `settings/earthng_taxi_save.json`.
 

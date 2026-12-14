@@ -37,7 +37,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
       function setOpen(value){opened=!!value;phone.classList.toggle('taxi-hidden',!opened);compact.classList.toggle('taxi-hidden',opened);}
       function render(d){
         data=d||data; stateEl.textContent=data.online?'НА ЛИНИИ':'НЕ В СЕТИ';
-        dot.classList.toggle('taxi-hidden',!(data.orders&&data.orders.length));
+        dot.classList.toggle('taxi-hidden',!(data.orders&&data.orders.length) && data.event!=='paid');
         body.innerHTML=''; foot.innerHTML='';
         body.appendChild(node('div','taxi-muted','БАЛАНС'));
         body.appendChild(node('div','taxi-balance',Math.round(data.balance||0).toLocaleString('ru-RU')+' ₽'));
@@ -46,6 +46,13 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         var earned=node('div','taxi-line'); earned.appendChild(node('span','taxi-muted','Всего заработано')); earned.appendChild(node('strong','',(data.totalEarned||0).toLocaleString('ru-RU')+' ₽')); body.appendChild(earned);
         var driven=node('div','taxi-line'); driven.appendChild(node('span','taxi-muted','Пробег с пассажирами')); driven.appendChild(node('strong','',((data.totalDistance||0)/1000).toFixed(1)+' км')); body.appendChild(driven);
         var record=node('div','taxi-line'); record.appendChild(node('span','taxi-muted','Рекордный чек')); record.appendChild(node('strong','',(data.bestFare||0).toLocaleString('ru-RU')+' ₽')); body.appendChild(record);
+        if(data.lastTrip){
+          var last=node('div','taxi-order');
+          last.appendChild(node('strong','','Последняя поездка · '+Number(data.lastTrip.rating||5).toFixed(1)+' ★'));
+          last.appendChild(node('small','',(data.lastTrip.pickup||'Посадка')+' → '+(data.lastTrip.destination||'Назначение')));
+          last.appendChild(node('div','taxi-price','Оплата '+Number(data.lastTrip.fare||0).toLocaleString('ru-RU')+' ₽ · чаевые '+Number(data.lastTrip.tip||0).toLocaleString('ru-RU')+' ₽'));
+          body.appendChild(last);
+        }
         body.appendChild(node('div','taxi-section',data.active?'ТЕКУЩАЯ ПОЕЗДКА':'ЗАКАЗЫ РЯДОМ'));
         if(data.active){
           var a=data.active.order||{}, card=node('div','taxi-order');

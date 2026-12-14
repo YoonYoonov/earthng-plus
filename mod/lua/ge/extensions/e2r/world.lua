@@ -7390,6 +7390,49 @@ function LIMIT.notices()
   popTheme()
 end
 
+-- A separate, movable taxi radar. Reuse the atlas renderer: satellite sheets, road layers,
+-- route chunks and the map's own cached Mercator projections. The window only exists while
+-- a taxi order is active; it does not poll or rebuild route geometry itself.
+function LIMIT.drawTaxiRadar()
+  local taxi = M.taxi and M.taxi.status()
+  local active = taxi and taxi.active
+  if not (S.state == 'driving' and active) then
+    S.taxiRadarView = nil
+    return
+  end
+  local car = carOnMap()
+  if not car then return end
+  local view = S.taxiRadarView
+  if not view then
+    view = {center = {lat = car.lat, lon = car.lon}, zoom = 14, follow = true, photo = true, noPins = true}
+    S.taxiRadarView = view
+  end
+  local viewport = im.GetMainViewport and im.GetMainViewport()
+  if viewport and viewport.Size.x > 0 and viewport.Size.y > 0 then
+    im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 390, viewport.Pos.y + viewport.Size.y - 330), im.Cond_FirstUseEver)
+  end
+  im.SetNextWindowSize(im.ImVec2(370, 300), im.Cond_FirstUseEver)
+  if M.winguard.begin(im, L('Такси · радар', 'Taxi · radar') .. '###earthngTaxiRadar', 0) then
+    local navState, route, along
+    if M.navigator then navState, route, along = M.navigator.info() end
+    if route and route.cum and #route.cum > 0 then
+      local remaining = math.max(0, route.cum[#route.cum] - (along or 0))
+      local label = remaining >= 1000 and string.format('До цели: %.1f км', remaining / 1000)
+        or string.format('До цели: %d м', math.floor(remaining + .5))
+      im.TextColored(col(.35, .72, 1), label)
+    elseif navState == 'searching' or navState == 'rerouting' then
+      im.Text(L('Прокладываю маршрут...', 'Building route...'))
+    else
+      im.Text(L('Маршрут пока недоступен', 'Route is not available yet'))
+    end
+    local avail = im.GetContentRegionAvail()
+    local mapW = math.max(180, avail.x)
+    local mapH = math.max(130, avail.y - im.GetFrameHeightWithSpacing())
+    drawMap(mapW, mapH, view, false)
+  end
+  im.End()
+end
+
 local function drawWindow()
   if test and test.clean then return end   -- a clean screen for recorded video
   M.compassOffset = M.compassDraw()
@@ -7404,6 +7447,7 @@ local function drawWindow()
   -- game's own minimap (minimap.lua adds to it) and the atlas on M, the settings are the EarthNG
   -- tab of the pause menu. What the driver must know is a line at the bottom (LIMIT.notices).
   if S.state == 'driving' and not S.pickerOpen then
+    LIMIT.drawTaxiRadar()
     LIMIT.notices()
     return
   end

@@ -66,7 +66,7 @@ angular.module('beamng.apps').directive('earthngTaxi', [function () {
         } else if(data.orders&&data.orders.length){
           data.orders.forEach(function(o){
             var card=node('div','taxi-order'); card.appendChild(node('strong','',o.label||'Поездка'));
-            card.appendChild(node('small','', 'Посадка: '+(o.pickupLabel||'рядом')+' · '+o.tier+' · '+(o.distance/1000).toFixed(1)+' км'));
+            card.appendChild(node('small','', 'Посадка: '+(o.pickupLabel||'рядом')+' · до клиента '+(o.pickupGap||0)+' м · '+o.tier+' · '+(o.distance/1000).toFixed(1)+' км'));
             var line=node('div','taxi-line'); line.appendChild(node('span','taxi-price',o.fare.toLocaleString('ru-RU')+' ₽'));
             line.appendChild(button('Принять','',function(){lua('if e2r_world then e2r_world.taxiAccept('+Number(o.id)+') end');})); card.appendChild(line); body.appendChild(card);
           });

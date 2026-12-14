@@ -9307,7 +9307,7 @@ function M.tick(dt)
       if M.navigator then M.navigator.step(focus, S.now, lang) end
       if M.taxi then
         local okTaxi, errTaxi = pcall(M.taxi.step, focus, select(2, focus()), S.dtSim or S.dt or dtReal, S.now,
-          M.taxiPOIs, native, M.navigator, lang)
+          M.taxiPOIs, native, M.navigator, lang, M.taxiWeather)
         if not okTaxi and log then log('W', logTag, 'taxi step: ' .. tostring(errTaxi)) end
         local taxiState = M.taxi.status()
         M.taxiDamageStep(taxiState)
@@ -10670,6 +10670,16 @@ end
 function M.taxiPassengerClear()
   local obj = S.taxiPassenger
   if obj then pcall(function() obj:delete() end); S.taxiPassenger = nil end
+end
+
+function M.taxiWeather()
+  local env, pack = M.waterWeather()
+  return {
+    numOfDrops = env and env.numOfDrops or 0,
+    fogDensity = env and env.fogDensity or 0,
+    rain = pack and pack.rain or false,
+    snow = pack and pack.snow or false
+  }
 end
 
 function M.taxiPOIs()

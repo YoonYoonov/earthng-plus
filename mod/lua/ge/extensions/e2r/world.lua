@@ -7394,8 +7394,7 @@ end
 -- route chunks and the map's own cached Mercator projections. The window only exists while
 -- a taxi order is active; it does not poll or rebuild route geometry itself.
 function LIMIT.drawTaxiRadar()
-  local taxi = M.taxi and M.taxi.status()
-  local active = taxi and taxi.active
+  local active = M.taxi and M.taxi.hasActiveOrder and M.taxi.hasActiveOrder()
   if not (S.state == 'driving' and active) then
     S.taxiRadarView = nil
     return

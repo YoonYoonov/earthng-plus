@@ -209,7 +209,7 @@ function M.setOnline(on)
     state.phase = state.active and state.phase or 'dispatch'
     state.lastAt = 0
   elseif not state.active then
-    state.phase, state.orders = 'offline', {}
+    state.phase, state.orders, state.ordersAt = 'offline', {}, nil
   end
   emit(state.online and 'online' or 'offline')
   return state.online
@@ -228,7 +228,7 @@ function M.accept(id, pos, navigator, native, lang)
     distance = 0, damage = 0, speeding = 0, hardBrakes = 0,
     lastX = car.x, lastY = car.y, lastSpeed = 0, stopped = 0
   }
-  state.phase, state.orders = 'pickup', {}
+  state.phase, state.orders, state.ordersAt = 'pickup', {}, nil
   emit('accepted')
   return true
 end
@@ -340,10 +340,12 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang)
       a.uiAt = (now or 0) + 1
       emit('progress')
     end
-  elseif state.online and #state.orders == 0 and (now or 0) - state.lastAt > 18 then
+  elseif state.online and (#state.orders == 0 or (now or 0) - (state.ordersAt or 0) > 90)
+      and (now or 0) - state.lastAt > 18 then
     state.lastAt = now or 0
     local list = type(pois) == 'function' and safeCall(pois) or pois
     buildOrders(p, list, native)
+    state.ordersAt = now or 0
     emit(#state.orders > 0 and 'new_order' or 'dispatch')
   end
 end

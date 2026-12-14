@@ -1,5 +1,10 @@
 # EarthNG one-shot diagnostic. Run from PowerShell; does not modify the game.
 $ErrorActionPreference = 'Continue'
+
+# Load the .NET ZIP assemblies explicitly; otherwise ZipArchiveMode may be unavailable
+# in Windows PowerShell even though the ZIP files themselves are valid.
+try { Add-Type -AssemblyName System.IO.Compression -ErrorAction Stop } catch {}
+try { Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction Stop } catch {}
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $Desktop = [Environment]::GetFolderPath('Desktop')
 $Report = Join-Path $Desktop "EarthNG-diagnostic-$Stamp.txt"
@@ -79,12 +84,43 @@ foreach ($rel in @('mod/lua/ge/extensions/e2r/updateBanner.lua','mod/lua/ge/exte
 }
 
 Section '5. BEAMNG LOGS'
-$logRoots = @((Join-Path $Game 'logs'),$Game,(Join-Path $env:LOCALAPPDATA 'BeamNG'))
+$logRoots = @(
+    (Join-Path $Game 'logs'),
+    $Game,
+    (Join-Path $env:LOCALAPPDATA 'BeamNG'),
+    (Join-Path $env:USERPROFILE 'Documents\BeamNG.drive'),
+    (Join-Path $env:USERPROFILE 'Documents\BeamNG.drive\logs')
+) | Select-Object -Unique
 $logs = @()
 foreach ($root in $logRoots) {
     if (Test-Path $root) {
         $logs += Get-ChildItem $root -Recurse -File -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -match 'beamng.*\\.log$|\\.log$' }
+            Where-Object { $_.Name -match 'beamng.*\.log$|\.log
+    }
+}
+$logs = $logs | Sort-Object FullName -Unique | Sort-Object LastWriteTime -Descending | Select-Object -First 8
+if ($logs) {
+    foreach ($log in $logs) {
+        Add-Line ("LOG: {0} | {1} bytes | modified {2}" -f $log.FullName,$log.Length,$log.LastWriteTime)
+        try {
+            $matches = Select-String -Path $log.FullName -Pattern 'updateBanner|EARTHNG TEST|e2r[/\\.]world|e2r[/\\.]updateBanner|winguard|Lua error|ERROR.*(lua|extension)|Failed to load.*(lua|extension)' -CaseSensitive:$false -ErrorAction SilentlyContinue | Select-Object -Last 100
+            if ($matches) { foreach ($m in $matches) { Add-Line ("  {0}: {1}" -f $m.LineNumber,$m.Line.Trim()) } }
+            else { Add-Line '  No matching widget/EarthNG/Lua error lines found in this log.' }
+        } catch { Add-Line ("  LOG READ ERROR: " + $_.Exception.Message) }
+    }
+} else { Add-Line 'No BeamNG log files found in the searched locations.' }
+
+Section '6. SUMMARY / WHAT THIS REPORT CAN PROVE'
+Add-Line 'This report can prove which ZIP files exist, what they contain, and what the local logs mention.'
+Add-Line 'A ZIP containing the widget does NOT by itself prove BeamNG loaded or executed it.'
+Add-Line 'If logs contain no widget lines, that is not proof of failure unless the widget writes a startup log marker.'
+Add-Line "Diagnostic finished: $(Get-Date -Format o)"
+$Lines | Set-Content -Path $Report -Encoding UTF8
+Write-Host ''
+Write-Host "REPORT SAVED: $Report" -ForegroundColor Green
+Write-Host 'Attach this single TXT report in the chat.' -ForegroundColor Yellow
+Read-Host 'Press Enter to close'
+ }
     }
 }
 $logs = $logs | Sort-Object FullName -Unique | Sort-Object LastWriteTime -Descending | Select-Object -First 8

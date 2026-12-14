@@ -23,7 +23,7 @@ The driver must reach the pickup route endpoint and remain stopped for three sec
 
 - Currency: RUB.
 - Economy, Comfort, Business and Intercity tiers are selected from estimated trip length.
-- Rush-hour and late-night dispatch multipliers affect the quote.
+- Rush-hour and late-night dispatch multipliers use the in-game TimeOfDay clock and affect the quote.
 - Speeding above a mapped OSM maxspeed, repeated hard braking and crash-detection events on the player's vehicle reduce the ride rating. Roads without a mapped speed limit are not assigned an invented legal limit.
 - High-rated rides may receive a tip and a careful-driving bonus.
 - Balance, lifetime earnings, passenger mileage, completed rides, average rating and best fare are saved to `settings/earthng_taxi_save.json`.
@@ -32,4 +32,4 @@ The driver must reach the pickup route endpoint and remain stopped for three sec
 
 Dispatch is intentionally based on POIs in scene tiles currently loaded by EarthNG. It does not query an external geocoder or invent addresses. A destination still has to be close enough to a road in an installed routing graph for the game's router to reach it.
 
-The passenger is represented by a standing 3D pedestrian placed on the nearest segment of EarthNG's generated pedestrian walk graph within 28 m of the pickup POI. This deliberately uses sidewalk geometry rather than placing a person at a building centroid or in a traffic lane. The actor is shown only when the pedestrian graph is active; the pickup route and boarding state still work when pedestrians are disabled. Crash events are read through BeamNG's gameplay crash-detection extension while a passenger is aboard. Weather-based demand and recorded notification audio are not part of this implementation yet. They need verified weather/audio APIs and in-game validation; they are not simulated with fake assets or fake success states.
+The passenger is represented by a standing 3D pedestrian placed on the nearest segment of EarthNG's generated pedestrian walk graph within 28 m of the pickup POI. The placement is retried while the pickup is active in case the sidewalk graph is still streaming in. This deliberately uses sidewalk geometry rather than placing a person at a building centroid or in a traffic lane. The actor is shown only when the pedestrian graph is active; the pickup route and boarding state still work when pedestrians are disabled. Crash events are read through BeamNG's gameplay crash-detection extension while a passenger is aboard. Weather-based demand and custom recorded audio are not part of this implementation yet. New-order, boarding and payment events use built-in BeamNG UI sound events. Weather-based pricing needs a verified weather-state API and in-game validation; it is not simulated with fake values.

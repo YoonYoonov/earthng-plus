@@ -503,6 +503,23 @@ local function financeTx(kind, label, amount)
   table.insert(f.transactions, 1, {kind=kind,label=label,amount=amount,balance=state.balance,at=os.time()})
   while #f.transactions > 80 do table.remove(f.transactions) end
 end
+function M.spend(amount, label)
+  amount = math.floor(tonumber(amount) or 0)
+  if amount <= 0 then return false, 'Некорректная сумма' end
+  if state.balance < amount then return false, 'Недостаточно средств' end
+  state.balance = state.balance - amount
+  financeTx('purchase', label or 'Покупка', -amount)
+  save(); emit('finance')
+  return true
+end
+function M.refund(amount, label)
+  amount = math.floor(tonumber(amount) or 0)
+  if amount <= 0 then return false end
+  state.balance = state.balance + amount
+  financeTx('refund', label or 'Возврат средств', amount)
+  save(); emit('finance')
+  return true
+end
 function M.financeAction(action, value)
   local f = state.finance
   if type(value) == 'number' then value = math.floor(value) end

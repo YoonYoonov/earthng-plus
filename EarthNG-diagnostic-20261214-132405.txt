@@ -1,0 +1,452 @@
+﻿EarthNG diagnostic started: 2026-12-14T13:24:05.7039730+03:00
+Computer: DESKTOP-706K7VK
+User: alexey
+Repository: C:\Users\alexey\Documents\GitHub\earthng-plus
+Expected BeamNG user folder: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current
+
+==============================================================================
+1. REPOSITORY / GIT
+==============================================================================
+Branch: master
+HEAD: d2ccb21841faad73ca4ab5c7b71eb07d4bdf788b
+Origin: https://github.com/Yoooooon666/earthng-plus.git
+Working tree: 
+
+==============================================================================
+2. BEAMNG PROCESS
+==============================================================================
+No BeamNG process currently running.
+
+==============================================================================
+3. MOD FILES AND ZIP ARCHIVES
+==============================================================================
+Mods folder exists: True
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\multiplayer | <DIR> bytes | modified 11/21/2026 4:43:04 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\unpacked | <DIR> bytes | modified 11/21/2026 4:33:34 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\alfaromeomito & tg_@m0dsbeamng.zip | 298614009 bytes | modified 11/21/2026 4:16:52 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Aston Martin Vanquish 2025_V1.1_RELEASE_PHAIEN.zip | 241186416 bytes | modified 11/21/2026 4:16:54 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Audi A3 Y8 & tg_@m0dsbeamng.zip | 362095277 bytes | modified 11/21/2026 4:16:57 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Audi A8 D5.zip | 197728680 bytes | modified 11/21/2026 4:16:59 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Audi Etron GT @m0dsbeamng (1).zip | 274000146 bytes | modified 11/21/2026 4:17:02 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Audi_RS6_Puplic_Fix.zip | 187769601 bytes | modified 11/21/2026 4:17:04 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Bentley Continental GT_V1.1_RELEASE_PHAIEN.zip | 341046003 bytes | modified 11/21/2026 4:17:07 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\BMW F02 tg_@m0dsbeamng.zip | 259234406 bytes | modified 11/21/2026 4:17:09 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\BMW M4 - tg@m0dsbeamng.zip | 517039636 bytes | modified 11/21/2026 4:17:14 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\BMW M8 F92 & tg_@m0dsbeamn.zip | 375073603 bytes | modified 11/21/2026 4:17:18 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\BMW Z4 V1.1.zip | 361222540 bytes | modified 11/21/2026 4:17:21 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Bugatti_Veyron (1).zip | 93865639 bytes | modified 11/21/2026 4:17:22 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\cadillac_escalade_5.zip | 46194159 bytes | modified 11/21/2026 4:17:23 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\camry23_spadie.zip | 48196814 bytes | modified 11/21/2026 4:16:48 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\canyon24_spadie_V1.5.zip | 39159779 bytes | modified 11/21/2026 7:14:32 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Chaser X90.zip | 331660177 bytes | modified 11/21/2026 7:14:35 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\CherryT.zip | 137921233 bytes | modified 11/21/2026 7:14:36 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Chevrolet SS 2016.zip | 169542763 bytes | modified 11/21/2026 7:14:37 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Chevrolet Tahoe PoRsCHe_VoD.zip | 89910361 bytes | modified 11/21/2026 7:14:38 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Corvette Pack 2.0.zip | 99075695 bytes | modified 11/21/2026 7:14:44 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\countach_V146 (1).zip | 160917857 bytes | modified 11/21/2026 7:14:46 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\CZVX_E46.zip | 385117011 bytes | modified 11/21/2026 7:14:49 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\DARSALPHABMTv21.zip | 91237828 bytes | modified 11/21/2026 3:32:05 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\db.json | 136029 bytes | modified 12/14/2026 1:20:12 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\drift E30 & tg_@m0dsbeamng.zip | 583727320 bytes | modified 11/21/2026 7:14:54 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\DW_C6.zip | 561206832 bytes | modified 11/21/2026 7:14:59 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_central-fed-district_area-2e6caa3013e9fb16.zip | 13542035 bytes | modified 12/12/2026 9:17:48 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_finland_area-2563dd5093c3e694.zip | 4935614 bytes | modified 12/14/2026 5:47:27 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_great-britain_r-w0015-n510.zip | 664116456 bytes | modified 12/12/2026 7:59:45 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_interior-admreg_area-7e812f7ae7559d4a.zip | 2466934 bytes | modified 12/12/2026 11:02:11 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_island-admreg_area-60124418614036c7.zip | 42244886 bytes | modified 12/12/2026 11:01:23 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_island-admreg_area-9ecc4d25f8f65dd8.zip | 41754706 bytes | modified 12/12/2026 11:00:24 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_island-admreg_area-aa43546addbc985d.zip | 17804701 bytes | modified 12/12/2026 10:59:20 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_italy_r-e0060-n450.zip | 88736213 bytes | modified 12/14/2026 8:28:56 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_kootenay-admreg_area-14a850f0c3005d39.zip | 39614497 bytes | modified 12/12/2026 10:57:41 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_kootenay-admreg_area-494a91c936f477ea.zip | 31894777 bytes | modified 12/12/2026 10:57:19 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_kyushu_area-49f46f23c52901b4.zip | 2464955 bytes | modified 12/12/2026 11:48:41 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_kyushu_area-d25658aa2c278df6.zip | 8259698 bytes | modified 12/14/2026 5:23:37 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_okanagan-admreg_area-58a3931f93145ed2.zip | 46385306 bytes | modified 12/12/2026 10:56:33 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-100320.zip | 547724430 bytes | modified 12/12/2026 11:49:13 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-100641.zip | 547724430 bytes | modified 12/12/2026 11:49:13 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-102511.zip | 547724430 bytes | modified 12/12/2026 11:49:13 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-104352.zip | 552264767 bytes | modified 12/13/2026 10:25:33 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-105012.zip | 552264662 bytes | modified 12/13/2026 10:44:14 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-110123.zip | 552265287 bytes | modified 12/13/2026 10:50:34 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-112105.zip | 552265395 bytes | modified 12/13/2026 11:01:45 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-112951.zip | 552267275 bytes | modified 12/13/2026 11:21:27 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-122852.zip | 552267224 bytes | modified 12/13/2026 11:30:13 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-125712.zip | 552272639 bytes | modified 12/13/2026 12:29:14 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-132300.zip | 552271397 bytes | modified 12/13/2026 12:57:34 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261214-035942.zip | 552271465 bytes | modified 12/13/2026 1:23:22 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261214-041200.zip | 552271465 bytes | modified 12/13/2026 1:23:22 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261214-093551.zip | 552287622 bytes | modified 12/14/2026 9:28:32 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261214-094426.zip | 661224823 bytes | modified 12/14/2026 9:36:00 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261214-101519.zip | 661223451 bytes | modified 12/14/2026 9:44:35 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.zip | 552065289 bytes | modified 12/14/2026 1:18:45 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.zip.backup | 547740939 bytes | modified 12/14/2026 12:59:38 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.zip.backup_20261214_113616 | 661223707 bytes | modified 12/14/2026 10:15:28 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet_official_1.2.8_backup.zip | 547740939 bytes | modified 12/14/2026 8:28:46 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet_official_before_restore.zip | 547740939 bytes | modified 12/14/2026 8:28:46 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_polygon.zip | 1022271 bytes | modified 12/11/2026 7:45:25 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_socal_area-5f81367c5a6cd4d9.zip | 57907532 bytes | modified 12/11/2026 7:52:33 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_socal_area-a2f7a82a1428a80b.zip | 47616670 bytes | modified 12/12/2026 10:06:07 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_southcoast-admreg_area-ab078837fe0951b0.zip | 147084855 bytes | modified 12/12/2026 10:55:07 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_southcoast-admreg_area-fbd969437d03b68e.zip | 66753832 bytes | modified 12/12/2026 10:55:49 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_ural-fed-district_area-061687397cb8fa66.zip | 60512352 bytes | modified 12/11/2026 11:06:05 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_ural-fed-district_area-8e7cd12ed9798da2.zip | 16204344 bytes | modified 12/11/2026 8:00:07 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-hawaii_area-7b938a85509cfdac.zip | 37009361 bytes | modified 12/14/2026 5:57:07 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-idaho_area-0ba8da9dc1c5c741.zip | 27489455 bytes | modified 12/12/2026 11:05:16 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-idaho_area-8ba316218fa9adee.zip | 11711085 bytes | modified 12/12/2026 11:04:42 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-idaho_area-b27b4272d3ff5b5d.zip | 19119850 bytes | modified 12/12/2026 11:05:33 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-idaho_area-bf6f368ddba4069f.zip | 14819285 bytes | modified 12/12/2026 11:04:54 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-02cf3292ff083f6f.zip | 303272 bytes | modified 12/12/2026 11:29:25 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-11b89f06f30d3604.zip | 18532204 bytes | modified 12/12/2026 11:32:04 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-4eed9e58b8cb5d09.zip | 20707129 bytes | modified 12/12/2026 11:31:54 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-83fb304a07ac1571.zip | 14211910 bytes | modified 12/12/2026 11:31:17 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-84539d221ad8b20e.zip | 87816203 bytes | modified 12/12/2026 11:31:04 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-b5e249e560934a9e.zip | 10943306 bytes | modified 12/12/2026 11:31:26 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-e7ac73decf677f6f.zip | 18190593 bytes | modified 12/12/2026 11:31:41 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-eea154a46e60a177.zip | 47113487 bytes | modified 12/12/2026 11:29:53 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-utah_r-w1125-n380.zip | 60674750 bytes | modified 12/14/2026 8:32:04 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-utah_r-w1125-n400.zip | 208555184 bytes | modified 12/14/2026 8:31:21 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-04a435da527082eb.zip | 34364935 bytes | modified 12/12/2026 11:12:13 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-0ae058925cd57bb8.zip | 92517471 bytes | modified 12/12/2026 11:20:32 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-1c688605554314b1.zip | 45426184 bytes | modified 12/12/2026 11:14:28 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-2ed773293d2bbebd.zip | 54661969 bytes | modified 12/12/2026 11:24:11 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-3b4ff5457b88c1f3.zip | 64635184 bytes | modified 12/12/2026 11:26:05 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-3b8fb430d5eea22b.zip | 65894157 bytes | modified 12/12/2026 11:23:47 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-60f10b5a4b445b97.zip | 8479991 bytes | modified 12/12/2026 11:15:26 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-7129983cb36f1685.zip | 33077540 bytes | modified 12/12/2026 11:20:53 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-77db598d22ce89a7.zip | 44202771 bytes | modified 12/12/2026 11:22:49 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-7d7e4babc8dc5870.zip | 73637212 bytes | modified 12/12/2026 11:11:49 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-9640d47566d1d575.zip | 30802009 bytes | modified 12/12/2026 11:22:22 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-a5b3ac393112f9dd.zip | 3516168 bytes | modified 12/12/2026 11:10:24 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-ab734ad15be8bce3.zip | 273816137 bytes | modified 12/12/2026 11:19:19 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-af29218b6acba50f.zip | 43283804 bytes | modified 12/12/2026 11:21:34 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-af6f641ad12d4cb6.zip | 48369325 bytes | modified 12/12/2026 11:22:01 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-d0606b7cadbffacf.zip | 55796443 bytes | modified 12/12/2026 11:11:04 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-deafce8e6b3704f9.zip | 139040223 bytes | modified 12/12/2026 11:14:06 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-e0a744d1261ec2aa.zip | 93635932 bytes | modified 12/12/2026 11:25:34 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-e94f5e4b739b4748.zip | 49274072 bytes | modified 12/12/2026 11:15:03 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-eb177489f3d6459c.zip | 44084270 bytes | modified 12/12/2026 11:23:13 AM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\evolution_fix_bm.zip | 122544025 bytes | modified 11/21/2026 7:15:05 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\f90bbnV3.02.zip | 573041709 bytes | modified 11/21/2026 7:15:10 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Ferrari_SF90_v2.0.zip | 127479301 bytes | modified 11/21/2026 7:15:11 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\focusRS_V1.1 & tg_@m0dsbeamng.zip | 210725235 bytes | modified 11/21/2026 7:15:13 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Ford Explorer 2016  & tg_@m0dsbeamng.zip | 253151508 bytes | modified 11/21/2026 7:15:15 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Ford_F450_F250 & tg_@m0dsbeamng.zip | 210374004 bytes | modified 11/21/2026 7:15:17 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Ford_Mustang @m0dsbeamng.zip | 578702214 bytes | modified 11/21/2026 7:15:22 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Ford_Taurus (3).zip | 248299661 bytes | modified 11/21/2026 7:15:04 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\GT-R_R35.zip | 123690049 bytes | modified 11/21/2026 7:16:01 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\gunner_v2.4 & tg_@m0dsbeamng.zip | 241452541 bytes | modified 11/21/2026 7:16:03 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\highlander25_spadie_remaster & tg_@m0dsbeamng.zip | 32691617 bytes | modified 11/21/2026 7:16:03 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\honda city & tg_@m0dsbeamng (1).zip | 46818273 bytes | modified 11/21/2026 7:16:03 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Honda_Odyssey & tg_@m0dsbeamng.zip | 92648702 bytes | modified 11/21/2026 7:16:04 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\hongqi_s9.zip | 54686896 bytes | modified 11/21/2026 7:16:05 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\hotw_0.5.0.zip | 165122196 bytes | modified 11/21/2026 7:50:47 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Hyundai Kona N-line.zip | 155952009 bytes | modified 11/21/2026 7:16:06 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\infford (1).zip | 574335956 bytes | modified 11/21/2026 7:16:11 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Infiniti_Q50 (1).zip | 206869303 bytes | modified 11/21/2026 7:16:00 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Jaguar_F-Type_RELEASE.zip | 159280413 bytes | modified 11/21/2026 7:16:13 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\JSD_FADX6M_V2.zip | 337386110 bytes | modified 11/21/2026 7:16:16 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\k900_1.zip | 120481171 bytes | modified 11/21/2026 7:16:17 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\KM_X5E53.zip | 18984035 bytes | modified 11/21/2026 7:16:17 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Koenigsegg Regera.zip | 452720956 bytes | modified 11/21/2026 7:16:21 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Lamborghini_Huracan.zip | 252670325 bytes | modified 11/21/2026 7:16:23 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\lamborghini_revuelto_lb744 & tg_@m0dsbeamng.zip | 93259933 bytes | modified 11/21/2026 7:16:24 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\LAMBORGINI IND.....zip | 148876257 bytes | modified 11/21/2026 7:16:25 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Lexus GS-F.zip | 343642545 bytes | modified 11/21/2026 7:16:28 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Lexus_LFA_revamped_F.zip | 212332038 bytes | modified 11/21/2026 7:16:30 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Lexus_UX_200 & tg_@m0dsbeamng (1).zip | 117850673 bytes | modified 11/21/2026 7:16:31 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Li7 RevWorks & BlackMoon tg_@m0dsbeamng (1).zip | 240577818 bytes | modified 11/21/2026 7:16:22 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\LionSCoach & tg_@m0dsbeamng.zip | 62087183 bytes | modified 11/21/2026 7:16:23 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\LXR_Rolls_royce_cullinan_V1.0.zip | 543811992 bytes | modified 11/21/2026 7:16:28 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Mazda RX-7 & tg_@m0dsbeamng (1).zip | 177431041 bytes | modified 11/21/2026 7:16:29 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\McLaren_620R & tg_@m0dsbeamng.zip | 185136806 bytes | modified 11/21/2026 7:16:31 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\mclaren_675lt.zip | 41182658 bytes | modified 11/21/2026 7:16:32 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\McLaren_P1.zip | 164797519 bytes | modified 11/21/2026 7:16:33 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Mercedes Benz AMG GT Series_PHAIEN_V1.0_RELEASE.zip | 359724078 bytes | modified 11/21/2026 7:16:31 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Mercedes W223.zip | 380191402 bytes | modified 11/21/2026 7:16:34 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Mercedes-Benz GLE2020 (1).zip | 364663081 bytes | modified 11/21/2026 7:16:38 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Mercedes_Benz_SLS_AMG.zip | 144348976 bytes | modified 11/21/2026 7:16:35 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Mitsubishi Pajero.zip | 178594585 bytes | modified 11/21/2026 7:16:40 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Nissan Z31 tg_@paidmodsbeamng.zip | 128515772 bytes | modified 11/21/2026 7:16:55 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\nissan_s15.zip | 618845173 bytes | modified 11/21/2026 7:17:00 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\pagani-huayra @m0dsbeamng.zip | 39956195 bytes | modified 11/21/2026 7:17:01 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Panamera_m0dsbeamng.zip | 193904315 bytes | modified 11/21/2026 8:16:27 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\passat_b8_andronisk_03-06-2024.zip | 74144953 bytes | modified 11/21/2026 7:16:38 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Peugeot406Final4 (1).zip | 179417779 bytes | modified 11/21/2026 7:16:39 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Polaris_Turbo_S_4Seater & tg_@m0dsbeamng.zip | 59761999 bytes | modified 11/21/2026 7:16:40 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Porsche 911 930 TwiXeR.zip | 180898574 bytes | modified 11/21/2026 7:16:42 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Porsche Panamera tg_@m0dsbeamng.zip | 237703613 bytes | modified 11/21/2026 7:16:44 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Porsche Taycan @m0dsbeamng (1).zip | 147830260 bytes | modified 11/21/2026 7:16:45 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\porsche_cayman(718-981)_by_Phaien.zip | 372077016 bytes | modified 11/21/2026 7:16:48 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Porsche_Macan_EV.zip | 170119520 bytes | modified 11/21/2026 7:16:49 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\rangekenemationv2.zip | 327836899 bytes | modified 11/21/2026 7:16:52 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Renault.Dacia Duster (1).zip | 212259494 bytes | modified 11/21/2026 7:16:54 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\sheik_miniii (1).zip | 391863810 bytes | modified 11/21/2026 7:19:27 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\sheik_mk7 (1).zip | 374812979 bytes | modified 11/21/2026 7:19:30 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Skoda Kodiaq 1.1 & Tg s randommodsbeamng and m0dsbeamng.zip | 353916726 bytes | modified 11/21/2026 7:19:33 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\toyota crown s180.zip | 217606476 bytes | modified 11/21/2026 7:19:35 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Toyota Innova & tg_@m0dsbeamng.zip | 85841193 bytes | modified 11/21/2026 7:19:35 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\toyota-corolla & tg_@m0dsbeamng.zip | 213809171 bytes | modified 11/21/2026 7:19:39 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\toyota_crown_2023 & tg_@m0dsbeamng (1).zip | 108591840 bytes | modified 11/21/2026 8:20:10 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Toyota_Land_Cruiser_200 by hxmxnn.zip | 143271579 bytes | modified 11/21/2026 7:19:38 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\TUNDRA TRD.zip | 80376068 bytes | modified 11/21/2026 7:25:43 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\UAZPatriotV1_3 (2).zip | 395166340 bytes | modified 11/21/2026 7:25:47 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\universal_dynamic_weather_jaybeam.zip | 3331966 bytes | modified 11/21/2026 10:21:01 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\urus_with_W16.zip | 155155871 bytes | modified 11/21/2026 7:25:48 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\vaz2110bob_old2023 (2).zip | 217008684 bytes | modified 11/21/2026 7:25:52 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\vaz2110bob_old2023.zip | 217008684 bytes | modified 11/21/2026 7:25:50 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\vaz2114_v1.1.zip | 188294638 bytes | modified 11/21/2026 7:25:53 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Volkswagen Golf VII Variant (1).zip | 93881258 bytes | modified 11/21/2026 7:25:54 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Volkswagen Polo @m0dsbeamng.zip | 134863322 bytes | modified 11/21/2026 7:25:55 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Volkswagen_Touareg (1).zip | 275498696 bytes | modified 11/21/2026 7:25:57 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\w166par.zip | 177294150 bytes | modified 11/21/2026 7:25:59 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\w206kenemationV2 (1).zip | 86109934 bytes | modified 11/21/2026 7:26:00 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\W221 & tg m0dsbeamng.zip | 140019356 bytes | modified 11/21/2026 7:26:07 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\w222unl.zip | 521434623 bytes | modified 11/21/2026 7:26:11 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\W463_kenem (1).zip | 382729637 bytes | modified 11/21/2026 7:26:14 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\X5 E70 & tg_@m0dsbeamng (1).zip | 260818805 bytes | modified 11/21/2026 7:26:16 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\xiaomi_su7.zip | 68154261 bytes | modified 11/21/2026 7:26:17 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\Zeekr 001 tg_@m0dsbeamng.zip | 182878068 bytes | modified 11/21/2026 7:26:18 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\zeekrspadie.zip | 30934452 bytes | modified 11/21/2026 7:25:43 PM
+MOD ITEM: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\_ Daytona SP3.zip | 116010673 bytes | modified 11/21/2026 4:16:49 PM
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_central-fed-district_area-2e6caa3013e9fb16.zip | 13542035 bytes | modified 12/12/2026 9:17:48 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_finland_area-2563dd5093c3e694.zip | 4935614 bytes | modified 12/14/2026 5:47:27 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_great-britain_r-w0015-n510.zip | 664116456 bytes | modified 12/12/2026 7:59:45 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_interior-admreg_area-7e812f7ae7559d4a.zip | 2466934 bytes | modified 12/12/2026 11:02:11 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_island-admreg_area-60124418614036c7.zip | 42244886 bytes | modified 12/12/2026 11:01:23 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_island-admreg_area-9ecc4d25f8f65dd8.zip | 41754706 bytes | modified 12/12/2026 11:00:24 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_island-admreg_area-aa43546addbc985d.zip | 17804701 bytes | modified 12/12/2026 10:59:20 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_italy_r-e0060-n450.zip | 88736213 bytes | modified 12/14/2026 8:28:56 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_kootenay-admreg_area-14a850f0c3005d39.zip | 39614497 bytes | modified 12/12/2026 10:57:41 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_kootenay-admreg_area-494a91c936f477ea.zip | 31894777 bytes | modified 12/12/2026 10:57:19 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_kyushu_area-49f46f23c52901b4.zip | 2464955 bytes | modified 12/12/2026 11:48:41 PM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_kyushu_area-d25658aa2c278df6.zip | 8259698 bytes | modified 12/14/2026 5:23:37 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_okanagan-admreg_area-58a3931f93145ed2.zip | 46385306 bytes | modified 12/12/2026 10:56:33 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-100320.zip | 547724430 bytes | modified 12/12/2026 11:49:13 PM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-100641.zip | 547724430 bytes | modified 12/12/2026 11:49:13 PM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-102511.zip | 547724430 bytes | modified 12/12/2026 11:49:13 PM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-104352.zip | 552264767 bytes | modified 12/13/2026 10:25:33 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-105012.zip | 552264662 bytes | modified 12/13/2026 10:44:14 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-110123.zip | 552265287 bytes | modified 12/13/2026 10:50:34 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-112105.zip | 552265395 bytes | modified 12/13/2026 11:01:45 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-112951.zip | 552267275 bytes | modified 12/13/2026 11:21:27 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-122852.zip | 552267224 bytes | modified 12/13/2026 11:30:13 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-125712.zip | 552272639 bytes | modified 12/13/2026 12:29:14 PM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261213-132300.zip | 552271397 bytes | modified 12/13/2026 12:57:34 PM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261214-035942.zip | 552271465 bytes | modified 12/13/2026 1:23:22 PM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261214-041200.zip | 552271465 bytes | modified 12/13/2026 1:23:22 PM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261214-093551.zip | 552287622 bytes | modified 12/14/2026 9:28:32 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261214-094426.zip | 661224823 bytes | modified 12/14/2026 9:36:00 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.backup-20261214-101519.zip | 661223451 bytes | modified 12/14/2026 9:44:35 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet.zip | 552065289 bytes | modified 12/14/2026 1:18:45 PM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet_official_1.2.8_backup.zip | 547740939 bytes | modified 12/14/2026 8:28:46 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_planet_official_before_restore.zip | 547740939 bytes | modified 12/14/2026 8:28:46 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_polygon.zip | 1022271 bytes | modified 12/11/2026 7:45:25 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_socal_area-5f81367c5a6cd4d9.zip | 57907532 bytes | modified 12/11/2026 7:52:33 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_socal_area-a2f7a82a1428a80b.zip | 47616670 bytes | modified 12/12/2026 10:06:07 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_southcoast-admreg_area-ab078837fe0951b0.zip | 147084855 bytes | modified 12/12/2026 10:55:07 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_southcoast-admreg_area-fbd969437d03b68e.zip | 66753832 bytes | modified 12/12/2026 10:55:49 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_ural-fed-district_area-061687397cb8fa66.zip | 60512352 bytes | modified 12/11/2026 11:06:05 PM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_ural-fed-district_area-8e7cd12ed9798da2.zip | 16204344 bytes | modified 12/11/2026 8:00:07 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-hawaii_area-7b938a85509cfdac.zip | 37009361 bytes | modified 12/14/2026 5:57:07 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-idaho_area-0ba8da9dc1c5c741.zip | 27489455 bytes | modified 12/12/2026 11:05:16 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-idaho_area-8ba316218fa9adee.zip | 11711085 bytes | modified 12/12/2026 11:04:42 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-idaho_area-b27b4272d3ff5b5d.zip | 19119850 bytes | modified 12/12/2026 11:05:33 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-idaho_area-bf6f368ddba4069f.zip | 14819285 bytes | modified 12/12/2026 11:04:54 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-02cf3292ff083f6f.zip | 303272 bytes | modified 12/12/2026 11:29:25 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-11b89f06f30d3604.zip | 18532204 bytes | modified 12/12/2026 11:32:04 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-4eed9e58b8cb5d09.zip | 20707129 bytes | modified 12/12/2026 11:31:54 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-83fb304a07ac1571.zip | 14211910 bytes | modified 12/12/2026 11:31:17 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-84539d221ad8b20e.zip | 87816203 bytes | modified 12/12/2026 11:31:04 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-b5e249e560934a9e.zip | 10943306 bytes | modified 12/12/2026 11:31:26 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-e7ac73decf677f6f.zip | 18190593 bytes | modified 12/12/2026 11:31:41 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-oregon_area-eea154a46e60a177.zip | 47113487 bytes | modified 12/12/2026 11:29:53 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-utah_r-w1125-n380.zip | 60674750 bytes | modified 12/14/2026 8:32:04 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-utah_r-w1125-n400.zip | 208555184 bytes | modified 12/14/2026 8:31:21 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-04a435da527082eb.zip | 34364935 bytes | modified 12/12/2026 11:12:13 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-0ae058925cd57bb8.zip | 92517471 bytes | modified 12/12/2026 11:20:32 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-1c688605554314b1.zip | 45426184 bytes | modified 12/12/2026 11:14:28 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-2ed773293d2bbebd.zip | 54661969 bytes | modified 12/12/2026 11:24:11 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-3b4ff5457b88c1f3.zip | 64635184 bytes | modified 12/12/2026 11:26:05 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-3b8fb430d5eea22b.zip | 65894157 bytes | modified 12/12/2026 11:23:47 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-60f10b5a4b445b97.zip | 8479991 bytes | modified 12/12/2026 11:15:26 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-7129983cb36f1685.zip | 33077540 bytes | modified 12/12/2026 11:20:53 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-77db598d22ce89a7.zip | 44202771 bytes | modified 12/12/2026 11:22:49 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-7d7e4babc8dc5870.zip | 73637212 bytes | modified 12/12/2026 11:11:49 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-9640d47566d1d575.zip | 30802009 bytes | modified 12/12/2026 11:22:22 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-a5b3ac393112f9dd.zip | 3516168 bytes | modified 12/12/2026 11:10:24 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-ab734ad15be8bce3.zip | 273816137 bytes | modified 12/12/2026 11:19:19 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-af29218b6acba50f.zip | 43283804 bytes | modified 12/12/2026 11:21:34 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-af6f641ad12d4cb6.zip | 48369325 bytes | modified 12/12/2026 11:22:01 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-d0606b7cadbffacf.zip | 55796443 bytes | modified 12/12/2026 11:11:04 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-deafce8e6b3704f9.zip | 139040223 bytes | modified 12/12/2026 11:14:06 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-e0a744d1261ec2aa.zip | 93635932 bytes | modified 12/12/2026 11:25:34 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-e94f5e4b739b4748.zip | 49274072 bytes | modified 12/12/2026 11:15:03 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+ZIP: C:\Users\alexey\AppData\Local\BeamNG\BeamNG.drive\current\mods\earthng_us-washington_area-eb177489f3d6459c.zip | 44084270 bytes | modified 12/12/2026 11:23:13 AM
+  ZIP READ ERROR: Unable to find type [System.IO.Compression.ZipArchiveMode].
+
+==============================================================================
+4. SOURCE FILES IN CHECKOUT
+==============================================================================
+SOURCE: C:\Users\alexey\Documents\GitHub\earthng-plus\mod\lua\ge\extensions\e2r\updateBanner.lua | 1314 bytes | SHA256=9D38416E296371261448505429F3177CA1738085661765289D48791B97DFAEE2
+SOURCE: C:\Users\alexey\Documents\GitHub\earthng-plus\mod\lua\ge\extensions\e2r\world.lua | 556926 bytes | SHA256=6DB84E1EE32F488D6B203CB060AC61A1B25D3C9A3D02DFBC597611AA7D69F318
+SOURCE: C:\Users\alexey\Documents\GitHub\earthng-plus\install.py | 10187 bytes | SHA256=D7D7D0525000A510BD325CCDDD14B0887C6BA15FB876636FFD65D9AAA840FB1B
+
+==============================================================================
+5. BEAMNG LOGS
+==============================================================================
+No BeamNG log files found in the searched locations.
+
+==============================================================================
+6. SUMMARY / WHAT THIS REPORT CAN PROVE
+==============================================================================
+This report can prove which ZIP files exist, what they contain, and what the local logs mention.
+A ZIP containing the widget does NOT by itself prove BeamNG loaded or executed it.
+If logs contain no widget lines, that is not proof of failure unless the widget writes a startup log marker.
+Diagnostic finished: 2026-12-14T13:24:07.0694458+03:00

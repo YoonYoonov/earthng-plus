@@ -600,7 +600,7 @@ function M.step(pos, velocity, dt, now, pois, native, navigator, lang, weather)
             a = nil
           end
         elseif navState == 'nograph' or navState == 'noroad' or navState == 'noroute'
-            or navState == 'far' or navState == 'error' then
+            or navState == 'far' or navState == 'error' or navState == 'arrived' then
           M.cancel(navigator)
           emit('route_failed')
           a = nil

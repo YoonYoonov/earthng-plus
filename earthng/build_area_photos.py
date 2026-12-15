@@ -182,14 +182,13 @@ def _fetch_terrascope(z, x, y, sleep=None):
 
 
 
-def _fetch_eox_tile(z, x, y, sleep=None):
+def _fetch_eox_tile(url, sleep=None):
     """Fetch one public EOX 2016 XYZ tile (256 px, Web Mercator), with the builder's retry policy."""
     import http.client
     import ssl
     import time
     from urllib.error import HTTPError, URLError
     sleep = sleep or time.sleep
-    url = EOX_TILE.format(z=z, x=x, y=y)
     request = Request(url, headers={'User-Agent': 'EarthNG MapBuilder (offline map imagery)'})
     for attempt in range(RETRIES + 1):
         try:
@@ -231,7 +230,8 @@ def fetch_eox(z, x, y, sleep=None):
     canvas = Image.new('RGB', (SIZE, SIZE))
     for dy in range(2):
         for dx in range(2):
-            tile = _fetch_eox_tile(z + 1, x * 2 + dx, y * 2 + dy, sleep)
+            url = EOX_TILE.format(z=z + 1, x=x * 2 + dx, y=y * 2 + dy)
+            tile = _fetch_eox_tile(url, sleep)
             canvas.paste(tile, (dx * 256, dy * 256))
     return canvas.convert('RGBA')
 

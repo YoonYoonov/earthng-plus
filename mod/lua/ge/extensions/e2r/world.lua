@@ -6531,7 +6531,7 @@ M.radarDrawIm = function(base, angle, cx, cy, state)
       wrap = function(dl, a, b, ...)
         local quad = base.ImDrawList_AddQuad
         if not quad then return fn(dl, point(a), point(b), ...) end
-        return quad(dl, point(a), point(base.ImVec2(b.x, a.y)), point(b), point(base.ImVec2(a.x, b.y)), select(1, ...))
+        return quad(dl, point(a), point(base.ImVec2(b.x, a.y)), point(b), point(base.ImVec2(a.x, b.y)), select(1, ...), select(4, ...))
       end
     elseif key == 'ImDrawList_AddTriangleFilled' then
       wrap = function(dl, a, b, c, ...) return fn(dl, point(a), point(b), point(c), ...) end

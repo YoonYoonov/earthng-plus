@@ -69,7 +69,7 @@ class EOXFallbackTests(unittest.TestCase):
             names, credits = {}, {}
             for dy in range(4):
                 for dx in range(4):
-                    key = (15, 20 + dx, 30 + dy)
+                    key = (15, 20 + dx, 28 + dy)
                     name = f'{dx}-{dy}.png'
                     Image.new('RGBA', (512, 512), (dx * 20, dy * 20, 40, 255)).save(cache / name)
                     names[key] = name

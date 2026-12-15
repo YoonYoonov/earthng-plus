@@ -6498,10 +6498,11 @@ end
 M.radarDrawIm = function(base, angle, cx, cy, state)
   state = state or {}
   state.base, state.angle, state.cx, state.cy = base, angle, cx, cy
+  state.cos, state.sin = math.cos(angle), math.sin(angle)
   if state.proxy then return state.proxy, state end
   local function point(p)
     local x, y = p.x - state.cx, p.y - state.cy
-    local c, sn = math.cos(state.angle), math.sin(state.angle)
+    local c, sn = state.cos, state.sin
     return base.ImVec2(state.cx + x * c - y * sn, state.cy + x * sn + y * c)
   end
   local proxy = setmetatable({}, {__index = function(_, key)
@@ -6524,13 +6525,13 @@ M.radarDrawIm = function(base, angle, cx, cy, state)
       wrap = function(dl, a, b, ...) 
         local quad = base.ImDrawList_AddQuadFilled
         if not quad then return fn(dl, point(a), point(b), ...) end
-        return quad(dl, point(a), point(base.ImVec2(b.x, a.y)), point(b), point(base.ImVec2(a.x, b.y)), ...)
+        return quad(dl, point(a), point(base.ImVec2(b.x, a.y)), point(b), point(base.ImVec2(a.x, b.y)), select(1, ...))
       end
     elseif key == 'ImDrawList_AddRect' then
       wrap = function(dl, a, b, ...)
         local quad = base.ImDrawList_AddQuad
         if not quad then return fn(dl, point(a), point(b), ...) end
-        return quad(dl, point(a), point(base.ImVec2(b.x, a.y)), point(b), point(base.ImVec2(a.x, b.y)), ...)
+        return quad(dl, point(a), point(base.ImVec2(b.x, a.y)), point(b), point(base.ImVec2(a.x, b.y)), select(1, ...))
       end
     elseif key == 'ImDrawList_AddTriangleFilled' then
       wrap = function(dl, a, b, c, ...) return fn(dl, point(a), point(b), point(c), ...) end

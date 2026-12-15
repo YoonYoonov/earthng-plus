@@ -1,5 +1,4 @@
 """Offline imagery fallback tests; all network responses are mocked."""
-import io
 import sys
 import tempfile
 import unittest
@@ -14,11 +13,7 @@ import build_area_photos as photos
 
 class EOXFallbackTests(unittest.TestCase):
     def tile(self, color):
-        image = Image.new('RGB', (256, 256), color)
-        data = io.BytesIO()
-        image.save(data, format='JPEG')
-        data.seek(0)
-        return Image.open(data).copy()
+        return Image.new('RGB', (256, 256), color)
 
     def test_eox_builds_512_sheet_from_xyz_children_in_y_x_order(self):
         colors = [(255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0)]

@@ -110,7 +110,7 @@ BLOCKS = (
            trees='broadleaf', statics='street'),
     _block('north-america', 'North America',
            ('us', 'canada', 'us-midwest', 'us-northeast', 'us-pacific', 'us-south', 'us-west'),
-           asphalt='fresh', markings='yellow', verge='grass', buildings='mixed',
+           asphalt='fresh', markings='white', verge='grass', buildings='mixed',
            trees='regional', statics='street'),
     _block('latin', 'Latin America',
            ('mexico', 'south-america', 'central-america'),

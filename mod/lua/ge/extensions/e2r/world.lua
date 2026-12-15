@@ -6505,7 +6505,7 @@ M.radarDrawIm = function(base, angle, cx, cy, state)
     local c, sn = state.cos, state.sin
     return base.ImVec2(state.cx + x * c - y * sn, state.cy + x * sn + y * c)
   end
-  local proxy = setmetatable({}, {__index = function(_, key)
+  local proxy = setmetatable({}, {__index = function(self, key)
     local fn = base[key]
     if type(fn) ~= 'function' then return fn end
     local wrap
@@ -6542,7 +6542,7 @@ M.radarDrawIm = function(base, angle, cx, cy, state)
     else
       return fn
     end
-    rawset(proxy, key, wrap)
+    rawset(self, key, wrap)
     return wrap
   end})
   state.proxy = proxy

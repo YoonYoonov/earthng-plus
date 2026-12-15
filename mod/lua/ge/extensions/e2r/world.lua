@@ -6492,6 +6492,62 @@ local function drawScale(dl, x, y, lat, z)
   im.ImDrawList_AddText1(dl, im.ImVec2(x + 2, y - 17), col(0.2, 0.2, 0.22), label)
 end
 
+-- A radar-only ImGui draw-list adapter. It rotates map geometry at submission time, so
+-- roads, routes, pins and raster tiles share one transform without a render-to-texture pass.
+-- Text stays upright, as it does in a navigation app.
+M.radarDrawIm = function(base, angle, cx, cy, state)
+  state = state or {}
+  state.base, state.angle, state.cx, state.cy = base, angle, cx, cy
+  if state.proxy then return state.proxy, state end
+  local function point(p)
+    local x, y = p.x - state.cx, p.y - state.cy
+    local c, sn = math.cos(state.angle), math.sin(state.angle)
+    return base.ImVec2(state.cx + x * c - y * sn, state.cy + x * sn + y * c)
+  end
+  local proxy = setmetatable({}, {__index = function(_, key)
+    local fn = base[key]
+    if type(fn) ~= 'function' then return fn end
+    local wrap
+    if key == 'ImDrawList_AddLine' then
+      wrap = function(dl, a, b, ...) return fn(dl, point(a), point(b), ...) end
+    elseif key == 'ImDrawList_AddImage' then
+      wrap = function(dl, tex, a, b, uv0, uv1, tint)
+        local quad = base.ImDrawList_AddImageQuad
+        if not quad then return fn(dl, tex, point(a), point(b), uv0, uv1, tint) end
+        local u0, v0, u1, v1 = uv0.x, uv0.y, uv1.x, uv1.y
+        return quad(dl, tex, point(a), point(base.ImVec2(b.x, a.y)), point(b),
+          point(base.ImVec2(a.x, b.y)), uv0, base.ImVec2(u1, v0), uv1, base.ImVec2(u0, v1), tint)
+      end
+    elseif key == 'ImDrawList_AddImageQuad' then
+      wrap = function(dl, tex, a, b, c, d, ...) return fn(dl, tex, point(a), point(b), point(c), point(d), ...) end
+    elseif key == 'ImDrawList_AddRectFilled' then
+      wrap = function(dl, a, b, ...) 
+        local quad = base.ImDrawList_AddQuadFilled
+        if not quad then return fn(dl, point(a), point(b), ...) end
+        return quad(dl, point(a), point(base.ImVec2(b.x, a.y)), point(b), point(base.ImVec2(a.x, b.y)), ...)
+      end
+    elseif key == 'ImDrawList_AddRect' then
+      wrap = function(dl, a, b, ...)
+        local quad = base.ImDrawList_AddQuad
+        if not quad then return fn(dl, point(a), point(b), ...) end
+        return quad(dl, point(a), point(base.ImVec2(b.x, a.y)), point(b), point(base.ImVec2(a.x, b.y)), ...)
+      end
+    elseif key == 'ImDrawList_AddTriangleFilled' then
+      wrap = function(dl, a, b, c, ...) return fn(dl, point(a), point(b), point(c), ...) end
+    elseif key == 'ImDrawList_AddCircleFilled' or key == 'ImDrawList_AddCircle' then
+      wrap = function(dl, center, ...) return fn(dl, point(center), ...) end
+    elseif key == 'ImDrawList_AddText1' then
+      wrap = function(dl, pos, ...) return fn(dl, point(pos), ...) end
+    else
+      return fn
+    end
+    rawset(proxy, key, wrap)
+    return wrap
+  end})
+  state.proxy = proxy
+  return proxy, state
+end
+
 -- view: {center = {lat, lon}, zoom, follow}; pick: a click sets the landing marker
 local function drawMap(width, height, view, pick)
   width, height = width or W, height or H
@@ -6511,16 +6567,28 @@ local function drawMap(width, height, view, pick)
     view.zoom = motion.level(view.zoomTo or view.zoom)
     view.zoomTo, view.zoomSeen = view.zoom, view.zoom
   end
+  local rawIm = im
   im.InvisibleButton('##map', im.ImVec2(width, height))
   local hovered = im.IsItemHovered()
   local r0 = im.GetItemRectMin()
   local r1 = im.ImVec2(r0.x + width, r0.y + height)
+  local clip0, clip1 = r0, r1
+  local viewportWidth, viewportHeight = width, height
   local dl = im.GetWindowDrawList()
   local mouse = im.GetMousePos()
   local clicked = hovered and im.IsMouseClicked(0)
   local onControl = false   -- the mouse is over something of the map's own (no pan, no marker)
-  im.ImDrawList_PushClipRect(dl, r0, r1, true)
-  im.ImDrawList_AddRectFilled(dl, r0, r1, col(0.67, 0.75, 0.8))
+  im.ImDrawList_PushClipRect(dl, clip0, clip1, true)
+  im.ImDrawList_AddRectFilled(dl, clip0, clip1, col(0.67, 0.75, 0.8))
+  -- A diagonal-sized overscan keeps every corner filled while the map rotates.
+  if view.radarHeading and math.abs(view.rotation or 0) > 0.0001 then
+    local side = math.sqrt(width * width + height * height)
+    local padX, padY = (side - width) * .5, (side - height) * .5
+    r0 = im.ImVec2(clip0.x - padX, clip0.y - padY)
+    width, height = side, side
+    im = M.radarDrawIm(rawIm, view.rotation, clip0.x + viewportWidth * .5, clip0.y + viewportHeight * .5, view.radarDrawState)
+  end
+  local mapDrawOrigin = r0
   -- z: the zoom; zl: the whole level nearest to it, where the caches by zoom are kept, and zf
   -- the stretch of that level's pixels to the zoom's
   local z = view.zoom
@@ -6730,6 +6798,10 @@ local function drawMap(width, height, view, pick)
     arrow(1.35, col(1, 1, 1))
     arrow(1, col(0.1, 0.45, 0.95))
   end
+  -- Keep the window controls and labels aligned to the screen.
+  im = rawIm
+  r0, r1 = clip0, clip1
+  width, height = viewportWidth, viewportHeight
   -- zoom buttons and the scale
   local zoomStep
   if hovered or not view.follow then
@@ -6777,7 +6849,7 @@ local function drawMap(width, height, view, pick)
   -- drag: pan, stops following, and the map glides on when it is let go;
   -- click: the landing point (a pin: its pack; a city: the city)
   local io = im.GetIO()
-  local px, py = mouse.x - r0.x, mouse.y - r0.y
+  local px, py = mouse.x - mapDrawOrigin.x, mouse.y - mapDrawOrigin.y
   if zoomStep then
     -- the buttons zoom round the centre
     motion.zoomBy(view, zoomStep, nil, nil, width, height)
@@ -7414,6 +7486,25 @@ function LIMIT.drawRadar()
     S.radarView = view
   elseif view.follow then
     view.center.lat, view.center.lon = lat, lon
+  end
+  -- Heading-up mode: shortest-path exponential smoothing, independent of frame rate.
+  view.radarHeading = true
+  local headingCar = carOnMap()
+  if headingCar and headingCar.lat2 and headingCar.lon2 then
+    local hx, hy = merc(headingCar.lat, headingCar.lon, view.zoom)
+    local tx, ty = merc(headingCar.lat2, headingCar.lon2, view.zoom)
+    local dx, dy = tx - hx, ty - hy
+    if dx * dx + dy * dy > 1e-8 then
+      local target = -math.atan2(dx, -dy)
+      if view.rotation == nil then
+        view.rotation = target
+      else
+        local io = im.GetIO()
+        local dt = math.max(0, math.min(io and io.DeltaTime or 0, .1))
+        local delta = (target - view.rotation + math.pi) % (2 * math.pi) - math.pi
+        view.rotation = view.rotation + delta * (1 - math.exp(-dt / .22))
+      end
+    end
   end
   if not view.overlay then
     view.overlay = function(dl, screen)

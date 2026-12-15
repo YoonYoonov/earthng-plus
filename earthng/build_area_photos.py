@@ -289,8 +289,18 @@ def _obtain(cache, z, x, y):
         with Image.open(path) as image:
             if image.size != (SIZE, SIZE):
                 raise ValueError('invalid cached imagery dimensions')
-            if not image.convert('RGBA').getchannel('A').getbbox():
-                return None, credit
+            empty = not image.convert('RGBA').getchannel('A').getbbox()
+        if empty and name == primary_name:
+            # A transparent WMS response is a valid PNG but contains no photograph.
+            # Do not silently ship a blank sheet when the fallback can cover the same area.
+            path.unlink(missing_ok=True)
+            image = fetch_eox(z, x, y)
+            name, credit, path = eox_name, EOX_CREDIT, cache / eox_name
+            tmp = path.with_suffix(f'.{x}-{y}.tmp')
+            save_photo(tone(image), tmp)
+            tmp.replace(path)
+        elif empty:
+            return None, credit
     except (OSError, ValueError):
         path.unlink(missing_ok=True)
         raise

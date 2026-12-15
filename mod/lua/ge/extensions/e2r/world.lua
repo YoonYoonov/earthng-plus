@@ -2,7 +2,6 @@
 -- country source packs, generates 500m tiles in Lua and streams them over several
 -- frames. See docs/NATIVE_MODS.md. Native is the only supported release runtime.
 local M = {}
-M.dependencies = {'gameplay_util_crashDetection'}
 local loadNewMaterials
 local AP = nil   -- autopilot state (route test); read by writePose for the route ahead
 local im = ui_imgui
@@ -28,7 +27,6 @@ M.pins = NATIVE and require('ge/extensions/e2r/pins') or nil   -- points of inte
 M.pinBox = {}
 -- the route to a point picked on the map (docs/NAVIGATION.md); on M for the same reason
 M.navigator = NATIVE and require('ge/extensions/e2r/navigator') or nil
-M.taxi = require('ge/extensions/e2r/taxi')
 -- where the car will be in the next seconds (predict.lua): sent to native.lua with the pose
 M.predict = NATIVE and require('ge/extensions/e2r/predict') or nil
 M.location = NATIVE and require('ge/extensions/e2r/location') or nil
@@ -6541,8 +6539,7 @@ local function drawMap(width, height, view, pick)
   local credit = '© OpenStreetMap contributors'
   local photoSource
   if NATIVE then
-    -- The taxi radar owns its imagery toggle; the main-map setting must not overwrite it.
-    if view ~= S.taxiRadarView then view.photo = S.mapPhoto ~= false end
+    if view ~= S.radarView then view.photo = S.mapPhoto ~= false end
     photoSource = planetMap.draw(im, dl, r0, width, height, view, merc, unmerc, col)
     credit = (photoSource or 'Natural Earth') .. ' · ' .. credit
   else
@@ -7391,13 +7388,12 @@ function LIMIT.notices()
   popTheme()
 end
 
--- A separate, movable taxi radar. Reuse the atlas renderer: satellite sheets, road layers,
--- route chunks and the map's own cached Mercator projections. The window only exists while
--- a taxi order is active; it does not poll or rebuild route geometry itself.
-function LIMIT.drawTaxiRadar()
-  local trip = M.taxi and M.taxi.activeOrder and M.taxi.activeOrder()
-  if not (S.state == 'driving' and trip) then
-    S.taxiRadarView = nil
+
+-- A standalone movable driving radar. It depends only on the ordinary EarthNG
+-- navigator and map renderer; it has no taxi, dispatch or economy lifecycle.
+function LIMIT.drawRadar()
+  if S.state ~= 'driving' then
+    S.radarView = nil
     return
   end
   local p = focus()
@@ -7412,37 +7408,26 @@ function LIMIT.drawTaxiRadar()
     if car then lat, lon = car.lat, car.lon end
   end
   if not (type(lat) == 'number' and type(lon) == 'number') then return end
-  local view = S.taxiRadarView
+  local view = S.radarView
   if not view then
     view = {center = {lat = lat, lon = lon}, zoom = 14, follow = true, photo = true, noPins = true}
-    S.taxiRadarView = view
+    S.radarView = view
   elseif view.follow then
     view.center.lat, view.center.lon = lat, lon
   end
-  -- If the road graph cannot provide a route, keep a clearly labelled direct bearing to
-  -- the actual pickup/destination. This is a fallback indicator, never presented as a road route.
   if not view.overlay then
     view.overlay = function(dl, screen)
-      local activeTrip = M.taxi and M.taxi.activeOrder and M.taxi.activeOrder()
-      if not activeTrip then return end
-      local navState, route
-      if M.navigator then navState, route = M.navigator.info() end
-      local drawableRoute = route and type(route.points) == 'table' and #route.points >= 4
-        and type(route.chunks) == 'table' and #route.chunks > 0
-      if drawableRoute and not activeTrip.pickupFallback then return end
+      local destination = M.navigator and M.navigator.destination()
+      if not destination then return end
       local carPos = focus()
       if not carPos or not (native and native.toGeo) then return end
       local ok, carLat, carLon = pcall(native.toGeo, carPos.x, carPos.y)
       if not (ok and type(carLat) == 'number' and type(carLon) == 'number') then return end
-      local order = activeTrip.order
-      local targetLat = activeTrip.phase == 'ride' and order.destLat or order.lat
-      local targetLon = activeTrip.phase == 'ride' and order.destLon or order.lon
-      if type(targetLat) ~= 'number' or type(targetLon) ~= 'number' then return end
       local x1, y1 = screen(carLat, carLon)
+      local navState, route = M.navigator and M.navigator.info()
       local points = route and type(route.points) == 'table' and #route.points >= 4 and route.points or nil
-      local lastX, lastY = x1, y1
-      local drewRoute = false
-      if points and native.toGeo then
+      local lastX, lastY, drew = x1, y1, false
+      if points then
         for k = 1, #points - 1, 2 do
           local okGeo, pointLat, pointLon = pcall(native.toGeo, points[k], points[k + 1])
           if okGeo and type(pointLat) == 'number' and type(pointLon) == 'number' then
@@ -7450,18 +7435,18 @@ function LIMIT.drawTaxiRadar()
             if k > 1 then
               im.ImDrawList_AddLine(dl, im.ImVec2(lastX, lastY), im.ImVec2(sx, sy), col(1, 1, 1, .95), 7)
               im.ImDrawList_AddLine(dl, im.ImVec2(lastX, lastY), im.ImVec2(sx, sy), col(.12, .48, 1, 1), 4)
-              drewRoute = true
+              drew = true
             end
             lastX, lastY = sx, sy
           end
         end
       end
-      local x2, y2 = screen(targetLat, targetLon)
-      if not drewRoute then
+      if not drew and destination.lat and destination.lon then
+        local x2, y2 = screen(destination.lat, destination.lon)
         im.ImDrawList_AddLine(dl, im.ImVec2(x1, y1), im.ImVec2(x2, y2), col(1, 1, 1, .95), 7)
         im.ImDrawList_AddLine(dl, im.ImVec2(x1, y1), im.ImVec2(x2, y2), col(.12, .48, 1, 1), 4)
+        im.ImDrawList_AddCircleFilled(dl, im.ImVec2(x2, y2), 5, col(.12, .48, 1, 1))
       end
-      im.ImDrawList_AddCircleFilled(dl, im.ImVec2(x2, y2), 5, col(.12, .48, 1, 1))
     end
   end
   local viewport = im.GetMainViewport and im.GetMainViewport()
@@ -7469,31 +7454,25 @@ function LIMIT.drawTaxiRadar()
     im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 390, viewport.Pos.y + viewport.Size.y - 330), im.Cond_FirstUseEver)
   end
   im.SetNextWindowSize(im.ImVec2(370, 300), im.Cond_FirstUseEver)
-  if M.winguard.begin(im, L('Такси · радар', 'Taxi · radar') .. '###earthngTaxiRadar', 0) then
-    local navState, route, along
-    if M.navigator then navState, route, along = M.navigator.info() end
-    local order = trip.order
-    local targetX = trip.phase == 'ride' and order.destX or order.x
-    local targetY = trip.phase == 'ride' and order.destY or order.y
-    if (not route or trip.pickupFallback) and type(targetX) == 'number' and type(targetY) == 'number' then
-      local metres = math.sqrt((p.x - targetX) ^ 2 + (p.y - targetY) ^ 2)
-      local prefix = trip.phase == 'ride' and 'До цели по прямой: ' or 'До клиента по прямой: '
-      local label = metres >= 1000 and string.format('%s%.1f км', prefix, metres / 1000)
-        or string.format('%s%d м', prefix, math.floor(metres + .5))
-      im.TextColored(im.ImVec4(.35, .72, 1, 1), label)
-      if trip.pickupFallback then
-        im.Text(L('Дорожный маршрут недоступен · следуй по синему ориентиру', 'Road route unavailable · follow the blue bearing'))
-      end
-    elseif route and route.cum and #route.cum > 0 then
+  if M.winguard.begin(im, L('EarthNG · радар', 'EarthNG · radar') .. '###earthngRadar', 0) then
+    local navState, route, along, destination = M.navigator and M.navigator.info()
+    if destination and route and route.cum and #route.cum > 0 then
       local remaining = math.max(0, route.cum[#route.cum] - (along or 0))
-      local prefix = trip.phase == 'ride' and 'До цели: ' or 'До клиента: '
-      local label = remaining >= 1000 and string.format('%s%.1f км', prefix, remaining / 1000)
-        or string.format('%s%d м', prefix, math.floor(remaining + .5))
+      local label = remaining >= 1000 and string.format(L('До цели: %.1f км', 'To destination: %.1f km'), remaining / 1000)
+        or string.format(L('До цели: %d м', 'To destination: %d m'), math.floor(remaining + .5))
       im.TextColored(im.ImVec4(.35, .72, 1, 1), label)
-    elseif navState == 'searching' or navState == 'rerouting' then
-      im.Text(L('Прокладываю маршрут...', 'Building route...'))
+    elseif destination then
+      local metres = math.sqrt((p.x - destination.x) ^ 2 + (p.y - destination.y) ^ 2)
+      local label = metres >= 1000 and string.format(L('До цели по прямой: %.1f км', 'Straight-line distance: %.1f km'), metres / 1000)
+        or string.format(L('До цели по прямой: %d м', 'Straight-line distance: %d m'), math.floor(metres + .5))
+      im.TextColored(im.ImVec4(.35, .72, 1, 1), label)
+      if navState == 'searching' or navState == 'rerouting' then
+        im.Text(L('Прокладываю маршрут...', 'Building route...'))
+      elseif navState ~= 'route' then
+        im.Text(L('Дорожный маршрут пока недоступен', 'Road route is not available yet'))
+      end
     else
-      im.Text(L('Маршрут пока недоступен', 'Route is not available yet'))
+      im.Text(L('Выбери пункт назначения на карте M', 'Choose a destination on the M map'))
     end
     local avail = im.GetContentRegionAvail()
     local mapW = math.max(180, avail.x)
@@ -7517,7 +7496,7 @@ local function drawWindow()
   -- game's own minimap (minimap.lua adds to it) and the atlas on M, the settings are the EarthNG
   -- tab of the pause menu. What the driver must know is a line at the bottom (LIMIT.notices).
   if S.state == 'driving' and not S.pickerOpen then
-    LIMIT.drawTaxiRadar()
+    LIMIT.drawRadar()
     LIMIT.notices()
     return
   end
@@ -8115,9 +8094,6 @@ function LIMIT.poolStop()
 end
 
 function M.onExtensionUnloaded()
-  M.taxiPassengerClear()
-  M.taxiDamageStop()
-  if M.taxi then M.taxi.cancel(M.navigator); M.taxi.setOnline(false) end
   pcall(M.forestWarmSave); pcall(M.matWarmSave)
   if M.minimap then M.minimap.restore() end
   if type(M.worldmap) == 'table' and M.worldmap.closed then M.worldmap.closed() end   -- the world is rendered again
@@ -8133,9 +8109,6 @@ function M.onExtensionUnloaded()
 end
 
 function M.onClientEndMission()
-  M.taxiPassengerClear()
-  M.taxiDamageStop()
-  if M.taxi then M.taxi.cancel(M.navigator); M.taxi.setOnline(false) end
   if M.minimap then M.minimap.restore(); M.minimap.clear() end
   if M.services and S.svc then pcall(M.services.stop, S.svc) end
   if type(M.worldmap) == 'table' and M.worldmap.closed then M.worldmap.closed() end
@@ -9423,22 +9396,6 @@ function M.tick(dt)
     if S.state == 'driving' then
       navStep()
       if M.navigator then M.navigator.step(focus, S.now, lang) end
-      if M.taxi then
-        local okTaxi, errTaxi = pcall(M.taxi.step, focus, select(2, focus()), S.dtSim or S.dt or dtReal, S.now,
-          M.taxiPOIs, native, M.navigator, lang, M.taxiWeather)
-        if not okTaxi and log then log('W', logTag, 'taxi step: ' .. tostring(errTaxi)) end
-        local taxiState = M.taxi.status()
-        M.taxiDamageStep(taxiState)
-        if taxiState.active and taxiState.active.phase == 'pickup' and not S.taxiPassenger
-            and not S.taxiPassengerBoarded and S.now >= (S.taxiPassengerTryAt or 0) then
-          S.taxiPassengerTryAt = S.now + 2
-          M.taxiPassengerSpawn(taxiState.active.order)
-        elseif not taxiState.active or taxiState.active.phase ~= 'pickup' then
-          M.taxiPassengerClear()
-          S.taxiPassengerTryAt = nil
-        end
-        M.taxiPassengerStep(taxiState)
-      end
       local tn = timer:stop()
       M.locationStep()
       local tl = timer:stop()
@@ -10784,273 +10741,8 @@ function M.pauseTab()
   return true
 end
 
--- A taxi customer is placed on the actual pedestrian walk graph, never on a road or at
--- an arbitrary POI centroid. The graph exists when EarthNG pedestrians are enabled.
-function M.taxiPassengerClear()
-  local obj = S.taxiPassenger
-  if obj then pcall(function() obj:delete() end); S.taxiPassenger = nil end
-  S.taxiPassengerStart = nil
-  S.taxiPassengerBoarded = false
-end
-
-function M.taxiWeather()
-  local env, pack = M.waterWeather()
-  return {
-    numOfDrops = env and env.numOfDrops or 0,
-    fogDensity = env and env.fogDensity or 0,
-    rain = pack and pack.rain or false,
-    snow = pack and pack.snow or false
-  }
-end
-
-function M.taxiPOIs()
-  local list = {}
-  for _, tile in pairs(S.tiles or {}) do
-    for _, poi in ipairs(tile.brandPOIs or {}) do list[#list + 1] = poi end
-  end
-  -- The installed map-sidecar index covers POIs beyond the currently streamed scene tiles.
-  -- This supplies real regional destinations for longer rides without inventing coordinates.
-  local index = M.worldmap and M.worldmap.index
-  local car = focus()
-  if index and index.collect and index.CATS and car and native and native.toGeo and native.localPoint then
-    local okGeo, lat, lon = pcall(native.toGeo, car.x, car.y)
-    if okGeo and lat and lon then
-      local spanLat = 1.08
-      local spanLon = math.min(180, spanLat / math.max(.08, math.abs(math.cos(math.rad(lat)))))
-      local allowed = {
-        food = true, sight = true, station_map = true, service_map = true, shop_map = true,
-        mall = true, diy = true, clinic = true, monument = true, castle = true,
-        station = true, airfield = true, ferry = true, hotel = true, motel = true,
-        hospital = true, library = true, culture = true, car_dealer = true, rest_area = true,
-        leisure_map = true
-      }
-      local enabled = {}
-      for id, category in ipairs(index.CATS) do
-        if allowed[category] or allowed[index.PARENT[id]] then enabled[id] = true end
-      end
-      local function add(entry, i)
-        local plat, plon = index.position(entry, i)
-        local x, y = native.localPoint(plat, plon)
-        if x and y then
-          list[#list + 1] = {
-            id = tostring(entry.c and entry.c.id or 'map') .. ':' .. tostring(i),
-            kind = 'pin', cat = index.category(entry, i),
-            label = index.name(entry, i, lang), x = x, y = y, lat = plat, lon = plon
-          }
-        end
-      end
-      pcall(index.collect, lon - spanLon, lat - spanLat, lon + spanLon, lat + spanLat,
-        1, enabled, add)
-    end
-  end
-  return list
-end
-
-function M.taxiDamageStop()
-  local id = S.taxiTrackedVehicle
-  local detector = gameplay_util_crashDetection
-  if id and detector and detector.removeTrackedVehicleById then
-    pcall(detector.removeTrackedVehicleById, id)
-  end
-  S.taxiTrackedVehicle, S.taxiWasCrashing = nil, false
-end
-
-function M.taxiDamageStep(status)
-  local active = status and status.active
-  if not (active and active.phase == 'ride') then M.taxiDamageStop(); return end
-  local detector = gameplay_util_crashDetection
-  if not (detector and detector.addTrackedVehicleById and detector.isVehCrashing) then return end
-  local veh = getPlayerVehicle(0)
-  if not veh then M.taxiDamageStop(); return end
-  local id = veh:getID()
-  if S.taxiTrackedVehicle ~= id then
-    M.taxiDamageStop()
-    local ok = pcall(detector.addTrackedVehicleById, id)
-    if not ok then return end
-    S.taxiTrackedVehicle = id
-  end
-  local ok, crashing = pcall(detector.isVehCrashing, id)
-  crashing = ok and crashing == true
-  if crashing and not S.taxiWasCrashing and M.taxi then M.taxi.recordDamage(1) end
-  S.taxiWasCrashing = crashing
-end
-
-function M.taxiPassengerSpawn(order)
-  M.taxiPassengerClear()
-  local W = S.walk and S.walk.W
-  if not (order and order.pickupRoadValidated and W and type(W.list) == 'table' and createObject and scenetree) then return false end
-  local best, bestD2
-  for _, piece in ipairs(W.list) do
-    local line = piece.line
-    if line then
-      for k = 1, #line - 5, 3 do
-        local ax, ay, az = line[k], line[k + 1], line[k + 2]
-        local bx, by, bz = line[k + 3], line[k + 4], line[k + 5]
-        local dx, dy = bx - ax, by - ay
-        local l2 = dx * dx + dy * dy
-        if l2 > 1e-6 then
-          local t = math.max(0, math.min(1, ((order.x - ax) * dx + (order.y - ay) * dy) / l2))
-          local x, y = ax + dx * t, ay + dy * t
-          local d2 = (x - order.x) ^ 2 + (y - order.y) ^ 2
-          if d2 <= 28 * 28 and (not bestD2 or d2 < bestD2) then
-            local inv = 1 / math.sqrt(l2)
-            best = {x = x, y = y, z = az + (bz - az) * t, hx = dx * inv, hy = dy * inv}
-            bestD2 = d2
-          end
-        end
-      end
-    end
-  end
-  if not best then return false end
-  local shapes = M.peopleShapes()
-  local shape = shapes[M.walkSim.STAND + 1]
-  if not shape then return false end
-  local ok, obj = pcall(createObject, 'TSStatic')
-  if not ok or not obj then return false end
-  local qx, qy, qz, qw = M.walkSim.quat(best.hx, best.hy)
-  local setup = pcall(function()
-    obj:setField('shapeName', 0, shape)
-    obj:setField('collisionType', 0, 'None')
-    obj:setField('decalType', 0, 'None')
-    obj.useInstanceRenderData = true
-    obj.canSave = false
-    obj:setPosRot(best.x, best.y, best.z + .08, qx, qy, qz, qw)
-    obj:setScale(vec3(1, 1, 1))
-    obj.instanceColor = ColorF(.18, .42, .78, 1):asLinear4F()
-    obj:registerObject('e2r_taxi_passenger')
-  end)
-  if not setup then pcall(function() obj:delete() end); return false end
-  local group = scenetree.findObject('E2R_taxi')
-  if not group then
-    group = createObject('SimGroup')
-    group:registerObject('E2R_taxi')
-  end
-  group:addObject(obj)
-  S.taxiPassenger = obj
-  S.taxiPassengerBoarded = false
-  S.taxiPassengerStart = {x = best.x, y = best.y, z = best.z + .08, qx = qx, qy = qy, qz = qz, qw = qw}
-  return true
-end
-
--- Move the spawned pedestrian from the sidewalk to the player's car over the passenger's
--- randomized boarding interval. This is a cheap pose update, not a skeletal animation.
-function M.taxiPassengerStep(status)
-  local active, obj, start = status and status.active, S.taxiPassenger, S.taxiPassengerStart
-  if not (active and active.phase == 'pickup' and obj and start) then return end
-  local progress = math.max(0, math.min(1, tonumber(active.boardingProgress) or 0))
-  if progress <= 0 then return end
-  if progress >= 1 then
-    -- The pedestrian disappears visually as soon as they reach the car.
-    -- Keep the boarded flag set while the destination route is being built,
-    -- so the pickup update loop cannot spawn the same pedestrian again.
-    pcall(obj.delete, obj)
-    S.taxiPassenger = nil
-    S.taxiPassengerStart = nil
-    S.taxiPassengerBoarded = true
-    return
-  end
-  local veh = getPlayerVehicle(0)
-  local car = veh and veh:getPosition()
-  if not car then return end
-  local targetX, targetY, targetZ = car.x, car.y, car.z - .7
-  if veh then
-    local dir = veh:getDirectionVector()
-    targetX, targetY = car.x - dir.y * 1.35, car.y + dir.x * 1.35
-    local ok, ground = pcall(be.getSurfaceHeightBelow, be, vec3(targetX, targetY, car.z + 2))
-    if ok and type(ground) == 'number' and ground > -1e6 then targetZ = ground + .08 end
-  end
-  -- Smoothstep keeps the pedestrian from starting/stopping abruptly.
-  local k = progress * progress * (3 - 2 * progress)
-  local x = start.x + (targetX - start.x) * k
-  local y = start.y + (targetY - start.y) * k
-  local z = start.z + (targetZ - start.z) * k
-  pcall(obj.setPosRot, obj, x, y, z, start.qx, start.qy, start.qz, start.qw)
-end
-
 -- EarthNG for other mods (api.lua, docs/API.md; the extension `earthng` forwards to M.api): what
 -- it reads of the running world.
--- Taxi controls exposed to the UI app and the gameplay input action.
-function M.taxiToggle(on) return M.taxi and M.taxi.setOnline(on) or false end
-function M.taxiAccept(id)
-  if not (M.taxi and M.taxi.accept(id, focus, M.navigator, native, lang)) then return false end
-  local active = M.taxi.status().active
-  if active then M.taxiPassengerSpawn(active.order) end
-  return true
-end
-function M.taxiCancel()
-  M.taxiPassengerClear()
-  M.taxiDamageStop()
-  return M.taxi and M.taxi.cancel(M.navigator) or false
-end
-function M.taxiStatus() return M.taxi and M.taxi.status() or {} end
-function M.taxiSetWaitEnabled(on)
-  return M.taxi and M.taxi.setWaitEnabled and M.taxi.setWaitEnabled(on) or false
-end
-function M.taxiFinance(action, value)
-  if not (M.taxi and M.taxi.financeAction) then return false end
-  local ok, reason = M.taxi.financeAction(action, value)
-  if not ok and guihooks then
-    guihooks.trigger('Message', {msg = reason or 'Операция отклонена', category = 'earthng_bank', icon = 'warning', ttl = 6})
-  end
-  return ok
-end
-function M.taxiRefuel(grade)
-  local prices = {ai92=58, ai95=62, ai100=70, diesel=64}
-  local price = prices[tostring(grade)]
-  if not price then return false end
-  local veh = getPlayerVehicle(0)
-  if not veh or not core_vehicleBridge or not core_vehicleBridge.requestValue then return false end
-  local pos = veh:getPosition()
-  local serviceKind
-  if M.services and M.services.nearest then local _, kind = M.services.nearest(S.tiles, pos.x, pos.y); serviceKind = kind end
-  if serviceKind ~= 'fuel' then
-    if guihooks then guihooks.trigger('Message', {msg='Для заправки подъедь к реальной АЗС на карте.', category='earthng_service', icon='warning', ttl=6}) end
-    return false
-  end
-  local wantedType = grade == 'diesel' and 'diesel' or 'gasoline'
-  core_vehicleBridge.requestValue(veh, function(ret)
-    local tanks, liters = ret and ret[1] or {}, 0
-    local matching = {}
-    for _, tank in ipairs(tanks) do
-      if tank.energyType == wantedType and tonumber(tank.maxEnergy) and tonumber(tank.currentEnergy) then
-        local deficit = math.max(0, tank.maxEnergy - tank.currentEnergy)
-        local energyDensity = tonumber(tank.energyDensity) or (wantedType == 'diesel' and 42.6e6 or 43e6)
-        local liquidDensity = tonumber(tank.fuelLiquidDensity) or (wantedType == 'diesel' and .832 or .745)
-        if energyDensity > 0 and liquidDensity > 0 then
-          liters = liters + deficit / (energyDensity * liquidDensity)
-          matching[#matching + 1] = tank
-        end
-      end
-    end
-    if #matching == 0 then
-      if guihooks then guihooks.trigger('Message', {msg='В автомобиле нет совместимого топливного бака.', category='earthng_service', icon='warning', ttl=6}) end
-      return
-    end
-    local cost = math.ceil(liters * price)
-    if cost <= 0 then
-      if guihooks then guihooks.trigger('Message', {msg='Бак уже полный.', category='earthng_service', icon='check', ttl=5}) end
-      return
-    end
-    local ok = M.taxi and M.taxi.spend and M.taxi.spend(cost, 'Заправка '..string.upper(grade)..' · '..string.format('%.1f л', liters))
-    if not ok then
-      if guihooks then guihooks.trigger('Message', {msg='Недостаточно рублей для полной заправки: '..cost..' ₽.', category='earthng_service', icon='warning', ttl=6}) end
-      return
-    end
-    local filled = 0
-    for _, tank in ipairs(matching) do
-      local success = pcall(core_vehicleBridge.executeAction, veh, 'setEnergyStorageEnergy', tank.name, tank.maxEnergy)
-      if success then filled = filled + 1 end
-    end
-    if filled == 0 then
-      M.taxi.refund(cost, 'Возврат за неудачную заправку')
-      if guihooks then guihooks.trigger('Message', {msg='Не удалось выполнить заправку. Деньги возвращены.', category='earthng_service', icon='warning', ttl=6}) end
-      return
-    end
-    if guihooks then guihooks.trigger('Message', {msg='Заправлено '..string.format('%.1f л', liters)..' · '..cost..' ₽ списано с карты.', category='earthng_service', icon='check', ttl=6}) end
-  end, 'energyStorage')
-  return true
-end
-
 function M.apiBind()
   local ok, api = pcall(require, 'ge/extensions/e2r/api')
   if not (ok and type(api) == 'table' and api.bind) then return end
@@ -11092,7 +10784,6 @@ end
 
 function M.onExtensionLoaded()
   setExtensionUnloadMode(M, 'manual')
-  if M.taxi then M.taxi.load() end
   loadLang()
   pcall(M.apiBind)
   if NATIVE then

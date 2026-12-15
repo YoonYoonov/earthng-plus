@@ -1,5 +1,0 @@
-{
-  "bindings": [
-    {"control":"f9","action":"earthngTaxi_toggle"}
-  ]
-}

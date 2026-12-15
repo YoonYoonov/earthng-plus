@@ -190,9 +190,6 @@ def build(out, lang='en'):
             if not src.is_file():
                 continue
             name = src.relative_to(MOD).as_posix()
-            if name.startswith('ui/ui-vue/mods/earthng/'):
-                # Installed separately under mods/unpacked by install() below.
-                continue
             if name.startswith(('earthng/countries/', 'earthng/planet/maps/', 'earthng/planet/far/')) or name == 'earthng/planet/guide.json':
                 raise ValueError(f'Regional data belongs in country/section packs: {name}')
             if name == WORLD_LUA:
@@ -207,7 +204,7 @@ def build(out, lang='en'):
         for name, data in level_files(lang).items():
             z.writestr(name, data)
         z.writestr('earthng/planet/manifest.json', json.dumps({
-            'schemaVersion': 1, 'kind': 'earthng-planet', 'version': '1.2.8', 'natureVersion': 1,
+            'schemaVersion': 1, 'kind': 'earthng-planet', 'version': '1.3.0', 'natureVersion': 1,
             'countrySchemaVersion': 1, 'runtime': 'lua',
         }))
         import fast_art
@@ -240,7 +237,7 @@ def build(out, lang='en'):
 
 
 def install(source, target):
-    """Atomically install the planet ZIP and its unpacked Vue UI overlay.
+    """Put the planet into the game's mods folder whole or not at all.
 
     The game unmounts every ZIP mod when one ZIP in mods/ is not a valid archive. A plain copy cut
     short (23.11.2026: the machine went down in the middle of one) left half a planet under the
@@ -259,31 +256,6 @@ def install(source, target):
         raise SystemExit(f'{target}: the copy is {size} bytes, not {source.stat().st_size}')
     shutil.copystat(source, partial)
     os.replace(partial, target)
-
-    # Runtime-compiled Vue modules are served reliably from an unpacked mod overlay.
-    source_ui = MOD / 'ui' / 'ui-vue' / 'mods' / 'earthng'
-    required_ui = ('index.js', 'Lab.vue', 'Knob.vue', 'Edits.vue', 'Polygon.vue', 'Settings.vue')
-    missing_ui = [name for name in required_ui if not (source_ui / name).is_file()]
-    if missing_ui:
-        raise SystemExit('Vue UI source is incomplete: ' + ', '.join(missing_ui))
-
-    unpacked = target.parent / 'unpacked'
-    overlay = unpacked / 'earthng_planet_ui'
-    staging = unpacked / '.earthng_planet_ui.installing'
-    staged_ui = staging / 'ui' / 'ui-vue' / 'mods' / 'earthng'
-    unpacked.mkdir(parents=True, exist_ok=True)
-    if staging.exists():
-        shutil.rmtree(staging)
-    staged_ui.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(source_ui, staged_ui)
-    missing_staged = [name for name in required_ui if not (staged_ui / name).is_file()]
-    if missing_staged:
-        shutil.rmtree(staging, ignore_errors=True)
-        raise SystemExit('Unpacked Vue UI verification failed: ' + ', '.join(missing_staged))
-    if overlay.exists():
-        shutil.rmtree(overlay)
-    os.replace(staging, overlay)
-    print('installed Vue UI overlay', overlay)
     return target
 
 

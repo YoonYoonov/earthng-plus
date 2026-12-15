@@ -144,13 +144,12 @@ local function startJob(fromX, fromY)
     local at = routing.nearest(g, fromX, fromY)
     if not at then return 'noroad' end
     -- a leg to each stop in turn, the last being the destination
-    local legs, destinationGap = {}, nil
+    local legs = {}
     for k, stop in ipairs(stops) do
       pause()
       local to, gap = routing.nearest(g, stop.x, stop.y)
       if not to then return 'noroad' end
       if gap > FAR_M then return 'far' end
-      if k == #stops then destinationGap = gap end
       pause()
       local leg = routing.route(g, at, to, lang, pause, avoid)
       if not leg then return 'noroute' end
@@ -159,7 +158,6 @@ local function startJob(fromX, fromY)
     local route = #legs == 1 and legs[1] or join(legs)
     route.stopsAt = route.stopsAt or {route.length}
     route.stops = stops
-    route.destinationGap = destinationGap
     return 'ok', route
   end)
   nav.state = nav.route and 'rerouting' or 'searching'

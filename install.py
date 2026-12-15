@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Build and install EarthNG's planet ZIP into the local BeamNG user folder.
+
+Run:
+    python install.py
+    python install.py --game-dir "D:/BeamNG/BeamNG.drive/current"
+    python install.py --lang en
+
+When the private developer assets needed for a full rebuild are absent, the
+currently installed earthng_planet.zip is used as the baseline. Files from this
+checkout's mod/ directory and generated level files are then overlaid into it.
+This is the normal source-editing workflow for a player checkout.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import zipfile
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "out" / "mod"
+ZIP_NAME = "earthng_planet.zip"
+EXCLUDED_PREFIXES = (
+    "earthng/countries/",
+    "earthng/planet/maps/",
+    "earthng/planet/far/",
+)
+EXCLUDED_FILES = {"earthng/planet/guide.json"}
+
+
+def say(message: str) -> None:
+    print(f"[EarthNG] {message}", flush=True)
+
+
+def find_game_dir() -> Path | None:
+    candidates: list[Path] = []
+    explicit = os.environ.get("BEAMNG_USER_FOLDER")
+    if explicit:
+        candidates.append(Path(explicit).expanduser())
+    local = os.environ.get("LOCALAPPDATA")
+    if local:
+        candidates.extend((
+            Path(local) / "BeamNG" / "BeamNG.drive" / "current",
+            Path(local) / "BeamNG.drive" / "current",
+        ))
+    for candidate in candidates:
+        if (candidate / "mods").is_dir():
+            return candidate
+    return None
+
+
+def ensure_dependencies() -> None:
+    try:
+        import PIL  # noqa: F401
+    except ImportError:
+        requirements = ROOT / "requirements-fast.txt"
+        if not requirements.is_file():
+            raise RuntimeError("requirements-fast.txt is missing.")
+        say("Installing the builder's Python dependencies...")
+        subprocess.check_call([
+            sys.executable, "-m", "pip", "install", "-r", str(requirements)
+        ])
+
+
+def patch_installed_planet(base_zip: Path, output_zip: Path, lang: str) -> Path:
+    """Overlay this checkout's mod/ files onto the installed official planet ZIP."""
+    sys.path.insert(0, str(ROOT / "earthng"))
+    import build_mod
+
+    replacements: dict[str, bytes] = {}
+    for source in (ROOT / "mod").rglob("*"):
+        if not source.is_file():
+            continue
+        name = source.relative_to(ROOT / "mod").as_posix()
+        if name.startswith(EXCLUDED_PREFIXES) or name in EXCLUDED_FILES:
+            continue
+        if name == build_mod.WORLD_LUA:
+            text = source.read_text(encoding="utf-8")
+            marker = "local LANG = 'uk'"
+            if text.count(marker) != 1:
+                raise RuntimeError(
+                    f"{name}: expected exactly one {marker!r} language marker."
+                )
+            text = text.replace(marker, f"local LANG = '{lang}'")
+            replacements[name] = text.encode("utf-8")
+        else:
+            replacements[name] = source.read_bytes()
+
+    for name, data in build_mod.level_files(lang).items():
+        replacements[name] = data if isinstance(data, bytes) else data.encode("utf-8")
+
+    output_zip.parent.mkdir(parents=True, exist_ok=True)
+    temporary = output_zip.with_suffix(".zip.tmp")
+    try:
+        with zipfile.ZipFile(base_zip, "r") as source_zip:
+            bad = source_zip.testzip()
+            if bad is not None:
+                raise RuntimeError(f"The installed planet archive is damaged: {bad}")
+            entries = {
+                item.filename: source_zip.read(item.filename)
+                for item in source_zip.infolist()
+                if not item.is_dir()
+            }
+
+        # Remove obsolete taxi files if the baseline came from the earlier taxi build.
+        entries = {
+            name: data for name, data in entries.items()
+            if "taxi" not in name.lower()
+            and "earthngtaxi" not in name.lower()
+        }
+        entries.update(replacements)
+
+        with zipfile.ZipFile(
+            temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6
+        ) as target_zip:
+            for name, data in entries.items():
+                target_zip.writestr(name, data)
+
+        with zipfile.ZipFile(temporary, "r") as check:
+            bad = check.testzip()
+            if bad:
+                raise RuntimeError(f"Built archive failed validation at {bad}")
+            names = set(check.namelist())
+            required = (
+                "lua/ge/extensions/e2r/world.lua",
+                "lua/ge/extensions/e2r/planetMap.lua",
+            )
+            missing = [name for name in required if name not in names]
+            if missing:
+                raise RuntimeError("Built ZIP is missing required files: " + ", ".join(missing))
+        os.replace(temporary, output_zip)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+    return output_zip
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--game-dir", type=Path,
+        help="BeamNG user folder (the folder containing mods/).",
+    )
+    parser.add_argument("--lang", choices=("en", "uk"), default="en")
+    args = parser.parse_args()
+
+    game_dir = args.game_dir.expanduser() if args.game_dir else find_game_dir()
+    if game_dir is None:
+        say("Could not find the BeamNG user folder.")
+        say("Pass --game-dir with the path to BeamNG.drive/current.")
+        return 2
+    if not game_dir.is_dir():
+        say(f"BeamNG folder does not exist: {game_dir}")
+        return 2
+
+    mods_dir = game_dir / "mods"
+    installed_zip = mods_dir / ZIP_NAME
+    output_zip = OUT / ZIP_NAME
+    if not installed_zip.is_file():
+        say(f"Installed baseline not found: {installed_zip}")
+        say("Install the official EarthNG planet once with EarthNG.exe, then run this script again.")
+        return 2
+
+    try:
+        mods_dir.mkdir(parents=True, exist_ok=True)
+        ensure_dependencies()
+        sys.path.insert(0, str(ROOT / "earthng"))
+        import build_mod
+
+        say(f"BeamNG user folder: {game_dir}")
+        say("Trying a full planet build from repository sources...")
+        try:
+            built = build_mod.build(OUT, args.lang)
+            say(f"Full build completed: {built}")
+        except FileNotFoundError as exc:
+            if "Planet assets are missing" not in str(exc):
+                raise
+            say("Private developer assets are not present; using the installed planet as the baseline.")
+            built = patch_installed_planet(installed_zip, output_zip, args.lang)
+
+        if not built.is_file() or built.stat().st_size == 0:
+            raise RuntimeError("The builder did not produce a non-empty planet ZIP.")
+        with zipfile.ZipFile(built, "r") as archive:
+            bad = archive.testzip()
+            if bad:
+                raise RuntimeError(f"Built planet ZIP is damaged at: {bad}")
+
+        backup = installed_zip.with_suffix(".zip.backup")
+        if not backup.exists():
+            shutil.copy2(installed_zip, backup)
+            say(f"Previous planet backed up to: {backup}")
+
+        build_mod.install(built, installed_zip)
+        with zipfile.ZipFile(installed_zip, "r") as archive:
+            bad = archive.testzip()
+            if bad:
+                raise RuntimeError(f"Installed planet ZIP is damaged at: {bad}")
+            names = set(archive.namelist())
+            if "lua/ge/extensions/e2r/world.lua" not in names:
+                raise RuntimeError("Installed ZIP is missing EarthNG world.lua.")
+
+        say(f"Installed and verified: {installed_zip}")
+        say("Restart BeamNG.drive to load the updated planet.")
+        return 0
+    except subprocess.CalledProcessError as exc:
+        say(f"Dependency installation failed (exit code {exc.returncode}).")
+        return exc.returncode or 1
+    except Exception as exc:
+        say(f"ERROR: {exc}")
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

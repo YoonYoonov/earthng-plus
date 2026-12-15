@@ -6496,6 +6496,7 @@ end
 -- roads, routes, pins and raster tiles share one transform without a render-to-texture pass.
 -- Text stays upright, as it does in a navigation app.
 M.radarDrawIm = function(base, angle, cx, cy, state)
+  M.radarBaseIm = base
   state = state or {}
   state.base, state.angle, state.cx, state.cy = base, angle, cx, cy
   state.cos, state.sin = math.cos(angle), math.sin(angle)
@@ -7577,6 +7578,8 @@ function LIMIT.drawRadar()
 end
 
 local function drawWindow()
+  -- Never let the radar-only adapter leak into compass, POI or other widgets.
+  if M.radarBaseIm then im = M.radarBaseIm end
   if test and test.clean then return end   -- a clean screen for recorded video
   M.compassOffset = M.compassDraw()
   if M.location and S.location and S.state == 'driving' and not S.locationOff then

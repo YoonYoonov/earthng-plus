@@ -35,6 +35,9 @@ LAYER = 'esa-worldcover-s2rgbnir-10m-2021-v2_tcc'
 CREDIT = 'ESA WorldCover 2021 / Copernicus Sentinel-2'
 ATTRIBUTION = ('© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data '
                '(2021) processed by ESA WorldCover consortium')
+EOX_TILE = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'
+EOX_CREDIT = 'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH '
+              '(Contains modified Copernicus Sentinel data 2016)'
 ORIGIN = math.pi * 6378137
 SIZE, ZOOM = 512, 13
 FINE = 520           # sheets of the finest level at most
@@ -137,7 +140,7 @@ def request_url(z, x, y):
     return SERVICE + '?' + urlencode(params)
 
 
-def fetch(z, x, y, sleep=None):
+def _fetch_terrascope(z, x, y, sleep=None):
     import http.client
     import ssl
     import time
@@ -178,6 +181,77 @@ def fetch(z, x, y, sleep=None):
     return image
 
 
+def _fetch_eox_tile(url, sleep=None):
+    """Fetch one public EOX 2016 XYZ tile (256 px, Web Mercator)."""
+    import http.client
+    import ssl
+    import time
+    from urllib.error import HTTPError, URLError
+    sleep = sleep or time.sleep
+    request = Request(url, headers={'User-Agent': 'EarthNG MapBuilder (offline map imagery)'})
+    for attempt in range(RETRIES + 1):
+        try:
+            with urlopen(request, timeout=40, context=tls.context()) as response:
+                data = response.read(4 * 1024 * 1024 + 1)
+            break
+        except HTTPError as exc:
+            if exc.code not in BUSY + FLAKY or attempt == RETRIES:
+                raise
+            if exc.code in FLAKY:
+                sleep(SHORT * (attempt + 1))
+            else:
+                try:
+                    asked = float(exc.headers.get('Retry-After') or 0)
+                except (TypeError, ValueError):
+                    asked = 0
+                sleep(min(WAIT, max(asked, 15 * (attempt + 1))))
+        except (URLError, TimeoutError, ConnectionError, http.client.HTTPException) as exc:
+            if isinstance(getattr(exc, 'reason', None), ssl.SSLError) or attempt == RETRIES:
+                if isinstance(exc, OSError):
+                    raise
+                raise OSError(f'EOX imagery response broken off ({exc!r})') from exc
+            sleep(SHORT * (attempt + 1))
+    sleep(PAUSE)
+    if len(data) > 4 * 1024 * 1024:
+        raise ValueError('EOX imagery response too large')
+    with Image.open(io.BytesIO(data)) as source:
+        if source.size != (256, 256):
+            raise ValueError(f'unexpected EOX tile dimensions: {source.size}')
+        image = source.convert('RGB')
+        image.load()
+    return image
+
+
+def fetch_eox(z, x, y, sleep=None):
+    """Build one 512 px EarthNG sheet from the four 256 px EOX children at z+1."""
+    if z < 0 or z + 1 > 14:
+        raise ValueError(f'EOX zoom outside its supported range: {z}')
+    canvas = Image.new('RGB', (SIZE, SIZE))
+    for dy in range(2):
+        for dx in range(2):
+            url = EOX_TILE.format(z=z + 1, x=x * 2 + dx, y=y * 2 + dy)
+            tile = _fetch_eox_tile(url, sleep)
+            canvas.paste(tile, (dx * 256, dy * 256))
+    return canvas.convert('RGBA')
+
+
+def fetch_with_source(z, x, y, sleep=None):
+    """Prefer the original WMS; use the openly licensed EOX 2016 mosaic on any primary failure."""
+    try:
+        return _fetch_terrascope(z, x, y, sleep), CREDIT
+    except (OSError, ValueError) as primary:
+        try:
+            return fetch_eox(z, x, y, sleep), EOX_CREDIT
+        except (OSError, ValueError) as fallback:
+            raise OSError(f'primary imagery unavailable ({primary}); EOX fallback unavailable ({fallback})') from fallback
+
+
+def fetch(z, x, y, sleep=None):
+    """Compatibility wrapper returning only the image, regardless of which source supplied it."""
+    return fetch_with_source(z, x, y, sleep)[0]
+
+
+
 def tone(image):
     """The sheet lifted for a map (TONE); its alpha stays."""
     from PIL import ImageEnhance
@@ -190,19 +264,25 @@ def tone(image):
 
 
 def _obtain(cache, z, x, y):
-    """The cached sheet's file name, None for empty ocean or no data; fetched when missing (a
-    sheet an earlier build fetched and kept untoned is toned, not fetched again)."""
-    name = f's2-{z}-{x}-{y}.dds'
-    path = cache / name
+    """Keep primary and fallback caches separate so a failed primary cannot poison a retry."""
+    primary_name = f's2-{z}-{x}-{y}.dds'
+    eox_name = f'eox-{z}-{x}-{y}.dds'
+    name, credit = primary_name, CREDIT
+    path = cache / primary_name
     try:
-        if not path.is_file():
-            raw = cache.parent / RAW / name
+        if path.is_file():
+            pass
+        elif (cache / eox_name).is_file():
+            name, credit, path = eox_name, EOX_CREDIT, cache / eox_name
+        else:
+            raw = cache.parent / RAW / primary_name
             if raw.is_file():
                 with Image.open(raw) as kept:
                     image = kept.convert('RGBA')
             else:
-                image = fetch(z, x, y)
-            # Empty ocean/no-data is still cached, avoiding repeated service requests.
+                image, credit = fetch_with_source(z, x, y)
+                if credit == EOX_CREDIT:
+                    name, path = eox_name, cache / eox_name
             tmp = path.with_suffix(f'.{x}-{y}.tmp')
             save_photo(tone(image), tmp)
             tmp.replace(path)
@@ -210,33 +290,36 @@ def _obtain(cache, z, x, y):
             if image.size != (SIZE, SIZE):
                 raise ValueError('invalid cached imagery dimensions')
             if not image.convert('RGBA').getchannel('A').getbbox():
-                return None
+                return None, credit
     except (OSError, ValueError):
         path.unlink(missing_ok=True)
         raise
-    return name
+    return name, credit
 
 
-def _compose(cache, key, z, x, y, names):
+def _compose(cache, key, z, x, y, names, credits):
     """A coarser sheet from the sheets STEP zooms under it (names: (z, x, y) -> file or None);
     its file name, None where none of them has anything. The file belongs to the selection
     (key): another selection has other sheets under the same square."""
     side = 2 ** STEP
-    canvas, any_child = Image.new('RGBA', (SIZE * side, SIZE * side), (0, 0, 0, 0)), False
+    canvas, any_child, used_credits = Image.new('RGBA', (SIZE * side, SIZE * side), (0, 0, 0, 0)), False, []
     for j in range(side):
         for i in range(side):
             child = names.get((z + STEP, x * side + i, y * side + j))
             if child:
                 with Image.open(cache / child) as image:
                     canvas.paste(image.convert('RGBA'), (i * SIZE, j * SIZE))
+                credit = credits.get((z + STEP, x * side + i, y * side + j), CREDIT)
+                if credit not in used_credits:
+                    used_credits.append(credit)
                 any_child = True
     if not any_child:
-        return None
+        return None, None
     name = f'c{key}-{z}-{x}-{y}.dds'
     tmp = (cache / name).with_suffix('.tmp')
     save_photo(canvas.resize((SIZE, SIZE), Image.Resampling.BOX), tmp)
     tmp.replace(cache / name)
-    return name
+    return name, ' / '.join(used_credits) if used_credits else CREDIT
 
 
 def build(box, cache, emit=print, cancel=None, coverage=None):
@@ -255,8 +338,8 @@ def build(box, cache, emit=print, cancel=None, coverage=None):
     shown = zooms(box, coverage)
     # the finest level is fetched, the others are put together from it
     tasks = [(pyramid[-1][0], x, y) for x, y in pyramid[-1][1]]
-    emit(f'Map imagery: {len(tasks)} offline sheets, {len(pyramid)} levels (ESA WorldCover 2021)')
-    names, failed, answered, at = {}, 0, False, 0
+    emit(f'Map imagery: {len(tasks)} offline sheets, {len(pyramid)} levels (Terrascope WMS, EOX 2016 fallback)')
+    names, credits, failed, answered, at = {}, {}, 0, False, 0
 
     def stopped():
         return cancel is not None and cancel.is_set()
@@ -276,7 +359,7 @@ def build(box, cache, emit=print, cancel=None, coverage=None):
             at += len(batch)
             for task, job in [(task, pool.submit(one, task)) for task in batch]:
                 try:
-                    names[task] = job.result()
+                    names[task], credits[task] = job.result()
                     answered, failed = True, 0
                 except InterruptedError:
                     raise
@@ -292,7 +375,7 @@ def build(box, cache, emit=print, cancel=None, coverage=None):
         raise InterruptedError('build stopped')
     for z, tiles in reversed(pyramid[:-1]):
         for x, y in tiles:
-            names[(z, x, y)] = _compose(cache, key, z, x, y, names)
+            names[(z, x, y)], credits[(z, x, y)] = _compose(cache, key, z, x, y, names, credits)
     sheets = []
     for z, tiles in pyramid:
         for x, y in tiles:
@@ -301,7 +384,7 @@ def build(box, cache, emit=print, cancel=None, coverage=None):
                 scale = 2 ** z
                 low, high = shown[z]
                 sheets.append(dict(file=name, box=[x / scale, y / scale, (x + 1) / scale, (y + 1) / scale],
-                                   minZoom=low, maxZoom=high, credit=CREDIT))
+                                   minZoom=low, maxZoom=high, credit=credits.get((z, x, y), CREDIT)))
     # A per-selection index avoids including unrelated cached tiles in a new pack.
     target = cache / ('selection-' + key + '.json')
     tmp = target.with_suffix('.tmp')

@@ -6587,7 +6587,7 @@ local function drawMap(width, height, view, pick)
     local padX, padY = (side - width) * .5, (side - height) * .5
     r0 = im.ImVec2(clip0.x - padX, clip0.y - padY)
     width, height = side, side
-    im = M.radarDrawIm(rawIm, view.rotation, clip0.x + viewportWidth * .5, clip0.y + viewportHeight * .5, view.radarDrawState)
+    im, view.radarDrawState = M.radarDrawIm(rawIm, view.rotation, clip0.x + viewportWidth * .5, clip0.y + viewportHeight * .5, view.radarDrawState)
   end
   local mapDrawOrigin = r0
   -- z: the zoom; zl: the whole level nearest to it, where the caches by zoom are kept, and zf

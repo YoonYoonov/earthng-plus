@@ -6541,7 +6541,8 @@ local function drawMap(width, height, view, pick)
   local credit = '© OpenStreetMap contributors'
   local photoSource
   if NATIVE then
-    view.photo = S.mapPhoto ~= false
+    -- The taxi radar owns its imagery toggle; the main-map setting must not overwrite it.
+    if view ~= S.taxiRadarView then view.photo = S.mapPhoto ~= false end
     photoSource = planetMap.draw(im, dl, r0, width, height, view, merc, unmerc, col)
     credit = (photoSource or 'Natural Earth') .. ' · ' .. credit
   else
@@ -7426,7 +7427,9 @@ function LIMIT.drawTaxiRadar()
       if not activeTrip then return end
       local navState, route
       if M.navigator then navState, route = M.navigator.info() end
-      if route and not activeTrip.pickupFallback then return end
+      local drawableRoute = route and type(route.points) == 'table' and #route.points >= 4
+        and type(route.chunks) == 'table' and #route.chunks > 0
+      if drawableRoute and not activeTrip.pickupFallback then return end
       local carPos = focus()
       if not carPos or not (native and native.toGeo) then return end
       local ok, carLat, carLon = pcall(native.toGeo, carPos.x, carPos.y)
@@ -7436,9 +7439,28 @@ function LIMIT.drawTaxiRadar()
       local targetLon = activeTrip.phase == 'ride' and order.destLon or order.lon
       if type(targetLat) ~= 'number' or type(targetLon) ~= 'number' then return end
       local x1, y1 = screen(carLat, carLon)
+      local points = drawableRoute and route.points or nil
+      local lastX, lastY = x1, y1
+      local drewRoute = false
+      if points and native.toGeo then
+        for k = 1, #points - 1, 2 do
+          local okGeo, pointLat, pointLon = pcall(native.toGeo, points[k], points[k + 1])
+          if okGeo and type(pointLat) == 'number' and type(pointLon) == 'number' then
+            local sx, sy = screen(pointLat, pointLon)
+            if k > 1 then
+              im.ImDrawList_AddLine(dl, im.ImVec2(lastX, lastY), im.ImVec2(sx, sy), col(1, 1, 1, .95), 7)
+              im.ImDrawList_AddLine(dl, im.ImVec2(lastX, lastY), im.ImVec2(sx, sy), col(.12, .48, 1, 1), 4)
+              drewRoute = true
+            end
+            lastX, lastY = sx, sy
+          end
+        end
+      end
       local x2, y2 = screen(targetLat, targetLon)
-      im.ImDrawList_AddLine(dl, im.ImVec2(x1, y1), im.ImVec2(x2, y2), col(1, 1, 1, .95), 7)
-      im.ImDrawList_AddLine(dl, im.ImVec2(x1, y1), im.ImVec2(x2, y2), col(.12, .48, 1, 1), 4)
+      if not drewRoute then
+        im.ImDrawList_AddLine(dl, im.ImVec2(x1, y1), im.ImVec2(x2, y2), col(1, 1, 1, .95), 7)
+        im.ImDrawList_AddLine(dl, im.ImVec2(x1, y1), im.ImVec2(x2, y2), col(.12, .48, 1, 1), 4)
+      end
       im.ImDrawList_AddCircleFilled(dl, im.ImVec2(x2, y2), 5, col(.12, .48, 1, 1))
     end
   end

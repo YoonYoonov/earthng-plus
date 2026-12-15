@@ -286,7 +286,33 @@ def _obtain(cache, z, x, y):
             if not image.convert('RGBA').getchannel('A').getbbox() and name == primary_name:
                 image = fetch_eox(z, x, y)
                 name, path, credit = eox_name, eox_path, EOX_CREDIT
-            tmp = path.with_suffixdef _compose(cache, key, z, x, y, names, credits):
+            tmp = path.with_suffix(f'.{x}-{y}.tmp')
+            save_photo(tone(image), tmp)
+            tmp.replace(path)
+        with Image.open(path) as cached:
+            if cached.size != (SIZE, SIZE):
+                raise ValueError('invalid cached imagery dimensions')
+            empty = not cached.convert('RGBA').getchannel('A').getbbox()
+        if empty:
+            if name == primary_name:
+                path.unlink(missing_ok=True)
+                image = fetch_eox(z, x, y)
+                name, path, credit = eox_name, eox_path, EOX_CREDIT
+                tmp = path.with_suffix(f'.{x}-{y}.tmp')
+                save_photo(tone(image), tmp)
+                tmp.replace(path)
+                with Image.open(path) as check:
+                    if not check.convert('RGBA').getchannel('A').getbbox():
+                        return None, credit
+            else:
+                return None, credit
+    except (OSError, ValueError):
+        path.unlink(missing_ok=True)
+        raise
+    return name, credit
+
+
+def _compose(cache, key, z, x, y, names, credits):
     """Compose a coarse sheet and retain every source attribution used by its children."""
     side = 2 ** STEP
     canvas, any_child, used_credits = Image.new('RGBA', (SIZE * side, SIZE * side), (0, 0, 0, 0)), False, []

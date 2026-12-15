@@ -5452,25 +5452,28 @@ function ROADS.marks(tags, width, grade)
   -- offsets are left of the node order; the lanes share the carriageway between the shoulders
   local L = ROADS.lanes(tags, width)
   local class, left, right, lanes, carriage = L.class, L.left, L.right, L.n, L.carriage
+  local oneway, reverse = ROADS.oneway(tags)
   if L.painted and lanes >= 2 then
     for lane = 1, lanes - 1 do
       local centre = L.split and math.abs(lane - L.split) < .01
       local at = -width / 2 + right + lane * carriage / lanes
-      -- a four-lane two-way road: a solid double centre line
-      -- lane: a line between two lanes of one direction; it stops where the strip tapers
+      -- The opposing-flow separator is yellow in North America; same-flow lane lines are white.
       if centre and lanes >= 4 then
-        marks[#marks + 1] = {offset = at - .1, width = .12}
-        marks[#marks + 1] = {offset = at + .1, width = .12}
+        marks[#marks + 1] = {offset = at - .1, width = .12, color = 'yellow'}
+        marks[#marks + 1] = {offset = at + .1, width = .12, color = 'yellow'}
       else
-        marks[#marks + 1] = {offset = at, width = .12, dashed = true, lane = not centre or nil}
+        marks[#marks + 1] = {offset = at, width = .12, dashed = true, lane = not centre or nil,
+          color = centre and 'yellow' or nil}
       end
     end
   end
   if ROADS.edged[class] or (class == 'tertiary' and width >= 6) or (paint == 'yes' and width >= 6) then
     -- on the carriageway's edge where there is a shoulder, else a little inside the asphalt
     local l, r = left > 0 and left + .1 or .3, right > 0 and right + .1 or .3
-    -- inset: metres inside the asphalt's edge (negative on the right), kept where the strip tapers
-    marks[#marks + 1], marks[#marks + 2] = {offset = width / 2 - l, width = .15, inset = l}, {offset = -width / 2 + r, width = .15, inset = -r}
+    -- On one-way roads the left edge is yellow; account for ways digitised against traffic.
+    marks[#marks + 1], marks[#marks + 2] =
+      {offset = width / 2 - l, width = .15, inset = l, color = oneway and not reverse and 'yellow' or nil},
+      {offset = -width / 2 + r, width = .15, inset = -r, color = oneway and reverse and 'yellow' or nil}
   end
   return marks
 end
@@ -20665,7 +20668,7 @@ local function build(cells, i, j, options)
   elseif vergeChoice == 'gravel' then vergeKind = 'scree' end
   local markChoice = lookOf('markings')
   local markKind = 'mark'
-  if markChoice == 'yellow' then markKind = 'mark_yellow'
+  if markChoice == 'yellow' and look.block ~= 'north-america' then markKind = 'mark_yellow'
   elseif markChoice == 'none' then markKind = nil end
   local staticChoice = lookOf('statics')
   local wantLamps = staticChoice ~= 'sparse' and staticChoice ~= 'none'
@@ -23590,7 +23593,7 @@ local function build(cells, i, j, options)
                 zp = zp + math.min(most, shape.crown * math.max(0, width / 2 - math.abs(op))) * (e0 + (e1 - e0) * fp)
                 zq = zq + math.min(most, shape.crown * math.max(0, width / 2 - math.abs(oq))) * (e0 + (e1 - e0) * fq)
               end
-              roadDecor.polygon(markKind, {{p[1] + nx * (op - half), p[2] + ny * (op - half), zp + sp * (op - half), 0, v0},
+              roadDecor.polygon(look.block == 'north-america' and mark.color == 'yellow' and 'mark_yellow' or markKind, {{p[1] + nx * (op - half), p[2] + ny * (op - half), zp + sp * (op - half), 0, v0},
                 {p[1] + nx * (op + half), p[2] + ny * (op + half), zp + sp * (op + half), 1, v0},
                 {q[1] + nx * (oq + half), q[2] + ny * (oq + half), zq + sq * (oq + half), 1, v1},
                 {q[1] + nx * (oq - half), q[2] + ny * (oq - half), zq + sq * (oq - half), 0, v1}}, 'flat')

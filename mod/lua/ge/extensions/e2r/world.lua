@@ -7390,7 +7390,7 @@ end
 
 
 -- A standalone movable driving radar. It depends only on the ordinary EarthNG
--- navigator and map renderer; it has no taxi, dispatch or economy lifecycle.
+-- navigator and map renderer; it has no dispatch or economy lifecycle.
 function LIMIT.drawRadar()
   if S.state ~= 'driving' then
     S.radarView = nil

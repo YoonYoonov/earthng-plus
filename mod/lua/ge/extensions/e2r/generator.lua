@@ -20679,7 +20679,8 @@ local function build(cells, i, j, options)
   -- The base material is white. Jurisdiction rules below select yellow only for the
   -- opposing-flow centre line and, on one-way carriageways, the left edge where required.
   -- Crosswalks, turn arrows, gore marks and same-direction lane dividers remain white.
-  local markKind = markChoice == 'none' and nil or 'mark'
+  local markKind = 'mark'
+  if markChoice == 'none' then markKind = nil end
   local yellowOpposing = ROADS.yellowOpposing(options.country, look)
   local staticChoice = lookOf('statics')
   local wantLamps = staticChoice ~= 'sparse' and staticChoice ~= 'none'

@@ -1264,8 +1264,16 @@ def build_country(country_id, title, version, regions, out, bbox=None, emit=prin
                 manifest.setdefault(key, value)
             if photo_index is not None:
                 import build_area_photos
-                manifest['credits'].append({'source': build_area_photos.ATTRIBUTION,
-                    'license': 'CC-BY-4.0', 'url': 'https://esa-worldcover.org/en/data-access'})
+                photo_sheets = json.loads(Path(photo_index).read_text(encoding='utf8'))
+                photo_credits = sorted({sheet.get('credit', build_area_photos.CREDIT)
+                                        for sheet in photo_sheets if isinstance(sheet, dict)})
+                for source_credit in photo_credits:
+                    if source_credit == build_area_photos.EOX_CREDIT:
+                        manifest['credits'].append({'source': source_credit, 'license': 'CC-BY-4.0',
+                            'url': 'https://creativecommons.org/licenses/by/4.0/'})
+                    else:
+                        manifest['credits'].append({'source': source_credit, 'license': 'CC-BY-4.0',
+                            'url': 'https://esa-worldcover.org/en/data-access'})
             # the register's places in this pack, for missions and the map (docs/VENUES.md)
             places = venues.catalogue(manifest['coverage'])
             if places:

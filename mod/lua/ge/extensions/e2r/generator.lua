@@ -2088,16 +2088,6 @@ local ROADS = {
   -- classes with a centre line at all (an Estonian or Ukrainian residential street has none)
   centred = {motorway = true, trunk = true, primary = true, secondary = true, tertiary = true},
 }
--- Jurisdictions where longitudinal markings separating opposing traffic are yellow and
--- other lane/edge markings are white. The North American look block also covers Geofabrik's
--- state-level extracts (us/...), while Norway follows Vegnormal N302:2025.
-function ROADS.yellowOpposing(country, look)
-  local id = tostring(country or ''):lower()
-  local root = id:match('^([^/]+)') or id
-  return root == 'us' or root == 'usa' or root == 'united-states'
-    or root == 'united-states-of-america' or root == 'canada' or root == 'norway'
-    or (type(look) == 'table' and look.block == 'north-america')
-end
 -- OSM's explicit or implied one-way, and whether the way runs against its node order.
 function ROADS.oneway(tags)
   local one = tostring(tags.oneway or ''):lower()
@@ -5469,11 +5459,10 @@ function ROADS.marks(tags, width, grade)
       -- a four-lane two-way road: a solid double centre line
       -- lane: a line between two lanes of one direction; it stops where the strip tapers
       if centre and lanes >= 4 then
-        marks[#marks + 1] = {offset = at - .1, width = .12, center = true}
-        marks[#marks + 1] = {offset = at + .1, width = .12, center = true}
+        marks[#marks + 1] = {offset = at - .1, width = .12}
+        marks[#marks + 1] = {offset = at + .1, width = .12}
       else
-        marks[#marks + 1] = {offset = at, width = .12, dashed = true, lane = not centre or nil,
-          center = centre or nil}
+        marks[#marks + 1] = {offset = at, width = .12, dashed = true, lane = not centre or nil}
       end
     end
   end
@@ -5481,8 +5470,7 @@ function ROADS.marks(tags, width, grade)
     -- on the carriageway's edge where there is a shoulder, else a little inside the asphalt
     local l, r = left > 0 and left + .1 or .3, right > 0 and right + .1 or .3
     -- inset: metres inside the asphalt's edge (negative on the right), kept where the strip tapers
-    marks[#marks + 1], marks[#marks + 2] = {offset = width / 2 - l, width = .15, inset = l, edge = 'left'},
-      {offset = -width / 2 + r, width = .15, inset = -r, edge = 'right'}
+    marks[#marks + 1], marks[#marks + 2] = {offset = width / 2 - l, width = .15, inset = l}, {offset = -width / 2 + r, width = .15, inset = -r}
   end
   return marks
 end
@@ -20676,12 +20664,9 @@ local function build(cells, i, j, options)
   elseif vergeChoice == 'dry' then vergeKind = 'heath'
   elseif vergeChoice == 'gravel' then vergeKind = 'scree' end
   local markChoice = lookOf('markings')
-  -- The base material is white. Jurisdiction rules below select yellow only for the
-  -- opposing-flow centre line and, on one-way carriageways, the left edge where required.
-  -- Crosswalks, turn arrows, gore marks and same-direction lane dividers remain white.
   local markKind = 'mark'
-  if markChoice == 'none' then markKind = nil end
-  local yellowOpposing = ROADS.yellowOpposing(options.country, look)
+  if markChoice == 'yellow' then markKind = 'mark_yellow'
+  elseif markChoice == 'none' then markKind = nil end
   local staticChoice = lookOf('statics')
   local wantLamps = staticChoice ~= 'sparse' and staticChoice ~= 'none'
   local wantStops = staticChoice ~= 'none'
@@ -23553,8 +23538,6 @@ local function build(cells, i, j, options)
       local road = strip.road
       local points, tags, width = strip.points, strip.tags, math.max(.5, math.min(80, road.width or 7))
       local marks = ROADS.marks(tags, width, strip.grade)
-      local oneWay, reverse = ROADS.oneway(tags)
-      local leftEdge = reverse and 'right' or 'left'
       local distance = (cutsOf[road] or NONE)[1] or 0
       for index = 1, #points - 1 do
         local a, b = points[index], points[index + 1]
@@ -23567,7 +23550,7 @@ local function build(cells, i, j, options)
             local taper = strip.taper
             local ha, hb = taper and taper[index] or width / 2, taper and taper[index + 1] or width / 2
             local narrowed = taper and (ha < width / 2 - 1e-3 or hb < width / 2 - 1e-3)
-            local function span(mark, start, finish, material)
+            local function span(mark, start, finish)
               if finish - start <= EPS then return end
               local fp, fq = (start - distance) / length, (finish - distance) / length
               local p, q = lerp(a, b, fp), lerp(a, b, fq)
@@ -23607,7 +23590,7 @@ local function build(cells, i, j, options)
                 zp = zp + math.min(most, shape.crown * math.max(0, width / 2 - math.abs(op))) * (e0 + (e1 - e0) * fp)
                 zq = zq + math.min(most, shape.crown * math.max(0, width / 2 - math.abs(oq))) * (e0 + (e1 - e0) * fq)
               end
-              roadDecor.polygon(material, {{p[1] + nx * (op - half), p[2] + ny * (op - half), zp + sp * (op - half), 0, v0},
+              roadDecor.polygon(markKind, {{p[1] + nx * (op - half), p[2] + ny * (op - half), zp + sp * (op - half), 0, v0},
                 {p[1] + nx * (op + half), p[2] + ny * (op + half), zp + sp * (op + half), 1, v0},
                 {q[1] + nx * (oq + half), q[2] + ny * (oq + half), zq + sq * (oq + half), 1, v1},
                 {q[1] + nx * (oq - half), q[2] + ny * (oq - half), zq + sq * (oq - half), 0, v1}}, 'flat')
@@ -23615,20 +23598,9 @@ local function build(cells, i, j, options)
             for _, mark in ipairs(marks) do
               if narrowed and mark.lane then
                 -- no line between lanes in the flare
-              else
-                local material = yellowOpposing and
-                  (mark.center or (oneWay and not ROADS.ring(tags) and mark.edge == leftEdge)) and
-                  'mark_yellow' or markKind
-                if material then
-                  if mark.dashed then
-                    for start = math.floor(distance / 12) * 12, distance + length, 12 do
-                      span(mark, math.max(distance, start), math.min(distance + length, start + 3), material)
-                    end
-                  else
-                    span(mark, distance, distance + length, material)
-                  end
-                end
-              end
+              elseif mark.dashed then
+                for start = math.floor(distance / 12) * 12, distance + length, 12 do span(mark, math.max(distance, start), math.min(distance + length, start + 3)) end
+              else span(mark, distance, distance + length) end
             end
           end
           distance = distance + length

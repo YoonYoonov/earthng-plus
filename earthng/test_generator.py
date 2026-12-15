@@ -1738,6 +1738,37 @@ class GeneratorTests(unittest.TestCase):
         # the residential street has no paint at all
         self.assertFalse([p for t in marks for p in t if p[1] < 240])
 
+    def test_north_american_markings_follow_traffic_direction(self):
+        roads = [
+            {'id': 'two-way', 'width': 14, 'points': [[0, 100, 5], [500, 100, 5]],
+             'tags': {'highway': 'primary', 'lanes': '4', 'sidewalk': 'no'}},
+            {'id': 'one-way', 'width': 9, 'points': [[0, 300, 5], [500, 300, 5]],
+             'tags': {'highway': 'trunk', 'oneway': 'yes', 'lanes': '2', 'sidewalk': 'no'}},
+            {'id': 'reverse-one-way', 'width': 9, 'points': [[0, 450, 5], [500, 450, 5]],
+             'tags': {'highway': 'trunk', 'oneway': '-1', 'lanes': '2', 'sidewalk': 'no'}},
+        ]
+        manifest = self.build([{'roads': roads}], look={'block': 'north-america'},
+                              tileSize=1000, terrainStep=100)[0]
+        yellow = [sum(p[1] for p in tri) / 3
+                  for tri in self.triangles(manifest, 'e2rf_mark_yellow')]
+        white = [sum(p[1] for p in tri) / 3
+                 for tri in self.triangles(manifest, 'e2rf_mark')]
+
+        # Opposing directions: the double centre line is yellow; same-flow lane lines stay white.
+        self.assertTrue(any(abs(y - 100) < .2 for y in yellow))
+        self.assertTrue(any(abs(y - 96.75) < .2 for y in white))
+        self.assertTrue(any(abs(y - 103.25) < .2 for y in white))
+
+        # A one-way road's left edge is yellow, including a way digitised against its travel.
+        forward_yellow = [y for y in yellow if 290 < y < 310]
+        forward_white = [y for y in white if 290 < y < 310]
+        reverse_yellow = [y for y in yellow if 440 < y < 460]
+        reverse_white = [y for y in white if 440 < y < 460]
+        self.assertTrue(forward_yellow and forward_white)
+        self.assertTrue(reverse_yellow and reverse_white)
+        self.assertGreater(min(forward_yellow), max(forward_white))
+        self.assertLess(max(reverse_yellow), min(reverse_white))
+
     def test_marks_follow_class_and_surface(self):
         def marks(tags, width=6):
             road = {'id': 'r', 'width': width, 'points': [[0, 10, 5], [100, 10, 5]], 'tags': dict(tags, sidewalk='no')}

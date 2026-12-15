@@ -37,7 +37,7 @@ ATTRIBUTION = ('© ESA WorldCover project 2021 / Contains modified Copernicus Se
                '(2021) processed by ESA WorldCover consortium')
 EOX_TILE = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'
 EOX_CREDIT = ('EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH '
-              '(Contains modified Copernicus Sentinel data 2016 & 2017)')
+              '(Contains modified Copernicus Sentinel data 2016)')
 ORIGIN = math.pi * 6378137
 SIZE, ZOOM = 512, 13
 FINE = 520           # sheets of the finest level at most
@@ -181,13 +181,15 @@ def _fetch_terrascope(z, x, y, sleep=None):
     return image
 
 
-def _fetch_eox_tile(url, sleep=None):
-    """Fetch one public EOX 2016 XYZ tile (256 px, Web Mercator)."""
+
+def _fetch_eox_tile(z, x, y, sleep=None):
+    """Fetch one public EOX 2016 XYZ tile (256 px, Web Mercator), with the builder's retry policy."""
     import http.client
     import ssl
     import time
     from urllib.error import HTTPError, URLError
     sleep = sleep or time.sleep
+    url = EOX_TILE.format(z=z, x=x, y=y)
     request = Request(url, headers={'User-Agent': 'EarthNG MapBuilder (offline map imagery)'})
     for attempt in range(RETRIES + 1):
         try:
@@ -199,12 +201,12 @@ def _fetch_eox_tile(url, sleep=None):
                 raise
             if exc.code in FLAKY:
                 sleep(SHORT * (attempt + 1))
-            else:
-                try:
-                    asked = float(exc.headers.get('Retry-After') or 0)
-                except (TypeError, ValueError):
-                    asked = 0
-                sleep(min(WAIT, max(asked, 15 * (attempt + 1))))
+                continue
+            try:
+                asked = float(exc.headers.get('Retry-After') or 0)
+            except (TypeError, ValueError):
+                asked = 0
+            sleep(min(WAIT, max(asked, 15 * (attempt + 1))))
         except (URLError, TimeoutError, ConnectionError, http.client.HTTPException) as exc:
             if isinstance(getattr(exc, 'reason', None), ssl.SSLError) or attempt == RETRIES:
                 if isinstance(exc, OSError):
@@ -229,14 +231,13 @@ def fetch_eox(z, x, y, sleep=None):
     canvas = Image.new('RGB', (SIZE, SIZE))
     for dy in range(2):
         for dx in range(2):
-            url = EOX_TILE.format(z=z + 1, x=x * 2 + dx, y=y * 2 + dy)
-            tile = _fetch_eox_tile(url, sleep)
+            tile = _fetch_eox_tile(z + 1, x * 2 + dx, y * 2 + dy, sleep)
             canvas.paste(tile, (dx * 256, dy * 256))
     return canvas.convert('RGBA')
 
 
 def fetch_with_source(z, x, y, sleep=None):
-    """Prefer the original WMS; use the openly licensed EOX 2016 mosaic on any primary failure."""
+    """Prefer the retrying Terrascope WMS; use the openly licensed EOX 2016 mosaic on failure."""
     try:
         return _fetch_terrascope(z, x, y, sleep), CREDIT
     except (OSError, ValueError) as primary:
@@ -251,7 +252,6 @@ def fetch(z, x, y, sleep=None):
     return fetch_with_source(z, x, y, sleep)[0]
 
 
-
 def tone(image):
     """The sheet lifted for a map (TONE); its alpha stays."""
     from PIL import ImageEnhance
@@ -264,16 +264,16 @@ def tone(image):
 
 
 def _obtain(cache, z, x, y):
-    """Keep primary and fallback caches separate so a failed primary cannot poison a retry."""
+    """Return the cached sheet and its source credit; keep primary and fallback caches separate."""
     primary_name = f's2-{z}-{x}-{y}.dds'
     eox_name = f'eox-{z}-{x}-{y}.dds'
-    name, credit = primary_name, CREDIT
-    path = cache / primary_name
+    primary_path, eox_path = cache / primary_name, cache / eox_name
+    name, path, credit = primary_name, primary_path, CREDIT
     try:
-        if path.is_file():
+        if primary_path.is_file():
             pass
-        elif (cache / eox_name).is_file():
-            name, credit, path = eox_name, EOX_CREDIT, cache / eox_name
+        elif eox_path.is_file():
+            name, path, credit = eox_name, eox_path, EOX_CREDIT
         else:
             raw = cache.parent / RAW / primary_name
             if raw.is_file():
@@ -282,47 +282,25 @@ def _obtain(cache, z, x, y):
             else:
                 image, credit = fetch_with_source(z, x, y)
                 if credit == EOX_CREDIT:
-                    name, path = eox_name, cache / eox_name
-            tmp = path.with_suffix(f'.{x}-{y}.tmp')
-            save_photo(tone(image), tmp)
-            tmp.replace(path)
-        with Image.open(path) as image:
-            if image.size != (SIZE, SIZE):
-                raise ValueError('invalid cached imagery dimensions')
-            empty = not image.convert('RGBA').getchannel('A').getbbox()
-        if empty and name == primary_name:
-            # A transparent WMS response is a valid PNG but contains no photograph.
-            # Do not silently ship a blank sheet when the fallback can cover the same area.
-            path.unlink(missing_ok=True)
-            image = fetch_eox(z, x, y)
-            name, credit, path = eox_name, EOX_CREDIT, cache / eox_name
-            tmp = path.with_suffix(f'.{x}-{y}.tmp')
-            save_photo(tone(image), tmp)
-            tmp.replace(path)
-        elif empty:
-            return None, credit
-    except (OSError, ValueError):
-        path.unlink(missing_ok=True)
-        raise
-    return name, credit
-
-
-def _compose(cache, key, z, x, y, names, credits):
-    """A coarser sheet from the sheets STEP zooms under it (names: (z, x, y) -> file or None);
-    its file name, None where none of them has anything. The file belongs to the selection
-    (key): another selection has other sheets under the same square."""
+                    name, path = eox_name, eox_path
+            if not image.convert('RGBA').getchannel('A').getbbox() and name == primary_name:
+                image = fetch_eox(z, x, y)
+                name, path, credit = eox_name, eox_path, EOX_CREDIT
+            tmp = path.with_suffixdef _compose(cache, key, z, x, y, names, credits):
+    """Compose a coarse sheet and retain every source attribution used by its children."""
     side = 2 ** STEP
     canvas, any_child, used_credits = Image.new('RGBA', (SIZE * side, SIZE * side), (0, 0, 0, 0)), False, []
     for j in range(side):
         for i in range(side):
-            child = names.get((z + STEP, x * side + i, y * side + j))
+            child_key = (z + STEP, x * side + i, y * side + j)
+            child = names.get(child_key)
             if child:
                 with Image.open(cache / child) as image:
                     canvas.paste(image.convert('RGBA'), (i * SIZE, j * SIZE))
-                credit = credits.get((z + STEP, x * side + i, y * side + j), CREDIT)
+                any_child = True
+                credit = credits.get(child_key, CREDIT)
                 if credit not in used_credits:
                     used_credits.append(credit)
-                any_child = True
     if not any_child:
         return None, None
     name = f'c{key}-{z}-{x}-{y}.dds'

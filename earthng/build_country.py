@@ -1265,14 +1265,14 @@ def build_country(country_id, title, version, regions, out, bbox=None, emit=prin
             if photo_index is not None:
                 import build_area_photos
                 photo_sheets = json.loads(Path(photo_index).read_text(encoding='utf8'))
-                photo_credits = sorted({sheet.get('credit', build_area_photos.CREDIT)
-                                        for sheet in photo_sheets if isinstance(sheet, dict)})
+                photo_credits = [sheet.get('credit', build_area_photos.CREDIT)
+                                 for sheet in photo_sheets if isinstance(sheet, dict)]
                 if any(build_area_photos.EOX_CREDIT in credit for credit in photo_credits):
-                    manifest['credits'].append({'source': build_area_photos.EOX_CREDIT, 'license': 'CC-BY-4.0',
-                        'url': 'https://creativecommons.org/licenses/by/4.0/'})
+                    manifest['credits'].append({'source': build_area_photos.EOX_CREDIT,
+                        'license': 'CC-BY-4.0', 'url': 'https://creativecommons.org/licenses/by/4.0/'})
                 if any(build_area_photos.CREDIT in credit for credit in photo_credits):
-                    manifest['credits'].append({'source': build_area_photos.ATTRIBUTION, 'license': 'CC-BY-4.0',
-                        'url': 'https://esa-worldcover.org/en/data-access'})
+                    manifest['credits'].append({'source': build_area_photos.ATTRIBUTION,
+                        'license': 'CC-BY-4.0', 'url': 'https://esa-worldcover.org/en/data-access'})
             # the register's places in this pack, for missions and the map (docs/VENUES.md)
             places = venues.catalogue(manifest['coverage'])
             if places:

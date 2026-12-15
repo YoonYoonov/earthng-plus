@@ -23553,7 +23553,7 @@ local function build(cells, i, j, options)
             local taper = strip.taper
             local ha, hb = taper and taper[index] or width / 2, taper and taper[index + 1] or width / 2
             local narrowed = taper and (ha < width / 2 - 1e-3 or hb < width / 2 - 1e-3)
-            local function span(mark, start, finish)
+            local function span(mark, start, finish, northAmerican)
               if finish - start <= EPS then return end
               local fp, fq = (start - distance) / length, (finish - distance) / length
               local p, q = lerp(a, b, fp), lerp(a, b, fq)
@@ -23593,7 +23593,7 @@ local function build(cells, i, j, options)
                 zp = zp + math.min(most, shape.crown * math.max(0, width / 2 - math.abs(op))) * (e0 + (e1 - e0) * fp)
                 zq = zq + math.min(most, shape.crown * math.max(0, width / 2 - math.abs(oq))) * (e0 + (e1 - e0) * fq)
               end
-              roadDecor.polygon(look.block == 'north-america' and mark.color == 'yellow' and 'mark_yellow' or markKind, {{p[1] + nx * (op - half), p[2] + ny * (op - half), zp + sp * (op - half), 0, v0},
+              roadDecor.polygon(northAmerican and mark.color == 'yellow' and 'mark_yellow' or markKind, {{p[1] + nx * (op - half), p[2] + ny * (op - half), zp + sp * (op - half), 0, v0},
                 {p[1] + nx * (op + half), p[2] + ny * (op + half), zp + sp * (op + half), 1, v0},
                 {q[1] + nx * (oq + half), q[2] + ny * (oq + half), zq + sq * (oq + half), 1, v1},
                 {q[1] + nx * (oq - half), q[2] + ny * (oq - half), zq + sq * (oq - half), 0, v1}}, 'flat')
@@ -23602,8 +23602,10 @@ local function build(cells, i, j, options)
               if narrowed and mark.lane then
                 -- no line between lanes in the flare
               elseif mark.dashed then
-                for start = math.floor(distance / 12) * 12, distance + length, 12 do span(mark, math.max(distance, start), math.min(distance + length, start + 3)) end
-              else span(mark, distance, distance + length) end
+                for start = math.floor(distance / 12) * 12, distance + length, 12 do
+                  span(mark, math.max(distance, start), math.min(distance + length, start + 3), look.block == 'north-america')
+                end
+              else span(mark, distance, distance + length, look.block == 'north-america') end
             end
           end
           distance = distance + length

@@ -37,7 +37,7 @@ ATTRIBUTION = ('© ESA WorldCover project 2021 / Contains modified Copernicus Se
                '(2021) processed by ESA WorldCover consortium')
 EOX_TILE = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'
 EOX_CREDIT = 'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH '
-              '(Contains modified Copernicus Sentinel data 2016)'
+              '(Contains modified Copernicus Sentinel data 2016 & 2017)'
 ORIGIN = math.pi * 6378137
 SIZE, ZOOM = 512, 13
 FINE = 520           # sheets of the finest level at most

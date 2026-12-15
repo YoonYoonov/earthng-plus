@@ -73,6 +73,11 @@ class RoadMarkingTests(unittest.TestCase):
         self.assertTrue(marks['white'])
         self.assertFalse(marks['yellow'])
 
+    def test_none_option_removes_every_road_marking(self):
+        marks = self.draw('us', {}, width=8, block='north-america', choice='none')
+        self.assertFalse(marks['white'])
+        self.assertFalse(marks['yellow'])
+
 
 if __name__ == '__main__':
     unittest.main()

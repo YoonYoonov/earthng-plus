@@ -6501,10 +6501,21 @@ M.radarDrawIm = function(base, angle, cx, cy, state)
   state.base, state.angle, state.cx, state.cy = base, angle, cx, cy
   state.cos, state.sin = math.cos(angle), math.sin(angle)
   if state.proxy then return state.proxy, state end
+  -- Reuse vector userdata: a busy radar can submit thousands of points per frame.
+  -- ImGui copies each point when the draw-list call is made, so a small ring is enough.
+  state.vecs = state.vecs or {}
+  for i = 1, 16 do
+    if not state.vecs[i] then state.vecs[i] = base.ImVec2(0, 0) end
+  end
+  state.vecIndex = state.vecIndex or 0
   local function point(p)
+    state.vecIndex = state.vecIndex % 16 + 1
+    local out = state.vecs[state.vecIndex]
     local x, y = p.x - state.cx, p.y - state.cy
     local c, sn = state.cos, state.sin
-    return base.ImVec2(state.cx + x * c - y * sn, state.cy + x * sn + y * c)
+    out.x = state.cx + x * c - y * sn
+    out.y = state.cy + x * sn + y * c
+    return out
   end
   local proxy = setmetatable({}, {__index = function(self, key)
     local fn = base[key]
@@ -6539,6 +6550,10 @@ M.radarDrawIm = function(base, angle, cx, cy, state)
     elseif key == 'ImDrawList_AddCircleFilled' or key == 'ImDrawList_AddCircle' then
       wrap = function(dl, center, ...) return fn(dl, point(center), ...) end
     elseif key == 'ImDrawList_AddText1' then
+      wrap = function(dl, pos, ...) return fn(dl, point(pos), ...) end
+    elseif key == 'ImDrawList_PathLineTo' or key == 'ImDrawList_PathLineToMergeDuplicate' then
+      -- maproads.lua builds each road as an ImGui path, then strokes it in one call.
+      -- Without transforming PathLineTo the satellite tiles rotated but the roads did not.
       wrap = function(dl, pos, ...) return fn(dl, point(pos), ...) end
     else
       return fn

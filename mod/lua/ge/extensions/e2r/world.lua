@@ -7424,7 +7424,8 @@ function LIMIT.drawRadar()
       local ok, carLat, carLon = pcall(native.toGeo, carPos.x, carPos.y)
       if not (ok and type(carLat) == 'number' and type(carLon) == 'number') then return end
       local x1, y1 = screen(carLat, carLon)
-      local navState, route = M.navigator and M.navigator.info()
+      local navState, route
+      if M.navigator then navState, route = M.navigator.info() end
       local points = route and type(route.points) == 'table' and #route.points >= 4 and route.points or nil
       local lastX, lastY, drew = x1, y1, false
       if points then
@@ -7455,7 +7456,8 @@ function LIMIT.drawRadar()
   end
   im.SetNextWindowSize(im.ImVec2(370, 300), im.Cond_FirstUseEver)
   if M.winguard.begin(im, L('EarthNG · радар', 'EarthNG · radar') .. '###earthngRadar', 0) then
-    local navState, route, along, destination = M.navigator and M.navigator.info()
+    local navState, route, along, destination
+    if M.navigator then navState, route, along, destination = M.navigator.info() end
     if destination and route and route.cum and #route.cum > 0 then
       local remaining = math.max(0, route.cum[#route.cum] - (along or 0))
       local label = remaining >= 1000 and string.format(L('До цели: %.1f км', 'To destination: %.1f km'), remaining / 1000)

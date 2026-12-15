@@ -7439,7 +7439,7 @@ function LIMIT.drawTaxiRadar()
       local targetLon = activeTrip.phase == 'ride' and order.destLon or order.lon
       if type(targetLat) ~= 'number' or type(targetLon) ~= 'number' then return end
       local x1, y1 = screen(carLat, carLon)
-      local points = drawableRoute and route.points or nil
+      local points = route and type(route.points) == 'table' and #route.points >= 4 and route.points or nil
       local lastX, lastY = x1, y1
       local drewRoute = false
       if points and native.toGeo then

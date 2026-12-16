@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-12-16T11:17:42.331156+03:00",
+  "game_root": "E:\\SteamLibrary\\steamapps\\common\\BeamNG.drive",
+  "zip_count": 176,
+  "indexed_archives": 176,
+  "failed_archives": 0,
+  "zip_file_entries": 59192,
+  "model_count": 14096,
+  "vegetation_model_candidates": 1953,
+  "texture_count": 21338,
+  "vegetation_texture_candidates": 2925,
+  "material_count": 1013,
+  "vegetation_material_candidates": 103,
+  "forest_definition_count": 2360,
+  "vegetation_asset_candidates": 6911,
+  "metadata_reference_count": 39322,
+  "loose_file_count": 186,
+  "error_count": 0,
+  "winter_archive_regex": null,
+  "notes": [
+    "No archive contents are extracted to disk.",
+    ".dae/.cdae geometry is indexed by path and size but never decompressed/read.",
+    "Vegetation CSVs are path/name-based candidates; inspect them before treating every entry as a plant asset.",
+    "Metadata references are heuristic candidates, not guaranteed runtime dependencies.",
+    "Cross-archive basename matches are candidates and require validation before packaging.",
+    "This database is an inventory foundation; it does not yet rewrite materials or spawn vegetation."
+  ]
+}

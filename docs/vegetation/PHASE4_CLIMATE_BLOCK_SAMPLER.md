@@ -56,3 +56,18 @@ py -3 -m unittest discover -s earthng -p "test_vegetation_geo_audit.py"
 ```
 
 The unit tests use a synthetic uniform EKG1 block to test the binary reader, deterministic dither, regional filtering, climate grouping, flags and missing-block handling. They do not validate the real global raster.
+
+
+## Independent geography: RESOLVE ecoregion lookup
+
+The companion utility `earthng/vegetation_ecoregion_audit.py` queries the public RESOLVE 2017 ArcGIS FeatureServer (layer 0) for the 12 Phase 4 coordinate centres. It requests `ECO_ID`, `ECO_NAME`, `BIOME_NAME`, `REALM` and `LICENSE`, returning all intersecting polygons so shared-boundary cases are not silently discarded.
+
+Run from the repository root with network access:
+
+```powershell
+py -3 earthng/vegetation_ecoregion_audit.py --format csv --output out/vegetation-ecoregions.csv
+```
+
+JSON output is also supported. The endpoint and layer schema are documented by Esri; the RESOLVE 2017 dataset represents 846 terrestrial ecoregions and is licensed CC BY 4.0. This utility is read-only and does not change runtime code. No point-in-polygon results are claimed until it is run against the live service.
+
+Source: https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Resolve_Ecoregions/FeatureServer/0

@@ -634,8 +634,67 @@ def main() -> int:
               ["path","status","size_bytes","geometry_count","mesh_count","source_count","primitive_count",
                "polygon_count","triangle_count","vertex_count","bad_index_count","degenerate_triangle_count",
                "nonfinite_position_count","self_intersect_polygon_count","error","note","warnings"])
+    shape_paths = set(aggregate["shape_paths"])
+    managed_by_scope: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    for item in aggregate["managed_items"]:
+        if item.get("status") == "parsed" and item.get("internal_name"):
+            managed_by_scope[(item.get("level_scope", ""), item["internal_name"])].append(item)
+
+    forest_type_rows = []
+    type_status_by_file: dict[str, Counter[str]] = defaultdict(Counter)
+    for ref_row in aggregate["forest_types"]:
+        matches = managed_by_scope.get((ref_row.get("level_scope", ""), ref_row["type"]), [])
+        row = dict(ref_row)
+        if not matches:
+            row.update(status="unresolved_type", managed_definition_path="", shape_file="", shape_status="not_checked",
+                       error="no_matching_internalName_in_level_managedItemData")
+        elif len(matches) > 1:
+            row.update(status="ambiguous_definition", managed_definition_path=";".join(sorted(x["path"] for x in matches)),
+                       shape_file="", shape_status="not_checked", error="multiple_definitions_for_same_level_and_internalName")
+        else:
+            definition = matches[0]
+            shape = definition.get("shape_file", "")
+            row.update(managed_definition_path=definition["path"], shape_file=shape)
+            if not shape:
+                row.update(status="missing_shape_file", shape_status="missing", error="managed_definition_has_no_shapeFile")
+            elif shape.lower() in shape_paths:
+                row.update(status="resolved", shape_status="found_in_scanned_archives", error="")
+            else:
+                row.update(status="missing_shape_asset", shape_status="not_found_in_scanned_archives",
+                           error="shapeFile_path_not_found_in_any_scanned_archive")
+        forest_type_rows.append(row)
+        type_status_by_file[row["forest_path"]][row["status"]] += 1
+
+    for row in aggregate["definitions"]:
+        statuses = type_status_by_file.get(row["path"], Counter())
+        row["unresolved_type_count"] = statuses.get("unresolved_type", 0)
+        row["ambiguous_type_count"] = statuses.get("ambiguous_definition", 0)
+        row["missing_shape_count"] = statuses.get("missing_shape_file", 0) + statuses.get("missing_shape_asset", 0)
+        if row.get("status") not in {"parse_error", "unreadable"}:
+            if row.get("invalid_placement_lines", 0):
+                row["status"] = "invalid_placements"
+            elif row["unresolved_type_count"] or row["ambiguous_type_count"] or row["missing_shape_count"]:
+                row["status"] = "reference_warnings"
+            else:
+                row["status"] = "verified"
+
+    managed_rows = []
+    for item in aggregate["managed_items"]:
+        row = dict(item)
+        shape = row.get("shape_file", "")
+        row["shape_status"] = ("found_in_scanned_archives" if shape and shape.lower() in shape_paths
+                               else "not_found_in_scanned_archives" if shape else "missing")
+        managed_rows.append(row)
+
     write_csv(out / "forest_definitions_validation.csv", aggregate["definitions"],
-              ["path","status","reference_count","model_reference_count","same_archive_model_refs","unresolved_model_refs","error"])
+              ["path","status","placement_count","valid_placements","invalid_placement_lines","unique_type_count",
+               "unresolved_type_count","ambiguous_type_count","missing_shape_count","error"])
+    write_csv(out / "forest_type_references_validation.csv", forest_type_rows,
+              ["forest_path","level_scope","type","instance_count","status","managed_definition_path","shape_file","shape_status","error"])
+    write_csv(out / "managed_item_definitions_validation.csv", managed_rows,
+              ["path","internal_name","class","shape_file","status","shape_status","error"])
+    write_csv(out / "forest_placement_errors.csv", aggregate["forest_line_errors"],
+              ["path","line","error","raw_excerpt"])
     write_csv(out / "materials_validation.csv", aggregate["materials"],
               ["path","status","reference_count","same_archive_refs","unresolved_refs","error"])
     write_csv(out / "textures_validation.csv", aggregate["textures"],
@@ -653,6 +712,13 @@ def main() -> int:
         "elapsed_seconds": round(elapsed, 2),
         "models_checked": len(aggregate["models"]), "model_status": dict(model_status),
         "forest_definitions_checked": len(aggregate["definitions"]),
+        "forest_placements_checked": sum(r.get("placement_count", 0) for r in aggregate["definitions"]),
+        "forest_placement_lines_invalid": sum(r.get("invalid_placement_lines", 0) for r in aggregate["definitions"]),
+        "managed_item_definitions_checked": len(aggregate["managed_items"]),
+        "forest_type_references_checked": len(forest_type_rows),
+        "forest_type_references_unresolved": sum(1 for r in forest_type_rows if r["status"] == "unresolved_type"),
+        "forest_type_references_ambiguous": sum(1 for r in forest_type_rows if r["status"] == "ambiguous_definition"),
+        "forest_shape_assets_missing": sum(1 for r in forest_type_rows if r["status"] in {"missing_shape_file", "missing_shape_asset"}),
         "materials_checked": len(aggregate["materials"]),
         "textures_checked": len(aggregate["textures"]),
         "dependency_references": len(aggregate["dependencies"]),
@@ -660,7 +726,8 @@ def main() -> int:
         "limitations": [
             "DAE XML geometry/index validation is static analysis, not a full renderer or visual check.",
             "CDAE is only parsed if its payload is directly XML or gzip/zlib-compressed XML; otherwise it is explicitly marked opaque.",
-            "Cross-archive VFS resolution and .link target semantics are not assumed from basename matches.",
+            "Forest type resolution is scoped to the level and searches exact normalized DAE/CDAE paths across scanned archives.",
+            "Cross-archive VFS overlays, archive priority, and .link target semantics are not fully emulated.",
             "No in-game material, LOD, pivot, scale, collision, or runtime performance claim is made."
         ]
     }

@@ -716,12 +716,12 @@ def main() -> int:
         if item.get("format") == "legacy_cs" and scope in managed_json_scopes:
             continue  # BeamNG prefers managedItemData.json when present.
         if item.get("status") in {"parsed", "parsed_with_class_case_warning"} and item.get("internal_name"):
-            managed_by_scope[(scope, item["internal_name"])].append(item)
+            managed_by_scope[(scope, item["internal_name"].casefold())].append(item)
 
     forest_type_rows = []
     type_status_by_file: dict[str, Counter[str]] = defaultdict(Counter)
     for ref_row in aggregate["forest_types"]:
-        matches = managed_by_scope.get((ref_row.get("level_scope", ""), ref_row["type"]), [])
+        matches = managed_by_scope.get((ref_row.get("level_scope", ""), ref_row["type"].casefold()), [])
         row = dict(ref_row)
         if not matches:
             row.update(status="unresolved_type", managed_definition_path="", shape_file="", shape_status="not_checked",

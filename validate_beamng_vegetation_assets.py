@@ -63,7 +63,7 @@ def parse_dae(data: bytes) -> dict[str, Any]:
         "status": "verified", "geometry_count": 0, "mesh_count": 0,
         "source_count": 0, "primitive_count": 0, "polygon_count": 0,
         "triangle_count": 0, "vertex_count": 0, "bad_index_count": 0,
-        "degenerate_triangle_count": 0, "degenerate_triangle_details": [], "nonfinite_position_count": 0,
+        "degenerate_triangle_count": 0, "degenerate_triangle_details": [], "degenerate_triangle_details_truncated": False, "nonfinite_position_count": 0,
         "self_intersect_polygon_count": 0, "warnings": []
     }
     try:
@@ -165,13 +165,16 @@ def parse_dae(data: bytes) -> dict[str, Any]:
                 same_position = (a == b or b == c or c == a)
                 relative_area_ratio = math.sqrt(cross_norm_sq) / max_edge_sq if max_edge_sq > 0 else 0.0
                 classification = ("repeated_vertex_index" if same_index else "repeated_vertex_position" if same_position else "zero_size_triangle" if max_edge_sq == 0 else "near_collinear_or_tiny_area")
-                result["degenerate_triangle_details"].append({
+                if len(result["degenerate_triangle_details"]) < 50:
+                    result["degenerate_triangle_details"].append({
                     "geometry_id": geometry_id, "primitive_kind": primitive_kind,
                     "primitive_index": primitive_index, "triangle_index": triangle_index,
                     "vertex_indices": list(tri), "vertex_a": list(a), "vertex_b": list(b), "vertex_c": list(c),
                     "cross_norm_sq": cross_norm_sq, "max_edge_length": math.sqrt(max_edge_sq),
                     "relative_area_ratio": relative_area_ratio, "classification": classification,
                 })
+                else:
+                    result["degenerate_triangle_details_truncated"] = True
 
         for primitive_index, prim in enumerate(e for e in mesh if local_name(e.tag) in {"triangles", "polylist", "polygons", "trifans", "tristrips"}):
             kind = local_name(prim.tag)

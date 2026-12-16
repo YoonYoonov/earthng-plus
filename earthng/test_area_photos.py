@@ -137,13 +137,13 @@ class AreaPhotoTests(unittest.TestCase):
                 raise answers.pop(0)
             return Response()
         slept = []
-        with patch.object(photos, 'urlopen', urlopen):
+        with patch.object(photos, 'urlopen', urlopen), patch.object(photos, 'fetch_eox', side_effect=OSError('fallback disabled in this retry test')):
             image = photos.fetch(9, 299, 172, sleep=slept.append)
         self.assertEqual(image.size, (photos.SIZE, photos.SIZE))
         self.assertEqual(slept, [40, 30, photos.PAUSE], 'its Retry-After, then our own longer wait, then the pause')
         # a service that stays busy is given up after RETRIES waits
         answers.extend(HTTPError('u', 429, 'Too Many Requests', Message(), None) for _ in range(photos.RETRIES + 1))
-        with patch.object(photos, 'urlopen', urlopen), self.assertRaises(HTTPError):
+        with patch.object(photos, 'urlopen', urlopen), patch.object(photos, 'fetch_eox', side_effect=OSError('fallback disabled in this retry test')), self.assertRaises(OSError):
             photos.fetch(9, 299, 172, sleep=slept.append)
         self.assertEqual(len(slept), 3 + photos.RETRIES)
 
@@ -187,7 +187,7 @@ class AreaPhotoTests(unittest.TestCase):
                        HTTPError('u', 404, 'Not Found', Message(), None)):
             slept.clear()
             answers[:] = [answer, answer]
-            with patch.object(photos, 'urlopen', urlopen), self.assertRaises(OSError):
+            with patch.object(photos, 'urlopen', urlopen), patch.object(photos, 'fetch_eox', side_effect=OSError('fallback disabled in this retry test')), self.assertRaises(OSError):
                 photos.fetch(9, 299, 172, sleep=slept.append)
             self.assertEqual(slept, [], answer)
 

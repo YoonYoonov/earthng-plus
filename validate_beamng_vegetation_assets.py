@@ -320,15 +320,91 @@ def text_references(data: bytes) -> list[str]:
     txt = data.decode("utf-8-sig", errors="ignore")
     return sorted({norm(m.group(0)) for m in REF_RE.finditer(txt)})
 
+def level_scope(path: str) -> str:
+    match = re.match(r"(?i)^(levels/[^/]+)/", norm(path))
+    return match.group(1).lower() if match else ""
+
+def finite_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value))
+
+def parse_managed_item_json(data: bytes, path: str) -> list[dict[str, Any]]:
+    obj = json.loads(data.decode("utf-8-sig"))
+    if not isinstance(obj, dict):
+        raise ValueError("managedItemData root must be a JSON object")
+    rows = []
+    for value in obj.values():
+        if not isinstance(value, dict):
+            continue
+        internal, shape, klass = value.get("internalName"), value.get("shapeFile"), value.get("class", "")
+        errors = []
+        if not isinstance(internal, str) or not internal.strip():
+            errors.append("missing_or_invalid_internalName")
+        if not isinstance(shape, str) or not shape.strip():
+            errors.append("missing_or_invalid_shapeFile")
+        if klass and klass not in {"ForestItemData", "TSForestItemData"}:
+            errors.append("unsupported_class:" + str(klass))
+        rows.append({"path": path, "internal_name": internal.strip() if isinstance(internal, str) else "",
+                     "class": klass, "shape_file": norm(shape) if isinstance(shape, str) else "",
+                     "status": "invalid_definition" if errors else "parsed", "error": ";".join(errors),
+                     "level_scope": level_scope(path)})
+    return rows
+
+def parse_forest_jsonl(data: bytes, path: str):
+    summary = {"path": path, "status": "parsed", "placement_count": 0, "valid_placements": 0,
+               "invalid_placement_lines": 0, "unique_type_count": 0, "unresolved_type_count": 0,
+               "ambiguous_type_count": 0, "missing_shape_count": 0, "error": "", "level_scope": level_scope(path)}
+    type_counts = Counter()
+    line_errors = []
+    for line_no, raw in enumerate(data.decode("utf-8-sig").splitlines(), 1):
+        if not raw.strip():
+            continue
+        summary["placement_count"] += 1
+        try:
+            item = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            summary["invalid_placement_lines"] += 1
+            line_errors.append({"path": path, "line": line_no, "error": "invalid_json:" + exc.msg, "raw_excerpt": raw[:240]})
+            continue
+        problems = []
+        if not isinstance(item, dict):
+            problems.append("line_is_not_object")
+            item = {}
+        item_type = item.get("type")
+        if not isinstance(item_type, str) or not item_type.strip():
+            problems.append("missing_or_invalid_type")
+        else:
+            type_counts[item_type.strip()] += 1
+        pos, rotation, scale = item.get("pos"), item.get("rotationMatrix"), item.get("scale")
+        if not isinstance(pos, list) or len(pos) != 3 or not all(finite_number(v) for v in pos):
+            problems.append("pos_must_be_three_finite_numbers")
+        if not isinstance(rotation, list) or len(rotation) != 9 or not all(finite_number(v) for v in rotation):
+            problems.append("rotationMatrix_must_be_nine_finite_numbers")
+        if not finite_number(scale) or float(scale) <= 0:
+            problems.append("scale_must_be_a_positive_finite_number")
+        if problems:
+            summary["invalid_placement_lines"] += 1
+            line_errors.append({"path": path, "line": line_no, "error": ";".join(problems), "raw_excerpt": raw[:240]})
+        else:
+            summary["valid_placements"] += 1
+    summary["unique_type_count"] = len(type_counts)
+    type_rows = [{"forest_path": path, "level_scope": summary["level_scope"], "type": t, "instance_count": n}
+                 for t, n in sorted(type_counts.items())]
+    if summary["invalid_placement_lines"]:
+        summary["status"] = "invalid_placements"
+    return summary, type_rows, line_errors
+
 def inspect_archive(task: dict[str, Any]) -> dict[str, Any]:
     archive = task["archive"]
     path = task["zip_path"]
     results = {"archive": archive, "models": [], "definitions": [], "materials": [],
-               "textures": [], "dependencies": [], "errors": []}
+               "textures": [], "dependencies": [], "errors": [], "managed_items": [],
+               "forest_types": [], "forest_line_errors": [], "shape_paths": []}
     try:
         with zipfile.ZipFile(path, "r") as zf:
             infos = zf.infolist()
             index = {norm(i.filename).lower(): i for i in infos if not i.is_dir()}
+            results["shape_paths"] = [norm(i.filename).lower() for i in infos
+                                      if not i.is_dir() and PurePosixPath(i.filename).suffix.lower() in {".dae", ".cdae"}]
             def read_member(name: str, max_bytes: int):
                 info = index.get(norm(name).lower())
                 if info is None:
@@ -368,29 +444,37 @@ def inspect_archive(task: dict[str, Any]) -> dict[str, Any]:
                             continue
                     results["models"].append({"path": name, "status": status, "note": detail})
 
+            managed_names = [i.filename for i in infos if not i.is_dir()
+                             and PurePosixPath(i.filename).name.lower() == "manageditemdata.json"]
+            for managed_name in managed_names:
+                data, err = read_member(managed_name, MAX_TEXT_BYTES)
+                if err:
+                    results["managed_items"].append({"path": managed_name, "internal_name": "", "class": "",
+                        "shape_file": "", "status": "unreadable", "error": err, "level_scope": level_scope(managed_name)})
+                    continue
+                try:
+                    results["managed_items"].extend(parse_managed_item_json(data, managed_name))
+                except Exception as exc:
+                    results["managed_items"].append({"path": managed_name, "internal_name": "", "class": "",
+                        "shape_file": "", "status": "parse_error", "error": f"{type(exc).__name__}: {exc}",
+                        "level_scope": level_scope(managed_name)})
+
             for name in task["definitions"]:
                 data, err = read_member(name, MAX_TEXT_BYTES)
-                row = {"path": name}
                 if err:
-                    row.update(status="unreadable", error=err)
+                    row = {"path": name, "status": "unreadable", "placement_count": 0, "valid_placements": 0,
+                           "invalid_placement_lines": 0, "unique_type_count": 0, "unresolved_type_count": 0,
+                           "ambiguous_type_count": 0, "missing_shape_count": 0, "error": err, "level_scope": level_scope(name)}
                 else:
                     try:
-                        obj = json.loads(data.decode("utf-8-sig"))
-                        refs = []
-                        def walk(v):
-                            if isinstance(v, dict):
-                                for vv in v.values(): walk(vv)
-                            elif isinstance(v, list):
-                                for vv in v: walk(vv)
-                            elif isinstance(v, str):
-                                refs.extend(text_references(v.encode("utf-8")))
-                        walk(obj)
-                        model_refs = sorted({r for r in refs if PurePosixPath(r).suffix.lower() in {".dae", ".cdae"}})
-                        missing = [r for r in model_refs if r.lower() not in index]
-                        row.update(status="parsed", reference_count=len(refs), model_reference_count=len(model_refs),
-                                   same_archive_model_refs=len(model_refs)-len(missing), unresolved_model_refs=";".join(missing))
+                        row, type_rows, line_errors = parse_forest_jsonl(data, name)
+                        results["forest_types"].extend(type_rows)
+                        results["forest_line_errors"].extend(line_errors)
                     except Exception as exc:
-                        row.update(status="parse_error", error=f"{type(exc).__name__}: {exc}")
+                        row = {"path": name, "status": "parse_error", "placement_count": 0, "valid_placements": 0,
+                               "invalid_placement_lines": 0, "unique_type_count": 0, "unresolved_type_count": 0,
+                               "ambiguous_type_count": 0, "missing_shape_count": 0,
+                               "error": f"{type(exc).__name__}: {exc}", "level_scope": level_scope(name)}
                 results["definitions"].append(row)
 
             for name in task["materials"]:
@@ -495,7 +579,8 @@ def main() -> int:
 
     started = time.perf_counter()
     aggregate = {"models": [], "definitions": [], "materials": [], "textures": [],
-                 "dependencies": [], "errors": []}
+                 "dependencies": [], "errors": [], "managed_items": [], "forest_types": [],
+                 "forest_line_errors": [], "shape_paths": []}
     cache_path = out / "validation_cache.json"
     try:
         cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
@@ -506,7 +591,7 @@ def main() -> int:
     reused = 0
     def fingerprint(task):
         st = Path(task["zip_path"]).stat()
-        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns}
+        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 2}
     def merge_result(result):
         for key in aggregate:
             aggregate[key].extend(result.get(key, []))

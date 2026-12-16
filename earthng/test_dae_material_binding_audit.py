@@ -79,6 +79,21 @@ class DaeMaterialBindingTests(unittest.TestCase):
         self.assertEqual(len(matches), 1)
         self.assertEqual(matches[0]["_match_method"], "suffix_normalized")
 
+    def test_matches_repeated_material_suffixes(self):
+        binding = {
+            "material_symbol": "ColorEffectR27G177B88-material-material",
+            "material_target": "ColorEffectR27G177B88-material-material",
+            "effect_target": "ColorEffectR27G177B88-material-effect",
+        }
+        catalogs = [{
+            "name": "ColorEffectR27G177B88", "map_to": "",
+            "archive": "content/art_shapes.zip", "catalog": "art/shapes/race/main.materials.json",
+            "class": "Material", "textures": [],
+        }]
+        matches = audit.match_catalogs(binding, catalogs)
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["_match_method"], "suffix_normalized")
+
     def test_exact_match_is_preferred_over_suffix_match(self):
         binding = {"material_symbol": "oak-material", "material_target": "", "effect_target": ""}
         catalogs = [

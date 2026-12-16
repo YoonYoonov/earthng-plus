@@ -89,7 +89,6 @@ def query_point(name: str, lon: float, lat: float, timeout: float = 30.0,
             raise RuntimeError(f"{name}: RESOLVE service error: {error}")
         features = payload.get("features", [])
         attrs = [feature.get("attributes", {}) for feature in features]
-        # A point on a shared polygon boundary can legitimately intersect >1 feature.
         return {
             "site": name,
             "longitude": lon,
@@ -167,7 +166,6 @@ def main() -> int:
             row = query_point(name, lon, lat, args.timeout, args.max_retries)
             rows.append(row)
             completed.add(name)
-            # Checkpoint after every successful point so later failures lose no work.
             if args.output:
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 args.output.write_text(render_rows(rows, args.format), encoding="utf-8")
@@ -191,4 +189,5 @@ def main() -> int:
     return 0
 
 
-if __s not in globals()) {}
+if __name__ == "__main__":
+    raise SystemExit(main())

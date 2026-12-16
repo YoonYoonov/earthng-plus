@@ -702,3 +702,8 @@ Corrected `validate_beamng_vegetation_assets.py`:
 - Bumps the per-archive cache fingerprint version so the next run rechecks archives using the new parser.
 
 The validator documentation was updated. This remains a read-only static check; it does not emulate full VFS archive priority/overlays, parse legacy `managedItemData.cs`, or prove in-game rendering. The updated script has been committed, but still requires a fresh local run before its results can be considered verified. No Lua, biome, generator, runtime or game archive files were changed.
+
+
+### Full archive path index refinement
+
+A follow-up review identified that checking shape paths only in archives containing Phase 1 vegetation candidates could produce false missing-dependency warnings when a referenced model lived in another content archive. The validator now enumerates every ZIP under the configured game's `content/` directory and indexes DAE/CDAE member paths, while only parsing the selected vegetation models. This keeps geometry work targeted but makes exact shape-path resolution cover the complete content archive set. The cache version was bumped again to force a fresh index, and `--limit-archives` no longer misreports intentionally skipped archives as missing.

@@ -233,7 +233,7 @@ def parse_dae(data: bytes) -> dict[str, Any]:
                         check_triangle(src, tri, geometry.attrib.get("id", ""), kind, primitive_index, i)
                 else:
                     for i in range(1, n-1):
-                        check_triangle(src, (indices[0], indices[i], indices[i+1]))
+                        check_triangle(src, (indices[0], indices[i], indices[i+1]), geometry.attrib.get("id", ""), kind, primitive_index, i - 1)
                 # Expensive 2D self-intersection check only for small non-triangle polygons.
                 if kind in {"polylist", "polygons"} and 3 < n <= MAX_SELF_INTERSECT_VERTS:
                     pts = [point(src, i) for i in indices]
@@ -698,7 +698,7 @@ def main() -> int:
     started = time.perf_counter()
     aggregate = {"models": [], "definitions": [], "materials": [], "textures": [],
                  "dependencies": [], "errors": [], "managed_items": [], "forest_types": [],
-                 "forest_line_errors": [], "shape_paths": [], "managed_item_json_scopes": []}
+                 "forest_line_errors": [], "geometry_warnings": [], "shape_paths": [], "managed_item_json_scopes": []}
     cache_path = out / "validation_cache.json"
     try:
         cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}

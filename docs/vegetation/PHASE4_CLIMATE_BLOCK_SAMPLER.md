@@ -70,4 +70,12 @@ py -3 earthng/vegetation_ecoregion_audit.py --format csv --output out/vegetation
 
 JSON output is also supported. The endpoint and layer schema are documented by Esri; the RESOLVE 2017 dataset represents 846 terrestrial ecoregions and is licensed CC BY 4.0. This utility is read-only and does not change runtime code. No point-in-polygon results are claimed until it is run against the live service.
 
+The client retries HTTP 429 and ArcGIS JSON error code 429, honoring numeric `Retry-After` or using exponential waits starting at 65 seconds (5 retries by default). It checkpoints the output after every successful coordinate. To continue from an existing CSV or JSON without repeating completed sites, add `--resume`:
+
+```powershell
+py -3 earthng/vegetation_ecoregion_audit.py --format csv --output out/vegetation-ecoregions.csv --resume
+```
+
+The CSV `matches` column contains JSON so it can be parsed safely when resuming. A service-wide quota can still delay completion; retries are bounded and a later `--resume` continues from the last checkpoint.
+
 Source: https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Resolve_Ecoregions/FeatureServer/0

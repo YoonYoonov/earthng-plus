@@ -26,6 +26,7 @@ M.enabled = true
 local ECA = '/levels/east_coast_usa/art/shapes/trees/'
 local ITA = '/levels/italy/art/shapes/trees/trees_italy/'
 local UT = '/levels/Utah/art/shapes/trees/Juniper/'
+local SNOWY_FIR = '/levels/snowy_mountain/art/shapes/trees/trees_douglasfir/'
 local OAK, BEECH, ASPEN, FIR = ECA .. 'trees_oak/tree_oak_', ECA .. 'trees_beech/tree_beech_', ECA .. 'trees_aspen/tree_aspen_',
   ECA .. 'trees_douglasfir/tree_douglasfir_'
 local function S(shape, height) return {shape = shape .. '.dae', height = height} end
@@ -61,6 +62,9 @@ local STOCK = {
     S(FIR .. 'small_c', 7.6)},
   fir = {S(FIR .. 'large_c', 18.7), S(FIR .. 'large_a', 19.4), S(FIR .. 'small_b', 10.9), S(FIR .. 'small_d', 4.7)},
   larch = {S(FIR .. 'large_c', 18.7), S(FIR .. 'small_a', 12.8)},
+  -- A separate Pacific Northwest Douglas fir from Snowy Mountain. The game supplies its
+  -- compiled shape and baked imposters in the level archive; no duplicate model is packed here.
+  douglas_fir = {S(SNOWY_FIR .. 'tree_tall_douglasfir_large_a', 21.3)},
   thuja = {S(ITA .. 'cypress_tree', 7)},
   cypress = {S(ITA .. 'cypress_tree', 7)},
   dead = {S(OAK .. 'dead_a', 11.5), S(OAK .. 'dead_b', 8.4), S(FIR .. 'dead', 4.1)},
@@ -105,6 +109,7 @@ M.SPECIES = {
   spruce = {latin = 'Picea abies', height = 32, conifer = true},
   fir = {latin = 'Abies alba', height = 33, conifer = true},
   larch = {latin = 'Larix decidua', height = 28, conifer = true},
+  douglas_fir = {latin = 'Pseudotsuga menziesii', height = 35, conifer = true},
   thuja = {latin = 'Thuja occidentalis', height = 8, conifer = true},
   cypress = {latin = 'Cupressus sempervirens', height = 14, conifer = true},
   dead = {latin = '', height = 12},
@@ -435,7 +440,7 @@ local ZONES = {
   -- climate's usual woods, not a country's: a temperate wood of Europe's trees stands in New
   -- York too.
   temperate = {conifer = .2, world = true,
-    conifer_stand = {{'pine', 46}, {'spruce', 30}, {'birch', 12}, {'larch', 6}, {'oak', 6}},
+    conifer_stand = {{'pine', 44}, {'spruce', 28}, {'douglas_fir', 4}, {'birch', 12}, {'larch', 6}, {'oak', 6}},
     broadleaf = {{'oak', 26}, {'beech', 20}, {'maple', 14}, {'ash', 10}, {'birch', 10}, {'linden', 8}, {'hornbeam', 6}, {'elm', 3},
       {'aspen', 3}},
     wet = {{'alder', 44}, {'willow', 34}, {'poplar', 12}, {'ash', 10}},

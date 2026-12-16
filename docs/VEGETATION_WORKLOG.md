@@ -658,3 +658,28 @@ All files are under `BeamNG_Vegetation_Asset_DB/20261216_111643/`:
 ### Boundaries and next phase
 
 This completes the path/name/reference cleanup portion of Phase 1. It does **not** complete Phase 2 technical validation. DAE/CDAE geometry, material contents, actual .link targets, forest4 placement payloads, pivot/scale/LOD behavior and in-game rendering remain unverified. Keep the currently working three-species diagnostic unchanged. Generator and runtime changes remain prohibited until Phases 2–6 are documented and the user separately approves Phase 7.
+
+
+## Phase 2 validator implementation started (2026-12-16)
+
+Added `validate_beamng_vegetation_assets.py` and `docs/VEGETATION_VALIDATOR.md` on this branch. This is the first read-only static validation tool; it has **not yet been run against the user's local BeamNG installation**, so no Phase 2 validation results are claimed.
+
+### Implemented
+
+- Process-based archive parallelism; default worker count is the detected logical CPU count, configurable with `--workers`.
+- Reads candidate members directly from ZIP archives. It does not extract, modify or repack game files.
+- Parses DAE Collada XML and checks mesh/geometry presence, position/index bounds, non-finite position values, degenerate triangles and projected self-intersections for bounded small polygons.
+- Parses selected forest-definition JSON and extracts model references from string values.
+- Reads material text and records extracted references plus same-archive matches.
+- Performs basic DDS, PNG, JPEG, TIFF and TGA header checks; records dimensions where supported.
+- Writes CSV and JSON reports and caches per-archive results using ZIP size and modification time. Remove `phase2_validation/validation_cache.json` to force a full recheck.
+
+### Not yet implemented / cannot be claimed
+
+- CDAE is only parsed if it is plain XML or gzip/zlib-compressed XML; other compiled payloads are explicitly marked opaque.
+- Cross-archive BeamNG VFS resolution and actual `.link` target interpretation are not implemented.
+- Material syntax/semantics, complete texture decoding/mip-chain checks, full Collada conformance, normals/tangents quality, pivot/scale, LOD transitions and runtime/in-game rendering are not validated.
+- Forest JSON strings are scanned for references, but placement transforms and engine-specific spawn semantics are not interpreted.
+- The script has been committed but not executed or benchmarked against the local game installation. CPU utilization and wall-clock performance therefore remain unmeasured.
+
+This work does not change generator Lua, flora/biome rules, spawn behavior, runtime behavior or game archives. Phase 2 remains in progress.

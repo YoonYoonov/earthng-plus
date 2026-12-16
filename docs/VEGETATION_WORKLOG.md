@@ -768,3 +768,12 @@ Updated the read-only validator to:
 - Add unit coverage proving that a key/name candidate is diagnostic only and does not resolve a mismatched `internalName`.
 
 No game archives, managed-item JSON, generator Lua, biome rules, or runtime behavior are modified. A fresh local validator run is required before updated report counts can be claimed.
+
+
+## Phase 2 degenerate-triangle diagnostics (2026-12-16)
+
+The Phase 2 model report contained 15 DAE warning rows. All had non-zero degenerate_triangle_count while bad indices, non-finite positions, and self-intersection counts remained zero. The set includes non-vegetation support assets and is not 15 confirmed vegetation defects.
+
+The read-only Collada parser now retains per-triangle evidence for every triangle counted by the existing threshold: geometry ID, primitive kind/index, triangle index, vertex indices and coordinates, squared cross-product magnitude, maximum edge length, dimensionless relative area ratio, and a conservative classification (repeated index, repeated position, zero-size, or near-collinear/tiny-area). The detailed rows are written to model_geometry_warnings.csv.
+
+The existing absolute threshold and model status semantics are unchanged; the relative ratio is diagnostic only. Cache validator version is bumped to 9. Added unit coverage for collinear and repeated-index triangles. A fresh local scan and test run are required before drawing conclusions. No game assets, generator Lua, biome rules, or runtime behavior are changed.

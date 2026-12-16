@@ -48,6 +48,26 @@ class ForestFormatTests(unittest.TestCase):
         self.assertEqual([row["line"] for row in errors], [2, 3])
         self.assertEqual({row["type"] for row in type_rows}, {"oak", "pine"})
 
+    def test_legacy_managed_item_cs_extracts_forest_datablock(self):
+        payload = b'''
+        // legacy fallback definition
+        datablock ForestItemData(pine_small)
+        {
+            internalName = "pine_small";
+            shapeFile = "/levels/example/art/shapes/pine.dae";
+            windScale = 1;
+        };
+        '''
+        rows = validator.parse_managed_item_cs(
+            payload, "levels/example/art/forest/managedItemData.cs"
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["datablock_name"], "pine_small")
+        self.assertEqual(rows[0]["internal_name"], "pine_small")
+        self.assertEqual(rows[0]["shape_file"], "levels/example/art/shapes/pine.dae")
+        self.assertEqual(rows[0]["format"], "legacy_cs")
+        self.assertEqual(rows[0]["status"], "parsed")
+
     def test_level_relative_shape_path_resolution(self):
         available = {"levels/example/art/shapes/pine.dae"}
         self.assertEqual(

@@ -1038,3 +1038,15 @@ Extended `docs/vegetation/PHASE5_CALIFORNIA_CENTRAL_VALLEY_ASSET_REVIEW.md` with
 - Recorded the correct status as archive counterpart found, runtime mapping unverified. The static inventory cannot prove that BeamNG resolves the reference to the DDS file or that the material renders correctly.
 - No code, runtime selector, spawn weights, registry taxonomy/ecology, assets or diagnostic mix changed.
 
+
+
+## Phase 5 unmatched texture reference triage (2026-12-16)
+
+Reviewed all 11 unique candidate-filtered texture references (40 repeated dependency rows) that remained unmatched after `.png` → `.dds` normalization. None has an exact basename match in the scanned texture inventory.
+
+- 2 oak merged-foliage references occur in broad `trees_oak/main.materials.json` catalogs across several levels. The inventory does not tie them to the exact generic oak large DAE shortlist.
+- 5 Italy merged-foliage / cork-oak references belong to Mediterranean library catalogs and are outside the Central Valley candidate shortlist.
+- 4 West Coast oak-bark / Douglas-fir trunk references occur in the shared WCU `trees_conifer/main.materials.json` catalog. They cannot be attributed to radiata pine or separate oak DAE candidates without per-model material binding evidence.
+- Clarified that the scanner associates dependencies with material catalog files, not individual DAE meshes. The unresolved references are catalog-level findings, not confirmed missing dependencies of the candidate models.
+- Next evidence required: inspect DAE material bindings or rendered candidates, then verify the exact material/texture resolution in BeamNG VFS. No runtime or registry data changed.
+

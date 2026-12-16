@@ -84,7 +84,11 @@ class ForestFormatTests(unittest.TestCase):
             b'{"base":{"class":"TSForestItemData","internalName":"base_A","shapeFile":"/levels/glow_city/art/shapes/buildings/base_A.DAE"}}',
             "levels/glow_city/art/forest/managedItemData.json",
         )[0]
-        self.assertEqual(definition["internal_name"].casefold(), "Base_A".casefold())
+        index = {
+            ("levels/glow_city", definition["internal_name"].casefold()): [definition]
+        }
+        matches = validator.managed_item_matches(index, "levels/glow_city", "Base_A")
+        self.assertEqual(matches, [definition])
         self.assertEqual(
             validator.shape_path_match(definition["shape_file"], "levels/glow_city", available),
             "levels/glow_city/art/shapes/buildings/base_a.dae",

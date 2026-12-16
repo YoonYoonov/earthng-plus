@@ -145,7 +145,11 @@ local function placeOf(class, raw, lon, lat)
   -- warmest month under 10 °C, the tree line's climate. Such a ridge (the Carpathians' polonyny,
   -- the Făgăraș, the Cairngorms) has its tree line 400 m under the table's.
   local ridge = (raw == 29 or raw == 30) and class ~= raw
-  local key = class * 4000 + floor((lat + 90) * 10) * 2 + (west and 1 or 0) + (ridge and 1e7 or 0)
+  -- A separate cache key keeps the Pacific Northwest's regional vegetation from leaking
+  -- into other western temperate climates at the same latitude.
+  local pacificNorthwest = lon >= -125.0 and lon <= -116.5 and lat >= 42.0 and lat <= 49.5
+  local key = class * 4000 + floor((lat + 90) * 10) * 4 + (west and 1 or 0)
+    + (pacificNorthwest and 2 or 0) + (ridge and 1e7 or 0)
   local p = places[key]
   if p then return p end
   local group = GROUP[class] or 'temperate'
@@ -161,6 +165,7 @@ local function placeOf(class, raw, lon, lat)
   p = {class = class, group = group, raw = raw, west = west, south = lat < 0, lat = floor((lat + 90) * 10) / 10 - 90,
     hot = class == 4 or class == 6 or class <= 3,
     australia = lon > 112 and lon < 155 and lat < -10 and lat > -45,
+    pacificNorthwest = pacificNorthwest,
     treeline = treeline, snowline = max(treeline + 300, snowline), palms = palms,
     arid = group == 'desert' or group == 'steppe'}
   places[key] = p

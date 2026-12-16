@@ -559,6 +559,14 @@ def main() -> int:
         # Candidate textures are checked in their own source archive.
         task_for(row["Archive"])["textures"].add(norm(row["TexturePath"]))
 
+    # Include every content ZIP so shapeFile references can resolve against assets
+    # outside the vegetation-candidate shortlist as well.
+    content_root = args.game_root / "content"
+    if content_root.is_dir():
+        for zip_path in sorted(content_root.rglob("*.zip")):
+            archive = zip_path.relative_to(args.game_root).as_posix()
+            task_for(archive)
+
     work = []
     for t in tasks.values():
         for key in ("models", "definitions", "materials", "textures"):

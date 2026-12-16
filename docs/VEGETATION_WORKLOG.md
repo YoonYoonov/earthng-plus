@@ -855,3 +855,23 @@ Added:
 The tool queries the 12 Phase 4 test coordinate centres and records ECO_ID, ECO_NAME, BIOME_NAME, REALM and LICENSE. It preserves multiple intersecting polygons for points on shared boundaries. Usage is documented in `docs/vegetation/PHASE4_CLIMATE_BLOCK_SAMPLER.md`.
 
 The public ArcGIS service and layer schema were confirmed; live point-in-polygon results were not available through this execution environment and are not claimed. Both climate and ecoregion sampling now have reproducible user-side tools. Climate EKG1 generation still requires the source archive/dependencies and local execution. CI for the preceding climate sampler test commit was still running when last checked; the new ecoregion tests are queued in the same repository workflow. No runtime Lua or game data changed.
+
+
+## Phase 4 RESOLVE query reliability (2026-12-16)
+
+The first live user-side run reached the public ArcGIS service but encountered its shared large-geometry request quota (HTTP/ArcGIS 429; service reported 60 requests per minute). The RESOLVE client was hardened without changing any game/runtime files:
+
+- Retries HTTP 429 and ArcGIS JSON error code 429, honoring numeric `Retry-After` when supplied and otherwise using exponential waits starting at 65 seconds.
+- Writes a checkpoint after each successful coordinate, so later failures do not discard completed lookups.
+- Adds `--resume` to reuse completed sites from an existing CSV/JSON output and continue with remaining coordinates.
+- Serializes the `matches` field as JSON inside CSV for reliable resume parsing.
+- Adds mocked tests for ArcGIS 429 retry and CSV serialization.
+
+Usage after updating the local branch:
+
+```powershell
+py -3 -m unittest discover -s earthng -p "test_vegetation_ecoregion_audit.py"
+py -3 earthng/vegetation_ecoregion_audit.py --format csv --output out/vegetation-ecoregions.csv --resume
+```
+
+A live query can still be delayed by the service's shared quota; retries are bounded (5 by default). No live ecoregion assignments are claimed until the output is successfully produced and reviewed. No Lua, game data, assets, registry, diagnostic mix or runtime behavior was changed.

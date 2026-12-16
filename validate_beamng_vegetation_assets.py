@@ -341,6 +341,12 @@ def shape_path_match(shape_file: str, scope: str, available_paths: set[str]) -> 
             return relative
     return None
 
+def managed_item_matches(index: dict[tuple[str, str], list[dict[str, Any]]],
+                         scope: str, forest_type: str) -> list[dict[str, Any]]:
+    """Match BeamNG forest type to internalName within a level, case-insensitively."""
+    return index.get((scope, forest_type.casefold()), [])
+
+
 def parse_managed_item_cs(data: bytes, path: str) -> list[dict[str, Any]]:
     """Parse legacy TorqueScript ForestItemData datablocks used as JSON fallback."""
     source = data.decode("utf-8-sig", errors="replace")
@@ -721,7 +727,7 @@ def main() -> int:
     forest_type_rows = []
     type_status_by_file: dict[str, Counter[str]] = defaultdict(Counter)
     for ref_row in aggregate["forest_types"]:
-        matches = managed_by_scope.get((ref_row.get("level_scope", ""), ref_row["type"].casefold()), [])
+        matches = managed_item_matches(managed_by_scope, ref_row.get("level_scope", ""), ref_row["type"])
         row = dict(ref_row)
         if not matches:
             row.update(status="unresolved_type", managed_definition_path="", shape_file="", shape_status="not_checked",

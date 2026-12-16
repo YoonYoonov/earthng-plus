@@ -206,3 +206,30 @@ For the Central Valley shortlist, the only potentially relevant unresolved group
 To close the remaining question, inspect the actual material names assigned inside the candidate DAE files (or load each candidate in the BeamNG World Editor / model viewer and capture its rendered materials). Then trace only those material names into the corresponding material catalog and confirm the referenced texture payload in the running VFS. Do not change the scanner's raw status or claim a runtime failure based on the archive index alone.
 
 No Lua, generator, selector, spawn weight, registry taxonomy/ecology, asset, or diagnostic mix was modified.
+
+
+## Follow-up: determine whether the current inventory can prove per-model material usage
+
+Inspected the inventory and validator source to establish whether the remaining material question can be answered from existing reports.
+
+- `beamng_vegetation_asset_scanner.py` explicitly indexes `.dae` / `.cdae` model paths and does not read model geometry. Its metadata parser reads selected text files such as material catalogs and forest definitions, but it does not extract COLLADA material bindings from DAE meshes.
+- `validate_beamng_vegetation_assets.py` does read DAE XML, but `parse_dae()` is a geometry/index validator. It does not inspect COLLADA `library_materials`, `instance_material`, `bind_material`, or material target bindings. The current Phase 2 reports therefore cannot map a shortlisted DAE to a particular `main.materials.json` material entry.
+- `vegetation_material_dependencies_reviewed.csv` records the source material catalog and texture references. It does not record which individual DAE model uses each material name.
+
+### Conclusion
+
+The unresolved 11 references cannot be responsibly assigned to individual shortlisted models from the current CSV evidence. This confirms that the remaining blocker is not another filename search: it is a missing per-model material-binding index.
+
+### Recommended next audit (read-only)
+
+Add a separate inventory report (do not change existing validator status semantics) that reads DAE XML from the scanned ZIP archives and extracts:
+
+1. model path and archive;
+2. COLLADA material symbol and `instance_material` target;
+3. matching `library_materials` / effect identifiers where present;
+4. the material catalog file and named BeamNG material entry that resolves the model's material name;
+5. the texture references from that exact material entry, with exact and `.png` → `.dds` archive counterpart checks.
+
+The report should preserve unresolved/ambiguous material bindings as such and should not treat a catalog's unused entries as dependencies of every model in its folder. CDAE remains a separate opaque-format case unless a supported decoder is available. The final confirmation still requires a runtime World Editor/model-viewer check for VFS resolution and rendered appearance.
+
+No scanner, validator, Lua, generator, selector, spawn weight, registry taxonomy/ecology, asset, or diagnostic mix was modified in this documentation-only follow-up.

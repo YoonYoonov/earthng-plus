@@ -26,7 +26,8 @@ M.enabled = true
 local ECA = '/levels/east_coast_usa/art/shapes/trees/'
 local ITA = '/levels/italy/art/shapes/trees/trees_italy/'
 local UT = '/levels/Utah/art/shapes/trees/Juniper/'
-local SNOWY_FIR = '/levels/snowy_mountain/art/shapes/trees/trees_douglasfir/'
+local SNOWY_TREES = '/levels/snowy_mountain/art/shapes/trees/'
+local SNOWY_FIR = SNOWY_TREES .. 'trees_douglasfir/'
 local OAK, BEECH, ASPEN, FIR = ECA .. 'trees_oak/tree_oak_', ECA .. 'trees_beech/tree_beech_', ECA .. 'trees_aspen/tree_aspen_',
   ECA .. 'trees_douglasfir/tree_douglasfir_'
 local function S(shape, height) return {shape = shape .. '.dae', height = height} end
@@ -52,6 +53,12 @@ local STOCK = {
   -- stand or a row of them was a yellow grove from the air (flora-06). The generator still
   -- plants one of those in ten crowns of a mapped row, as before.
   poplar = {S(ASPEN .. 'forest_b', 17.9), S(ASPEN .. 'forest_a', 15), S(ASPEN .. 'large_b', 9.7)},
+  -- Pacific Northwest aspen and black cottonwood from the game's Snowy Mountain assets.
+  western_aspen = {S(SNOWY_TREES .. 'trees_birch/tree_aspen_forest_a', 15),
+    S(SNOWY_TREES .. 'trees_birch/tree_aspen_forest_b', 17.9), S(SNOWY_TREES .. 'trees_birch/tree_aspen_large_a', 13.5),
+    S(SNOWY_TREES .. 'trees_birch/tree_aspen_large_b', 13.5), S(SNOWY_TREES .. 'trees_birch/tree_aspen_small_d', 7.7)},
+  black_cottonwood = {S(SNOWY_TREES .. 'trees_poplar/s_poplar_large_01', 25),
+    S(SNOWY_TREES .. 'trees_poplar/s_poplar_large_02', 28), S(SNOWY_TREES .. 'trees_poplar/s_poplar_large_03', 18)},
   willow = {S(BEECH .. 'overhang_a', 12.5), S(BEECH .. 'large_c', 16.8), S(OAK .. 'large_a', 12.1)},
   rowan = {S(ASPEN .. 'small_low', 5.5), S(OAK .. 'sml_a', 8.2)},
   chestnut = {S(OAK .. 'large_b', 15.5), S(OAK .. 'large_a', 12.1), S(BEECH .. 'large_c', 16.8)},
@@ -64,7 +71,9 @@ local STOCK = {
   larch = {S(FIR .. 'large_c', 18.7), S(FIR .. 'small_a', 12.8)},
   -- A separate Pacific Northwest Douglas fir from Snowy Mountain. The game supplies its
   -- compiled shape and baked imposters in the level archive; no duplicate model is packed here.
-  douglas_fir = {S(SNOWY_FIR .. 'tree_tall_douglasfir_large_a', 21.3)},
+  douglas_fir = {S(SNOWY_FIR .. 'tree_tall_douglasfir_large_a', 21.3),
+    S(SNOWY_FIR .. 'tree_tall_douglasfir_large_b', 20.7), S(SNOWY_FIR .. 'tree_tall_douglasfir_large_c', 19.4),
+    S(SNOWY_FIR .. 'tree_tall_douglasfir_large_d', 18.8), S(SNOWY_FIR .. 'tree_douglasfir_large_a', 20.5)},
   thuja = {S(ITA .. 'cypress_tree', 7)},
   cypress = {S(ITA .. 'cypress_tree', 7)},
   dead = {S(OAK .. 'dead_a', 11.5), S(OAK .. 'dead_b', 8.4), S(FIR .. 'dead', 4.1)},
@@ -109,7 +118,9 @@ M.SPECIES = {
   spruce = {latin = 'Picea abies', height = 32, conifer = true},
   fir = {latin = 'Abies alba', height = 33, conifer = true},
   larch = {latin = 'Larix decidua', height = 28, conifer = true},
-  douglas_fir = {latin = 'Pseudotsuga menziesii', height = 35, conifer = true},
+  douglas_fir = {latin = 'Pseudotsuga menziesii', height = 55, conifer = true},
+  western_aspen = {latin = 'Populus tremuloides', height = 24},
+  black_cottonwood = {latin = 'Populus trichocarpa', height = 35},
   thuja = {latin = 'Thuja occidentalis', height = 8, conifer = true},
   cypress = {latin = 'Cupressus sempervirens', height = 14, conifer = true},
   dead = {latin = '', height = 12},
@@ -435,6 +446,17 @@ local ZONES = {
     under = {{'hazel', 30}, {'beech_young', 26}, {'elder', 12}, {'raspberry', 12}, {'rowan', 10}, {'bush', 10}},
     under_conifer = {{'spruce_young', 34}, {'rowan', 18}, {'raspberry', 16}, {'beech_young', 14}, {'bush', 10}, {'juniper', 8}},
   },
+  -- Washington, Oregon and the neighbouring Pacific ranges: Douglas-fir forests, with aspen
+  -- and black cottonwood in broadleaf stands and along water. These stock assets work without
+  -- the optional FoliMesh flora pack.
+  pacific_northwest = {conifer = .72, world = true, stock = true,
+    conifer_stand = {{'douglas_fir', 62}, {'pine', 16}, {'spruce', 10}, {'fir', 8}, {'larch', 4}},
+    broadleaf = {{'western_aspen', 42}, {'black_cottonwood', 24}, {'alder', 16}, {'birch', 12}, {'oak', 6}},
+    wet = {{'black_cottonwood', 45}, {'alder', 30}, {'willow', 15}, {'western_aspen', 10}},
+    under = {{'hazel', 24}, {'bush', 20}, {'raspberry', 16}, {'rowan', 12}, {'juniper', 10}, {'birch_young', 10}, {'oak_young', 8}},
+    under_conifer = {{'juniper', 18}, {'bush', 18}, {'pine_young', 16}, {'spruce_young', 16}, {'birch_young', 14},
+      {'rowan', 10}, {'raspberry', 8}},
+  },
   -- The world outside Ukraine, by its climate (biome.lua's groups; M.worldZone): in force where
   -- the flora pack has the zone's own trees, the old sets of the climate otherwise. They are a
   -- climate's usual woods, not a country's: a temperate wood of Europe's trees stands in New
@@ -551,6 +573,14 @@ local SETTLED_WORLD = {
   },
 }
 SETTLED_WORLD.savanna = SETTLED_WORLD.desert
+SETTLED_WORLD.pacific_northwest = {
+  town = {{'douglas_fir', 28}, {'western_aspen', 20}, {'black_cottonwood', 16}, {'birch', 12}, {'spruce', 10}, {'pine', 8}, {'oak', 6}},
+  park = {{'douglas_fir', 30}, {'western_aspen', 24}, {'black_cottonwood', 18}, {'pine', 12}, {'spruce', 10}, {'oak', 6}},
+  garden = {{'western_aspen', 24}, {'black_cottonwood', 18}, {'fruit', 18}, {'birch', 14}, {'douglas_fir', 12}, {'oak', 8}, {'spruce', 6}},
+  yard = {{'western_aspen', 22}, {'black_cottonwood', 18}, {'fruit', 18}, {'birch', 14}, {'douglas_fir', 12}, {'oak', 8}, {'spruce', 8}},
+  row = {{'black_cottonwood', 34}, {'western_aspen', 28}, {'douglas_fir', 18}, {'birch', 12}, {'pine', 8}},
+  field = {{'black_cottonwood', 30}, {'western_aspen', 24}, {'douglas_fir', 20}, {'birch', 14}, {'oak', 12}},
+}
 M.SETTLED_WORLD = SETTLED_WORLD
 
 -- The small plants and the dead wood of a place, by layer (M.layer): what stands under a
@@ -648,7 +678,7 @@ function M.zoneOwn(zone)
   for _, list in ipairs(Z and {Z.broadleaf, Z.conifer_stand} or {}) do
     for _, entry in ipairs(list) do
       total = total + entry[2]
-      if M.own(entry[1]) then own = own + entry[2] end
+      if (Z.stock and #M.models(entry[1]) > 0) or (not Z.stock and M.own(entry[1])) then own = own + entry[2] end
     end
   end
   ownZones[zone] = {models = models, own = total > 0 and own >= .6 * total}
@@ -661,7 +691,7 @@ end
 -- its shrubs and juniper. An Old World desert has no saguaro either.
 M.SAGUARO_NORTH = 35.5
 function M.worldZone(place)
-  local zone = place and M.WORLD[place.group]
+  local zone = place and place.pacificNorthwest and 'pacific_northwest' or (place and M.WORLD[place.group])
   if not zone then return nil end
   if place.australia then return nil end
   if place.west and place.group == 'steppe' then return nil end

@@ -260,9 +260,9 @@ local function load()
     local forceStockSpruce = M.DEBUG_ALL_TREES_STOCK_SPRUCE and not M.SPECIES[name].shrub
     if forceStockSpruce then
       -- Diagnostic: bypass optional flora-pack models and use the game's own spruce asset.
-      for _, model in ipairs(STOCK.spruce or {}) do
-        if have(model.shape) then list[#list + 1] = model end
-      end
+      -- Keep the diagnostic unambiguous: every tree uses this exact one stock model.
+      local model = STOCK.spruce and STOCK.spruce[1]
+      if model and have(model.shape) then list[1] = model end
     else
       for _, model in ipairs(type(pack[name]) == 'table' and pack[name].models or {}) do
         if type(model.shape) == 'string' and tonumber(model.height) and have(model.shape) then
@@ -817,7 +817,7 @@ end
 -- Is the flora in force at a place: on, and the place inside the region it is written for.
 -- Diagnostic mode deliberately enables the flora replacer globally, not only over Ukraine.
 function M.on(lon, lat)
-  return M.enabled and lon ~= nil and (M.DEBUG_ALL_TREES_DOUGLAS_FIR or M.covers(lon, lat))
+  return M.enabled and lon ~= nil and (M.DEBUG_ALL_TREES_STOCK_SPRUCE or M.covers(lon, lat))
 end
 
 -- The zones by name, for the lab's knob: {id, uk, en}, Ukraine's own first.

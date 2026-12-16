@@ -7,7 +7,7 @@
 No generator Lua, biome rules, spawn logic, runtime behavior or game archives are changed by this tool.
 "># Vegetation asset validator (Phase 2)
 
-The validator is a read-only technical pass over the Phase 1 inventory. It reads ZIP members directly and does not extract, modify, or repack game archives.
+The validator is a read-only technical pass over the Phase 1 inventory. It reads ZIP members directly and does not extract, modify, or repack game archives. It enumerates every ZIP under `<game-root>/content` so shape-file references can be checked beyond the vegetation-only candidate shortlist; non-candidate archives are indexed for DAE/CDAE paths without parsing every model.
 
 ## Requirements
 
@@ -57,6 +57,6 @@ Reports are written to `<inventory-dir>/phase2_validation/`:
 - DAE is parsed as Collada XML. The checks cover geometry presence, position/index bounds, finite positions, triangle degeneracy and a bounded self-intersection check for small polygons. This is not a full Collada conformance validator.
 - CDAE is a compiled format. Unless the payload is directly XML or gzip/zlib-compressed XML, it is deliberately reported as opaque rather than guessed at.
 - `.forest4.json` files are parsed as line-delimited JSON, one object per non-empty line. Each placement is checked for a non-empty `type`, a three-number finite `pos`, a nine-number finite `rotationMatrix` and a positive finite `scale`.
-- The validator discovers `managedItemData.json` files in scanned archives, matches placement `type` values to `internalName` within the same level namespace, then checks whether the exact normalized `shapeFile` path exists in any scanned DAE/CDAE archive entry.
+- The validator discovers `managedItemData.json` files in scanned archives, matches placement `type` values to `internalName` within the same level namespace, then checks whether the exact normalized `shapeFile` path exists in any scanned DAE/CDAE archive entry across all ZIPs under the game's `content` directory.
 - This is static archive-level resolution, not a complete BeamNG VFS simulation: archive priority/overlays, external mods not included in the scanned inventory, and `.link` target semantics are not fully emulated. Legacy `managedItemData.cs` files are not yet parsed.
 - Material references are compared against entries in the same archive only. BeamNG VFS resolution, cross-archive dependencies and </a>

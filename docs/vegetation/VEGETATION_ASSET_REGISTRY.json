@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "registry_version": "0.1.0",
+  "registry_version": "0.2.0",
   "generated_from": {
     "branch": "feature/earthng-1.3-radar",
     "commit": "553a472a2726ed7de897f8a46bae809768b829c5",
@@ -12,7 +12,7 @@
       "phase2_validation/models_validation.csv"
     ]
   },
-  "scope": "Initial Phase 3 registry baseline. Technical and inventory evidence only; no ecological or visual approval implied.",
+  "scope": "Initial Phase 3 registry baseline. Technical and inventory evidence only; no ecological or visual approval implied. Tree records now include conservative path-derived visual-family review flags; this is not taxonomic or ecological approval.",
   "counts": {
     "unique_content_fingerprints": 492,
     "assets_by_role": {
@@ -18032,6 +18032,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -18103,6 +18110,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -18174,6 +18188,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -18245,6 +18266,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -18316,6 +18344,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -18387,6 +18422,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -18458,6 +18500,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -18529,6 +18578,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -18600,6 +18656,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "IDENTITY_CONFLICT",
+        "identity_note": "Parent folder is named birch while model basename says aspen. Retain both clues; do not resolve taxonomy from either alone.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -18671,6 +18734,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "IDENTITY_CONFLICT",
+        "identity_note": "Parent folder is named birch while model basename says aspen. Retain both clues; do not resolve taxonomy from either alone.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -18742,6 +18812,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "IDENTITY_CONFLICT",
+        "identity_note": "Parent folder is named birch while model basename says aspen. Retain both clues; do not resolve taxonomy from either alone.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -18813,6 +18890,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "IDENTITY_CONFLICT",
+        "identity_note": "Parent folder is named birch while model basename says aspen. Retain both clues; do not resolve taxonomy from either alone.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -18884,6 +18968,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "IDENTITY_CONFLICT",
+        "identity_note": "Parent folder is named birch while model basename says aspen. Retain both clues; do not resolve taxonomy from either alone.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -18955,6 +19046,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "IDENTITY_CONFLICT",
+        "identity_note": "Parent folder is named birch while model basename says aspen. Retain both clues; do not resolve taxonomy from either alone.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -19026,6 +19124,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "IDENTITY_CONFLICT",
+        "identity_note": "Parent folder is named birch while model basename says aspen. Retain both clues; do not resolve taxonomy from either alone.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -19097,6 +19202,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "IDENTITY_CONFLICT",
+        "identity_note": "Parent folder is named birch while model basename says aspen. Retain both clues; do not resolve taxonomy from either alone.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -19168,6 +19280,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "IDENTITY_CONFLICT",
+        "identity_note": "Parent folder is named birch while model basename says aspen. Retain both clues; do not resolve taxonomy from either alone.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -19239,6 +19358,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -19310,6 +19436,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -19381,6 +19514,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -19452,6 +19592,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -19523,6 +19670,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -19594,6 +19748,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -19665,6 +19826,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -19740,6 +19908,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -19815,6 +19990,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -19890,6 +20072,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -19965,6 +20154,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -20040,6 +20236,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -20115,6 +20318,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -20190,6 +20400,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -20264,6 +20481,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Cork oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -20338,6 +20562,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Cork oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -20409,6 +20640,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -20480,6 +20718,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -20551,6 +20796,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -20622,6 +20874,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -20693,6 +20952,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -20764,6 +21030,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -20836,6 +21109,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Poplar",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -20908,6 +21188,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Poplar",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -20980,6 +21267,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Poplar",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -21052,6 +21346,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "italy",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -21124,6 +21425,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "italy",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -21199,6 +21507,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -21274,6 +21589,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -21349,6 +21671,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -21422,6 +21751,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -21495,6 +21831,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -21568,6 +21911,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -21641,6 +21991,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -21714,6 +22071,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -21787,6 +22151,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -21860,6 +22231,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -21933,6 +22311,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -22006,6 +22391,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -22079,6 +22471,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -22152,6 +22551,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -22225,6 +22631,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -22298,6 +22711,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -22371,6 +22791,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -22444,6 +22871,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -22516,6 +22950,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -22588,6 +23029,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -22660,6 +23108,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -22732,6 +23187,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -22804,6 +23266,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -22876,6 +23345,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -22948,6 +23424,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -23020,6 +23503,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -23092,6 +23582,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -23164,6 +23661,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -23235,6 +23739,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Holm oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -23306,6 +23817,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Holm oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -23377,6 +23895,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Holm oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -23449,6 +23974,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "italy",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -23520,6 +24052,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "italy",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -23592,6 +24131,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -23664,6 +24210,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -23736,6 +24289,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -23808,6 +24368,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -23885,6 +24452,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -23957,6 +24531,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -24029,6 +24610,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -24101,6 +24689,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -24173,6 +24768,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -24245,6 +24847,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -24317,6 +24926,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Aspen",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -24388,6 +25004,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -24459,6 +25082,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -24530,6 +25160,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -24601,6 +25238,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -24672,6 +25316,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -24743,6 +25394,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -24814,6 +25472,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -24885,6 +25550,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Beech",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -24957,6 +25629,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -25029,6 +25708,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -25101,6 +25787,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -25173,6 +25866,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -25245,6 +25945,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -25317,6 +26024,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -25389,6 +26103,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -25461,6 +26182,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -25533,6 +26261,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -25605,6 +26340,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -25677,6 +26419,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -25749,6 +26498,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -25821,6 +26577,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -25893,6 +26656,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -25965,6 +26735,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -26037,6 +26814,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -26109,6 +26893,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -26181,6 +26972,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -26253,6 +27051,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -26325,6 +27130,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Cork oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -26397,6 +27209,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Cork oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -26469,6 +27288,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Cypress",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -26541,6 +27367,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Cypress",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -26612,6 +27445,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Holm oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -26683,6 +27523,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Holm oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -26755,6 +27602,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Holm oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -26826,6 +27680,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Maritime pine",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -26897,6 +27758,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Maritime pine",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -26968,6 +27836,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Olive",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -27039,6 +27914,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Scots pine",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -27110,6 +27992,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "italy",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -27181,6 +28070,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "italy",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -27253,6 +28149,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "italy",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -27324,6 +28227,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -27395,6 +28305,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -27466,6 +28383,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -27537,6 +28461,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -27608,6 +28539,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -27679,6 +28617,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -27750,6 +28695,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": null,
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -27821,6 +28773,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -27892,6 +28851,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -27963,6 +28929,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -28034,6 +29007,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -28105,6 +29085,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -28176,6 +29163,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -28247,6 +29241,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -28318,6 +29319,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -28389,6 +29397,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -28460,6 +29475,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Tropical broadleaf morphotype",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "TROPICAL_MORPHOTYPE",
+        "identity_note": "Tropical visual grouping only. Species identity and growth form remain unverified.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -28531,6 +29553,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Juniper",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -28602,6 +29631,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Juniper",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -28673,6 +29709,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Juniper",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -28744,6 +29787,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Juniper",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -28815,6 +29865,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Juniper",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -28886,6 +29943,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Maritime pine",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -28957,6 +30021,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Maritime pine",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -29028,6 +30099,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Scots pine",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "GENERIC_OR_AMBIGUOUS",
+        "identity_note": "Generic map-specific names or Italy folder do not identify a botanical species.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -29099,6 +30177,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -29170,6 +30255,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -29241,6 +30333,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -29312,6 +30411,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -29383,6 +30489,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -29454,6 +30567,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Douglas fir",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -29525,6 +30645,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Juniper",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -29596,6 +30723,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Juniper",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -29667,6 +30801,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Juniper",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -29738,6 +30879,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Juniper",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -29809,6 +30957,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Juniper",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -29880,6 +31035,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Juniper",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "POSSIBLE_NON_INSTANCE",
+        "identity_note": "Path is under road-sign support assets; likely grouped/support object rather than a normal individual tree. Verify actual mesh and spawn use.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -29951,6 +31113,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": null,
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -30022,6 +31191,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": null,
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -30093,6 +31269,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Redwood",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -30164,6 +31347,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Redwood",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -30235,6 +31425,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Redwood",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -30306,6 +31503,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Redwood",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -30377,6 +31581,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Redwood",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -30448,6 +31659,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Radiata pine",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -30519,6 +31737,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Radiata pine",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -30590,6 +31815,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Radiata pine",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -30661,6 +31893,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Radiata pine",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -30732,6 +31971,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Redwood",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -30803,6 +32049,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Redwood",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -30874,6 +32127,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Redwood",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -30945,6 +32205,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Eucalyptus",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -31016,6 +32283,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Eucalyptus",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -31087,6 +32361,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Eucalyptus",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -31158,6 +32439,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Eucalyptus",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -31229,6 +32517,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "STRUCTURAL_OR_DISTANCE_VARIANT",
+        "identity_note": "Likely group, distant/LOD, wall or special-placement mesh; must not be treated as an ordinary single-tree instance without checking its intended spawn path.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -31300,6 +32595,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -31371,6 +32673,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -31442,6 +32751,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {
@@ -31513,6 +32829,13 @@
         "ecological_status": "unreviewed",
         "visual_status": "unreviewed",
         "review_notes": "Path/name indicates vegetation or natural plant/deadwood asset; not yet technically verified"
+      },
+      "tree_review": {
+        "visual_family_hint": "Oak",
+        "source_of_hint": "model_path_and_filename",
+        "identity_status": "FAMILY_HINT_ONLY",
+        "identity_note": "Folder/name-derived visual family hint only; no species-level identification.",
+        "taxonomic_assignment": null
       }
     },
     {

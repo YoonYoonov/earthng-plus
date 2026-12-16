@@ -249,6 +249,18 @@ class WorldTest(unittest.TestCase):
             f"use = {{'forest'}}, layer = 'shrub', region = 'r', latin = 'L'}}" for n in names)
         self.flora.setManifest(self.lua.eval('{species = {' + entries + '}}'))
 
+    def test_pacific_northwest_uses_stock_trees_without_the_optional_pack(self):
+        place = self.lua.eval("{group = 'temperate', west = true, lat = 46.5, pacificNorthwest = true}")
+        self.assertEqual(self.flora.worldZone(place), 'pacific_northwest')
+        self.assertIn('/levels/snowy_mountain/', self.flora.plant('douglas_fir', 35, 0)[0])
+        self.assertIn('/levels/snowy_mountain/', self.flora.plant('western_aspen', 24, 0)[0])
+        self.assertIn('/levels/snowy_mountain/', self.flora.plant('black_cottonwood', 30, 0)[0])
+
+    def test_pacific_northwest_conifer_stands_are_douglas_fir_dominant(self):
+        stands = self.stands(self.q('pacific_northwest', 300, True), n=24)
+        leaders = Counter(s.leader for s in stands)
+        self.assertGreater(leaders['douglas_fir'] / len(stands), .5)
+
     def test_without_the_pack_other_climates_keep_their_old_sets(self):
         for group in ('rainforest', 'savanna', 'desert', 'mediterranean', 'temperate', 'boreal', 'steppe'):
             self.assertIsNone(self.flora.worldZone(self.place(group)), group)

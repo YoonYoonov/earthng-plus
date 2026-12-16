@@ -12,7 +12,7 @@ This checkpoint refines the existing archive inventory only. It does not change 
 
 The first-pass model file contained 974 DAE paths: 78 already excluded as non-vegetation props, 59 technical blocker/filler helpers, 31 grouped vegetation meshes, and 806 provisional plant candidates.
 
-A second pass found 137 false positives among those 806:
+A second pass found 66 false positives among those 806:
 - 61 rock/landform models under rock paths whose parent folder includes `desert_moss`; the path heuristic mistook the word “moss” for vegetation.
 - 5 planter/batching-plant props whose names contain the substring “plant”.
 

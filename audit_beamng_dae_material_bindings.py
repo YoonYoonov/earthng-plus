@@ -157,11 +157,20 @@ def identifier_variants(value: str, kind: str) -> list[tuple[str, str]]:
     if not original:
         return []
     variants = [(original, "exact")]
-    suffixes = ("-material", "_material") if kind in {"symbol", "target"} else ("-effect", "_effect")
-    for suffix in suffixes:
-        if original.endswith(suffix) and len(original) > len(suffix):
-            variants.append((original[:-len(suffix)], "suffix_normalized"))
+    suffixes = (("-material", "_material", "-effect", "_effect")
+                if kind in {"symbol", "target"}
+                else ("-effect", "_effect", "-material", "_material"))
+    current = original
+    # COLLADA exports can stack suffixes (for example, "-material-material").
+    # Generate progressively shorter forms, but never alter the source value.
+    while True:
+        suffix = next((item for item in suffixes
+                       if current.endswith(item) and len(current) > len(item)), "")
+        if not suffix:
             break
+        current = current[:-len(suffix)]
+        if all(existing[0] != current for existing in variants):
+            variants.append((current, "suffix_normalized"))
     return variants
 
 

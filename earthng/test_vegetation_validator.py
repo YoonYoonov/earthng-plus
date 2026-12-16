@@ -48,6 +48,20 @@ class ForestFormatTests(unittest.TestCase):
         self.assertEqual([row["line"] for row in errors], [2, 3])
         self.assertEqual({row["type"] for row in type_rows}, {"oak", "pine"})
 
+    def test_level_relative_shape_path_resolution(self):
+        available = {"levels/example/art/shapes/pine.dae"}
+        self.assertEqual(
+            validator.shape_path_match("art/shapes/pine.dae", "levels/example", available),
+            "levels/example/art/shapes/pine.dae",
+        )
+        self.assertEqual(
+            validator.shape_path_match("/levels/example/art/shapes/pine.dae", "levels/example", available),
+            "levels/example/art/shapes/pine.dae",
+        )
+        self.assertIsNone(
+            validator.shape_path_match("art/shapes/missing.dae", "levels/example", available),
+        )
+
     def test_managed_item_json_extracts_internal_name_and_shape(self):
         payload = b'{"pine_small":{"class":"ForestItemData","internalName":"pine_small","shapeFile":"/levels/example/art/shapes/pine.dae"}}'
         rows = validator.parse_managed_item_json(

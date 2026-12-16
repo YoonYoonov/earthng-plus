@@ -502,7 +502,7 @@ local TREES = {
   ECA_TREE .. 'trees_aspen/tree_aspen_small_a.dae',
   ECA_TREE .. 'trees_aspen/tree_aspen_forest_b.dae',
   '/assets/meshes/foliage/trees_library/oak/tree_oak_sml_a.dae'}
--- A single OSM tree node (not the forest lattice). The first East Coast oak has a billboard.
+-- A single OSM tree node (not the forest lattice); the diagnostic uses the verified Douglas fir model too.
 -- Temporary visual diagnostic: use one verified stock Douglas fir everywhere a tree model is chosen.
 -- This is intentionally applied before scene creation, not by rewriting static() objects.
 local DEBUG_ALL_TREES_DOUGLAS_FIR = true

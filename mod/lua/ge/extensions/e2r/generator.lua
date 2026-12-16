@@ -24868,8 +24868,21 @@ local function build(cells, i, j, options)
     end
     pause()
   end
+  -- TEMPORARY VISUAL DIAGNOSTIC: enforce one real stock tree model at the final scene
+  -- emission point. This is deliberately below flora.lua, biome.lua and every VEG fallback:
+  -- every generated tree (including mapped rows and climate-specific trees) must pass here.
+  -- Far tiles use the same tree's spruce billboard class in the wrapper below.
+  local DEBUG_FORCE_ONE_TREE = true
+  local DEBUG_TREE_SHAPE = '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/tree_douglasfir_large_b.dae'
+  local function debugTreeShape(name, shape)
+    if DEBUG_FORCE_ONE_TREE and type(name) == 'string' and name:sub(1, 5) == 'tree_' then
+      return DEBUG_TREE_SHAPE
+    end
+    return shape
+  end
   -- materials: the material file of a shape that is not the game's own (a flora model)
   local function static(name, shape, x, y, z, yaw, scale, materials)
+    shape = debugTreeShape(name, shape)
     scene.items[#scene.items + 1] = {kind = 'static', name = 'e2rl_' .. key .. '_' .. name,
       pos = {x, y, z}, rot = {0, 0, math.sin(yaw / 2), math.cos(yaw / 2)}, scale = scale or 1,
       shape = shape, decor = true, layer = 'scene', collision = 'None', materials = materials}
@@ -26373,6 +26386,7 @@ local function build(cells, i, j, options)
     if distant and options.farCards then
       bio.plainStatic = static
       static = function(name, shape, x, y, z, yaw, scale, materials)
+        shape = debugTreeShape(name, shape)
         local class = VEG.cardClass(shape)
         if class then
           bio.cards = bio.cards or collector(rect, key .. '_trees', layerName, pause)

@@ -83,11 +83,11 @@ def classify(path: str, ext: str) -> tuple[str, bool, bool]:
         kind = "model"
     elif ext in TEXTURE_EXTS:
         kind = "texture"
-    elif ext in MATERIAL_EXTS:
-        kind = "material"
     elif low.endswith(SIDECAR_SUFFIXES):
         kind = "model_sidecar"
-    elif ext in DEFINITION_EXTS:
+    elif ext in MATERIAL_EXTS or low.endswith(".materials.json") or ".materials." in low:
+        kind = "material"
+    elif ext in DEFINITION_EXTS or (ext == ".json" and ("/forest/" in low or low.startswith("forest/"))):
         kind = "forest_definition"
     elif ext == ".json":
         kind = "json_metadata"
@@ -362,6 +362,12 @@ def export_outputs(conn, out_dir: Path, summary: dict):
         ("models.csv",
          "SELECT archive,entry,size,compressed_size,crc32,is_vegetation_path,is_winter_path FROM files WHERE kind='model' ORDER BY archive,entry",
          ["Archive","ModelPath","SizeBytes","CompressedBytes","CRC32","VegetationPathHit","WinterPathHit"]),
+        ("vegetation_assets.csv",
+         "SELECT archive,entry,extension,kind,size,compressed_size,crc32,is_vegetation_path,is_winter_path FROM files WHERE is_vegetation_path=1 AND kind IN ('model','model_sidecar','texture','material','forest_definition') ORDER BY kind,archive,entry",
+         ["Archive","AssetPath","Extension","Kind","SizeBytes","CompressedBytes","CRC32","VegetationPathHit","WinterPathHit"]),
+        ("vegetation_models.csv",
+         "SELECT archive,entry,size,compressed_size,crc32,is_vegetation_path,is_winter_path FROM files WHERE kind='model' AND is_vegetation_path=1 ORDER BY archive,entry",
+         ["Archive","ModelPath","SizeBytes","CompressedBytes","CRC32","VegetationPathHit","WinterPathHit"]),
         ("textures.csv",
          "SELECT archive,entry,size,compressed_size,crc32,is_vegetation_path,is_winter_path FROM files WHERE kind='texture' ORDER BY archive,entry",
          ["Archive","TexturePath","SizeBytes","CompressedBytes","CRC32","VegetationPathHit","WinterPathHit"]),
@@ -521,9 +527,13 @@ def main():
         "failed_archives": conn.execute("SELECT COUNT(*) FROM archives WHERE status<>'OK'").fetchone()[0],
         "zip_file_entries": conn.execute("SELECT COUNT(*) FROM files").fetchone()[0],
         "model_count": conn.execute("SELECT COUNT(*) FROM files WHERE kind='model'").fetchone()[0],
+        "vegetation_model_candidates": conn.execute("SELECT COUNT(*) FROM files WHERE kind='model' AND is_vegetation_path=1").fetchone()[0],
         "texture_count": conn.execute("SELECT COUNT(*) FROM files WHERE kind='texture'").fetchone()[0],
+        "vegetation_texture_candidates": conn.execute("SELECT COUNT(*) FROM files WHERE kind='texture' AND is_vegetation_path=1").fetchone()[0],
         "material_count": conn.execute("SELECT COUNT(*) FROM files WHERE kind='material'").fetchone()[0],
+        "vegetation_material_candidates": conn.execute("SELECT COUNT(*) FROM files WHERE kind='material' AND is_vegetation_path=1").fetchone()[0],
         "forest_definition_count": conn.execute("SELECT COUNT(*) FROM files WHERE kind='forest_definition'").fetchone()[0],
+        "vegetation_asset_candidates": conn.execute("SELECT COUNT(*) FROM files WHERE is_vegetation_path=1 AND kind IN ('model','model_sidecar','texture','material','forest_definition')").fetchone()[0],
         "metadata_reference_count": conn.execute("SELECT COUNT(*) FROM references_found").fetchone()[0],
         "loose_file_count": loose_count,
         "error_count": conn.execute("SELECT COUNT(*) FROM scan_errors").fetchone()[0],
@@ -531,6 +541,7 @@ def main():
         "notes": [
             "No archive contents are extracted to disk.",
             ".dae/.cdae geometry is indexed by path and size but never decompressed/read.",
+            "Vegetation CSVs are path/name-based candidates; inspect them before treating every entry as a plant asset.",
             "Metadata references are heuristic candidates, not guaranteed runtime dependencies.",
             "Cross-archive basename matches are candidates and require validation before packaging.",
             "This database is an inventory foundation; it does not yet rewrite materials or spawn vegetation."

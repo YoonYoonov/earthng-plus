@@ -1002,3 +1002,16 @@ Extended `docs/vegetation/PHASE5_CALIFORNIA_CENTRAL_VALLEY_ASSET_REVIEW.md` with
 - Confirmed repository has no stock-vegetation preview renders. The scanner indexes DAE/CDAE paths without reading geometry; Phase 2 checks static mesh structure but does not render. Future ambiguous IDs need an in-game/model-viewer screenshot for visual identification.
 - No Lua, generator, flora, runtime selector, spawn weight, registry taxonomy/ecology, asset, or diagnostic mix was modified.
 
+
+
+## Phase 5 broader asset coverage follow-up (2026-12-16)
+
+Extended `docs/vegetation/PHASE5_CALIFORNIA_CENTRAL_VALLEY_ASSET_REVIEW.md` after a second pass over the complete unique model-path inventory and forest-reference validation.
+
+- No indexed willow, Fremont cottonwood, sycamore, alder or ash family was found in the scanned tree/shrub/groundcover inventory. Treat this as a snapshot coverage gap, not proof that no such asset exists anywhere in game content.
+- Added West Coast USA oak variants as additional visual-review candidates; distant oak remains LOD-only.
+- Identified radiata pine variants with resolved West Coast USA forest metadata, but kept them out of the Central Valley native palette; at most they are conditional managed/coastal planting assets.
+- Kept Utah juniper restricted to conditional dry-foothill review, not valley-floor placement.
+- Flagged `grassclump_large.dae` as a shape/placement-semantics question rather than assuming it is a normal grass tuft.
+- Reconfirmed that indexed paths and forest definitions do not provide visual approval or species identity. No screenshots were available and no runtime or registry data was changed.
+

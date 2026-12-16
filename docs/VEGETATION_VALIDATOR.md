@@ -43,7 +43,7 @@ Reports are written to `<inventory-dir>/phase2_validation/`:
 - `materials_validation.csv` and `dependencies_validation.csv`: text reference extraction and same-archive resolution evidence.
 - `textures_validation.csv`: basic file/header validation and dimensions where supported.
 - `validation_errors.csv`: unreadable archives and source errors.
-- `validation_cache.json`: per-archive results keyed by archive size, modification time and validator version. Re-running against unchanged ZIPs reuses results. Delete this file to force a full recheck.
+- `validation_cache.json`: per-archive results keyed by archive size, modification time and validator version. The version is incremented when validation semantics change, forcing affected archives to be rescanned. Re-running against unchanged ZIPs reuses results. Delete this file to force a full recheck.
 
 ## Interpretation and limitations
 
@@ -51,7 +51,7 @@ Reports are written to `<inventory-dir>/phase2_validation/`:
 - DAE is parsed as Collada XML. The checks cover geometry presence, position/index bounds, finite positions, triangle degeneracy and a bounded self-intersection check for small polygons. This is not a full Collada conformance validator.
 - CDAE is a compiled format. Unless the payload is directly XML or gzip/zlib-compressed XML, it is deliberately reported as opaque rather than guessed at.
 - `.forest4.json` files are parsed as line-delimited JSON, one object per non-empty line. Each placement is checked for a non-empty `type`, a three-number finite `pos`, a nine-number finite `rotationMatrix` and a positive finite `scale`.
-- The validator discovers `managedItemData.json` files in scanned archives, matches placement `type` values to `internalName` within the same level namespace, then checks whether the exact normalized `shapeFile` path exists in any scanned DAE/CDAE archive entry across all ZIPs under the game's `content` directory.
+- The validator discovers `managedItemData.json` files in scanned archives, matches placement `type` values to `internalName` within the same level namespace, then checks whether the normalized `shapeFile` path exists in any scanned DAE/CDAE archive entry across all ZIPs under the game's `content` directory. If the stored path is relative rather than VFS-rooted, it also tests the path relative to that level's root.
 - This is static archive-level resolution, not a complete BeamNG VFS simulation: archive priority/overlays, external mods outside the scanned `content` directory, and `.link` target semantics are not fully emulated. Legacy `managedItemData.cs` files are not yet parsed.
 - Material references are compared against entries in the same archive only.
 - Texture checks validate supported headers/dimensions, not full pixel decoding, color-space semantics, mip chains or renderer compatibility.

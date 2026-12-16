@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-12-16T14:56:18+0300",
+  "inventory_dir": "C:\\Users\\alexey\\Documents\\GitHub\\earthng-plus\\BeamNG_Vegetation_Asset_DB\\20261216_111643",
+  "game_root": "E:\\SteamLibrary\\steamapps\\common\\BeamNG.drive",
+  "archives_queued": 71,
+  "archives_missing": 0,
+  "archives_reused_from_cache": 0,
+  "archives_rechecked": 71,
+  "workers": 16,
+  "logical_cpus": 16,
+  "elapsed_seconds": 91.75,
+  "models_checked": 740,
+  "model_status": {
+    "warning": 15,
+    "verified": 725
+  },
+  "forest_definitions_checked": 639,
+  "materials_checked": 90,
+  "textures_checked": 4888,
+  "dependency_references": 2026,
+  "errors": 0,
+  "limitations": [
+    "DAE XML geometry/index validation is static analysis, not a full renderer or visual check.",
+    "CDAE is only parsed if its payload is directly XML or gzip/zlib-compressed XML; otherwise it is explicitly marked opaque.",
+    "Cross-archive VFS resolution and .link target semantics are not assumed from basename matches.",
+    "No in-game material, LOD, pivot, scale, collision, or runtime performance claim is made."
+  ]
+}

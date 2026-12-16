@@ -694,7 +694,8 @@ end
 -- its shrubs and juniper. An Old World desert has no saguaro either.
 M.SAGUARO_NORTH = 35.5
 function M.worldZone(place)
-  local zone = place and place.pacificNorthwest and 'pacific_northwest' or (place and M.WORLD[place.group])
+  local pnw = place and place.pacificNorthwest and (place.group == 'temperate' or place.group == 'boreal')
+  local zone = pnw and 'pacific_northwest' or (place and M.WORLD[place.group])
   if not zone then return nil end
   if place.australia then return nil end
   if place.west and place.group == 'steppe' then return nil end

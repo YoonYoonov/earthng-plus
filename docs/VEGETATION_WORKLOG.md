@@ -275,3 +275,21 @@ Install from `feature/earthng-1.3-radar`, check that all three species groups ap
 same general mix across forest, town and roadside trees, then stream several locations.
 If the world fails to load or any trees show missing materials, capture a fresh
 `beamng.log` before making further code changes.
+
+## Rollback after the mixed-tree attempt (2026-12-16)
+
+The user reported that after installing the global Pacific Northwest mix, the location
+selection screen regressed to the empty-square view with a vehicle and no generated world.
+The newly uploaded `beamng.log` was not present in the accessible conversation files when
+this rollback was performed, so the precise runtime exception/root cause is not yet known.
+
+To restore the last in-game-confirmed state, both Lua files were restored byte-for-byte from
+the known-good branch commit `2a41c5e3dad1f67c8215c1cea7d73575cf18219e`:
+
+- Generator restore commit: `46cd757df53eb663b54d74ba3022948a12d8fcf7`
+- Flora restore commit: `99e4e99e5e091ee7232608cdf9ac47d807d1415e`
+
+The mixed-tree commits remain in Git history, but the active branch now restores the
+single Douglas fir diagnostic. Do not retry the mixed replacement until a fresh log is
+available and the failing runtime path is understood. After installing this rollback,
+confirm that the location chooser and subsequent location streaming work again.

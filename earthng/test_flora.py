@@ -242,6 +242,10 @@ class WorldTest(unittest.TestCase):
         self.place = self.lua.eval('function(group) return {group = group} end')
         self.q = self.lua.eval('function(zone, needle) return {zone = zone, e = 30, needle = needle, lon = 100} end')
 
+    def stands(self, q, step=37, n=40):
+        return [self.flora.stand(q, x * step + 3.3, y * step * 1.31)
+                for x in range(n) for y in range(n)]
+
     def pack(self, *names):
         """A flora pack with one model of each of these species."""
         entries = ', '.join(

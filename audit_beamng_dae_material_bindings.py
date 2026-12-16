@@ -207,10 +207,11 @@ def match_catalogs(binding: dict[str, str], catalogs: list[dict[str, Any]]) -> l
     return exact_matches if exact_matches else list(matches.values())
 
 
-def catalog_definition_signature(record: dict[str, Any]) -> tuple[str, str, tuple[str, ...]]:
+def catalog_definition_signature(record: dict[str, Any]) -> tuple[str, str, str, tuple[str, ...]]:
     """Collapse identical definitions repeated in level archives, but retain real conflicts."""
     return (str(record.get("name", "")).strip().lower(),
             str(record.get("map_to", "")).strip().lower(),
+            str(record.get("class", "")).strip().lower(),
             tuple(sorted(record.get("textures", []))))
 
 

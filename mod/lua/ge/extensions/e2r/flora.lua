@@ -257,10 +257,11 @@ local function load()
   local pack = M.manifest and M.manifest.species or {}
   for name in pairs(M.SPECIES) do
     local list = {}
-    local forceStockSpruce = M.DEBUG_ALL_TREES_STOCK_SPRUCE and not M.SPECIES[name].shrub
-    if forceStockSpruce then
-      -- Diagnostic: bypass optional flora-pack models and use the game's own spruce asset.
-      -- Keep the diagnostic unambiguous: every tree uses this exact one stock model.
+    local forceDouglasFir = M.DEBUG_ALL_TREES_DOUGLAS_FIR and not M.SPECIES[name].shrub
+      and not M.SPECIES[name].herb and not M.SPECIES[name].dead
+    if forceDouglasFir then
+      -- Diagnostic: bypass optional flora-pack models and use one verified stock Douglas-fir asset.
+      -- Every canopy tree species resolves to this exact model; shrubs, herbs and deadwood are unchanged.
       local model = STOCK.spruce and STOCK.spruce[1]
       if model and have(model.shape) then list[1] = model end
     else
@@ -294,10 +295,11 @@ end
 -- A plant of `species` about `height` m tall: shape, scale, the shape's material file (nil for a
 -- stock shape) and the model's own height; nil when the species has no model here. h: the
 -- plant's own hash (models of much the same fit are told apart by it).
--- TEMPORARY VISUAL DIAGNOSTIC: force every non-shrub tree through one known Douglas-fir model.
-M.DEBUG_ALL_TREES_STOCK_SPRUCE = true
+-- TEMPORARY VISUAL DIAGNOSTIC: force every canopy tree through one known Douglas-fir model.
+M.DEBUG_ALL_TREES_DOUGLAS_FIR = true
 function M.plant(species, height, h)
-  if M.DEBUG_ALL_TREES_STOCK_SPRUCE and M.SPECIES[species] and not M.SPECIES[species].shrub then
+  if M.DEBUG_ALL_TREES_DOUGLAS_FIR and M.SPECIES[species] and not M.SPECIES[species].shrub
+      and not M.SPECIES[species].herb and not M.SPECIES[species].dead then
     species = 'spruce'
   end
   local list = M.models(species)
@@ -817,7 +819,7 @@ end
 -- Is the flora in force at a place: on, and the place inside the region it is written for.
 -- Diagnostic mode deliberately enables the flora replacer globally, not only over Ukraine.
 function M.on(lon, lat)
-  return M.enabled and lon ~= nil and (M.DEBUG_ALL_TREES_STOCK_SPRUCE or M.covers(lon, lat))
+  return M.enabled and lon ~= nil and (M.DEBUG_ALL_TREES_DOUGLAS_FIR or M.covers(lon, lat))
 end
 
 -- The zones by name, for the lab's knob: {id, uk, en}, Ukraine's own first.

@@ -217,8 +217,7 @@ Only after region-aware selection is implemented and tested:
 - In `world.lua`, `spawnItem` checks mesh presence and can throw
   `missing mesh: <shape>`; `S.lastError` is populated from the protected world tick.
 - Do not use the old generic `static()` override as a quick fix.
-- Do not claim an in-game result is verified until the user has tested it or a reproducible
-  game test has been run.
+- Do not claim an in-game result is verified until the user has tested it or a reproducible  game test has been run.
 
 ## Working rules for the next chat
 
@@ -437,7 +436,6 @@ Trace all independent vegetation sources, including:
 - any additional object-spawn path discovered in the repository.
 
 For each path, document its selector, input data, availability checks, fallback behavior, and whether it is natural or decorative vegetation.
-
 Audit geographical plausibility. In particular, inspect over-broad latitude/climate rules such as the current palm eligibility logic. Compare species assignments with authoritative range/ecoregion references where needed. Similar climate does not automatically mean the same native species. Distinguish native vegetation from deliberately planted urban ornamentals.
 
 Deliverable: a spawn-path map and a geography/rules audit listing confirmed issues, uncertain cases and proposed corrections. Do not change the rules during this audit phase.
@@ -659,7 +657,6 @@ All files are under `BeamNG_Vegetation_Asset_DB/20261216_111643/`:
 
 This completes the path/name/reference cleanup portion of Phase 1. It does **not** complete Phase 2 technical validation. DAE/CDAE geometry, material contents, actual .link targets, forest4 placement payloads, pivot/scale/LOD behavior and in-game rendering remain unverified. Keep the currently working three-species diagnostic unchanged. Generator and runtime changes remain prohibited until Phases 2–6 are documented and the user separately approves Phase 7.
 
-
 ## Phase 2 validator implementation started (2026-12-16)
 
 Added `validate_beamng_vegetation_assets.py` and `docs/VEGETATION_VALIDATOR.md` on this branch. This is the first read-only static validation tool; it has **not yet been run against the user's local BeamNG installation**, so no Phase 2 validation results are claimed.
@@ -875,3 +872,49 @@ py -3 earthng/vegetation_ecoregion_audit.py --format csv --output out/vegetation
 ```
 
 A live query can still be delayed by the service's shared quota; retries are bounded (5 by default). No live ecoregion assignments are claimed until the output is successfully produced and reviewed. No Lua, game data, assets, registry, diagnostic mix or runtime behavior was changed.
+
+## Phase 4 RESOLVE live ecoregion results (2026-12-16)
+
+Recorded in detail in [PHASE4_RESOLVE_ECOREGION_RESULTS.md](vegetation/PHASE4_RESOLVE_ECOREGION_RESULTS.md).
+
+### User-verified execution
+
+- Local unit command: `py -3 -m unittest discover -s earthng -p "test_vegetation_ecoregion_audit.py"` — **4 tests passed (OK)**.
+- Live command: `py -3 .\\earthng\\vegetation_ecoregion_audit.py --format csv --output out/vegetation-ecoregions.csv --resume`.
+- All **12/12** points completed; **0** points lacked a terrestrial polygon.
+- Sacramento encountered ArcGIS 429 and succeeded after retries at 65s and 130s.
+- CSV was read locally with Import-Csv and the following results were reported by the user.
+
+### Result summary
+
+| Site | ECO_ID | ECO_NAME | BIOME_NAME | REALM |
+|---|---:|---|---|---|
+| Sacramento_CA | 385 | California Central Valley grasslands | Temperate Grasslands, Savannas & Shrublands | Nearctic |
+| Santiago_CL | 596 | Chilean Matorral | Mediterranean Forests, Woodlands & Scrub | Neotropic |
+| Reno_NV | 430 | Great Basin shrub steppe | Deserts & Xeric Shrublands | Nearctic |
+| Las_Vegas_NV | 433 | Mojave desert | Deserts & Xeric Shrublands | Nearctic |
+| Seattle_WA | 364 | Puget lowland forests | Temperate Conifer Forests | Nearctic |
+| Vancouver_BC | 364 | Puget lowland forests | Temperate Conifer Forests | Nearctic |
+| Spokane_WA | 361 | Northern Rockies conifer forests | Temperate Conifer Forests | Nearctic |
+| Cape_Town_ZA | 90 | Renosterveld shrubland | Mediterranean Forests, Woodlands & Scrub | Afrotropic |
+| Perth_AU | 206 | Southwest Australia woodlands | Mediterranean Forests, Woodlands & Scrub | Australasia |
+| Riyadh_SA | 809 | Arabian desert | Deserts & Xeric Shrublands | Palearctic |
+| Denpasar_ID | 230 | Eastern Java-Bali rain forests | Tropical & Subtropical Moist Broadleaf Forests | Indomalayan |
+| Manaus_BR | 473 | Japurá-Solimões-Negro moist forests | Tropical & Subtropical Moist Broadleaf Forests | Neotropic |
+
+There are **11 unique ECO_IDs across 12 points**; Seattle and Vancouver share ECO_ID 364.
+
+### Initial design implications (not implementation approval)
+
+- Sacramento's sampled polygon is Central Valley grasslands; keep this distinct from climate classification and do not infer a species palette from the label alone.
+- Reno (Great Basin shrub steppe) and Las Vegas (Mojave desert) are distinct ecoregions despite sharing the broad deserts/xeric-shrublands biome.
+- Seattle/Vancouver share Puget lowland forests; Spokane maps to Northern Rockies conifer forests. Investigate coastal/interior distinctions, but do not generalize boundaries from one point each.
+- Santiago, Cape Town and Perth share a broad Mediterranean biome category but have distinct ecoregions/realms; do not treat that biome as a shared species list.
+- Denpasar and Manaus share a broad tropical moist-forest biome but have different ecoregions/realms; avoid a universal tropical species palette.
+- Riyadh's Arabian desert should not inherit Mojave/Great Basin species assumptions by default.
+
+RESOLVE is an ecoregion geography reference, not a species-range database. These 12 point samples are diagnostic, not global coverage. Exact climate-bin reconciliation, neighbourhood sensitivity, botanical evidence and registry matching remain outstanding. No Lua, game assets, registry contents, runtime behavior or generator rules were changed. No Phase 7 implementation is authorized.
+
+### Next work
+
+Build a comparison matrix combining these RESOLVE results, exact in-game EKG1 climate samples, and current selector outcomes; then perform neighbourhood sensitivity checks and prepare evidence-backed Phase 5 ecological community candidates. Preserve the current working vegetation diagnostic unchanged.

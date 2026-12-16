@@ -266,3 +266,27 @@ py -3 audit_beamng_dae_material_bindings.py --limit-models 20
 - A catalog match is not proof of runtime VFS resolution, overlay precedence, material completeness or correct rendering.
 - Loose files outside `content` ZIPs are not indexed. CDAE remains opaque.
 - The output is an evidence index for targeted review, not a visual approval or botanical identification.
+
+
+## DAE material catalog matching correction (2026-12-16)
+
+A local full-game archive search by the user confirmed that several material identifiers reported as unmatched by the first DAE audit are present in BeamNG material catalogs:
+
+- generibush_leaves appears in the ECA_coast_bush catalogs in Derby and East Coast USA, and in the Italy-tree catalogs in Cliff, Driver Training, Industrial, Italy and Small Island.
+- leaves_thin and leaves_strong appear in shared tree catalogs across multiple levels, including Automation Test Track, East Coast USA, West Coast USA, Johnson Valley, Utah and others.
+- ColorEffectR27G177B88 appears in the global art_shapes.zip race material catalog.
+- oak_leaves_01 and Birch_Bark_01 also occur in level-specific oak/aspen/birch catalogs.
+
+The first analyzer version missed these cases because it only read name / mapTo values and required exact identifier equality. Some catalogs can encode material names as JSON object keys, while COLLADA identifiers can carry terminal -material / -effect suffixes, including repeated suffixes.
+
+### Analyzer correction
+
+Updated the read-only audit utility to:
+
+- recognize material-shaped JSON objects keyed by material name;
+- match exact identifiers first, then conservative terminal suffix normalization while preserving original DAE identifiers;
+- handle stacked suffixes such as -material-material;
+- collapse repeated identical catalog definitions for ambiguity assessment while retaining their source rows; genuinely different definitions remain ambiguous;
+- emit catalog_match_method (exact or suffix_normalized) so the reason for a match is visible.
+
+The catalog search output proves that these definitions exist in the scanned game archives. It does not by itself prove which catalog BeamNG selects for a particular model, whether an override wins, or whether the material renders correctly. Runtime VFS and visual checks remain necessary. No vegetation selector, generator, Lua, spawn weights, registry, assets or diagnostic mix were changed.

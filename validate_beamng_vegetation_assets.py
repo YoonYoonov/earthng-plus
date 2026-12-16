@@ -599,7 +599,7 @@ def main() -> int:
     reused = 0
     def fingerprint(task):
         st = Path(task["zip_path"]).stat()
-        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 2}
+        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 3}
     def merge_result(result):
         for key in aggregate:
             aggregate[key].extend(result.get(key, []))
@@ -634,7 +634,7 @@ def main() -> int:
                 print(f"[{completed}/{len(work)}] {rate:.1f} archives/s")
     cache_path.write_text(json.dumps(next_cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
-    missing_archives = sorted(set(tasks) - {t["archive"] for t in work})
+    missing_archives = sorted(a for a, t in tasks.items() if not Path(t["zip_path"]).is_file())
     aggregate["errors"].extend({"archive": a, "error": "source ZIP not found under --game-root"} for a in missing_archives)
     elapsed = time.perf_counter() - started
 

@@ -56,9 +56,11 @@ local STOCK = {
   -- Pacific Northwest aspen and black cottonwood from the game's Snowy Mountain assets.
   western_aspen = {S(SNOWY_TREES .. 'trees_birch/tree_aspen_forest_a', 15),
     S(SNOWY_TREES .. 'trees_birch/tree_aspen_forest_b', 17.9), S(SNOWY_TREES .. 'trees_birch/tree_aspen_large_a', 13.5),
-    S(SNOWY_TREES .. 'trees_birch/tree_aspen_large_b', 13.5), S(SNOWY_TREES .. 'trees_birch/tree_aspen_small_d', 7.7)},
+    S(SNOWY_TREES .. 'trees_birch/tree_aspen_large_b', 13.5), S(SNOWY_TREES .. 'trees_birch/tree_aspen_small_d', 7.7),
+    S(ASPEN .. 'forest_a', 15), S(ASPEN .. 'forest_b', 17.9), S(ASPEN .. 'large_b', 9.7)},
   black_cottonwood = {S(SNOWY_TREES .. 'trees_poplar/s_poplar_large_01', 25),
-    S(SNOWY_TREES .. 'trees_poplar/s_poplar_large_02', 28), S(SNOWY_TREES .. 'trees_poplar/s_poplar_large_03', 18)},
+    S(SNOWY_TREES .. 'trees_poplar/s_poplar_large_02', 28), S(SNOWY_TREES .. 'trees_poplar/s_poplar_large_03', 18),
+    S(ASPEN .. 'forest_b', 17.9), S(ASPEN .. 'forest_a', 15), S(ASPEN .. 'large_b', 9.7)},
   willow = {S(BEECH .. 'overhang_a', 12.5), S(BEECH .. 'large_c', 16.8), S(OAK .. 'large_a', 12.1)},
   rowan = {S(ASPEN .. 'small_low', 5.5), S(OAK .. 'sml_a', 8.2)},
   chestnut = {S(OAK .. 'large_b', 15.5), S(OAK .. 'large_a', 12.1), S(BEECH .. 'large_c', 16.8)},
@@ -73,7 +75,8 @@ local STOCK = {
   -- compiled shape and baked imposters in the level archive; no duplicate model is packed here.
   douglas_fir = {S(SNOWY_FIR .. 'tree_tall_douglasfir_large_a', 21.3),
     S(SNOWY_FIR .. 'tree_tall_douglasfir_large_b', 20.7), S(SNOWY_FIR .. 'tree_tall_douglasfir_large_c', 19.4),
-    S(SNOWY_FIR .. 'tree_tall_douglasfir_large_d', 18.8), S(SNOWY_FIR .. 'tree_douglasfir_large_a', 20.5)},
+    S(SNOWY_FIR .. 'tree_tall_douglasfir_large_d', 18.8), S(SNOWY_FIR .. 'tree_douglasfir_large_a', 20.5),
+    S(FIR .. 'large_b', 21.1), S(FIR .. 'large_d', 21.3), S(FIR .. 'large_a', 19.4)},
   thuja = {S(ITA .. 'cypress_tree', 7)},
   cypress = {S(ITA .. 'cypress_tree', 7)},
   dead = {S(OAK .. 'dead_a', 11.5), S(OAK .. 'dead_b', 8.4), S(FIR .. 'dead', 4.1)},

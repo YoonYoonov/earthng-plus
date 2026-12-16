@@ -1026,3 +1026,15 @@ Cross-checked the Central Valley visual shortlist against Phase 2 `models_valida
 - Clarified that static `verified` is not visual, material, scale, placement, performance or botanical approval.
 - No runtime or registry data was modified.
 
+
+
+## Phase 5 material dependency audit follow-up (2026-12-16)
+
+Extended `docs/vegetation/PHASE5_CALIFORNIA_CENTRAL_VALLEY_ASSET_REVIEW.md` with a deeper comparison of reviewed material dependencies and raw archive texture inventory.
+
+- Corrected the initial interpretation that candidate material textures were broadly missing. Material references commonly use `.png` paths while the scanned archive inventory stores corresponding same-stem `.dds` entries.
+- For candidate-related dependency rows, 1,182 of 1,222 rows match a scanned archive texture after normalizing `.png` to `.dds`; these rows cover 285 distinct archived texture paths.
+- 40 rows / 11 distinct references remain unmatched by that check, including a few West Coast oak/conifer-specific references and merged-foliage variants.
+- Recorded the correct status as archive counterpart found, runtime mapping unverified. The static inventory cannot prove that BeamNG resolves the reference to the DDS file or that the material renders correctly.
+- No code, runtime selector, spawn weights, registry taxonomy/ecology, assets or diagnostic mix changed.
+

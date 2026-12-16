@@ -844,3 +844,14 @@ The sampler reproduces EKG1 coordinate-to-block/pixel lookup, deterministic dith
 The project builder uses Figshare file `61012822`, the corrected January 2026 v2 Beck et al. climate archive, and extracts the same 1991–2020 1 km TIFF used to build the game's one-arc-minute EKG1 blocks. This corrects the earlier statement that the climate source was unavailable: the source URL and build procedure are in the repository, but the raster and generated binary blocks were not present in the assistant execution environment.
 
 CI unit test workflow started on commit `70509cc6f9764f7874a33390c50543b43af23469`; its result must be checked before reporting test success. No runtime Lua, registry, model, archive, game data, diagnostic mix or branch history was changed.
+
+
+## Phase 4 independent ecoregion lookup tooling (2026-12-16)
+
+Added:
+- `earthng/vegetation_ecoregion_audit.py`: read-only point-in-polygon query against RESOLVE 2017 ArcGIS FeatureServer.
+- `earthng/test_vegetation_ecoregion_audit.py`: mocked response parsing and no-feature tests.
+
+The tool queries the 12 Phase 4 test coordinate centres and records ECO_ID, ECO_NAME, BIOME_NAME, REALM and LICENSE. It preserves multiple intersecting polygons for points on shared boundaries. Usage is documented in `docs/vegetation/PHASE4_CLIMATE_BLOCK_SAMPLER.md`.
+
+The public ArcGIS service and layer schema were confirmed; live point-in-polygon results were not available through this execution environment and are not claimed. Both climate and ecoregion sampling now have reproducible user-side tools. Climate EKG1 generation still requires the source archive/dependencies and local execution. CI for the preceding climate sampler test commit was still running when last checked; the new ecoregion tests are queued in the same repository workflow. No runtime Lua or game data changed.

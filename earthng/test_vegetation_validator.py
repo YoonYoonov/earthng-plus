@@ -108,6 +108,32 @@ class ForestFormatTests(unittest.TestCase):
             validator.shape_path_match("art/shapes/missing.dae", "levels/example", available),
         )
 
+    def test_json_key_and_name_are_diagnostic_only_not_type_resolution(self):
+        payload = (
+            b'{"eca_bld_grocerystore":{"name":"eca_bld_grocerystore",'
+            b'"class":"TSForestItemData","internalName":"eca_bld_fence_a",'
+            b'"shapeFile":"/levels/east_coast_usa/art/shapes/buildings/eca_bld_grocerystore.DAE"}}'
+        )
+        rows = validator.parse_managed_item_json(
+            payload, "levels/east_coast_usa/art/forest/managedItemData.json"
+        )
+        self.assertEqual(rows[0]["json_key"], "eca_bld_grocerystore")
+        self.assertEqual(rows[0]["name"], "eca_bld_grocerystore")
+        self.assertEqual(rows[0]["internal_name"], "eca_bld_fence_a")
+        self.assertEqual(
+            validator.managed_item_matches(
+                {("levels/east_coast_usa", "eca_bld_fence_a"): [rows[0]]},
+                "levels/east_coast_usa", "eca_bld_grocerystore"
+            ),
+            [],
+        )
+        candidates = validator.managed_item_name_candidates(
+            rows, "levels/east_coast_usa", "eca_bld_grocerystore"
+        )
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0]["definition"], rows[0])
+        self.assertEqual(candidates[0]["matched_by"], "json_key+name")
+
     def test_managed_item_json_extracts_internal_name_and_shape(self):
         payload = b'{"pine_small":{"class":"ForestItemData","internalName":"pine_small","shapeFile":"/levels/example/art/shapes/pine.dae"}}'
         rows = validator.parse_managed_item_json(

@@ -830,3 +830,17 @@ Created `docs/vegetation/PHASE4_COORDINATE_SELECTOR_MATRIX.md`.
 - Public city climate classes are screening references only, not a substitute for reading the exact in-game binary cell.
 - Next: sample raw/dithered/regional classes from the exact game blocks, add 5x5 neighbourhood sensitivity checks, query RESOLVE 2017 `ECO_ID/ECO_NAME/BIOME_NAME/REALM`, and run selector assertions with Flora Pack present/absent.
 - Documentation only. No runtime, asset, climate binary, registry, diagnostic mix, branch or history changes.
+
+
+## Phase 4 reproducible climate sampling tooling (2026-12-16)
+
+Added:
+- `earthng/vegetation_geo_audit.py`: offline EKG1 reader and biome.lua climate sampler.
+- `earthng/test_vegetation_geo_audit.py`: synthetic-block unit tests.
+- `docs/vegetation/PHASE4_CLIMATE_BLOCK_SAMPLER.md`: build/run instructions and limits.
+
+The sampler reproduces EKG1 coordinate-to-block/pixel lookup, deterministic dither, regional ring sampling, class-to-group mapping and the west/PNW/Australia/palm/arid flags. Default output is a 5x5 neighbourhood at 1 km spacing around the 12 Phase 4 test locations (300 samples).
+
+The project builder uses Figshare file `61012822`, the corrected January 2026 v2 Beck et al. climate archive, and extracts the same 1991–2020 1 km TIFF used to build the game's one-arc-minute EKG1 blocks. This corrects the earlier statement that the climate source was unavailable: the source URL and build procedure are in the repository, but the raster and generated binary blocks were not present in the assistant execution environment.
+
+CI unit test workflow started on commit `70509cc6f9764f7874a33390c50543b43af23469`; its result must be checked before reporting test success. No runtime Lua, registry, model, archive, game data, diagnostic mix or branch history was changed.

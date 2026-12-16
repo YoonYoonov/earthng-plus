@@ -1015,3 +1015,14 @@ Extended `docs/vegetation/PHASE5_CALIFORNIA_CENTRAL_VALLEY_ASSET_REVIEW.md` afte
 - Flagged `grassclump_large.dae` as a shape/placement-semantics question rather than assuming it is a normal grass tuft.
 - Reconfirmed that indexed paths and forest definitions do not provide visual approval or species identity. No screenshots were available and no runtime or registry data was changed.
 
+
+
+## Phase 5 candidate mesh-validation follow-up (2026-12-16)
+
+Cross-checked the Central Valley visual shortlist against Phase 2 `models_validation.csv` and geometry warnings.
+
+- Oak large A/C and oak bush A/B/C, the three resolved poplar variants, generic bushes, green/dry grass candidates, roadside grass, grassclump, juniper, radiata pine and eucalyptus are marked `verified` in the relevant static model-validation rows.
+- Canonical oak large B is marked `warning` for two degenerate/repeated-vertex triangles; its level copies also contain repeated-vertex warnings. Kept it as a lower-priority visual candidate, not an assumed runtime failure.
+- Clarified that static `verified` is not visual, material, scale, placement, performance or botanical approval.
+- No runtime or registry data was modified.
+

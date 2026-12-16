@@ -988,3 +988,17 @@ Added `docs/vegetation/PHASE5_CALIFORNIA_CENTRAL_VALLEY_ASSET_REVIEW.md`.
 - No visual approval is claimed because no mesh render or in-game screenshots were available in this pass. The new note defines a repeatable screenshot review protocol.
 - No Lua, generator, flora, biome, runtime selector, spawn weight, registry taxonomy/ecology field, asset or diagnostic mix was changed.
 
+
+
+## Phase 5 forest-placement evidence follow-up (2026-12-16)
+
+Extended `docs/vegetation/PHASE5_CALIFORNIA_CENTRAL_VALLEY_ASSET_REVIEW.md` with Phase 2 forest-definition and managed-item evidence.
+
+- Confirmed resolved `.forest4.json` references for `s_poplar_large_01/02/03` in Automation Test Track and Snowy Mountain; snapshot records 436 placements across those definitions. This confirms engine placement metadata, not Fremont cottonwood identity.
+- Confirmed resolved managed-item/forest references for oak large and oak bush variants, generic bushes, Utah juniper forms, and West Coast USA eucalyptus.
+- Found stale/unresolved managed-item references `tree_poplar_a/b` pointing to missing `poplar_a.dae` / `poplar_b.dae` paths in the scanned archive set. Do not select these IDs; the three `s_poplar_large_0x` paths are the resolved candidates.
+- Clarified that forest-definition resolution is not species identification, ecological suitability, full material dependency resolution, or a valid EarthNG spawn weight.
+- Material dependency review contains `UNRESOLVED_BY_INDEX` and `BASENAME_ONLY` statuses; these are scanner-level findings and do not prove runtime absence.
+- Confirmed repository has no stock-vegetation preview renders. The scanner indexes DAE/CDAE paths without reading geometry; Phase 2 checks static mesh structure but does not render. Future ambiguous IDs need an in-game/model-viewer screenshot for visual identification.
+- No Lua, generator, flora, runtime selector, spawn weight, registry taxonomy/ecology, asset, or diagnostic mix was modified.
+

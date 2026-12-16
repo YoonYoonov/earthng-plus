@@ -68,6 +68,28 @@ class ForestFormatTests(unittest.TestCase):
         self.assertEqual(rows[0]["format"], "legacy_cs")
         self.assertEqual(rows[0]["status"], "parsed")
 
+    def test_managed_item_class_case_variant_is_warning_not_invalid(self):
+        payload = b'{"palm":{"class":"forestItemData","internalName":"fanpalm_short","shapeFile":"/levels/italy/art/shapes/palm.dae"}}'
+        rows = validator.parse_managed_item_json(
+            payload, "levels/italy/art/forest/managedItemData.json"
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["status"], "parsed_with_class_case_warning")
+        self.assertEqual(rows[0]["error"], "")
+        self.assertEqual(rows[0]["class"], "forestItemData")
+
+    def test_forest_type_matches_internal_name_case_insensitively(self):
+        available = {"levels/glow_city/art/shapes/buildings/base_a.dae"}
+        definition = validator.parse_managed_item_json(
+            b'{"base":{"class":"TSForestItemData","internalName":"base_A","shapeFile":"/levels/glow_city/art/shapes/buildings/base_A.DAE"}}',
+            "levels/glow_city/art/forest/managedItemData.json",
+        )[0]
+        self.assertEqual(definition["internal_name"].casefold(), "Base_A".casefold())
+        self.assertEqual(
+            validator.shape_path_match(definition["shape_file"], "levels/glow_city", available),
+            "levels/glow_city/art/shapes/buildings/base_a.dae",
+        )
+
     def test_level_relative_shape_path_resolution(self):
         available = {"levels/example/art/shapes/pine.dae"}
         self.assertEqual(

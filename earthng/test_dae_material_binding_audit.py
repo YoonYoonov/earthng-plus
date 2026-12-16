@@ -57,6 +57,47 @@ class DaeMaterialBindingTests(unittest.TestCase):
         binding["material_symbol"] = "oak"
         self.assertEqual(audit.match_catalogs(binding, catalogs), [])
 
+    def test_catalog_parser_reads_material_keyed_objects(self):
+        payload = b'{"generibush_leaves":{"class":"Material","Stages":[{"diffuseMap":"art/bush.dds"}]}}'
+        rows = audit.parse_material_catalog(payload, "content/level.zip", "trees/main.materials.json")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["name"], "generibush_leaves")
+        self.assertEqual(rows[0]["textures"], ["art/bush.dds"])
+
+    def test_matches_collada_material_suffix_conservatively(self):
+        binding = {
+            "material_symbol": "generibush_leaves-material",
+            "material_target": "generibush_leaves-material",
+            "effect_target": "generibush_leaves-effect",
+        }
+        catalogs = [{
+            "name": "generibush_leaves", "map_to": "",
+            "archive": "content/level.zip", "catalog": "main.materials.json",
+            "class": "Material", "textures": ["art/bush.dds"],
+        }]
+        matches = audit.match_catalogs(binding, catalogs)
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["_match_method"], "suffix_normalized")
+
+    def test_exact_match_is_preferred_over_suffix_match(self):
+        binding = {"material_symbol": "oak-material", "material_target": "", "effect_target": ""}
+        catalogs = [
+            {"name": "oak-material", "map_to": "", "archive": "a.zip",
+             "catalog": "exact.json", "textures": []},
+            {"name": "oak", "map_to": "", "archive": "b.zip",
+             "catalog": "normalized.json", "textures": []},
+        ]
+        matches = audit.match_catalogs(binding, catalogs)
+        self.assertEqual({m["_match_method"] for m in matches}, {"exact"})
+
+    def test_identical_definitions_across_levels_are_not_conflicts(self):
+        a = {"name": "leaves_thin", "map_to": "", "textures": ["leaf.dds"]}
+        b = {"name": "leaves_thin", "map_to": "", "textures": ["leaf.dds"]}
+        c = {"name": "leaves_thin", "map_to": "", "textures": ["different.dds"]}
+        self.assertEqual(audit.catalog_definition_signature(a), audit.catalog_definition_signature(b))
+        self.assertNotEqual(audit.catalog_definition_signature(a), audit.catalog_definition_signature(c))
+
+
 
 if __name__ == "__main__":
     unittest.main()

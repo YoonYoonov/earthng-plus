@@ -98,6 +98,16 @@ local STOCK = {
 }
 M.STOCK = STOCK
 
+-- The global visual test shares only the Pacific Northwest's canopy trees. Each group is
+-- filtered through the same VFS check used by normal species loading; the tested East Coast
+-- Douglas fir remains a one-model fallback when fewer than two groups are present.
+local DEBUG_NORTHWEST_TREE_GROUPS = {
+  {STOCK.douglas_fir[1], STOCK.douglas_fir[2], STOCK.douglas_fir[3],
+    STOCK.douglas_fir[4], STOCK.douglas_fir[5], STOCK.douglas_fir[6]},
+  {STOCK.western_aspen[1], STOCK.western_aspen[2]},
+  {STOCK.black_cottonwood[1], STOCK.black_cottonwood[2], STOCK.black_cottonwood[3]},
+}
+
 -- A species: its Latin name, the height a grown tree reaches in a closed wood (metres), whether
 -- it is a conifer, and what stands in for it where it has no models of its own.
 M.SPECIES = {
@@ -257,13 +267,14 @@ local function load()
   local pack = M.manifest and M.manifest.species or {}
   for name in pairs(M.SPECIES) do
     local list = {}
-    local forceDouglasFir = M.DEBUG_ALL_TREES_DOUGLAS_FIR and not M.SPECIES[name].shrub
+    local forceNorthwestTrees = M.DEBUG_ALL_TREES_NORTHWEST and not M.SPECIES[name].shrub
       and not M.SPECIES[name].herb and not M.SPECIES[name].dead
-    if forceDouglasFir then
-      -- Diagnostic: bypass optional flora-pack models and use one verified stock Douglas-fir asset.
-      -- Every canopy tree species resolves to this exact model; shrubs, herbs and deadwood are unchanged.
-      local model = STOCK.spruce and STOCK.spruce[1]
-      if model and have(model.shape) then list[1] = model end
+    if forceNorthwestTrees then
+      -- The diagnostic bypasses optional flora-pack models, but only for canopy trees.
+      -- The same checked stock Douglas fir, western aspen and black cottonwood list serves every biome.
+      for _, model in ipairs(M.DEBUG_NORTHWEST_TREE_MODELS or {}) do
+        if have(model.shape) then list[#list + 1] = model end
+      end
     else
       for _, model in ipairs(type(pack[name]) == 'table' and pack[name].models or {}) do
         if type(model.shape) == 'string' and tonumber(model.height) and have(model.shape) then
@@ -295,12 +306,31 @@ end
 -- A plant of `species` about `height` m tall: shape, scale, the shape's material file (nil for a
 -- stock shape) and the model's own height; nil when the species has no model here. h: the
 -- plant's own hash (models of much the same fit are told apart by it).
--- TEMPORARY IN-GAME VISUAL DIAGNOSTIC: force canopy trees through one stock Douglas-fir model.
+-- TEMPORARY IN-GAME VISUAL DIAGNOSTIC: enable global PNW canopy trees only when at least
+-- two of the three stock species groups exist. Otherwise retain the previously tested fir.
 -- FS is nil in the offline Lua tests; the game has its virtual filesystem from startup.
-M.DEBUG_ALL_TREES_DOUGLAS_FIR = FS ~= nil and STOCK.spruce and STOCK.spruce[1]
-  and have(STOCK.spruce[1].shape) or false
+local debugNorthwestModels, debugNorthwestGroups = {}, 0
+if FS ~= nil then
+  for _, group in ipairs(DEBUG_NORTHWEST_TREE_GROUPS) do
+    local foundGroup = false
+    for _, model in ipairs(group) do
+      if model and have(model.shape) then
+        debugNorthwestModels[#debugNorthwestModels + 1] = model
+        foundGroup = true
+      end
+    end
+    if foundGroup then debugNorthwestGroups = debugNorthwestGroups + 1 end
+  end
+end
+M.DEBUG_NORTHWEST_TREE_MODELS = debugNorthwestModels
+M.DEBUG_ALL_TREES_NORTHWEST = FS ~= nil and debugNorthwestGroups >= 2
+if not M.DEBUG_ALL_TREES_NORTHWEST and FS ~= nil and STOCK.spruce and STOCK.spruce[1]
+    and have(STOCK.spruce[1].shape) then
+  M.DEBUG_NORTHWEST_TREE_MODELS = {STOCK.spruce[1]}
+  M.DEBUG_ALL_TREES_NORTHWEST = true
+end
 function M.plant(species, height, h)
-  if M.DEBUG_ALL_TREES_DOUGLAS_FIR and M.SPECIES[species] and not M.SPECIES[species].shrub
+  if M.DEBUG_ALL_TREES_NORTHWEST and M.SPECIES[species] and not M.SPECIES[species].shrub
       and not M.SPECIES[species].herb and not M.SPECIES[species].dead then
     species = 'spruce'
   end
@@ -821,7 +851,7 @@ end
 -- Is the flora in force at a place: on, and the place inside the region it is written for.
 -- Diagnostic mode deliberately enables the flora replacer globally, not only over Ukraine.
 function M.on(lon, lat)
-  return M.enabled and lon ~= nil and (M.DEBUG_ALL_TREES_DOUGLAS_FIR or M.covers(lon, lat))
+  return M.enabled and lon ~= nil and (M.DEBUG_ALL_TREES_NORTHWEST or M.covers(lon, lat))
 end
 
 -- The zones by name, for the lab's knob: {id, uk, en}, Ukraine's own first.

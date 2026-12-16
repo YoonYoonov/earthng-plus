@@ -857,7 +857,9 @@ end
 -- The zones by name, for the lab's knob: {id, uk, en}, Ukraine's own first.
 M.ZONE_NAMES = {{'polissia', 'Полісся', 'Polissia'}, {'foreststeppe', 'Лісостеп', 'Forest-steppe'}, {'steppe', 'Степ', 'Steppe'},
   {'carpathians', 'Карпати', 'Carpathians'}, {'crimea', 'Гірський Крим', 'Crimean mountains'},
-  {'temperate', 'Помірний ліс', 'Temperate wood'}, {'taiga', 'Тайга', 'Taiga'}, {'tropics', 'Вологі тропіки', 'Rainforest'},
+  {'temperate', 'Помірний ліс', 'Temperate wood'}, {'taiga', 'Тайга', 'Taiga'},
+  {'pacific_northwest', 'Тихоокеанський Північний Захід', 'Pacific Northwest'},
+  {'tropics', 'Вологі тропіки', 'Rainforest'},
   {'savanna', 'Савана', 'Savanna'}, {'desert', 'Пустеля', 'Desert'},
   {'desert_east', 'Пустеля Старого Світу', 'Old World desert'}, {'mediterranean', 'Середземномор’я', 'Mediterranean'}}
 function M.zoneChoices() return M.ZONE_NAMES end

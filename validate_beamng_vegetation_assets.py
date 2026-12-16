@@ -660,7 +660,7 @@ def main() -> int:
     reused = 0
     def fingerprint(task):
         st = Path(task["zip_path"]).stat()
-        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 5}
+        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 6}
     def merge_result(result):
         for key in aggregate:
             aggregate[key].extend(result.get(key, []))

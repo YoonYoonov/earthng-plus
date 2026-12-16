@@ -233,3 +233,36 @@ Add a separate inventory report (do not change existing validator status semanti
 The report should preserve unresolved/ambiguous material bindings as such and should not treat a catalog's unused entries as dependencies of every model in its folder. CDAE remains a separate opaque-format case unless a supported decoder is available. The final confirmation still requires a runtime World Editor/model-viewer check for VFS resolution and rendered appearance.
 
 No scanner, validator, Lua, generator, selector, spawn weight, registry taxonomy/ecology, asset, or diagnostic mix was modified in this documentation-only follow-up.
+
+
+## DAE material-binding audit tool added
+
+Added `audit_beamng_dae_material_bindings.py` as a separate read-only Phase 5 utility, without changing the existing Phase 2 validator.
+
+### What it does
+
+- Reads the existing `vegetation_models_reviewed.csv` inventory and processes DAE models (CDAE is explicitly skipped).
+- Reads `.materials.json` / `.materials` catalogs from ZIP archives under the selected BeamNG `content` directory without extracting files.
+- Extracts COLLADA `instance_geometry` / `instance_controller` material bindings, including geometry target, material symbol, material target and the referenced effect ID where present.
+- Retains primitive material symbols when no visual-scene binding exists and emits an explicit row when no material binding is found.
+- Matches binding identifiers against BeamNG catalog `name` / `mapTo` fields using exact case-insensitive equality; records unmatched and ambiguous cases rather than guessing.
+- Writes `dae_material_binding_audit.csv` and `dae_material_binding_audit_summary.json` into a separate output directory.
+
+### Run
+
+```powershell
+py -3 audit_beamng_dae_material_bindings.py --game-root "E:\\SteamLibrary\\steamapps\\common\\BeamNG.drive" --inventory-dir ".\\BeamNG_Vegetation_Asset_DB\\20261216_111643"
+```
+
+Smoke test only (not a complete audit):
+
+```powershell
+py -3 audit_beamng_dae_material_bindings.py --limit-models 20
+```
+
+### Important limitations
+
+- Exact identifier matching is conservative. An unmatched row can indicate an external/global material library or BeamNG-specific mapping not represented by the extracted identifiers; it is not proof of a broken model.
+- A catalog match is not proof of runtime VFS resolution, overlay precedence, material completeness or correct rendering.
+- Loose files outside `content` ZIPs are not indexed. CDAE remains opaque.
+- The output is an evidence index for targeted review, not a visual approval or botanical identification.

@@ -96,20 +96,28 @@ def parse_dae(data: bytes) -> dict[str, Any]:
                 continue
             sources[sid] = (vals, stride)
         result["source_count"] += len(sources)
-        for vals, stride in sources.values():
-            if stride >= 3:
-                count = len(vals) // stride
-                result["vertex_count"] += count
-                result["nonfinite_position_count"] += sum(
-                    1 for i in range(count)
-                    if not all(math.isfinite(v) for v in vals[i*stride:i*stride+3])
-                )
 
         vertices_map: dict[str, str] = {}
         for ve in (e for e in mesh if local_name(e.tag) == "vertices"):
             for inp in (x for x in ve if local_name(x.tag) == "input"):
                 if inp.attrib.get("semantic", "").upper() == "POSITION":
                     vertices_map[ve.attrib.get("id", "")] = inp.attrib.get("source", "").lstrip("#")
+
+        position_ids = set(vertices_map.values())
+        for primitive in (e for e in mesh if local_name(e.tag) in {"triangles", "polylist", "polygons", "trifans", "tristrips"}):
+            for inp in (e for e in primitive if local_name(e.tag) == "input"):
+                if inp.attrib.get("semantic", "").upper() == "POSITION":
+                    position_ids.add(inp.attrib.get("source", "").lstrip("#"))
+        for sid in position_ids:
+            if sid in sources:
+                vals, stride = sources[sid]
+                if stride >= 3:
+                    count = len(vals) // stride
+                    result["vertex_count"] += count
+                    result["nonfinite_position_count"] += sum(
+                        1 for i in range(count)
+                        if not all(math.isfinite(v) for v in vals[i*stride:i*stride+3])
+                    )
 
         def position_source(inputs: list[ET.Element]) -> tuple[str | None, int]:
             for inp in inputs:

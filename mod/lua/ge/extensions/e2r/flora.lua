@@ -450,7 +450,7 @@ local ZONES = {
       {'blackberry', 8}},
   },
   taiga = {conifer = .78, world = true,
-    conifer_stand = {{'spruce', 46}, {'pine', 34}, {'birch', 10}, {'larch', 6}, {'fir', 4}},
+    conifer_stand = {{'spruce', 44}, {'pine', 32}, {'douglas_fir', 4}, {'birch', 10}, {'larch', 6}, {'fir', 4}},
     broadleaf = {{'birch', 56}, {'aspen', 24}, {'alder', 10}, {'rowan', 6}, {'spruce', 4}},
     wet = {{'alder', 40}, {'birch', 30}, {'willow', 30}},
     under = {{'rowan', 22}, {'juniper', 20}, {'birch_young', 20}, {'spruce_young', 18}, {'raspberry', 10}, {'bush', 10}},

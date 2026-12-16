@@ -19,6 +19,7 @@ The validator is a read-only technical pass over the Phase 1 inventory. It reads
 From the repository root on Windows:
 
 ```powershell
+py -3 -m unittest earthng.test_vegetation_validator
 py -3 validate_beamng_vegetation_assets.py
 ```
 

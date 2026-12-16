@@ -751,3 +751,20 @@ Corrections committed to the static validator:
 - Add unit tests for class-case handling and case-insensitive type matching; update validator documentation.
 
 The remaining East Coast USA unresolved types (`eca_bld_grocerystore`, `eca_bld_house_02_a`) have no corresponding names in the scanned level managed-item definitions and remain unresolved pending further investigation. This correction does not change any game assets, generator Lua, biome rules, or runtime behavior. The updated validator has not yet been rerun locally; updated counts and CI status are not claimed.
+
+
+## Phase 2 managed-item name-candidate diagnostics (2026-12-16)
+
+The East Coast USA follow-up inspected the original `managedItemData.json` records for `eca_bld_grocerystore` and `eca_bld_house_02_a`. In both records, the JSON key and `name` match the forest placement type, but `internalName` is `eca_bld_fence_a`. Their referenced building DAE paths are present in the scanned archive.
+
+Checked the official BeamNG forest-format documentation: placement `type` is required to match `internalName`; JSON key/`name` are not documented aliases. Therefore the validator must not mark these as resolved merely because a key/name matches.
+
+Updated the read-only validator to:
+- Preserve JSON top-level key and optional `name` in managed-item rows.
+- Keep exact/case-insensitive `internalName` matching as the only successful type-resolution path.
+- For unresolved types, report matching JSON-key/`name` candidate definition paths, match method, actual `internalName`, and candidate shape-file status without changing the unresolved status.
+- Add a summary count for unresolved forest types that have key/name candidates.
+- Bump the archive cache validator version from 7 to 8.
+- Add unit coverage proving that a key/name candidate is diagnostic only and does not resolve a mismatched `internalName`.
+
+No game archives, managed-item JSON, generator Lua, biome rules, or runtime behavior are modified. A fresh local validator run is required before updated report counts can be claimed.

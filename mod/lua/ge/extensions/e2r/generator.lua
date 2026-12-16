@@ -506,8 +506,12 @@ local TREES = {
 -- Temporary in-game visual diagnostic: use one verified stock Douglas fir for every tree.
 -- FS is nil in the offline Lua test harness, so the diagnostic does not change unit-test fixtures.
 -- This is intentionally applied before scene creation, not by rewriting static() objects.
-local DEBUG_ALL_TREES_DOUGLAS_FIR = FS ~= nil
 local DEBUG_DOUGLAS_FIR_SHAPE = ECA_TREE .. 'trees_douglasfir/tree_douglasfir_large_b.dae'
+local DEBUG_ALL_TREES_DOUGLAS_FIR = false
+if FS then
+  local ok, found = pcall(function() return FS:fileExists(DEBUG_DOUGLAS_FIR_SHAPE) end)
+  DEBUG_ALL_TREES_DOUGLAS_FIR = ok and found and true or false
+end
 local TREE = DEBUG_ALL_TREES_DOUGLAS_FIR and DEBUG_DOUGLAS_FIR_SHAPE or TREES[1]
 local CONIFERS = {'/levels/italy/art/shapes/trees/trees_italy/scots_pine.dae',
   '/levels/italy/art/shapes/trees/trees_italy/scots_pine_filler.dae'}

@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-12-16T10:48:18.510981+03:00",
+  "game_root": "E:\\SteamLibrary\\steamapps\\common\\BeamNG.drive",
+  "zip_count": 176,
+  "indexed_archives": 176,
+  "failed_archives": 0,
+  "zip_file_entries": 59192,
+  "model_count": 14096,
+  "texture_count": 21338,
+  "material_count": 0,
+  "forest_definition_count": 1059,
+  "metadata_reference_count": 39322,
+  "loose_file_count": 186,
+  "error_count": 0,
+  "winter_archive_regex": null,
+  "notes": [
+    "No archive contents are extracted to disk.",
+    ".dae/.cdae geometry is indexed by path and size but never decompressed/read.",
+    "Metadata references are heuristic candidates, not guaranteed runtime dependencies.",
+    "Cross-archive basename matches are candidates and require validation before packaging.",
+    "This database is an inventory foundation; it does not yet rewrite materials or spawn vegetation."
+  ]
+}

@@ -1062,3 +1062,12 @@ Inspected the inventory scanner and Phase 2 validator source after triaging the 
 - Concluded that the 11 remaining references cannot be assigned to specific shortlist models from current CSV evidence. Added a read-only follow-up specification for a per-model DAE material-binding index and exact material-entry texture resolution. CDAE remains opaque absent a supported decoder; runtime rendering still requires in-game verification.
 - Documentation only; no scanner/validator or runtime code changed.
 
+
+
+## Phase 5 DAE material-binding audit utility (2026-12-16)
+
+- Added `audit_beamng_dae_material_bindings.py` as a separate read-only utility. It reads the Phase 1 reviewed model inventory, scans DAE XML and material catalogs in content ZIPs without extraction, extracts COLLADA material bindings, and matches exact case-insensitive identifiers against BeamNG `name` / `mapTo` fields.
+- Outputs per-binding CSV and JSON summary; preserves unmatched/ambiguous results. CDAE is skipped and reported as a limitation.
+- Added `earthng/test_dae_material_binding_audit.py` with unit tests for binding extraction, symbol-only fallback, no-material models, catalog texture collection and exact matching.
+- Existing Phase 2 validator, scanner, Lua, generator, selector, spawn weights, registry and runtime behavior remain unchanged.
+- GitHub Actions unit test run is the next verification gate; no local BeamNG archive scan has been run from this environment.

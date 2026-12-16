@@ -229,3 +229,49 @@ Only after region-aware selection is implemented and tested:
 4. Do not change any files beyond the user's explicitly requested scope.
 5. Keep the user informed of exact files, commits, tests and what remains unverified.
 6. If context is missing, prefer inspecting GitHub history and the current source over guessing.
+
+## Phase 1 visual mix diagnostic (2026-12-16)
+
+The user approved moving from the single Douglas fir diagnostic to a global random mix
+of northern Pacific Northwest trees, without regional placement rules yet.
+
+### Current implementation
+
+- `mod/lua/ge/extensions/e2r/generator.lua`
+  - Replaces the old one-model diagnostic with validated Snowy Mountain model candidates:
+    Douglas fir, western aspen and black cottonwood.
+  - Checks both `.dae` and compiled `.cdae` availability through `FS:fileExists`.
+  - Requires at least two species groups before enabling the mix; otherwise falls back
+    to the previously tested East Coast Douglas fir.
+  - `VEG.have()` supplies the mixed models to forest, town, park, garden, roadside,
+    OSM and climate tree sets. Garden shrubs are retained.
+  - Roadside/OSM selection varies by stable coordinate hash.
+  - Adds Snowy Mountain tree-folder and parent material files to the normal stock warm-up.
+  - Does not rewrite generic `static()` scene creation.
+- `mod/lua/ge/extensions/e2r/flora.lua`
+  - The Flora species diagnostic uses the same three stock species groups for canopy trees.
+  - Shrubs, herbs and deadwood are not redirected.
+  - The prior verified Douglas fir remains the fallback if fewer than two species groups exist.
+
+### Commits
+
+- Generator: `a1d3995439b0bdba9dec7fcd9cd84869f9d5c1aa`
+- Flora: `d2fc3b1f4d26df960a3d08321e5802acf8a29328`
+- Branch HEAD at time of this note: `d2fc3b1f4d26df960a3d08321e5802acf8a29328`
+
+### Validation status
+
+- Static source review completed; the old diagnostic flag is absent from both modified files.
+- GitHub Actions `Tests` workflow was observed running for both code commits when this note
+  was written. Re-check the workflow result before treating tests as passed.
+- No BeamNG runtime test has yet been performed for the mixed set. The user must install
+  the branch and verify initial load, tree variety, material appearance, and streaming.
+- The previous single-Douglas-fir state remains the known in-game baseline, not a guarantee
+  that the new mix has passed runtime testing.
+
+### Next test
+
+Install from `feature/earthng-1.3-radar`, check that all three species groups appear in the
+same general mix across forest, town and roadside trees, then stream several locations.
+If the world fails to load or any trees show missing materials, capture a fresh
+`beamng.log` before making further code changes.

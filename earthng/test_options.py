@@ -413,7 +413,10 @@ class WidgetSyncTests(unittest.TestCase):
         """The widget is gone: while driving the screen has the game's minimap and the lines at the
         top only; a notice stands low on the screen while the world under the car is not built."""
         lua = self.world()
-        lua.execute('getPlayerVehicle = function() return nil end')
+        lua.execute('''
+          getPlayerVehicle = function() return nil end
+          vec3 = vec3 or function(x, y, z) return {x = x, y = y, z = z} end
+        ''')
         lua.execute('''
           S.state = 'driving'; S.now = 10; S.stream = {}; S.pickerOpen = false
           LIMIT = up(draw, 'LIMIT')

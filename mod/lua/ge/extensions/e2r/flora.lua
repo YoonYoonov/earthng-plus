@@ -286,7 +286,12 @@ end
 -- A plant of `species` about `height` m tall: shape, scale, the shape's material file (nil for a
 -- stock shape) and the model's own height; nil when the species has no model here. h: the
 -- plant's own hash (models of much the same fit are told apart by it).
+-- TEMPORARY VISUAL DIAGNOSTIC: force every non-shrub tree through one known Douglas-fir model.
+M.DEBUG_ALL_TREES_DOUGLAS_FIR = true
 function M.plant(species, height, h)
+  if M.DEBUG_ALL_TREES_DOUGLAS_FIR and M.SPECIES[species] and not M.SPECIES[species].shrub then
+    species = 'douglas_fir'
+  end
   local list = M.models(species)
   local n = #list
   if n == 0 then return nil end
@@ -802,8 +807,9 @@ function M.shapesOf(zone)
 end
 
 -- Is the flora in force at a place: on, and the place inside the region it is written for.
+-- Diagnostic mode deliberately enables the flora replacer globally, not only over Ukraine.
 function M.on(lon, lat)
-  return M.enabled and lon ~= nil and M.covers(lon, lat)
+  return M.enabled and lon ~= nil and (M.DEBUG_ALL_TREES_DOUGLAS_FIR or M.covers(lon, lat))
 end
 
 -- The zones by name, for the lab's knob: {id, uk, en}, Ukraine's own first.

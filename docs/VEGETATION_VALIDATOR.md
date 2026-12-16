@@ -38,7 +38,7 @@ Reports are written to `<inventory-dir>/phase2_validation/`:
 - `models_validation.csv`: DAE XML structure, mesh/index bounds, non-finite position values, degenerate triangles and small-polygon self-intersections.
 - `forest_definitions_validation.csv`: per-file placement totals, invalid-line counts and unresolved type/shape counts.
 - `forest_type_references_validation.csv`: unique forest `type` references, instance counts, matching managed-item definition and resolved shape path.
-- `managed_item_definitions_validation.csv`: parsed `internalName` and `shapeFile` records from each discovered `managedItemData.json`.
+- `managed_item_definitions_validation.csv`: parsed `internalName` and `shapeFile` records from `managedItemData.json`, plus legacy `managedItemData.cs` datablocks when the JSON file is absent for that level.
 - `forest_placement_errors.csv`: exact line numbers and reasons for malformed placement records.
 - `materials_validation.csv` and `dependencies_validation.csv`: text reference extraction and same-archive resolution evidence.
 - `textures_validation.csv`: basic file/header validation and dimensions where supported.
@@ -51,8 +51,8 @@ Reports are written to `<inventory-dir>/phase2_validation/`:
 - DAE is parsed as Collada XML. The checks cover geometry presence, position/index bounds, finite positions, triangle degeneracy and a bounded self-intersection check for small polygons. This is not a full Collada conformance validator.
 - CDAE is a compiled format. Unless the payload is directly XML or gzip/zlib-compressed XML, it is deliberately reported as opaque rather than guessed at.
 - `.forest4.json` files are parsed as line-delimited JSON, one object per non-empty line. Each placement is checked for a non-empty `type`, a three-number finite `pos`, a nine-number finite `rotationMatrix` and a positive finite `scale`.
-- The validator discovers `managedItemData.json` files in scanned archives, matches placement `type` values to `internalName` within the same level namespace, then checks whether the normalized `shapeFile` path exists in any scanned DAE/CDAE archive entry across all ZIPs under the game's `content` directory. If the stored path is relative rather than VFS-rooted, it also tests the path relative to that level's root.
-- This is static archive-level resolution, not a complete BeamNG VFS simulation: archive priority/overlays, external mods outside the scanned `content` directory, and `.link` target semantics are not fully emulated. Legacy `managedItemData.cs` files are not yet parsed.
+- The validator discovers `managedItemData.json` files in scanned archives, matches placement `type` values to `internalName` within the same level namespace, then checks whether the normalized `shapeFile` path exists in any scanned DAE/CDAE archive entry across all ZIPs under the game's `content` directory. If the stored path is relative rather than VFS-rooted, it also tests the path relative to that level's root. If a level has no `managedItemData.json`, the validator parses legacy `ForestItemData` datablocks from `managedItemData.cs`, matching BeamNG's documented fallback behavior.
+- This is static archive-level resolution, not a complete BeamNG VFS simulation: archive priority/overlays, external mods outside the scanned `content` directory, and `.link` target semantics are not fully emulated. Legacy `managedItemData.cs` fallback is parsed for `ForestItemData` datablocks, but the TorqueScript parser is intentionally limited to the common datablock/property syntax.
 - Material references are compared against entries in the same archive only.
 - Texture checks validate supported headers/dimensions, not full pixel decoding, color-space semantics, mip chains or renderer compatibility.
 - The script does not validate pivots, LOD transitions, normals/tangents quality, in-game appearance, runtime spawn compatibility or performance.

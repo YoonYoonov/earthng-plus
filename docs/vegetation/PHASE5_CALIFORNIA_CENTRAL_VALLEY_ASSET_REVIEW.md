@@ -116,3 +116,30 @@ The reviewed material dependency index contains many `UNRESOLVED_BY_INDEX` and `
 The repository contains no preview renders or model screenshots for these stock assets. The vegetation scanner explicitly indexes DAE/CDAE paths and does not read model geometry; Phase 2 static validation checks geometry/index integrity but does not render a model. Therefore this review cannot honestly provide a visual contact sheet from repository data alone.
 
 When a candidate's botanical identity or silhouette matters, the next useful evidence is an in-game or model-viewer screenshot of the exact VFS model, preferably isolated against a neutral background with a scale reference. Send that screenshot here; a second vision model can propose a likely identity, and the result will be stored as an attributed hypothesis rather than silently promoted to confirmed taxonomy.
+
+
+## Follow-up: broader tree and groundcover coverage audit
+
+A second pass over the complete `vegetation_models_unique.csv` model-path inventory was used to check whether the initial shortlist had missed other plausible Central Valley morphotypes. The audit searched the tree, shrub and groundcover role families, then cross-checked candidate paths against `forest_type_references_validation.csv`. This remains an inventory/metadata review: the CSV's validation note explicitly says geometry was not inspected.
+
+### Additional findings
+
+- **No indexed willow, Fremont cottonwood, sycamore, alder or ash model family was found** in the scanned tree/shrub/groundcover model-path inventory. This strengthens the documented riparian asset gap; it does not prove such assets cannot exist outside this snapshot or in unindexed content.
+- **West Coast USA oak assets** (`oak_a.dae`, `oak_b.dae`, `oak_c.dae`, plus `oak_a_distant.dae`) are additional oak silhouette candidates. The distant variant is LOD/distant geometry and must not enter a normal single-instance pool. The ordinary oak paths have resolved archive entries, but the reviewed forest-reference CSV does not show the same kind of resolved managed-item forest definitions for all these paths. Keep them as visual-review candidates, not as already-approved spawn assets.
+- **Radiata pine** paths (`pine_radiata_large.dae`, `pine_radiata_small.dae`, `pine_radiata_forest.dae`, `pine_radiata_weathered.dae`) have resolved forest-definition references in West Coast USA. Radiata pine is a California coastal/managed-planting candidate, not a defensible default Central Valley native foothill tree. The forest/group and weathered variants need separate treatment; do not promote them into valley-floor or native foothill pools on filename alone.
+- **Existing Utah juniper** remains a dry-foothill-only conditional silhouette candidate. Its Utah path and placement metadata do not establish that it is the locally appropriate Central Valley foothill juniper.
+- **Generic grass clump** (`levels/west_coast_usa/art/shapes/trees/grassclump_large.dae`) has a forest-reference record, but its actual shape/role must be visually checked before treating it as groundcover. It may be a larger clump/placement unit rather than a small grass tuft.
+- The inventory contains numerous additional shrub, bush, deadwood, forest/group, wall and LOD variants. These are not automatically new ecological candidates. Generic shrub forms remain unidentified visual proxies; deadwood, grouped meshes, forest variants and LOD/distant meshes stay outside normal single-instance vegetation pools unless their placement semantics are explicitly supported.
+
+### Shortlist status after this pass
+
+| Community | Best evidence-backed asset direction | Remaining gap |
+|---|---|---|
+| CV-GRASS | Generic green/dry grass candidates; grassclump_large as uncertain assembly | No confirmed native grass species or vernal-pool ground layer |
+| CV-OAK-SAVANNA | Generic oak large variants; West Coast oak variants as extra visual candidates | No confirmed valley oak identity; rendered shape/scale/material review pending |
+| CV-FOOTHILL | Generic oak plus conditional juniper; radiata pine excluded from native default | No confirmed blue oak / foothill pine match |
+| CV-RIPARIAN | Three resolved poplar models as silhouette-only candidates | No willow/cottonwood/sycamore/alder/ash family found in this inventory pass |
+| CV-VERNAL | Generic low grass only | Major seasonal-wetland and vernal-pool flora gap |
+| CV-URBAN | Eucalyptus tall / radiata pine only as managed planting candidates where appropriate | Must remain separate from native vegetation profiles |
+
+No screenshot or rendered model was available in this audit. No candidate has gained visual approval or botanical species status. The next screenshot queue should remain limited to the oak variants, poplar variants, grass/grassclump candidates, generic shrub, and (only if needed for managed planting) eucalyptus/radiata pine. No Lua, generator, selector, spawn weight, registry taxonomy/ecology, asset, or diagnostic mix was modified.

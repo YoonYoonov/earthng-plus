@@ -183,3 +183,26 @@ Therefore, do not label the oak/poplar/grass/generic-bush texture sets as missin
 - No material has been visually approved, and no species identity is inferred from texture names.
 
 No Lua, generator, selector, spawn weight, registry taxonomy/ecology, asset, or diagnostic mix was modified.
+
+
+## Follow-up: triage of the 11 unmatched texture references
+
+A source-material-level pass was performed on the 11 unique references (40 repeated dependency rows) that did not match the archive texture inventory after `.png` → `.dds` extension normalization. None of the 11 has an exact basename match anywhere in the scanned `textures.csv` inventory, so these remain genuinely unmatched within this snapshot rather than simple extension-only false negatives.
+
+### Grouped findings
+
+1. **Oak merged foliage — 2 references.** `t_oak_merged_foliage_d.color.png` and `t_oak_merged_foliage_nm.normal.png` are referenced by the broad `trees_oak/main.materials.json` catalogs in Derby, Driver Training, Industrial, Hirochi Raceway and East Coast USA. These are shared catalog entries. The index does not establish that the specific generic oak large meshes shortlisted from `assets/meshes/foliage/trees_library/oak/` bind to this merged-foliage material. Keep this as an unresolved oak-library material dependency, not as proof that the shortlisted oak meshes render incorrectly.
+2. **Italy merged foliage / cork oak — 5 references.** Four Italy merged-foliage maps (base color, normal, occlusion and roughness) plus one cork-oak trunk normal map are referenced by `trees_italy/main.materials.json` catalogs across Italy/Cliff/Small Island/Driver Training/Industrial. These are Mediterranean/Italy library material dependencies and do not belong in the Central Valley candidate shortlist. Their unresolved status is documented for completeness, but it does not block the generic Central Valley oak/poplar/grass candidates.
+3. **West Coast shared conifer catalog — 4 references.** Three WCU oak-bark maps and one Douglas-fir trunk base-color map are referenced by `levels/west_coast_usa/art/shapes/trees/trees_conifer/main.materials.json`. The shared catalog path does not prove that the radiata pine models or the separate WCU oak models actually bind to these four maps. Do not attribute these unresolved references to radiata pine without model-level material binding evidence.
+
+### Scope and confidence correction
+
+The dependency inventory links references to a `main.materials.json` file, not to an individual DAE model. The current snapshot does not provide a verified DAE-material binding map for each shortlisted mesh. Therefore, the 11 unresolved references are **material-catalog-level findings**, not confirmed missing dependencies of individual candidate models.
+
+For the Central Valley shortlist, the only potentially relevant unresolved group is the two-entry generic oak merged-foliage catalog group, and even that is not yet linked to the exact oak mesh candidates. The Italy group is out of ecological scope; the WCU conifer catalog group is not attributable to radiata pine or WCU oak meshes from the current evidence.
+
+### Required next evidence
+
+To close the remaining question, inspect the actual material names assigned inside the candidate DAE files (or load each candidate in the BeamNG World Editor / model viewer and capture its rendered materials). Then trace only those material names into the corresponding material catalog and confirm the referenced texture payload in the running VFS. Do not change the scanner's raw status or claim a runtime failure based on the archive index alone.
+
+No Lua, generator, selector, spawn weight, registry taxonomy/ecology, asset, or diagnostic mix was modified.

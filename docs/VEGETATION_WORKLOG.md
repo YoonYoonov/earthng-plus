@@ -1050,3 +1050,15 @@ Reviewed all 11 unique candidate-filtered texture references (40 repeated depend
 - Clarified that the scanner associates dependencies with material catalog files, not individual DAE meshes. The unresolved references are catalog-level findings, not confirmed missing dependencies of the candidate models.
 - Next evidence required: inspect DAE material bindings or rendered candidates, then verify the exact material/texture resolution in BeamNG VFS. No runtime or registry data changed.
 
+
+
+## Phase 5 per-model material binding audit gap (2026-12-16)
+
+Inspected the inventory scanner and Phase 2 validator source after triaging the 11 unmatched texture references.
+
+- The scanner indexes DAE/CDAE paths but does not read model geometry.
+- The Phase 2 validator parses DAE geometry/index streams only; it does not extract COLLADA `library_materials`, `instance_material`, `bind_material` or target bindings.
+- Existing dependency CSVs map texture references to material catalog files, not individual DAE models.
+- Concluded that the 11 remaining references cannot be assigned to specific shortlist models from current CSV evidence. Added a read-only follow-up specification for a per-model DAE material-binding index and exact material-entry texture resolution. CDAE remains opaque absent a supported decoder; runtime rendering still requires in-game verification.
+- Documentation only; no scanner/validator or runtime code changed.
+

@@ -732,3 +732,22 @@ Extended forest dependency validation to cover the documented legacy fallback:
 - Bump the archive cache version again so results are rebuilt with the added parser.
 
 The parser is intentionally limited to the common datablock/property syntax; it is not a full TorqueScript interpreter. Official BeamNG format documentation confirms the line-delimited `.forest4.json` structure, the `type` to `internalName` relationship, and the `managedItemData.cs` fallback when JSON is absent. See the validator documentation for scope and limitations.
+
+## Phase 2 validator class/name matching correction (2026-12-16)
+
+The uploaded full validation reports exposed false positives in managed-item matching:
+
+- 32 definitions were marked invalid solely because their class string used the case variant `forestItemData` instead of `ForestItemData` / `TSForestItemData`.
+- Three Italy fan-palm forest types (`fanpalm_short`, `fanpalm_slim`, `fanpalm_tall`) were unresolved as a consequence, despite each having a same-level managed-item definition and an existing DAE shape path.
+- Glow City `Base_A` did not match `base_A` because the validator compared `type` and `internalName` case-sensitively.
+
+Corrections committed to the static validator:
+
+- Accept case-only variants of the two known forest item class names as parsed definitions, with a non-fatal `parsed_with_class_case_warning` status.
+- Continue to reject genuinely different unsupported class names.
+- Match forest `type` to managed-item `internalName` case-insensitively within the same level namespace.
+- Count class-case warnings separately from invalid managed-item definitions.
+- Bump the archive cache validator version to 7 so the next run rebuilds cached archive results under the corrected parsing rules.
+- Add unit tests for class-case handling and case-insensitive type matching; update validator documentation.
+
+The remaining East Coast USA unresolved types (`eca_bld_grocerystore`, `eca_bld_house_02_a`) have no corresponding names in the scanned level managed-item definitions and remain unresolved pending further investigation. This correction does not change any game assets, generator Lua, biome rules, or runtime behavior. The updated validator has not yet been rerun locally; updated counts and CI status are not claimed.

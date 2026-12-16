@@ -47,8 +47,8 @@ Record count check: 189 records across the groups above. This is a count of regi
 
 | Evidence status | Family groups | Records |
 |---|---|---:|
-| Species candidate | Douglas fir, Scots pine, maritime pine, radiata pine, olive, cork oak, holm oak, Spanish bayonet | 59 |
-| Genus candidate | Beech, generic oak, aspen, juniper, eucalyptus, poplar | 105 |
+| Species candidate | Douglas fir, Scots pine, maritime pine, radiata pine, olive, cork oak, holm oak, Spanish bayonet | 57 |
+| Genus candidate | Beech, generic oak, aspen, juniper, eucalyptus, poplar | 98 |
 | Ambiguous | Cypress, redwood | 10 |
 | Morphotype only | Italy generic, tropical broadleaf morphotype | 23 |
 | Unresolved/support | Tropical thin-wall mix | 1 |

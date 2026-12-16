@@ -503,7 +503,11 @@ local TREES = {
   ECA_TREE .. 'trees_aspen/tree_aspen_forest_b.dae',
   '/assets/meshes/foliage/trees_library/oak/tree_oak_sml_a.dae'}
 -- A single OSM tree node (not the forest lattice). The first East Coast oak has a billboard.
-local TREE = TREES[1]
+-- Temporary visual diagnostic: use one verified stock Douglas fir everywhere a tree model is chosen.
+-- This is intentionally applied before scene creation, not by rewriting static() objects.
+local DEBUG_ALL_TREES_DOUGLAS_FIR = true
+local DEBUG_DOUGLAS_FIR_SHAPE = ECA_TREE .. 'trees_douglasfir/tree_douglasfir_large_b.dae'
+local TREE = DEBUG_ALL_TREES_DOUGLAS_FIR and DEBUG_DOUGLAS_FIR_SHAPE or TREES[1]
 local CONIFERS = {'/levels/italy/art/shapes/trees/trees_italy/scots_pine.dae',
   '/levels/italy/art/shapes/trees/trees_italy/scots_pine_filler.dae'}
 local BUSHES = {
@@ -1072,6 +1076,9 @@ end
 -- A set without the shapes this game lacks (FS absent, as outside the game: all of them); an
 -- empty set falls back to the forest's. Checked once per shape.
 VEG.seen = {}
+local DEBUG_TREE_SETS = {forest = true, town = true, park = true, garden = true, poplar = true,
+  pine = true, fir = true, juniper = true, oakWest = true, pineWest = true, eucalyptus = true,
+  med = true, medPine = true, palmFan = true, palmCoco = true, tropical = true}
 function VEG.have(name)
   local set = VEG[name]
   VEG.ok = VEG.ok or {}
@@ -1090,6 +1097,31 @@ function VEG.have(name)
     if found then out[#out + 1] = shape end
   end
   if #out == 0 and name ~= 'forest' then out = VEG.have(VEG.fallback[name] or 'forest') end
+  if DEBUG_ALL_TREES_DOUGLAS_FIR and DEBUG_TREE_SETS[name] then
+    local shape = DEBUG_DOUGLAS_FIR_SHAPE
+    local found = VEG.seen[shape]
+    if found == nil then
+      found = true
+      if FS then
+        local ok, exists = pcall(function() return FS:fileExists(shape) end)
+        found = ok and exists and true or false
+      end
+      VEG.seen[shape] = found
+    end
+    if found then
+      local forced = {shape}
+      -- A garden set also carries bushes. Keep those as shrubs; only its tree models change.
+      if name == 'garden' then
+        for _, candidate in ipairs(out) do
+          local lower = candidate:lower()
+          if lower:find('bush', 1, true) or lower:find('shrub', 1, true) then
+            forced[#forced + 1] = candidate
+          end
+        end
+      end
+      out = forced
+    end
+  end
   VEG.ok[name] = out
   return out
 end

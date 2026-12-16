@@ -807,3 +807,26 @@ Created `docs/vegetation/PHASE4_SPAWN_PATH_GEOGRAPHY_AUDIT.md`.
 This was a static code audit and documentation-only commit. No generator, flora, biome, turf, world, detail, registry, model, archive, runtime behavior, diagnostic mix or branch history was changed. No in-game result is claimed.
 
 Next: perform coordinate-based rule checks for the test regions in the Phase 4 report, reconcile species/proxy metadata, and prepare proposed region resolver and natural-vs-planted policy. Do not implement until the user separately approves the Phase 7 work.
+
+
+## Phase 4 coordinate selector matrix (2026-12-16)
+
+Created `docs/vegetation/PHASE4_COORDINATE_SELECTOR_MATRIX.md`.
+
+### Coordinate-level results
+
+- Sacramento, Reno, Las Vegas, Seattle, Vancouver, Spokane, Santiago, Cape Town, Perth, Riyadh, Denpasar and Manaus were evaluated against the source's exact longitude/latitude predicates and selector branches.
+- Confirmed: the PNW rectangle alone does not activate the PNW flora community. `flora.worldZone()` also requires the climate group to be temperate or boreal; a Csb point such as Seattle follows the Mediterranean path despite lying inside the rectangle.
+- Confirmed: the `west` boolean is simply longitude < -30 and is shared by California, central Chile, the Great Basin, Sonora and parts of tropical South America. Climate branches then choose very different sets from the same coarse flag.
+- Confirmed: Perth's Australia rectangle changes the non-settled tree selector to eucalyptus and disables the global world zone, but shrubs and turf still use generic Mediterranean paths.
+- Confirmed: Cape Town's Csb climate follows the same broad Mediterranean selector as Europe; there is no Cape Floristic Region key.
+- Confirmed: palms use broad climate/latitude rules, not species native-range checks; settled-tree and tree-row rolls differ.
+- Confirmed: Vancouver can select the PNW canopy zone while turf.lua independently selects the Atlantic GroundCover set.
+- Santiago is explicitly flagged as a class-disagreement case: public point sources report both Csb and BSk. The exact in-game binary must decide which branch is correct.
+
+### Data limitations and next action
+
+- Runtime classes are read from generated `/earthng/planet/climate/<col>_<row>.bin` blocks, then dithered and sampled at 100 m bin centres. The source builder is `earthng/build_climate.py`; the generated binary blocks were not available in the repository snapshot.
+- Public city climate classes are screening references only, not a substitute for reading the exact in-game binary cell.
+- Next: sample raw/dithered/regional classes from the exact game blocks, add 5x5 neighbourhood sensitivity checks, query RESOLVE 2017 `ECO_ID/ECO_NAME/BIOME_NAME/REALM`, and run selector assertions with Flora Pack present/absent.
+- Documentation only. No runtime, asset, climate binary, registry, diagnostic mix, branch or history changes.

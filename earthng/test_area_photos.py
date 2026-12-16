@@ -61,7 +61,7 @@ class AreaPhotoTests(unittest.TestCase):
 
     def test_an_installed_pack_gets_its_imagery_as_a_zip_beside_it(self):
         image = Image.new('RGBA', (photos.SIZE, photos.SIZE), (10, 60, 20, 255))
-        with tempfile.TemporaryDirectory() as tmp, patch.object(photos, 'fetch', return_value=image):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(photos, 'fetch_with_source', return_value=(image, photos.CREDIT)):
             root = Path(tmp)
             with zipfile.ZipFile(root / 'earthng_demo.zip', 'w') as archive:
                 archive.writestr('earthng/countries/demo/manifest.json',
@@ -98,7 +98,7 @@ class AreaPhotoTests(unittest.TestCase):
         box = [30.3, 50.3, 30.75, 50.6]
         pyramid = photos.levels(box)
         self.assertGreater(len(pyramid), 1)
-        with tempfile.TemporaryDirectory() as tmp, patch.object(photos, 'fetch', return_value=image) as fetch:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(photos, 'fetch_with_source', return_value=(image, photos.CREDIT)) as fetch:
             index = photos.build(box, tmp, emit=lambda _: None)
             self.assertEqual(fetch.call_count, len(pyramid[-1][1]))
             self.assertEqual({call.args[0] for call in fetch.call_args_list}, {pyramid[-1][0]})
@@ -197,7 +197,7 @@ class AreaPhotoTests(unittest.TestCase):
         count = len(photos.levels(box)[-1][1])
         # every other sheet fails: more than GIVE_UP failures in all, never two in a row
         answers = [OSError('busy') if k % 2 else image for k in range(count)]
-        with tempfile.TemporaryDirectory() as tmp, patch.object(photos, 'fetch', side_effect=answers) as fetch:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(photos, 'fetch_with_source', side_effect=[(answer, photos.CREDIT) if isinstance(answer, Image.Image) else answer for answer in answers]) as fetch:
             photos.build(box, tmp, emit=lambda _: None)
             self.assertEqual(fetch.call_count, count)
         self.assertGreater(count // 2, photos.GIVE_UP)
@@ -213,7 +213,7 @@ class AreaPhotoTests(unittest.TestCase):
     def test_cache_retry_and_pack_contains_only_the_selection(self):
         image = Image.new('RGBA', (photos.SIZE, photos.SIZE), (10, 60, 20, 255))
         box = [30.501, 50.451, 30.502, 50.452]
-        with tempfile.TemporaryDirectory() as tmp, patch.object(photos, 'fetch', return_value=image) as fetch:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(photos, 'fetch_with_source', return_value=(image, photos.CREDIT)) as fetch:
             root = Path(tmp)
             index = photos.build(box, root, emit=lambda _: None)
             count = fetch.call_count
@@ -238,7 +238,7 @@ class AreaPhotoTests(unittest.TestCase):
                 photos.build(box, root, cancel=stop)
 
     def test_service_failure_is_bounded_and_not_cached_as_success(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(photos, 'fetch', side_effect=OSError('offline')) as fetch:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(photos, 'fetch_with_source', side_effect=OSError('offline')) as fetch:
             index = photos.build([29, 49, 31, 51], tmp, emit=lambda _: None)
             self.assertEqual(fetch.call_count, 3)
             self.assertEqual(json.loads(index.read_text()), [])

@@ -385,12 +385,17 @@ def parse_managed_item_json(data: bytes, path: str) -> list[dict[str, Any]]:
             errors.append("missing_or_invalid_internalName")
         if not isinstance(shape, str) or not shape.strip():
             errors.append("missing_or_invalid_shapeFile")
-        if klass and klass not in {"ForestItemData", "TSForestItemData"}:
-            errors.append("unsupported_class:" + str(klass))
+        class_case_warning = bool(klass) and isinstance(klass, str) and klass.casefold() in {
+            "forestitemdata", "tsforestitemdata"
+        } and klass not in {"ForestItemData", "TSForestItemData"}
+        if klass and not (isinstance(klass, str) and klass in {"ForestItemData", "TSForestItemData"}):
+            if not class_case_warning:
+                errors.append("unsupported_class:" + str(klass))
         rows.append({"path": path, "internal_name": internal.strip() if isinstance(internal, str) else "",
                      "class": klass, "shape_file": norm(shape) if isinstance(shape, str) else "",
-                     "status": "invalid_definition" if errors else "parsed", "error": ";".join(errors),
-                     "level_scope": level_scope(path)})
+                     "status": ("invalid_definition" if errors else
+                                "parsed_with_class_case_warning" if class_case_warning else "parsed"),
+                     "error": ";".join(errors), "level_scope": level_scope(path)})
     return rows
 
 def parse_forest_jsonl(data: bytes, path: str):
@@ -660,7 +665,7 @@ def main() -> int:
     reused = 0
     def fingerprint(task):
         st = Path(task["zip_path"]).stat()
-        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 6}
+        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 7}
     def merge_result(result):
         for key in aggregate:
             aggregate[key].extend(result.get(key, []))
@@ -710,7 +715,7 @@ def main() -> int:
         scope = item.get("level_scope", "")
         if item.get("format") == "legacy_cs" and scope in managed_json_scopes:
             continue  # BeamNG prefers managedItemData.json when present.
-        if item.get("status") == "parsed" and item.get("internal_name"):
+        if item.get("status") in {"parsed", "parsed_with_class_case_warning"} and item.get("internal_name"):
             managed_by_scope[(scope, item["internal_name"])].append(item)
 
     forest_type_rows = []
@@ -799,7 +804,8 @@ def main() -> int:
         "forest_shape_assets_missing": sum(1 for r in forest_type_rows if r["status"] in {"missing_shape_file", "missing_shape_asset"}),
         "forest_definition_files_with_parse_errors": sum(1 for r in aggregate["definitions"] if r.get("status") in {"parse_error", "unreadable"}),
         "forest_files_with_reference_warnings": sum(1 for r in aggregate["definitions"] if r.get("status") == "reference_warnings"),
-        "managed_item_definitions_invalid": sum(1 for r in aggregate["managed_items"] if r.get("status") != "parsed"),
+        "managed_item_definitions_invalid": sum(1 for r in aggregate["managed_items"] if r.get("status") not in {"parsed", "parsed_with_class_case_warning"}),
+        "managed_item_class_case_warnings": sum(1 for r in aggregate["managed_items"] if r.get("status") == "parsed_with_class_case_warning"),
         "materials_checked": len(aggregate["materials"]),
         "textures_checked": len(aggregate["textures"]),
         "dependency_references": len(aggregate["dependencies"]),

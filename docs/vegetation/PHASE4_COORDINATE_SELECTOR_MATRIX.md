@@ -133,3 +133,10 @@ Usage and limits are documented in `docs/vegetation/PHASE4_CLIMATE_BLOCK_SAMPLER
 **Source version clarification:** `build_climate.py` points to Figshare file `61012822`, identified by the dataset documentation as the corrected January 2026 v2 archive (v1 file 45057352 is superseded). The archive is CC BY 4.0. The source builder extracts `1991_2020/koppen_geiger_0p00833333.tif` and downsamples every second source pixel to the one-arc-minute EKG1 grid. This makes the sampler reproducible against the exact project build input, rather than a third-party city-climate lookup.
 
 The generated climate blocks were not available in the assistant execution environment, so no coordinate sample output is claimed. The helper also does not emulate generator.lua's 100 m cache-centre selection or Flora Pack availability gate; it provides the exact biome.lua climate result at the requested geographic point. Unit tests cover the binary format and selector predicates using synthetic data; CI result is tracked separately.
+
+
+## Independent ecoregion lookup tooling (2026-12-16)
+
+Added `earthng/vegetation_ecoregion_audit.py` and mocked unit tests. The utility queries the RESOLVE 2017 ArcGIS FeatureServer layer 0 for each of the 12 coordinate centres and returns ECO_ID, ECO_NAME, BIOME_NAME, REALM and LICENSE. Multiple intersecting features are retained to expose boundary overlaps. Run instructions are in `PHASE4_CLIMATE_BLOCK_SAMPLER.md`.
+
+The service metadata confirms the polygon layer and requested fields, but the live point queries have not yet been executed in this environment. Therefore the matrix still contains no claimed RESOLVE polygon assignments. RESOLVE is an independent biogeographic context layer, not a replacement for climate, elevation, land cover or habitat evidence.

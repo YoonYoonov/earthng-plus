@@ -974,3 +974,17 @@ Added `docs/vegetation/PHASE5_CALIFORNIA_CENTRAL_VALLEY_COMMUNITIES.md`.
 - No registry taxonomy/ecology fields, Lua, generator rules, runtime behavior, assets, climate data, temporary diagnostic mix or branch history were changed. No in-game result is claimed.
 - Phase 6 integration design and separate explicit approval remain prerequisites before Phase 7 implementation.
 
+
+
+## Phase 5 California Central Valley asset shortlist (2026-12-16)
+
+Added `docs/vegetation/PHASE5_CALIFORNIA_CENTRAL_VALLEY_ASSET_REVIEW.md`.
+
+- Cross-checked the 20261216_111643 asset inventory, unique model-path list, reviewed model roles and Phase 2 static model validation.
+- Validation summary: 740 models checked, 725 verified, 15 warning. This is static DAE/index validation only, not a render/visual, material, LOD, scale, pivot, collision or runtime-performance approval.
+- First visual-inspection queue: generic oak large variants and West Coast oak variants; three poplar models as riparian silhouette candidates only; generic long/short/dry grass; roadside grass assembly; generic shrub.
+- Conditional candidates: Utah juniper forms for dry foothill contexts only; Eucalyptus tall only for managed/ornamental planting, not native wild communities.
+- Explicitly excluded from automatic Central Valley native palette: cork oak and holm oak (Mediterranean), redwood forms (identity and habitat mismatch), aspen forms (birch/aspen path conflict and not a cottonwood substitute), plus group, forest, LOD, wall/overhang, deadwood and support geometry from normal single-instance pools.
+- No visual approval is claimed because no mesh render or in-game screenshots were available in this pass. The new note defines a repeatable screenshot review protocol.
+- No Lua, generator, flora, biome, runtime selector, spawn weight, registry taxonomy/ecology field, asset or diagnostic mix was changed.
+

@@ -503,9 +503,10 @@ local TREES = {
   ECA_TREE .. 'trees_aspen/tree_aspen_forest_b.dae',
   '/assets/meshes/foliage/trees_library/oak/tree_oak_sml_a.dae'}
 -- A single OSM tree node (not the forest lattice); the diagnostic uses the verified Douglas fir model too.
--- Temporary visual diagnostic: use one verified stock Douglas fir everywhere a tree model is chosen.
+-- Temporary in-game visual diagnostic: use one verified stock Douglas fir for every tree.
+-- FS is nil in the offline Lua test harness, so the diagnostic does not change unit-test fixtures.
 -- This is intentionally applied before scene creation, not by rewriting static() objects.
-local DEBUG_ALL_TREES_DOUGLAS_FIR = true
+local DEBUG_ALL_TREES_DOUGLAS_FIR = FS ~= nil
 local DEBUG_DOUGLAS_FIR_SHAPE = ECA_TREE .. 'trees_douglasfir/tree_douglasfir_large_b.dae'
 local TREE = DEBUG_ALL_TREES_DOUGLAS_FIR and DEBUG_DOUGLAS_FIR_SHAPE or TREES[1]
 local CONIFERS = {'/levels/italy/art/shapes/trees/trees_italy/scots_pine.dae',

@@ -88,3 +88,31 @@ Do not change registry taxonomy/ecology fields until evidence supports them. Do 
 The most defensible first inspection set is generic oak canopy + generic grass + generic shrub. Poplar is a secondary riparian silhouette candidate only. Eucalyptus belongs, if anywhere, in a separate managed/ornamental planting layer. Cork oak, holm oak, redwood and ambiguous aspen assets must not be used as automatic Central Valley native vegetation.
 
 No Lua, generator, flora, biome, asset, registry taxonomy, runtime selector, or diagnostic mix was modified. No in-game visual verification is claimed. This shortlist is a request for actual rendered inspection, not approval to integrate the assets.
+
+
+## Follow-up: forest placement and managed-item cross-check
+
+The Phase 2 validation outputs provide stronger evidence than filename search alone:
+
+- `forest_type_references_validation.csv` contains resolved references for the three `s_poplar_large_01/02/03` models. The corresponding `.forest4.json` definitions exist in both Automation Test Track and Snowy Mountain; their combined placement records in this snapshot are 436 (158+155+97 and 9+6+11). This confirms that these are registered forest types in the scanned content, not that they are Fremont cottonwood.
+- Oak large variants `tree_oak_large_a/b/c` and oak bush variants `tree_oak_bush_a/b/c` have resolved managed-item references and forest definitions across several levels. Their use in East Coast USA, Derby and other levels proves the engine-side placement data exists; it does not identify a North American oak species.
+- `generibush` and `generibush_small` have resolved forest definitions across multiple levels. They are usable as generic shrub candidates only after visual review.
+- Utah `Juniper_tree_01..04` and associated bush variants have resolved forest definitions. This is stronger evidence of engine placement support, but not a reason to put Utah juniper into the Central Valley valley-floor profile.
+- West Coast USA `eucalyptus_tall` has a resolved forest definition. Keep it restricted to managed/ornamental planting, not native wild communities.
+- The managed-item table contains legacy IDs `tree_poplar_a` and `tree_poplar_b` whose referenced `poplar_a.dae` / `poplar_b.dae` paths are not found in the scanned archives. Do not select these stale/unresolved IDs. Prefer the three `s_poplar_large_0x` entries whose actual paths and forest definitions resolve.
+
+### Important interpretation
+
+A resolved forest type means the `.forest4.json` placement definition points to a managed-item ID and the associated model path was found in the scanned archive inventory. It does **not** prove:
+- that the model looks like the named species;
+- that every material/texture dependency resolves in the same archive or active VFS;
+- that the model is suitable for the Central Valley;
+- that a particular level's placement count should become a spawn weight in EarthNG.
+
+The reviewed material dependency index contains many `UNRESOLVED_BY_INDEX` and `BASENAME_ONLY` entries. The scanner itself warns these are index-level results and do not prove runtime absence. Material dependency resolution needs a separate VFS-aware audit before model integration.
+
+## Visual inspection availability
+
+The repository contains no preview renders or model screenshots for these stock assets. The vegetation scanner explicitly indexes DAE/CDAE paths and does not read model geometry; Phase 2 static validation checks geometry/index integrity but does not render a model. Therefore this review cannot honestly provide a visual contact sheet from repository data alone.
+
+When a candidate's botanical identity or silhouette matters, the next useful evidence is an in-game or model-viewer screenshot of the exact VFS model, preferably isolated against a neutral background with a scale reference. Send that screenshot here; a second vision model can propose a likely identity, and the result will be stored as an attributed hypothesis rather than silently promoted to confirmed taxonomy.

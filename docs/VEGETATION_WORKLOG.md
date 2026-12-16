@@ -947,3 +947,15 @@ Recorded the successful user-side climate block build and 300-sample neighbourho
 - The 5x5 samples are spatially correlated; EKG1 source cells are about 1.85 km. The utility does not reproduce the generator's 100 m cache-centre/map transform, all runtime spawn conditions, terrain/habitat or final model selection. No native species palette or in-game correctness is established.
 - The earlier run against the absent climate directory (300 base zeros) is invalid and superseded by the successful build/run.
 - Documentation only. No Lua, runtime, archives/assets, registry, temporary diagnostic mix, branch history or selector behavior changed. Phase 6 design and explicit approval remain prerequisites before Phase 7 implementation.
+
+
+## Phase 5 PNW and Northern Rockies ecological communities (2026-12-16)
+
+Added the first Phase 5 research note: [PHASE5_PNW_NORTHERN_ROCKIES_COMMUNITIES.md](vegetation/PHASE5_PNW_NORTHERN_ROCKIES_COMMUNITIES.md).
+
+- Reviewed authoritative USFS, USGS/USNVC, USDA NRCS and Northern Rockies ecosystem references for coastal rainforest, inland dry mixed-conifer/ponderosa woodland, Northern Rockies montane wet mixed-conifer and subalpine spruce-fir communities.
+- Reconciled the research with the Phase 4 Seattle (Puget lowland forests, Csb), Vancouver (same RESOLVE ECO_ID, Cfb) and Spokane (Northern Rockies conifer forests, Dsa) point/neighbourhood results.
+- Compared candidate taxa with the 189 tree-role records in the Phase 3 registry. Douglas-fir, aspen, poplar, juniper and generic redwood family hints exist, but key regional taxa such as western hemlock, Sitka spruce, western redcedar, ponderosa pine, western larch, grand fir, Engelmann spruce and subalpine fir have no explicitly named tree-family group in the current registry.
+- Registry family hints remain filename/path-derived. Aspen/birch naming conflict and redwood ambiguity remain unresolved; no taxonomic or ecological registry fields were populated.
+- Main finding: keep maritime coastal, inland dry mixed-conifer/woodland and Northern Rockies montane/subalpine contexts distinct. Climate group and one ecoregion point are insufficient to select species or elevation communities.
+- Documentation only. No Lua/runtime, selector, model/archive, registry record, temporary diagnostic mix or branch history changed. Phase 6 integration design and separate explicit approval remain prerequisites before Phase 7 implementation.

@@ -194,7 +194,8 @@ def match_catalogs(binding: dict[str, str], catalogs: list[dict[str, Any]]) -> l
         candidate = dict(material)
         candidate["_match_method"] = method
         matches[ident] = candidate
-    return list(matches.values())
+    exact_matches = [record for record in matches.values() if record["_match_method"] == "exact"]
+    return exact_matches if exact_matches else list(matches.values())
 
 
 def catalog_definition_signature(record: dict[str, Any]) -> tuple[str, str, tuple[str, ...]]:

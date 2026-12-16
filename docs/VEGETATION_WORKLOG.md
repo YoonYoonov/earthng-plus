@@ -536,3 +536,92 @@ The agreed order is:
 9. Document and expand.
 
 **Current authorization:** documentation of this roadmap only. The user has now asked to begin after this note is saved and reported. That means the next work session may start with Phase 0/Phase 1 research and inventory, but does not grant blanket permission to modify generator logic or perform rollbacks. Any implementation beyond the approved preparatory/inventory work must be agreed separately.
+
+
+## Phase 0–1 initial research notes (2026-12-16)
+
+This is a research-only checkpoint. No Lua source, game asset, generator rule, or runtime behavior was modified.
+
+### Branch and current implementation snapshot
+
+- Branch: `feature/earthng-1.3-radar`
+- Branch HEAD after adding the roadmap: `3db79b8540a600b104ec39aca142be9f4350e56f`
+- `generator.lua` blob: `ea3611819f7bdebdf3701b3002578f118ef66a24`
+- `flora.lua` blob: `e508b4bc08ddd14b7d709beccdf42ded4a3895e9`
+- `biome.lua` blob: `248cd0a6925060a6c4563d845389af8c473bc8ed`
+
+Source review confirms the current three-group diagnostic is still present:
+- Douglas fir group;
+- western aspen group;
+- black cottonwood group.
+
+In `generator.lua`, the diagnostic switch is stored on the existing `VEG` table as `VEG.debugNorthwest` to avoid adding another captured upvalue to the large `build()` function. The temporary override is applied through the model-set selection path (`VEG.have()`), not through generic `static()` scene creation. The relevant diagnostic sets include forest, town, park, garden, poplar, selected climate sets, palms and tropical sets. The Flora path redirects canopy-tree species while explicitly excluding shrubs, herbs and deadwood.
+
+The user reports the current in-game version works correctly. That is recorded as the user's runtime confirmation; source inspection alone is not being presented as a fresh game test.
+
+### Inventory source inspected
+
+Primary current inventory:
+`BeamNG_Vegetation_Asset_DB/20261216_111643/`
+
+The checked `inventory_summary.json` reports:
+- 176 ZIP archives indexed, 0 archive failures;
+- 59,192 archive entries;
+- 14,096 total model entries;
+- 1,953 vegetation-model candidate entries;
+- 6,911 vegetation-asset candidate entries;
+- 2,360 forest-definition candidate entries;
+- 2,925 vegetation-texture candidates;
+- 103 vegetation-material candidates;
+- 39,322 metadata-reference rows;
+- 186 loose files;
+- 0 recorded scan errors.
+
+The vegetation asset CSV's 6,911 rows break down into:
+- 1,953 model entries;
+- 624 model sidecars;
+- 1,306 forest-definition entries;
+- 103 material entries;
+- 2,925 texture entries.
+
+The model candidate CSV contains 974 `.dae` paths and 979 `.cdae` paths. The 974 DAE paths have 677 distinct CRC32 signatures. Within `levels/*/art/shapes/trees/`, there are 677 DAE paths and 411 distinct CRC32 signatures. Identical CRCs reveal byte-identical copies across level archives; differing CRCs do not necessarily prove different underlying geometry. These are candidate/file counts, not counts of verified unique species or usable models.
+
+### Important findings from the first inventory pass
+
+1. The candidate scan is intentionally broad and produces false positives. For example, it includes dragstrip Christmas-tree start lights, decorated Christmas trees, and race props. A path/name match is not proof of a vegetation model.
+2. There are two broad asset sources:
+   - shared assets such as `assets/meshes/foliage/trees_library/`;
+   - level-specific model libraries under `levels/<level>/art/shapes/trees/`.
+3. The shared `trees_library` DAE paths currently show beech, birch/aspen, cork oak and oak groups. The larger range is in level-specific libraries.
+4. Level-specific candidate folders include (path counts, including variants and non-canopy roles): Italy trees (96), aspen (85), Douglas fir (78), oak (75), beech (72), vines (49), birch (34), juniper (30), shrubs (27), palms (15), cork oak (14), tropical groups, conifers, coastal bushes, desert trees, poplar and eucalyptus.
+5. The inventory includes more than canopy trees. Examples include:
+   - shrub/bush forms and small-tree forms;
+   - dead oak/beech trees and tropical dead branches;
+   - tropical vines;
+   - grass/groundcover assets;
+   - white flower groundcover candidates;
+   - fir/pine log piles and individual logs.
+6. Some objects under tree folders are blockers, wall blockers, fillers, forest groups or collision/placement helpers. They must not be blindly treated as individual tree models.
+7. The forest-definition CSV includes both `.forest4.json` entries and many prefabs/managed-item definitions. It is not safe to count all 2,360 rows as vegetation placements. The definitions need a separate content-level inspection to identify actual referenced objects and distinguish vegetation from unrelated props.
+8. The inventory explicitly says it did not extract or parse DAE/CDAE geometry. It indexes paths and sizes. It therefore cannot validate geometry, materials, texture bindings, LOD behavior, pivot, scale or in-game rendering.
+9. The scanner's own notes mark metadata references and cross-archive basename matches as heuristic candidates. They must be resolved against actual archive contents/VFS before being treated as dependencies.
+
+### Consequence for the next inventory pass
+
+Do not generate a final registry directly from `vegetation_models.csv`. First separate:
+- actual plant meshes from false-positive path matches;
+- unique model content from per-level copies and LOD variants;
+- canopy trees from shrubs, fillers, blockers and forest-group assets;
+- natural vegetation from decorative, race, winter and map-specific set dressing;
+- individual meshes from forest placement definitions and prefabs.
+
+Then inspect relevant forest-definition contents and dependency/material references, prioritizing the assets already used by the current generator and the major tree libraries. Geometry/material/runtime validation remains a later phase and requires access to the actual game assets or a reproducible BeamNG test.
+
+### Files and code left untouched
+
+No changes were made to:
+- `mod/lua/ge/extensions/e2r/generator.lua`;
+- `mod/lua/ge/extensions/e2r/flora.lua`;
+- `mod/lua/ge/extensions/e2r/biome.lua`;
+- any game archives or model assets;
+- the active three-species diagnostic behavior.

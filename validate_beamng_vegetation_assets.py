@@ -678,8 +678,6 @@ def main() -> int:
             shape = definition.get("shape_file", "")
             row.update(managed_definition_path=definition["path"], shape_file=shape)
             if not shape:
-                row["resolved_shape_path"] = ""
-            if not shape:
                 row.update(status="missing_shape_file", shape_status="missing", resolved_shape_path="", error="managed_definition_has_no_shapeFile")
             else:
                 matched_shape = shape_path_match(shape, row.get("level_scope", ""), shape_paths)

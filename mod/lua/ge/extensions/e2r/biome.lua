@@ -148,7 +148,7 @@ local function placeOf(class, raw, lon, lat)
   -- A separate cache key keeps the Pacific Northwest's regional vegetation from leaking
   -- into other western temperate climates at the same latitude.
   local pacificNorthwest = lon >= -125.0 and lon <= -116.5 and lat >= 42.0 and lat <= 49.5
-  local key = class * 4000 + floor((lat + 90) * 10) * 4 + (west and 1 or 0)
+  local key = class * 10000 + floor((lat + 90) * 10) * 4 + (west and 1 or 0)
     + (pacificNorthwest and 2 or 0) + (ridge and 1e7 or 0)
   local p = places[key]
   if p then return p end

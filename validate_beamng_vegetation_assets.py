@@ -96,6 +96,14 @@ def parse_dae(data: bytes) -> dict[str, Any]:
                 continue
             sources[sid] = (vals, stride)
         result["source_count"] += len(sources)
+        for vals, stride in sources.values():
+            if stride >= 3:
+                count = len(vals) // stride
+                result["vertex_count"] += count
+                result["nonfinite_position_count"] += sum(
+                    1 for i in range(count)
+                    if not all(math.isfinite(v) for v in vals[i*stride:i*stride+3])
+                )
 
         vertices_map: dict[str, str] = {}
         for ve in (e for e in mesh if local_name(e.tag) == "vertices"):
@@ -480,17 +488,42 @@ def main() -> int:
     started = time.perf_counter()
     aggregate = {"models": [], "definitions": [], "materials": [], "textures": [],
                  "dependencies": [], "errors": []}
-    completed = 0
+    cache_path = out / "validation_cache.json"
+    try:
+        cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
+    except (OSError, json.JSONDecodeError):
+        cache = {}
+    next_cache = {}
+    pending = []
+    reused = 0
+    def fingerprint(task):
+        st = Path(task["zip_path"]).stat()
+        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns}
+    def merge_result(result):
+        for key in aggregate:
+            aggregate[key].extend(result.get(key, []))
+        if result.get("errors"):
+            aggregate["errors"].extend({"archive": result["archive"], "error": e} for e in result["errors"])
+    for task in work:
+        fp = fingerprint(task)
+        cached = cache.get(task["archive"], {})
+        if cached.get("fingerprint") == fp and isinstance(cached.get("result"), dict):
+            merge_result(cached["result"])
+            next_cache[task["archive"]] = cached
+            reused += 1
+        else:
+            pending.append((task, fp))
+    completed = reused
+    print(f"Cached archives reused: {reused}; changed/new archives: {len(pending)}")
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(inspect_archive, t): t["archive"] for t in work}
+        futures = {pool.submit(inspect_archive, task): (task["archive"], fp)
+                   for task, fp in pending}
         for fut in as_completed(futures):
-            archive = futures[fut]
+            archive, fp = futures[fut]
             try:
                 result = fut.result()
-                for key in aggregate:
-                    aggregate[key].extend(result.get(key, []))
-                if result["errors"]:
-                    aggregate["errors"].extend({"archive": archive, "error": e} for e in result["errors"])
+                merge_result(result)
+                next_cache[archive] = {"fingerprint": fp, "result": result}
             except Exception as exc:
                 aggregate["errors"].append({"archive": archive, "error": f"{type(exc).__name__}: {exc}"})
             completed += 1
@@ -498,6 +531,7 @@ def main() -> int:
                 elapsed = time.perf_counter() - started
                 rate = completed / elapsed if elapsed else 0
                 print(f"[{completed}/{len(work)}] {rate:.1f} archives/s")
+    cache_path.write_text(json.dumps(next_cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     missing_archives = sorted(set(tasks) - {t["archive"] for t in work})
     aggregate["errors"].extend({"archive": a, "error": "source ZIP not found under --game-root"} for a in missing_archives)
@@ -521,7 +555,7 @@ def main() -> int:
     summary = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "inventory_dir": str(inv), "game_root": str(args.game_root),
-        "archives_queued": len(work), "archives_missing": len(missing_archives),
+        "archives_queued": len(work), "archives_missing": len(missing_archives), "archives_reused_from_cache": reused, "archives_rechecked": len(pending),
         "workers": workers, "logical_cpus": os.cpu_count() or 1,
         "elapsed_seconds": round(elapsed, 2),
         "models_checked": len(aggregate["models"]), "model_status": dict(model_status),

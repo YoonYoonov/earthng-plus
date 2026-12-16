@@ -1,640 +1,640 @@
-﻿path,status,reference_count,model_reference_count,same_archive_model_refs,unresolved_model_refs,error
-levels/Utah/forest/Juniper_ancient_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/Utah/forest/Juniper_bush_large_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/Utah/forest/Juniper_bush_large_dry_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/Utah/forest/Juniper_bush_large_dry_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 187)
-levels/Utah/forest/Juniper_bush_medium_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/Utah/forest/Juniper_bush_small_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/Utah/forest/Juniper_bush_small_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/Utah/forest/Juniper_bush_small_dry_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/Utah/forest/Juniper_bush_small_dry_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/Utah/forest/Juniper_bush_small_dry_03.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/Utah/forest/Juniper_dead_branch_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/Utah/forest/Juniper_tree_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/Utah/forest/Juniper_tree_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/Utah/forest/Juniper_tree_03.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 174)
-levels/Utah/forest/Juniper_tree_04.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/glow_city/forest/base_A.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 114)
-levels/glow_city/forest/simple_bld_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 119)
-levels/glow_city/forest/simple_bld_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 118)
-levels/glow_city/forest/simple_bld_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 117)
-levels/glow_city/forest/simple_bld_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 202)
-levels/glow_city/forest/simple_bld_e.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 118)
-levels/glow_city/forest/simple_bld_f.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 115)
-levels/glow_city/forest/simple_bld_g.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 117)
-levels/Cliff/forest/cork_oak_bush_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 233)
-levels/Cliff/forest/cork_oak_bush_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 232)
-levels/Cliff/forest/scraggly_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 230)
-levels/Cliff/forest/scraggly_tree.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/Cliff/forest/scraggly_tree_2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/Cliff/forest/tro_bush_huge.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 228)
-levels/Cliff/forest/tro_bush_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 225)
-levels/Cliff/forest/tro_tree_1_bush_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 237)
-levels/johnson_valley/forest/deserttree_bush_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/johnson_valley/forest/deserttree_bush_medium_dead.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 191)
-levels/johnson_valley/forest/deserttree_dead.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 236)
-levels/johnson_valley/forest/shrub_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 223)
-levels/johnson_valley/forest/shrub_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 227)
-levels/johnson_valley/forest/shrub_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 167)
-levels/johnson_valley/forest/shrub_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 224)
-levels/johnson_valley/forest/shrub_e.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 223)
-levels/johnson_valley/forest/shrub_f.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 228)
-levels/johnson_valley/forest/shrub_g.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 224)
-levels/automation_test_track/forest/cork_oak_bush_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 195)
-levels/automation_test_track/forest/cork_oak_large_1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 190)
-levels/automation_test_track/forest/cork_oak_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 189)
-levels/automation_test_track/forest/s_poplar_large_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/automation_test_track/forest/s_poplar_large_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 192)
-levels/automation_test_track/forest/s_poplar_large_03.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 166)
-levels/automation_test_track/forest/shrub_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 158)
-levels/automation_test_track/forest/shrub_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 156)
-levels/automation_test_track/forest/shrub_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 157)
-levels/automation_test_track/forest/tree_aspen_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 189)
-levels/automation_test_track/forest/tree_aspen_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 188)
-levels/automation_test_track/forest/tree_aspen_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 189)
-levels/automation_test_track/forest/tree_aspen_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 191)
-levels/automation_test_track/forest/tree_aspen_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 190)
-levels/automation_test_track/forest/tree_aspen_small_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 189)
-levels/automation_test_track/forest/tree_aspen_small_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 192)
-levels/automation_test_track/forest/tree_aspen_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 190)
-levels/automation_test_track/forest/tree_aspen_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 190)
-levels/automation_test_track/forest/tree_aspen_small_low.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 191)
-levels/automation_test_track/forest/tree_aspen_small_low_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 195)
-levels/automation_test_track/forest/tree_douglasfir_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 186)
-levels/automation_test_track/forest/tree_douglasfir_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/automation_test_track/forest/tree_douglasfir_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/automation_test_track/forest/tree_douglasfir_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 187)
-levels/automation_test_track/forest/tree_douglasfir_small_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/automation_test_track/forest/tree_douglasfir_small_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 186)
-levels/automation_test_track/forest/tree_douglasfir_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/automation_test_track/forest/tree_douglasfir_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/small_island/forest/Juniper_ancient_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/small_island/forest/Juniper_bush_large_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/small_island/forest/Juniper_bush_large_dry_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 188)
-levels/small_island/forest/Juniper_bush_large_dry_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/small_island/forest/Juniper_bush_medium_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/small_island/forest/Juniper_bush_small_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/small_island/forest/Juniper_bush_small_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/small_island/forest/Juniper_bush_small_dry_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 187)
-levels/small_island/forest/Juniper_bush_small_dry_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 188)
-levels/small_island/forest/Juniper_bush_small_dry_03.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/small_island/forest/Juniper_dead_branch_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/small_island/forest/Juniper_tree_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/small_island/forest/Juniper_tree_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/small_island/forest/Juniper_tree_03.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/small_island/forest/Juniper_tree_04.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/small_island/forest/cork_oak_bush_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/small_island/forest/cork_oak_bush_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/small_island/forest/cork_oak_filler_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/small_island/forest/cork_oak_filler_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/small_island/forest/cork_oak_large_1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/small_island/forest/cork_oak_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/small_island/forest/fluffy_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 171)
-levels/small_island/forest/generibush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 173)
-levels/small_island/forest/generibush_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/small_island/forest/maritime_pine_2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/small_island/forest/maritime_pine_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/small_island/forest/maritime_pine_tree.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/small_island/forest/scraggly_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/small_island/forest/scraggly_tree.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 174)
-levels/small_island/forest/scraggly_tree_2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/small_island/forest/scraggly_tree_filler_1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/west_coast_usa/forest/billboard_structure1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 133)
-levels/west_coast_usa/forest/billboard_structure2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/west_coast_usa/forest/cable_boom.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 210)
-levels/west_coast_usa/forest/eucalyptus_double.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 140)
-levels/west_coast_usa/forest/eucalyptus_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 188)
-levels/west_coast_usa/forest/eucalyptus_tall.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/west_coast_usa/forest/eucalyptus_tall_distant.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 197)
-levels/west_coast_usa/forest/fanpalm_full.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 173)
-levels/west_coast_usa/forest/fanpalm_short.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/west_coast_usa/forest/fanpalm_skirt.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/west_coast_usa/forest/fanpalm_slim.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 171)
-levels/west_coast_usa/forest/fanpalm_tall.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/west_coast_usa/forest/grassclump_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/west_coast_usa/forest/leanto_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 123)
-levels/west_coast_usa/forest/leanto_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 164)
-levels/west_coast_usa/forest/oak_a_distant.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 229)
-levels/west_coast_usa/forest/oak_dry_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 170)
-levels/west_coast_usa/forest/oak_dry_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 173)
-levels/west_coast_usa/forest/oak_dry_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 167)
-levels/west_coast_usa/forest/oak_dry_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/west_coast_usa/forest/pine_radiata_forest.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/west_coast_usa/forest/pine_radiata_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/west_coast_usa/forest/pine_radiata_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/west_coast_usa/forest/pine_radiata_weathered.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/west_coast_usa/forest/pipeline_support1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/west_coast_usa/forest/pipeline_support2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 224)
-levels/west_coast_usa/forest/pylon.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 159)
-levels/west_coast_usa/forest/redwood_split.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/west_coast_usa/forest/redwood_tall.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/west_coast_usa/forest/sandbarrel.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 162)
-levels/west_coast_usa/forest/shrub_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/west_coast_usa/forest/shrub_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 223)
-levels/west_coast_usa/forest/shrub_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 169)
-levels/west_coast_usa/forest/shrub_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 215)
-levels/west_coast_usa/forest/shrub_distant_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 232)
-levels/west_coast_usa/forest/shrub_distant_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 227)
-levels/west_coast_usa/forest/shrub_distant_03.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 231)
-levels/west_coast_usa/forest/shrub_e.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 220)
-levels/west_coast_usa/forest/shrub_f.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 224)
-levels/west_coast_usa/forest/shrub_g.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 224)
-levels/west_coast_usa/forest/spanishbayonet1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/west_coast_usa/forest/spanishbayonet2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/west_coast_usa/forest/storagerack.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 122)
-levels/west_coast_usa/forest/substation_circuitbreaker.forest4.json,parsed,0,0,0,,
-levels/west_coast_usa/forest/substation_support.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 167)
-levels/west_coast_usa/forest/substation_truss.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 165)
-levels/west_coast_usa/forest/train_support1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 225)
-levels/west_coast_usa/forest/tree_cypress.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/derby/forest/cork_oak_bush_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/derby/forest/cork_oak_bush_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/derby/forest/generibush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 168)
-levels/derby/forest/generibush_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/derby/forest/tree_aspen_blocker_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/derby/forest/tree_aspen_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/derby/forest/tree_aspen_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/derby/forest/tree_aspen_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/derby/forest/tree_aspen_forest_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 231)
-levels/derby/forest/tree_aspen_forest_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/derby/forest/tree_aspen_forest_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/derby/forest/tree_aspen_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/derby/forest/tree_aspen_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/derby/forest/tree_aspen_small_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/derby/forest/tree_aspen_small_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/derby/forest/tree_aspen_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/derby/forest/tree_aspen_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/derby/forest/tree_beech_blocker_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/derby/forest/tree_beech_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 167)
-levels/derby/forest/tree_beech_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 168)
-levels/derby/forest/tree_beech_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 169)
-levels/derby/forest/tree_beech_bush_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 168)
-levels/derby/forest/tree_beech_bush_e.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 166)
-levels/derby/forest/tree_beech_dead_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/derby/forest/tree_beech_dead_b.forest4.json,parsed,0,0,0,,
-levels/derby/forest/tree_beech_forest_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/derby/forest/tree_beech_forest_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 173)
-levels/derby/forest/tree_beech_forest_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/derby/forest/tree_beech_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/derby/forest/tree_beech_large_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/derby/forest/tree_beech_overhang_a.forest4.json,parsed,0,0,0,,
-levels/derby/forest/tree_beech_small_b.forest4.json,parsed,0,0,0,,
-levels/derby/forest/tree_beech_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 171)
-levels/derby/forest/tree_beech_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/derby/forest/tree_beech_small_forest_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 193)
-levels/derby/forest/tree_oak_blocker_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/derby/forest/tree_oak_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/derby/forest/tree_oak_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/derby/forest/tree_oak_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/derby/forest/tree_oak_dead_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/derby/forest/tree_oak_dead_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/derby/forest/tree_oak_forest_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/derby/forest/tree_oak_forest_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/derby/forest/tree_oak_forest_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/derby/forest/tree_oak_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/derby/forest/tree_oak_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/derby/forest/tree_oak_large_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/derby/forest/tree_oak_sml_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/derby/forest/tree_oak_sml_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 170)
-levels/italy/forest/cork_oak_bush_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/italy/forest/cork_oak_bush_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/italy/forest/cork_oak_filler_center.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/italy/forest/cork_oak_filler_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/italy/forest/cork_oak_filler_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/italy/forest/cork_oak_large_1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 235)
-levels/italy/forest/cork_oak_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/italy/forest/cypress_hedge_3m.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 126)
-levels/italy/forest/cypress_tree.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/italy/forest/fanpalm_short.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/italy/forest/fanpalm_slim.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/italy/forest/fanpalm_tall.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 174)
-levels/italy/forest/fluffy_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/italy/forest/generibush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/italy/forest/generibush_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/italy/forest/grape_vine.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 174)
-levels/italy/forest/grape_vine_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 230)
-levels/italy/forest/holm_oak_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/italy/forest/holm_oak_bush_huge.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/italy/forest/holm_oak_city_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/italy/forest/holm_oak_city_tall.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/italy/forest/holm_oak_filler_1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/italy/forest/holm_oak_filler_2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/italy/forest/holm_oak_filler_center.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/italy/forest/holm_oak_test.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/italy/forest/italy_curb_3m.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 226)
-levels/italy/forest/italy_palm_1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/italy/forest/italy_palm_1_short.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/italy/forest/maritime_pine_2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/italy/forest/maritime_pine_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/italy/forest/maritime_pine_tree.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/italy/forest/olive_tree.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 174)
-levels/italy/forest/s_it_quarry_ramp_support_medium_broken_1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 256)
-levels/italy/forest/s_it_quarry_ramp_support_medium_broken_2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 256)
-levels/italy/forest/s_it_quarry_ramp_support_medium_broken_3.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 257)
-levels/italy/forest/s_it_quarry_ramp_support_medium_wedge.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 251)
-levels/italy/forest/scots_pine_filler.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/italy/forest/scots_pine_tree.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/italy/forest/scraggly_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/italy/forest/scraggly_tree.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/italy/forest/scraggly_tree_2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/italy/forest/scraggly_tree_filler_1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 187)
-levels/italy/forest/tall_plant.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/italy/forest/tall_plant_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/east_coast_usa/forest/Clover_closetop.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/east_coast_usa/forest/cork_oak_bush_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/east_coast_usa/forest/cork_oak_bush_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/east_coast_usa/forest/daisies_closetop.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/east_coast_usa/forest/eca_bld_grocerystore.forest4.json,parsed,0,0,0,,
-levels/east_coast_usa/forest/eca_bld_house_01_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 170)
-levels/east_coast_usa/forest/eca_bld_house_02_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 131)
-levels/east_coast_usa/forest/eca_bld_house_03_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 171)
-levels/east_coast_usa/forest/eca_bld_house_04_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 171)
-levels/east_coast_usa/forest/eca_bld_house_05_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 170)
-levels/east_coast_usa/forest/eca_bld_house_05_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/east_coast_usa/forest/eca_bld_house_05_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/east_coast_usa/forest/eca_bld_house_05_d.forest4.json,parsed,0,0,0,,
-levels/east_coast_usa/forest/eca_bld_house_05_e.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/east_coast_usa/forest/eca_bld_house_sml_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/east_coast_usa/forest/eca_bld_house_sml_02.forest4.json,parsed,0,0,0,,
-levels/east_coast_usa/forest/eca_bld_shop_town_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 170)
-levels/east_coast_usa/forest/eca_bld_shop_town_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 169)
-levels/east_coast_usa/forest/eca_bld_shop_town_bwhite.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/east_coast_usa/forest/eca_bld_shop_town_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 173)
-levels/east_coast_usa/forest/eca_bld_shop_town_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 168)
-levels/east_coast_usa/forest/eca_bld_shop_town_e.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 171)
-levels/east_coast_usa/forest/eca_bld_shop_town_f.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 187)
-levels/east_coast_usa/forest/eca_bld_store_fish_a.forest4.json,parsed,0,0,0,,
-levels/east_coast_usa/forest/eca_bld_townblock_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 169)
-levels/east_coast_usa/forest/eca_drain_12m.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/east_coast_usa/forest/fir_dead_branches.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/east_coast_usa/forest/generibush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 224)
-levels/east_coast_usa/forest/generibush_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 230)
-levels/east_coast_usa/forest/lush_ferns_01_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 174)
-levels/east_coast_usa/forest/lush_ferns_01_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/east_coast_usa/forest/lush_ferns_02_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/east_coast_usa/forest/lush_ferns_02_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/east_coast_usa/forest/maritime_pine_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/east_coast_usa/forest/sawmill_log_long1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 221)
-levels/east_coast_usa/forest/sawmill_log_long2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 225)
-levels/east_coast_usa/forest/sawmill_log_short1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 234)
-levels/east_coast_usa/forest/sawmill_log_short2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 234)
-levels/east_coast_usa/forest/sawmill_log_thick.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 231)
-levels/east_coast_usa/forest/sawmill_logstack.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 229)
-levels/east_coast_usa/forest/sawmill_timberstack1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 242)
-levels/east_coast_usa/forest/tall_plant2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/east_coast_usa/forest/tree_aspen_blocker_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/east_coast_usa/forest/tree_aspen_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/east_coast_usa/forest/tree_aspen_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/east_coast_usa/forest/tree_aspen_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/east_coast_usa/forest/tree_aspen_forest_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/east_coast_usa/forest/tree_aspen_forest_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/east_coast_usa/forest/tree_aspen_forest_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 186)
-levels/east_coast_usa/forest/tree_aspen_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/east_coast_usa/forest/tree_aspen_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/east_coast_usa/forest/tree_aspen_overhang_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/east_coast_usa/forest/tree_aspen_small_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/east_coast_usa/forest/tree_aspen_small_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/east_coast_usa/forest/tree_aspen_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/east_coast_usa/forest/tree_aspen_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/east_coast_usa/forest/tree_aspen_small_low.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/east_coast_usa/forest/tree_aspen_small_low_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 187)
-levels/east_coast_usa/forest/tree_beech_blocker_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 187)
-levels/east_coast_usa/forest/tree_beech_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/east_coast_usa/forest/tree_beech_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 168)
-levels/east_coast_usa/forest/tree_beech_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/east_coast_usa/forest/tree_beech_bush_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/east_coast_usa/forest/tree_beech_bush_e.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/east_coast_usa/forest/tree_beech_dead_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/east_coast_usa/forest/tree_beech_dead_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 239)
-levels/east_coast_usa/forest/tree_beech_forest_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/east_coast_usa/forest/tree_beech_forest_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/east_coast_usa/forest/tree_beech_forest_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 187)
-levels/east_coast_usa/forest/tree_beech_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/east_coast_usa/forest/tree_beech_large_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/east_coast_usa/forest/tree_beech_overhang_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/east_coast_usa/forest/tree_beech_small_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/east_coast_usa/forest/tree_beech_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/east_coast_usa/forest/tree_beech_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/east_coast_usa/forest/tree_beech_small_forest_group2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 189)
-levels/east_coast_usa/forest/tree_douglasfir_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/east_coast_usa/forest/tree_douglasfir_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/east_coast_usa/forest/tree_douglasfir_chopped.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/east_coast_usa/forest/tree_douglasfir_dead.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 236)
-levels/east_coast_usa/forest/tree_douglasfir_dead_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 240)
-levels/east_coast_usa/forest/tree_douglasfir_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/east_coast_usa/forest/tree_douglasfir_group_low.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/east_coast_usa/forest/tree_douglasfir_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 187)
-levels/east_coast_usa/forest/tree_douglasfir_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 187)
-levels/east_coast_usa/forest/tree_douglasfir_large_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/east_coast_usa/forest/tree_douglasfir_large_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 187)
-levels/east_coast_usa/forest/tree_douglasfir_small_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/east_coast_usa/forest/tree_douglasfir_small_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/east_coast_usa/forest/tree_douglasfir_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/east_coast_usa/forest/tree_douglasfir_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 186)
-levels/east_coast_usa/forest/tree_oak_blocker_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/east_coast_usa/forest/tree_oak_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/east_coast_usa/forest/tree_oak_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/east_coast_usa/forest/tree_oak_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/east_coast_usa/forest/tree_oak_dead_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 232)
-levels/east_coast_usa/forest/tree_oak_dead_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/east_coast_usa/forest/tree_oak_forest_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/east_coast_usa/forest/tree_oak_forest_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 173)
-levels/east_coast_usa/forest/tree_oak_forest_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/east_coast_usa/forest/tree_oak_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/east_coast_usa/forest/tree_oak_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/east_coast_usa/forest/tree_oak_large_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/east_coast_usa/forest/tree_oak_sml_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 169)
-levels/jungle_rock_island/forest/deadbranch_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 230)
-levels/jungle_rock_island/forest/deadbranch_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 229)
-levels/jungle_rock_island/forest/deadbranch_03.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 228)
-levels/jungle_rock_island/forest/deadbranch_04.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 233)
-levels/jungle_rock_island/forest/deadpalm_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 227)
-levels/jungle_rock_island/forest/deadpalm_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 228)
-levels/jungle_rock_island/forest/deadpalm_03.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 223)
-levels/jungle_rock_island/forest/palm_bend.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/jungle_rock_island/forest/palm_bend_sml.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/jungle_rock_island/forest/palm_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/jungle_rock_island/forest/palm_short.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/jungle_rock_island/forest/palm_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/jungle_rock_island/forest/palm_tall.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 173)
-levels/jungle_rock_island/forest/palm_tiny.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/jungle_rock_island/forest/tro_bush_2_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/jungle_rock_island/forest/tro_bush_2_tiny.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/jungle_rock_island/forest/tro_bush_2_tiny_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/jungle_rock_island/forest/tro_bush_huge.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/jungle_rock_island/forest/tro_bush_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/jungle_rock_island/forest/tro_tree_1_bush_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 186)
-levels/jungle_rock_island/forest/tro_tree_1_fallen.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 233)
-levels/jungle_rock_island/forest/tro_tree_1_filler.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/jungle_rock_island/forest/tro_tree_1_filler_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/jungle_rock_island/forest/tro_tree_1_huge.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 229)
-levels/jungle_rock_island/forest/tro_tree_2_bush_huge.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 239)
-levels/jungle_rock_island/forest/tro_tree_2_filler.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/jungle_rock_island/forest/tro_tree_2_filler_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/jungle_rock_island/forest/tro_tree_2_filler_03.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/jungle_rock_island/forest/tro_tree_2_filler_04.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/jungle_rock_island/forest/tro_tree_2_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/jungle_rock_island/forest/tro_tree_2_tall.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/jungle_rock_island/forest/tro_tree_2_tall_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/jungle_rock_island/forest/tro_tree_2_tiny.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/jungle_rock_island/forest/tropical_plant_01_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/jungle_rock_island/forest/tropical_plant_01_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/jungle_rock_island/forest/tropical_plant_01_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/jungle_rock_island/forest/tropical_plant_02_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/jungle_rock_island/forest/tropical_plant_02_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/jungle_rock_island/forest/tropical_plant_03_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/jungle_rock_island/forest/tropical_plant_03_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/jungle_rock_island/forest/tropical_plant_03_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 239)
-levels/jungle_rock_island/forest/tropical_plant_03_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 239)
-levels/jungle_rock_island/forest/tropical_plant_03_e.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 235)
-levels/jungle_rock_island/forest/vine_bush_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/jungle_rock_island/forest/vine_bush_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/jungle_rock_island/forest/vine_bush_wide.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 174)
-levels/jungle_rock_island/forest/vine_bush_wide_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/jungle_rock_island/forest/vine_fall_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/jungle_rock_island/forest/vine_fall_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 166)
-levels/jungle_rock_island/forest/vine_ground_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/jungle_rock_island/forest/vine_ground_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/jungle_rock_island/forest/vine_ground_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/jungle_rock_island/forest/vine_roof_end.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 174)
-levels/jungle_rock_island/forest/vine_roof_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 236)
-levels/jungle_rock_island/forest/vine_roof_wide.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/jungle_rock_island/forest/vine_side_2m.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/jungle_rock_island/forest/vine_side_4m.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/jungle_rock_island/forest/vine_side_8m.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 174)
-levels/Industrial/forest/cork_oak_bush_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/Industrial/forest/cork_oak_bush_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/Industrial/forest/cork_oak_large_1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/Industrial/forest/cork_oak_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/Industrial/forest/fluffy_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/Industrial/forest/generibush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 171)
-levels/Industrial/forest/generibush_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/Industrial/forest/holm_oak.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 170)
-levels/Industrial/forest/holm_oak_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/Industrial/forest/holm_oak_bush_huge.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/Industrial/forest/tall_plant.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/Industrial/forest/tall_plant_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/Industrial/forest/tree_aspen_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 173)
-levels/Industrial/forest/tree_aspen_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/Industrial/forest/tree_aspen_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/Industrial/forest/tree_aspen_forest_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/Industrial/forest/tree_aspen_forest_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/Industrial/forest/tree_aspen_forest_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/Industrial/forest/tree_aspen_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/Industrial/forest/tree_aspen_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/Industrial/forest/tree_aspen_overhang_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/Industrial/forest/tree_aspen_small_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/Industrial/forest/tree_aspen_small_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/Industrial/forest/tree_aspen_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/Industrial/forest/tree_aspen_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/Industrial/forest/tree_aspen_small_low.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/Industrial/forest/tree_aspen_small_low_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 189)
-levels/Industrial/forest/tree_oak_blocker_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/Industrial/forest/tree_oak_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/Industrial/forest/tree_oak_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/Industrial/forest/tree_oak_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/Industrial/forest/tree_oak_forest_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/Industrial/forest/tree_oak_forest_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/Industrial/forest/tree_oak_forest_group.forest4.json,parsed,0,0,0,,
-levels/Industrial/forest/tree_oak_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/Industrial/forest/tree_oak_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/Industrial/forest/tree_oak_large_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 174)
-levels/Industrial/forest/tree_oak_sml_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/Industrial/forest/tree_oak_sml_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 166)
-levels/Industrial/forest/vine_bush_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 168)
-levels/Industrial/forest/vine_bush_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/Industrial/forest/vine_bush_wide.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 168)
-levels/Industrial/forest/vine_bush_wide_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 167)
-levels/Industrial/forest/vine_fall_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/Industrial/forest/vine_fall_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/Industrial/forest/vine_ground_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 170)
-levels/Industrial/forest/vine_ground_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/Industrial/forest/vine_ground_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 173)
-levels/Industrial/forest/vine_roof_end.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 167)
-levels/Industrial/forest/vine_roof_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/Industrial/forest/vine_roof_wide.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/Industrial/forest/vine_side_2m.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 165)
-levels/Industrial/forest/vine_side_4m.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 165)
-levels/Industrial/forest/vine_side_8m.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/hirochi_raceway/forest/Clover_closetop.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 230)
-levels/hirochi_raceway/forest/daisies_closetop.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/hirochi_raceway/forest/farm_gate_metal1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 225)
-levels/hirochi_raceway/forest/farm_gate_wood1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 227)
-levels/hirochi_raceway/forest/farm_plank1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 229)
-levels/hirochi_raceway/forest/farm_post_wood1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 162)
-levels/hirochi_raceway/forest/lush_ferns_01_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 234)
-levels/hirochi_raceway/forest/lush_ferns_01_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 233)
-levels/hirochi_raceway/forest/lush_ferns_02_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 233)
-levels/hirochi_raceway/forest/lush_ferns_02_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 233)
-levels/hirochi_raceway/forest/tree_aspen_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/hirochi_raceway/forest/tree_aspen_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/hirochi_raceway/forest/tree_aspen_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 173)
-levels/hirochi_raceway/forest/tree_aspen_forest_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/hirochi_raceway/forest/tree_aspen_forest_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/hirochi_raceway/forest/tree_aspen_forest_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/hirochi_raceway/forest/tree_aspen_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/hirochi_raceway/forest/tree_aspen_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/hirochi_raceway/forest/tree_aspen_overhang_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/hirochi_raceway/forest/tree_aspen_small_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/hirochi_raceway/forest/tree_aspen_small_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/hirochi_raceway/forest/tree_aspen_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/hirochi_raceway/forest/tree_aspen_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/hirochi_raceway/forest/tree_aspen_small_low.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/hirochi_raceway/forest/tree_aspen_small_low_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 190)
-levels/hirochi_raceway/forest/tree_beech_blocker_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 186)
-levels/hirochi_raceway/forest/tree_beech_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 171)
-levels/hirochi_raceway/forest/tree_beech_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 169)
-levels/hirochi_raceway/forest/tree_beech_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/hirochi_raceway/forest/tree_beech_bush_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/hirochi_raceway/forest/tree_beech_bush_e.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/hirochi_raceway/forest/tree_beech_dead_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/hirochi_raceway/forest/tree_beech_dead_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 235)
-levels/hirochi_raceway/forest/tree_douglasfir_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/hirochi_raceway/forest/tree_douglasfir_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/hirochi_raceway/forest/tree_douglasfir_chopped.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/hirochi_raceway/forest/tree_douglasfir_dead.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/hirochi_raceway/forest/tree_douglasfir_dead_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/hirochi_raceway/forest/tree_douglasfir_group_low.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 186)
-levels/hirochi_raceway/forest/tree_douglasfir_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 186)
-levels/hirochi_raceway/forest/tree_douglasfir_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/hirochi_raceway/forest/tree_douglasfir_large_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/hirochi_raceway/forest/tree_douglasfir_large_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/hirochi_raceway/forest/tree_douglasfir_small_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/hirochi_raceway/forest/tree_douglasfir_small_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/hirochi_raceway/forest/tree_douglasfir_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/hirochi_raceway/forest/tree_douglasfir_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 187)
-levels/hirochi_raceway/forest/tree_oak_blocker_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/hirochi_raceway/forest/tree_oak_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/hirochi_raceway/forest/tree_oak_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/hirochi_raceway/forest/tree_oak_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/hirochi_raceway/forest/tree_oak_dead_b.forest4.json,parsed,0,0,0,,
-levels/hirochi_raceway/forest/tree_oak_forest_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/hirochi_raceway/forest/tree_oak_forest_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/hirochi_raceway/forest/tree_oak_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/hirochi_raceway/forest/tree_oak_sml_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 167)
-levels/driver_training/forest/Clover_closetop.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 239)
-levels/driver_training/forest/cork_oak_bush_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 235)
-levels/driver_training/forest/cork_oak_bush_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 241)
-levels/driver_training/forest/cork_oak_large_1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/driver_training/forest/cork_oak_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/driver_training/forest/daisies_closetop.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 235)
-levels/driver_training/forest/fir_dead_branches.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 235)
-levels/driver_training/forest/generibush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 225)
-levels/driver_training/forest/generibush_small.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 235)
-levels/driver_training/forest/holm_oak_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/driver_training/forest/holm_oak_bush_huge.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/driver_training/forest/holm_oak_test.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 170)
-levels/driver_training/forest/lush_ferns_01_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 236)
-levels/driver_training/forest/lush_ferns_01_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 234)
-levels/driver_training/forest/lush_ferns_02_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 236)
-levels/driver_training/forest/lush_ferns_02_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 233)
-levels/driver_training/forest/tall_plant.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 138)
-levels/driver_training/forest/tall_plant_bush.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 235)
-levels/driver_training/forest/tree_aspen_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/driver_training/forest/tree_aspen_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/driver_training/forest/tree_aspen_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/driver_training/forest/tree_aspen_forest_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/driver_training/forest/tree_aspen_forest_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/driver_training/forest/tree_aspen_forest_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/driver_training/forest/tree_aspen_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/driver_training/forest/tree_aspen_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/driver_training/forest/tree_aspen_small_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/driver_training/forest/tree_aspen_small_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/driver_training/forest/tree_aspen_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/driver_training/forest/tree_aspen_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/driver_training/forest/tree_aspen_small_low.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 238)
-levels/driver_training/forest/tree_aspen_small_low_group.forest4.json,parsed,0,0,0,,
-levels/driver_training/forest/tree_beech_blocker_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/driver_training/forest/tree_beech_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 168)
-levels/driver_training/forest/tree_beech_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/driver_training/forest/tree_beech_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/driver_training/forest/tree_beech_bush_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/driver_training/forest/tree_beech_bush_e.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 171)
-levels/driver_training/forest/tree_beech_forest_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/driver_training/forest/tree_beech_forest_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/driver_training/forest/tree_beech_forest_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 247)
-levels/driver_training/forest/tree_beech_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/driver_training/forest/tree_beech_large_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/driver_training/forest/tree_beech_overhang_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/driver_training/forest/tree_beech_small_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/driver_training/forest/tree_beech_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 174)
-levels/driver_training/forest/tree_beech_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/driver_training/forest/tree_beech_small_forest_group2.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 190)
-levels/driver_training/forest/tree_douglasfir_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 186)
-levels/driver_training/forest/tree_douglasfir_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 186)
-levels/driver_training/forest/tree_douglasfir_dead.forest4.json,parsed,0,0,0,,
-levels/driver_training/forest/tree_douglasfir_dead_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 188)
-levels/driver_training/forest/tree_douglasfir_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/driver_training/forest/tree_douglasfir_group_low.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/driver_training/forest/tree_douglasfir_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/driver_training/forest/tree_douglasfir_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/driver_training/forest/tree_douglasfir_large_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/driver_training/forest/tree_douglasfir_large_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/driver_training/forest/tree_douglasfir_small_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/driver_training/forest/tree_douglasfir_small_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/driver_training/forest/tree_douglasfir_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/driver_training/forest/tree_douglasfir_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 188)
-levels/driver_training/forest/tree_oak_blocker_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/driver_training/forest/tree_oak_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 172)
-levels/driver_training/forest/tree_oak_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/driver_training/forest/tree_oak_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/driver_training/forest/tree_oak_forest_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/driver_training/forest/tree_oak_forest_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/driver_training/forest/tree_oak_forest_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 185)
-levels/driver_training/forest/tree_oak_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 223)
-levels/driver_training/forest/tree_oak_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 174)
-levels/driver_training/forest/tree_oak_large_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 224)
-levels/driver_training/forest/tree_oak_sml_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/driver_training/forest/tree_oak_sml_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 166)
-levels/snowy_mountain/forest/cork_oak_bush_large.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/snowy_mountain/forest/cork_oak_large_1.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/snowy_mountain/forest/cork_oak_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/snowy_mountain/forest/deserttree_bush_medium.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/snowy_mountain/forest/deserttree_bush_medium_dead.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/snowy_mountain/forest/deserttree_bush_tiny.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 140)
-levels/snowy_mountain/forest/deserttree_dead.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 173)
-levels/snowy_mountain/forest/fir_dead_branches.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 231)
-levels/snowy_mountain/forest/s_log_fir_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 232)
-levels/snowy_mountain/forest/s_log_fir_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 226)
-levels/snowy_mountain/forest/s_log_pine_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 227)
-levels/snowy_mountain/forest/s_log_pine_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 234)
-levels/snowy_mountain/forest/s_poplar_large_01.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/snowy_mountain/forest/s_poplar_large_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/snowy_mountain/forest/s_poplar_large_03.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 181)
-levels/snowy_mountain/forest/shrub_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 212)
-levels/snowy_mountain/forest/shrub_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 211)
-levels/snowy_mountain/forest/shrub_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 162)
-levels/snowy_mountain/forest/shrub_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 213)
-levels/snowy_mountain/forest/shrub_e.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 214)
-levels/snowy_mountain/forest/shrub_f.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 212)
-levels/snowy_mountain/forest/shrub_g.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 216)
-levels/snowy_mountain/forest/tree_aspen_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 174)
-levels/snowy_mountain/forest/tree_aspen_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/snowy_mountain/forest/tree_aspen_bush_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/snowy_mountain/forest/tree_aspen_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/snowy_mountain/forest/tree_aspen_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/snowy_mountain/forest/tree_aspen_small_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/snowy_mountain/forest/tree_aspen_small_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/snowy_mountain/forest/tree_aspen_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/snowy_mountain/forest/tree_aspen_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/snowy_mountain/forest/tree_aspen_small_low.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 183)
-levels/snowy_mountain/forest/tree_aspen_small_low_group.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 187)
-levels/snowy_mountain/forest/tree_douglasfir_bush_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/snowy_mountain/forest/tree_douglasfir_bush_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 177)
-levels/snowy_mountain/forest/tree_douglasfir_chopped.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 187)
-levels/snowy_mountain/forest/tree_douglasfir_dead.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 223)
-levels/snowy_mountain/forest/tree_douglasfir_dead_02.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 186)
-levels/snowy_mountain/forest/tree_douglasfir_group_low.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 184)
-levels/snowy_mountain/forest/tree_douglasfir_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/snowy_mountain/forest/tree_douglasfir_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 176)
-levels/snowy_mountain/forest/tree_douglasfir_large_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/snowy_mountain/forest/tree_douglasfir_large_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/snowy_mountain/forest/tree_douglasfir_small_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 142)
-levels/snowy_mountain/forest/tree_douglasfir_small_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 178)
-levels/snowy_mountain/forest/tree_douglasfir_small_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/snowy_mountain/forest/tree_douglasfir_small_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 175)
-levels/snowy_mountain/forest/tree_tall_douglasfir_group_low.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 192)
-levels/snowy_mountain/forest/tree_tall_douglasfir_large_a.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 182)
-levels/snowy_mountain/forest/tree_tall_douglasfir_large_b.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
-levels/snowy_mountain/forest/tree_tall_douglasfir_large_c.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 179)
-levels/snowy_mountain/forest/tree_tall_douglasfir_large_d.forest4.json,parse_error,,,,,JSONDecodeError: Extra data: line 2 column 1 (char 180)
+﻿path,status,placement_count,valid_placements,invalid_placement_lines,unique_type_count,unresolved_type_count,ambiguous_type_count,missing_shape_count,error
+levels/glow_city/forest/base_A.forest4.json,verified,13,13,0,1,0,0,0,
+levels/glow_city/forest/simple_bld_a.forest4.json,verified,54,54,0,1,0,0,0,
+levels/glow_city/forest/simple_bld_b.forest4.json,verified,34,34,0,1,0,0,0,
+levels/glow_city/forest/simple_bld_c.forest4.json,verified,13,13,0,1,0,0,0,
+levels/glow_city/forest/simple_bld_d.forest4.json,verified,60,60,0,1,0,0,0,
+levels/glow_city/forest/simple_bld_e.forest4.json,verified,12,12,0,1,0,0,0,
+levels/glow_city/forest/simple_bld_f.forest4.json,verified,34,34,0,1,0,0,0,
+levels/glow_city/forest/simple_bld_g.forest4.json,verified,34,34,0,1,0,0,0,
+levels/Cliff/forest/cork_oak_bush_large.forest4.json,verified,706,706,0,1,0,0,0,
+levels/Cliff/forest/cork_oak_bush_medium.forest4.json,verified,2079,2079,0,1,0,0,0,
+levels/Cliff/forest/scraggly_bush.forest4.json,verified,2047,2047,0,1,0,0,0,
+levels/Cliff/forest/scraggly_tree.forest4.json,verified,506,506,0,1,0,0,0,
+levels/Cliff/forest/scraggly_tree_2.forest4.json,verified,538,538,0,1,0,0,0,
+levels/Cliff/forest/tro_bush_huge.forest4.json,verified,1348,1348,0,1,0,0,0,
+levels/Cliff/forest/tro_bush_small.forest4.json,verified,1358,1358,0,1,0,0,0,
+levels/Cliff/forest/tro_tree_1_bush_large.forest4.json,verified,1347,1347,0,1,0,0,0,
+levels/Utah/forest/Juniper_ancient_01.forest4.json,verified,84,84,0,1,0,0,0,
+levels/Utah/forest/Juniper_bush_large_01.forest4.json,verified,2318,2318,0,1,0,0,0,
+levels/Utah/forest/Juniper_bush_large_dry_01.forest4.json,verified,2239,2239,0,1,0,0,0,
+levels/Utah/forest/Juniper_bush_large_dry_02.forest4.json,verified,485,485,0,1,0,0,0,
+levels/Utah/forest/Juniper_bush_medium_01.forest4.json,verified,2242,2242,0,1,0,0,0,
+levels/Utah/forest/Juniper_bush_small_01.forest4.json,verified,5578,5578,0,1,0,0,0,
+levels/Utah/forest/Juniper_bush_small_02.forest4.json,verified,4415,4415,0,1,0,0,0,
+levels/Utah/forest/Juniper_bush_small_dry_01.forest4.json,verified,3419,3419,0,1,0,0,0,
+levels/Utah/forest/Juniper_bush_small_dry_02.forest4.json,verified,3192,3192,0,1,0,0,0,
+levels/Utah/forest/Juniper_bush_small_dry_03.forest4.json,verified,802,802,0,1,0,0,0,
+levels/Utah/forest/Juniper_dead_branch_01.forest4.json,verified,1266,1266,0,1,0,0,0,
+levels/Utah/forest/Juniper_tree_01.forest4.json,verified,192,192,0,1,0,0,0,
+levels/Utah/forest/Juniper_tree_02.forest4.json,verified,333,333,0,1,0,0,0,
+levels/Utah/forest/Juniper_tree_03.forest4.json,verified,421,421,0,1,0,0,0,
+levels/Utah/forest/Juniper_tree_04.forest4.json,verified,477,477,0,1,0,0,0,
+levels/johnson_valley/forest/deserttree_bush_medium.forest4.json,verified,29599,29599,0,1,0,0,0,
+levels/johnson_valley/forest/deserttree_bush_medium_dead.forest4.json,verified,5825,5825,0,1,0,0,0,
+levels/johnson_valley/forest/deserttree_dead.forest4.json,verified,35,35,0,1,0,0,0,
+levels/johnson_valley/forest/shrub_a.forest4.json,verified,5500,5500,0,1,0,0,0,
+levels/johnson_valley/forest/shrub_b.forest4.json,verified,5592,5592,0,1,0,0,0,
+levels/johnson_valley/forest/shrub_c.forest4.json,verified,5599,5599,0,1,0,0,0,
+levels/johnson_valley/forest/shrub_d.forest4.json,verified,1094,1094,0,1,0,0,0,
+levels/johnson_valley/forest/shrub_e.forest4.json,verified,5786,5786,0,1,0,0,0,
+levels/johnson_valley/forest/shrub_f.forest4.json,verified,566,566,0,1,0,0,0,
+levels/johnson_valley/forest/shrub_g.forest4.json,verified,573,573,0,1,0,0,0,
+levels/small_island/forest/Juniper_ancient_01.forest4.json,verified,6,6,0,1,0,0,0,
+levels/small_island/forest/Juniper_bush_large_01.forest4.json,verified,459,459,0,1,0,0,0,
+levels/small_island/forest/Juniper_bush_large_dry_01.forest4.json,verified,599,599,0,1,0,0,0,
+levels/small_island/forest/Juniper_bush_large_dry_02.forest4.json,verified,20,20,0,1,0,0,0,
+levels/small_island/forest/Juniper_bush_medium_01.forest4.json,verified,497,497,0,1,0,0,0,
+levels/small_island/forest/Juniper_bush_small_01.forest4.json,verified,1303,1303,0,1,0,0,0,
+levels/small_island/forest/Juniper_bush_small_02.forest4.json,verified,1015,1015,0,1,0,0,0,
+levels/small_island/forest/Juniper_bush_small_dry_01.forest4.json,verified,1549,1549,0,1,0,0,0,
+levels/small_island/forest/Juniper_bush_small_dry_02.forest4.json,verified,862,862,0,1,0,0,0,
+levels/small_island/forest/Juniper_bush_small_dry_03.forest4.json,verified,228,228,0,1,0,0,0,
+levels/small_island/forest/Juniper_dead_branch_01.forest4.json,verified,17,17,0,1,0,0,0,
+levels/small_island/forest/Juniper_tree_01.forest4.json,verified,10,10,0,1,0,0,0,
+levels/small_island/forest/Juniper_tree_02.forest4.json,verified,31,31,0,1,0,0,0,
+levels/small_island/forest/Juniper_tree_03.forest4.json,verified,124,124,0,1,0,0,0,
+levels/small_island/forest/Juniper_tree_04.forest4.json,verified,254,254,0,1,0,0,0,
+levels/small_island/forest/cork_oak_bush_large.forest4.json,verified,322,322,0,1,0,0,0,
+levels/small_island/forest/cork_oak_bush_medium.forest4.json,verified,1026,1026,0,1,0,0,0,
+levels/small_island/forest/cork_oak_filler_large.forest4.json,verified,6,6,0,1,0,0,0,
+levels/small_island/forest/cork_oak_filler_small.forest4.json,verified,44,44,0,1,0,0,0,
+levels/small_island/forest/cork_oak_large_1.forest4.json,verified,17,17,0,1,0,0,0,
+levels/small_island/forest/cork_oak_medium.forest4.json,verified,10,10,0,1,0,0,0,
+levels/small_island/forest/fluffy_bush.forest4.json,verified,1388,1388,0,1,0,0,0,
+levels/small_island/forest/generibush.forest4.json,verified,121,121,0,1,0,0,0,
+levels/small_island/forest/generibush_small.forest4.json,verified,172,172,0,1,0,0,0,
+levels/small_island/forest/maritime_pine_2.forest4.json,verified,8,8,0,1,0,0,0,
+levels/small_island/forest/maritime_pine_bush.forest4.json,verified,727,727,0,1,0,0,0,
+levels/small_island/forest/maritime_pine_tree.forest4.json,verified,11,11,0,1,0,0,0,
+levels/small_island/forest/scraggly_bush.forest4.json,verified,311,311,0,1,0,0,0,
+levels/small_island/forest/scraggly_tree.forest4.json,verified,27,27,0,1,0,0,0,
+levels/small_island/forest/scraggly_tree_2.forest4.json,verified,24,24,0,1,0,0,0,
+levels/small_island/forest/scraggly_tree_filler_1.forest4.json,verified,119,119,0,1,0,0,0,
+levels/automation_test_track/forest/cork_oak_bush_large.forest4.json,verified,90,90,0,1,0,0,0,
+levels/automation_test_track/forest/cork_oak_large_1.forest4.json,verified,33,33,0,1,0,0,0,
+levels/automation_test_track/forest/cork_oak_medium.forest4.json,verified,44,44,0,1,0,0,0,
+levels/automation_test_track/forest/s_poplar_large_01.forest4.json,verified,158,158,0,1,0,0,0,
+levels/automation_test_track/forest/s_poplar_large_02.forest4.json,verified,155,155,0,1,0,0,0,
+levels/automation_test_track/forest/s_poplar_large_03.forest4.json,verified,97,97,0,1,0,0,0,
+levels/automation_test_track/forest/shrub_a.forest4.json,verified,3521,3521,0,1,0,0,0,
+levels/automation_test_track/forest/shrub_b.forest4.json,verified,3576,3576,0,1,0,0,0,
+levels/automation_test_track/forest/shrub_c.forest4.json,verified,3674,3674,0,1,0,0,0,
+levels/automation_test_track/forest/tree_aspen_bush_a.forest4.json,verified,307,307,0,1,0,0,0,
+levels/automation_test_track/forest/tree_aspen_bush_b.forest4.json,verified,291,291,0,1,0,0,0,
+levels/automation_test_track/forest/tree_aspen_bush_c.forest4.json,verified,167,167,0,1,0,0,0,
+levels/automation_test_track/forest/tree_aspen_large_a.forest4.json,verified,236,236,0,1,0,0,0,
+levels/automation_test_track/forest/tree_aspen_large_b.forest4.json,verified,50,50,0,1,0,0,0,
+levels/automation_test_track/forest/tree_aspen_small_a.forest4.json,verified,151,151,0,1,0,0,0,
+levels/automation_test_track/forest/tree_aspen_small_b.forest4.json,verified,159,159,0,1,0,0,0,
+levels/automation_test_track/forest/tree_aspen_small_c.forest4.json,verified,195,195,0,1,0,0,0,
+levels/automation_test_track/forest/tree_aspen_small_d.forest4.json,verified,154,154,0,1,0,0,0,
+levels/automation_test_track/forest/tree_aspen_small_low.forest4.json,verified,242,242,0,1,0,0,0,
+levels/automation_test_track/forest/tree_aspen_small_low_group.forest4.json,verified,350,350,0,1,0,0,0,
+levels/automation_test_track/forest/tree_douglasfir_bush_a.forest4.json,verified,1147,1147,0,1,0,0,0,
+levels/automation_test_track/forest/tree_douglasfir_bush_b.forest4.json,verified,1134,1134,0,1,0,0,0,
+levels/automation_test_track/forest/tree_douglasfir_large_a.forest4.json,verified,977,977,0,1,0,0,0,
+levels/automation_test_track/forest/tree_douglasfir_large_b.forest4.json,verified,991,991,0,1,0,0,0,
+levels/automation_test_track/forest/tree_douglasfir_small_a.forest4.json,verified,735,735,0,1,0,0,0,
+levels/automation_test_track/forest/tree_douglasfir_small_b.forest4.json,verified,1076,1076,0,1,0,0,0,
+levels/automation_test_track/forest/tree_douglasfir_small_c.forest4.json,verified,1462,1462,0,1,0,0,0,
+levels/automation_test_track/forest/tree_douglasfir_small_d.forest4.json,verified,1478,1478,0,1,0,0,0,
+levels/jungle_rock_island/forest/deadbranch_01.forest4.json,verified,549,549,0,1,0,0,0,
+levels/jungle_rock_island/forest/deadbranch_02.forest4.json,verified,496,496,0,1,0,0,0,
+levels/jungle_rock_island/forest/deadbranch_03.forest4.json,verified,468,468,0,1,0,0,0,
+levels/jungle_rock_island/forest/deadbranch_04.forest4.json,verified,473,473,0,1,0,0,0,
+levels/jungle_rock_island/forest/deadpalm_01.forest4.json,verified,1013,1013,0,1,0,0,0,
+levels/jungle_rock_island/forest/deadpalm_02.forest4.json,verified,968,968,0,1,0,0,0,
+levels/jungle_rock_island/forest/deadpalm_03.forest4.json,verified,1036,1036,0,1,0,0,0,
+levels/jungle_rock_island/forest/palm_bend.forest4.json,verified,140,140,0,1,0,0,0,
+levels/jungle_rock_island/forest/palm_bend_sml.forest4.json,verified,182,182,0,1,0,0,0,
+levels/jungle_rock_island/forest/palm_medium.forest4.json,verified,728,728,0,1,0,0,0,
+levels/jungle_rock_island/forest/palm_short.forest4.json,verified,627,627,0,1,0,0,0,
+levels/jungle_rock_island/forest/palm_small.forest4.json,verified,538,538,0,1,0,0,0,
+levels/jungle_rock_island/forest/palm_tall.forest4.json,verified,907,907,0,1,0,0,0,
+levels/jungle_rock_island/forest/palm_tiny.forest4.json,verified,422,422,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_bush_2_small.forest4.json,verified,425,425,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_bush_2_tiny.forest4.json,verified,22,22,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_bush_2_tiny_b.forest4.json,verified,18,18,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_bush_huge.forest4.json,verified,2008,2008,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_bush_small.forest4.json,verified,4121,4121,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_tree_1_bush_large.forest4.json,verified,2958,2958,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_tree_1_fallen.forest4.json,verified,42,42,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_tree_1_filler.forest4.json,verified,1324,1324,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_tree_1_filler_02.forest4.json,verified,552,552,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_tree_1_huge.forest4.json,verified,109,109,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_tree_2_bush_huge.forest4.json,verified,6246,6246,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_tree_2_filler.forest4.json,verified,6944,6944,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_tree_2_filler_02.forest4.json,verified,215,215,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_tree_2_filler_03.forest4.json,verified,226,226,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_tree_2_filler_04.forest4.json,verified,189,189,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_tree_2_medium.forest4.json,verified,489,489,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_tree_2_tall.forest4.json,verified,248,248,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_tree_2_tall_02.forest4.json,verified,107,107,0,1,0,0,0,
+levels/jungle_rock_island/forest/tro_tree_2_tiny.forest4.json,verified,433,433,0,1,0,0,0,
+levels/jungle_rock_island/forest/tropical_plant_01_a.forest4.json,verified,356,356,0,1,0,0,0,
+levels/jungle_rock_island/forest/tropical_plant_01_b.forest4.json,verified,752,752,0,1,0,0,0,
+levels/jungle_rock_island/forest/tropical_plant_01_c.forest4.json,verified,153,153,0,1,0,0,0,
+levels/jungle_rock_island/forest/tropical_plant_02_a.forest4.json,verified,2490,2490,0,1,0,0,0,
+levels/jungle_rock_island/forest/tropical_plant_02_b.forest4.json,verified,555,555,0,1,0,0,0,
+levels/jungle_rock_island/forest/tropical_plant_03_a.forest4.json,verified,130,130,0,1,0,0,0,
+levels/jungle_rock_island/forest/tropical_plant_03_b.forest4.json,verified,582,582,0,1,0,0,0,
+levels/jungle_rock_island/forest/tropical_plant_03_c.forest4.json,verified,30,30,0,1,0,0,0,
+levels/jungle_rock_island/forest/tropical_plant_03_d.forest4.json,verified,27,27,0,1,0,0,0,
+levels/jungle_rock_island/forest/tropical_plant_03_e.forest4.json,verified,14,14,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_bush_large.forest4.json,verified,209,209,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_bush_small.forest4.json,verified,68,68,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_bush_wide.forest4.json,verified,838,838,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_bush_wide_b.forest4.json,verified,864,864,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_fall_large.forest4.json,verified,104,104,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_fall_medium.forest4.json,verified,576,576,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_ground_large.forest4.json,verified,295,295,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_ground_medium.forest4.json,verified,300,300,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_ground_small.forest4.json,verified,95,95,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_roof_end.forest4.json,verified,10,10,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_roof_small.forest4.json,verified,55,55,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_roof_wide.forest4.json,verified,20,20,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_side_2m.forest4.json,verified,6,6,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_side_4m.forest4.json,verified,17,17,0,1,0,0,0,
+levels/jungle_rock_island/forest/vine_side_8m.forest4.json,verified,13,13,0,1,0,0,0,
+levels/derby/forest/cork_oak_bush_large.forest4.json,verified,71,71,0,1,0,0,0,
+levels/derby/forest/cork_oak_bush_medium.forest4.json,verified,321,321,0,1,0,0,0,
+levels/derby/forest/generibush.forest4.json,verified,232,232,0,1,0,0,0,
+levels/derby/forest/generibush_small.forest4.json,verified,194,194,0,1,0,0,0,
+levels/derby/forest/tree_aspen_blocker_a.forest4.json,verified,13,13,0,1,0,0,0,
+levels/derby/forest/tree_aspen_bush_a.forest4.json,verified,214,214,0,1,0,0,0,
+levels/derby/forest/tree_aspen_bush_b.forest4.json,verified,175,175,0,1,0,0,0,
+levels/derby/forest/tree_aspen_bush_c.forest4.json,verified,126,126,0,1,0,0,0,
+levels/derby/forest/tree_aspen_forest_a.forest4.json,verified,3,3,0,1,0,0,0,
+levels/derby/forest/tree_aspen_forest_b.forest4.json,verified,3,3,0,1,0,0,0,
+levels/derby/forest/tree_aspen_forest_group.forest4.json,verified,11,11,0,1,0,0,0,
+levels/derby/forest/tree_aspen_large_a.forest4.json,verified,28,28,0,1,0,0,0,
+levels/derby/forest/tree_aspen_large_b.forest4.json,verified,15,15,0,1,0,0,0,
+levels/derby/forest/tree_aspen_small_a.forest4.json,verified,36,36,0,1,0,0,0,
+levels/derby/forest/tree_aspen_small_b.forest4.json,verified,42,42,0,1,0,0,0,
+levels/derby/forest/tree_aspen_small_c.forest4.json,verified,38,38,0,1,0,0,0,
+levels/derby/forest/tree_aspen_small_d.forest4.json,verified,19,19,0,1,0,0,0,
+levels/derby/forest/tree_beech_blocker_a.forest4.json,verified,261,261,0,1,0,0,0,
+levels/derby/forest/tree_beech_bush_a.forest4.json,verified,37,37,0,1,0,0,0,
+levels/derby/forest/tree_beech_bush_b.forest4.json,verified,200,200,0,1,0,0,0,
+levels/derby/forest/tree_beech_bush_c.forest4.json,verified,205,205,0,1,0,0,0,
+levels/derby/forest/tree_beech_bush_d.forest4.json,verified,159,159,0,1,0,0,0,
+levels/derby/forest/tree_beech_bush_e.forest4.json,verified,199,199,0,1,0,0,0,
+levels/derby/forest/tree_beech_dead_a.forest4.json,verified,47,47,0,1,0,0,0,
+levels/derby/forest/tree_beech_dead_b.forest4.json,verified,1,1,0,1,0,0,0,
+levels/derby/forest/tree_beech_forest_a.forest4.json,verified,3152,3152,0,1,0,0,0,
+levels/derby/forest/tree_beech_forest_b.forest4.json,verified,3211,3211,0,1,0,0,0,
+levels/derby/forest/tree_beech_forest_group.forest4.json,verified,3277,3277,0,1,0,0,0,
+levels/derby/forest/tree_beech_large_b.forest4.json,verified,3245,3245,0,1,0,0,0,
+levels/derby/forest/tree_beech_large_c.forest4.json,verified,3176,3176,0,1,0,0,0,
+levels/derby/forest/tree_beech_overhang_a.forest4.json,verified,1,1,0,1,0,0,0,
+levels/derby/forest/tree_beech_small_b.forest4.json,verified,1,1,0,1,0,0,0,
+levels/derby/forest/tree_beech_small_c.forest4.json,verified,2,2,0,1,0,0,0,
+levels/derby/forest/tree_beech_small_d.forest4.json,verified,3,3,0,1,0,0,0,
+levels/derby/forest/tree_beech_small_forest_group.forest4.json,verified,3331,3331,0,1,0,0,0,
+levels/derby/forest/tree_oak_blocker_a.forest4.json,verified,969,969,0,1,0,0,0,
+levels/derby/forest/tree_oak_bush_a.forest4.json,verified,110,110,0,1,0,0,0,
+levels/derby/forest/tree_oak_bush_b.forest4.json,verified,92,92,0,1,0,0,0,
+levels/derby/forest/tree_oak_bush_c.forest4.json,verified,75,75,0,1,0,0,0,
+levels/derby/forest/tree_oak_dead_a.forest4.json,verified,6,6,0,1,0,0,0,
+levels/derby/forest/tree_oak_dead_b.forest4.json,verified,4,4,0,1,0,0,0,
+levels/derby/forest/tree_oak_forest_a.forest4.json,verified,2227,2227,0,1,0,0,0,
+levels/derby/forest/tree_oak_forest_b.forest4.json,verified,2297,2297,0,1,0,0,0,
+levels/derby/forest/tree_oak_forest_group.forest4.json,verified,4893,4893,0,1,0,0,0,
+levels/derby/forest/tree_oak_large_a.forest4.json,verified,1023,1023,0,1,0,0,0,
+levels/derby/forest/tree_oak_large_b.forest4.json,verified,2183,2183,0,1,0,0,0,
+levels/derby/forest/tree_oak_large_c.forest4.json,verified,3159,3159,0,1,0,0,0,
+levels/derby/forest/tree_oak_sml_a.forest4.json,verified,30,30,0,1,0,0,0,
+levels/derby/forest/tree_oak_sml_b.forest4.json,verified,24,24,0,1,0,0,0,
+levels/Industrial/forest/cork_oak_bush_large.forest4.json,verified,2710,2710,0,1,0,0,0,
+levels/Industrial/forest/cork_oak_bush_medium.forest4.json,verified,2691,2691,0,1,0,0,0,
+levels/Industrial/forest/cork_oak_large_1.forest4.json,verified,401,401,0,1,0,0,0,
+levels/Industrial/forest/cork_oak_medium.forest4.json,verified,411,411,0,1,0,0,0,
+levels/Industrial/forest/fluffy_bush.forest4.json,verified,1277,1277,0,1,0,0,0,
+levels/Industrial/forest/generibush.forest4.json,verified,442,442,0,1,0,0,0,
+levels/Industrial/forest/generibush_small.forest4.json,verified,1616,1616,0,1,0,0,0,
+levels/Industrial/forest/holm_oak.forest4.json,verified,908,908,0,1,0,0,0,
+levels/Industrial/forest/holm_oak_bush.forest4.json,verified,2779,2779,0,1,0,0,0,
+levels/Industrial/forest/holm_oak_bush_huge.forest4.json,verified,2291,2291,0,1,0,0,0,
+levels/Industrial/forest/tall_plant.forest4.json,verified,1830,1830,0,1,0,0,0,
+levels/Industrial/forest/tall_plant_bush.forest4.json,verified,299,299,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_bush_a.forest4.json,verified,859,859,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_bush_b.forest4.json,verified,373,373,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_bush_c.forest4.json,verified,316,316,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_forest_a.forest4.json,verified,39,39,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_forest_b.forest4.json,verified,40,40,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_forest_group.forest4.json,verified,2,2,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_large_a.forest4.json,verified,106,106,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_large_b.forest4.json,verified,80,80,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_overhang_a.forest4.json,verified,3,3,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_small_a.forest4.json,verified,145,145,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_small_b.forest4.json,verified,151,151,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_small_c.forest4.json,verified,111,111,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_small_d.forest4.json,verified,122,122,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_small_low.forest4.json,verified,101,101,0,1,0,0,0,
+levels/Industrial/forest/tree_aspen_small_low_group.forest4.json,verified,30,30,0,1,0,0,0,
+levels/Industrial/forest/tree_oak_blocker_a.forest4.json,verified,644,644,0,1,0,0,0,
+levels/Industrial/forest/tree_oak_bush_a.forest4.json,verified,409,409,0,1,0,0,0,
+levels/Industrial/forest/tree_oak_bush_b.forest4.json,verified,349,349,0,1,0,0,0,
+levels/Industrial/forest/tree_oak_bush_c.forest4.json,verified,399,399,0,1,0,0,0,
+levels/Industrial/forest/tree_oak_forest_a.forest4.json,verified,4,4,0,1,0,0,0,
+levels/Industrial/forest/tree_oak_forest_b.forest4.json,verified,2,2,0,1,0,0,0,
+levels/Industrial/forest/tree_oak_forest_group.forest4.json,verified,1,1,0,1,0,0,0,
+levels/Industrial/forest/tree_oak_large_a.forest4.json,verified,5,5,0,1,0,0,0,
+levels/Industrial/forest/tree_oak_large_b.forest4.json,verified,6,6,0,1,0,0,0,
+levels/Industrial/forest/tree_oak_large_c.forest4.json,verified,5,5,0,1,0,0,0,
+levels/Industrial/forest/tree_oak_sml_a.forest4.json,verified,6,6,0,1,0,0,0,
+levels/Industrial/forest/tree_oak_sml_b.forest4.json,verified,7,7,0,1,0,0,0,
+levels/Industrial/forest/vine_bush_large.forest4.json,verified,231,231,0,1,0,0,0,
+levels/Industrial/forest/vine_bush_small.forest4.json,verified,145,145,0,1,0,0,0,
+levels/Industrial/forest/vine_bush_wide.forest4.json,verified,804,804,0,1,0,0,0,
+levels/Industrial/forest/vine_bush_wide_b.forest4.json,verified,1379,1379,0,1,0,0,0,
+levels/Industrial/forest/vine_fall_large.forest4.json,verified,47,47,0,1,0,0,0,
+levels/Industrial/forest/vine_fall_medium.forest4.json,verified,174,174,0,1,0,0,0,
+levels/Industrial/forest/vine_ground_large.forest4.json,verified,2339,2339,0,1,0,0,0,
+levels/Industrial/forest/vine_ground_medium.forest4.json,verified,908,908,0,1,0,0,0,
+levels/Industrial/forest/vine_ground_small.forest4.json,verified,361,361,0,1,0,0,0,
+levels/Industrial/forest/vine_roof_end.forest4.json,verified,36,36,0,1,0,0,0,
+levels/Industrial/forest/vine_roof_small.forest4.json,verified,23,23,0,1,0,0,0,
+levels/Industrial/forest/vine_roof_wide.forest4.json,verified,38,38,0,1,0,0,0,
+levels/Industrial/forest/vine_side_2m.forest4.json,verified,6,6,0,1,0,0,0,
+levels/Industrial/forest/vine_side_4m.forest4.json,verified,21,21,0,1,0,0,0,
+levels/Industrial/forest/vine_side_8m.forest4.json,verified,27,27,0,1,0,0,0,
+levels/hirochi_raceway/forest/Clover_closetop.forest4.json,verified,20,20,0,1,0,0,0,
+levels/hirochi_raceway/forest/daisies_closetop.forest4.json,verified,153,153,0,1,0,0,0,
+levels/hirochi_raceway/forest/farm_gate_metal1.forest4.json,verified,4,4,0,1,0,0,0,
+levels/hirochi_raceway/forest/farm_gate_wood1.forest4.json,verified,7,7,0,1,0,0,0,
+levels/hirochi_raceway/forest/farm_plank1.forest4.json,verified,67,67,0,1,0,0,0,
+levels/hirochi_raceway/forest/farm_post_wood1.forest4.json,verified,1798,1798,0,1,0,0,0,
+levels/hirochi_raceway/forest/lush_ferns_01_a.forest4.json,verified,8054,8054,0,1,0,0,0,
+levels/hirochi_raceway/forest/lush_ferns_01_b.forest4.json,verified,7960,7960,0,1,0,0,0,
+levels/hirochi_raceway/forest/lush_ferns_02_a.forest4.json,verified,7980,7980,0,1,0,0,0,
+levels/hirochi_raceway/forest/lush_ferns_02_b.forest4.json,verified,7204,7204,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_bush_a.forest4.json,verified,1836,1836,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_bush_b.forest4.json,verified,1128,1128,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_bush_c.forest4.json,verified,1081,1081,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_forest_a.forest4.json,verified,1195,1195,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_forest_b.forest4.json,verified,1139,1139,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_forest_group.forest4.json,verified,352,352,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_large_a.forest4.json,verified,1916,1916,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_large_b.forest4.json,verified,1725,1725,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_overhang_a.forest4.json,verified,429,429,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_small_a.forest4.json,verified,1203,1203,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_small_b.forest4.json,verified,1142,1142,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_small_c.forest4.json,verified,1112,1112,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_small_d.forest4.json,verified,1222,1222,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_small_low.forest4.json,verified,548,548,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_aspen_small_low_group.forest4.json,verified,637,637,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_beech_blocker_a.forest4.json,verified,2135,2135,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_beech_bush_a.forest4.json,verified,1147,1147,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_beech_bush_b.forest4.json,verified,2214,2214,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_beech_bush_c.forest4.json,verified,2260,2260,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_beech_bush_d.forest4.json,verified,1853,1853,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_beech_bush_e.forest4.json,verified,1847,1847,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_beech_dead_a.forest4.json,verified,13,13,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_beech_dead_b.forest4.json,verified,5,5,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_douglasfir_bush_a.forest4.json,verified,1818,1818,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_douglasfir_bush_b.forest4.json,verified,1828,1828,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_douglasfir_chopped.forest4.json,verified,12,12,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_douglasfir_dead.forest4.json,verified,3482,3482,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_douglasfir_dead_02.forest4.json,verified,752,752,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_douglasfir_group_low.forest4.json,verified,3890,3890,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_douglasfir_large_a.forest4.json,verified,2209,2209,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_douglasfir_large_b.forest4.json,verified,2463,2463,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_douglasfir_large_c.forest4.json,verified,2870,2870,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_douglasfir_large_d.forest4.json,verified,2613,2613,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_douglasfir_small_a.forest4.json,verified,1983,1983,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_douglasfir_small_b.forest4.json,verified,3499,3499,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_douglasfir_small_c.forest4.json,verified,4345,4345,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_douglasfir_small_d.forest4.json,verified,4272,4272,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_oak_blocker_a.forest4.json,verified,2254,2254,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_oak_bush_a.forest4.json,verified,1390,1390,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_oak_bush_b.forest4.json,verified,646,646,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_oak_bush_c.forest4.json,verified,1359,1359,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_oak_dead_b.forest4.json,verified,1,1,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_oak_forest_b.forest4.json,verified,4,4,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_oak_forest_group.forest4.json,verified,2,2,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_oak_large_a.forest4.json,verified,4,4,0,1,0,0,0,
+levels/hirochi_raceway/forest/tree_oak_sml_b.forest4.json,verified,2,2,0,1,0,0,0,
+levels/italy/forest/cork_oak_bush_large.forest4.json,verified,3703,3703,0,1,0,0,0,
+levels/italy/forest/cork_oak_bush_medium.forest4.json,verified,11537,11537,0,1,0,0,0,
+levels/italy/forest/cork_oak_filler_center.forest4.json,verified,15244,15244,0,1,0,0,0,
+levels/italy/forest/cork_oak_filler_large.forest4.json,verified,3568,3568,0,1,0,0,0,
+levels/italy/forest/cork_oak_filler_small.forest4.json,verified,3253,3253,0,1,0,0,0,
+levels/italy/forest/cork_oak_large_1.forest4.json,verified,187,187,0,1,0,0,0,
+levels/italy/forest/cork_oak_medium.forest4.json,verified,281,281,0,1,0,0,0,
+levels/italy/forest/cypress_hedge_3m.forest4.json,verified,234,234,0,1,0,0,0,
+levels/italy/forest/cypress_tree.forest4.json,verified,389,389,0,1,0,0,0,
+levels/italy/forest/fanpalm_short.forest4.json,verified,26,26,0,1,0,0,0,
+levels/italy/forest/fanpalm_slim.forest4.json,verified,44,44,0,1,0,0,0,
+levels/italy/forest/fanpalm_tall.forest4.json,verified,18,18,0,1,0,0,0,
+levels/italy/forest/fluffy_bush.forest4.json,verified,3899,3899,0,1,0,0,0,
+levels/italy/forest/generibush.forest4.json,verified,4525,4525,0,1,0,0,0,
+levels/italy/forest/generibush_small.forest4.json,verified,753,753,0,1,0,0,0,
+levels/italy/forest/grape_vine.forest4.json,verified,79,79,0,1,0,0,0,
+levels/italy/forest/grape_vine_group.forest4.json,verified,327,327,0,1,0,0,0,
+levels/italy/forest/holm_oak_bush.forest4.json,verified,10090,10090,0,1,0,0,0,
+levels/italy/forest/holm_oak_bush_huge.forest4.json,verified,8500,8500,0,1,0,0,0,
+levels/italy/forest/holm_oak_city_small.forest4.json,verified,130,130,0,1,0,0,0,
+levels/italy/forest/holm_oak_city_tall.forest4.json,verified,185,185,0,1,0,0,0,
+levels/italy/forest/holm_oak_filler_1.forest4.json,verified,8251,8251,0,1,0,0,0,
+levels/italy/forest/holm_oak_filler_2.forest4.json,verified,8445,8445,0,1,0,0,0,
+levels/italy/forest/holm_oak_filler_center.forest4.json,verified,23752,23752,0,1,0,0,0,
+levels/italy/forest/holm_oak_test.forest4.json,verified,730,730,0,1,0,0,0,
+levels/italy/forest/italy_curb_3m.forest4.json,verified,5507,5507,0,1,0,0,0,
+levels/italy/forest/italy_palm_1.forest4.json,verified,117,117,0,1,0,0,0,
+levels/italy/forest/italy_palm_1_short.forest4.json,verified,38,38,0,1,0,0,0,
+levels/italy/forest/maritime_pine_2.forest4.json,verified,2059,2059,0,1,0,0,0,
+levels/italy/forest/maritime_pine_bush.forest4.json,verified,2185,2185,0,1,0,0,0,
+levels/italy/forest/maritime_pine_tree.forest4.json,verified,1993,1993,0,1,0,0,0,
+levels/italy/forest/olive_tree.forest4.json,verified,3957,3957,0,1,0,0,0,
+levels/italy/forest/s_it_quarry_ramp_support_medium_broken_1.forest4.json,verified,76,76,0,1,0,0,0,
+levels/italy/forest/s_it_quarry_ramp_support_medium_broken_2.forest4.json,verified,69,69,0,1,0,0,0,
+levels/italy/forest/s_it_quarry_ramp_support_medium_broken_3.forest4.json,verified,74,74,0,1,0,0,0,
+levels/italy/forest/s_it_quarry_ramp_support_medium_wedge.forest4.json,verified,69,69,0,1,0,0,0,
+levels/italy/forest/scots_pine_filler.forest4.json,verified,416,416,0,1,0,0,0,
+levels/italy/forest/scots_pine_tree.forest4.json,verified,489,489,0,1,0,0,0,
+levels/italy/forest/scraggly_bush.forest4.json,verified,11776,11776,0,1,0,0,0,
+levels/italy/forest/scraggly_tree.forest4.json,verified,818,818,0,1,0,0,0,
+levels/italy/forest/scraggly_tree_2.forest4.json,verified,184,184,0,1,0,0,0,
+levels/italy/forest/scraggly_tree_filler_1.forest4.json,verified,8471,8471,0,1,0,0,0,
+levels/italy/forest/tall_plant.forest4.json,verified,393,393,0,1,0,0,0,
+levels/italy/forest/tall_plant_bush.forest4.json,verified,60,60,0,1,0,0,0,
+levels/west_coast_usa/forest/billboard_structure1.forest4.json,verified,6,6,0,1,0,0,0,
+levels/west_coast_usa/forest/billboard_structure2.forest4.json,verified,3,3,0,1,0,0,0,
+levels/west_coast_usa/forest/cable_boom.forest4.json,verified,24,24,0,1,0,0,0,
+levels/west_coast_usa/forest/eucalyptus_double.forest4.json,verified,759,759,0,1,0,0,0,
+levels/west_coast_usa/forest/eucalyptus_group.forest4.json,verified,730,730,0,1,0,0,0,
+levels/west_coast_usa/forest/eucalyptus_tall.forest4.json,verified,739,739,0,1,0,0,0,
+levels/west_coast_usa/forest/eucalyptus_tall_distant.forest4.json,verified,154,154,0,1,0,0,0,
+levels/west_coast_usa/forest/fanpalm_full.forest4.json,verified,171,171,0,1,0,0,0,
+levels/west_coast_usa/forest/fanpalm_short.forest4.json,verified,184,184,0,1,0,0,0,
+levels/west_coast_usa/forest/fanpalm_skirt.forest4.json,verified,137,137,0,1,0,0,0,
+levels/west_coast_usa/forest/fanpalm_slim.forest4.json,verified,156,156,0,1,0,0,0,
+levels/west_coast_usa/forest/fanpalm_tall.forest4.json,verified,185,185,0,1,0,0,0,
+levels/west_coast_usa/forest/grassclump_large.forest4.json,verified,66,66,0,1,0,0,0,
+levels/west_coast_usa/forest/leanto_large.forest4.json,verified,3,3,0,1,0,0,0,
+levels/west_coast_usa/forest/leanto_small.forest4.json,verified,13,13,0,1,0,0,0,
+levels/west_coast_usa/forest/oak_a_distant.forest4.json,verified,1151,1151,0,1,0,0,0,
+levels/west_coast_usa/forest/oak_dry_a.forest4.json,verified,1322,1322,0,1,0,0,0,
+levels/west_coast_usa/forest/oak_dry_b.forest4.json,verified,612,612,0,1,0,0,0,
+levels/west_coast_usa/forest/oak_dry_c.forest4.json,verified,580,580,0,1,0,0,0,
+levels/west_coast_usa/forest/oak_dry_d.forest4.json,verified,552,552,0,1,0,0,0,
+levels/west_coast_usa/forest/pine_radiata_forest.forest4.json,verified,768,768,0,1,0,0,0,
+levels/west_coast_usa/forest/pine_radiata_large.forest4.json,verified,838,838,0,1,0,0,0,
+levels/west_coast_usa/forest/pine_radiata_small.forest4.json,verified,887,887,0,1,0,0,0,
+levels/west_coast_usa/forest/pine_radiata_weathered.forest4.json,verified,686,686,0,1,0,0,0,
+levels/west_coast_usa/forest/pipeline_support1.forest4.json,verified,212,212,0,1,0,0,0,
+levels/west_coast_usa/forest/pipeline_support2.forest4.json,verified,467,467,0,1,0,0,0,
+levels/west_coast_usa/forest/pylon.forest4.json,verified,48,48,0,1,0,0,0,
+levels/west_coast_usa/forest/redwood_split.forest4.json,verified,229,229,0,1,0,0,0,
+levels/west_coast_usa/forest/redwood_tall.forest4.json,verified,493,493,0,1,0,0,0,
+levels/west_coast_usa/forest/sandbarrel.forest4.json,verified,85,85,0,1,0,0,0,
+levels/west_coast_usa/forest/shrub_a.forest4.json,verified,7300,7300,0,1,0,0,0,
+levels/west_coast_usa/forest/shrub_b.forest4.json,verified,2838,2838,0,1,0,0,0,
+levels/west_coast_usa/forest/shrub_c.forest4.json,verified,2831,2831,0,1,0,0,0,
+levels/west_coast_usa/forest/shrub_d.forest4.json,verified,2583,2583,0,1,0,0,0,
+levels/west_coast_usa/forest/shrub_distant_01.forest4.json,verified,2010,2010,0,1,0,0,0,
+levels/west_coast_usa/forest/shrub_distant_02.forest4.json,verified,1968,1968,0,1,0,0,0,
+levels/west_coast_usa/forest/shrub_distant_03.forest4.json,verified,2271,2271,0,1,0,0,0,
+levels/west_coast_usa/forest/shrub_e.forest4.json,verified,2715,2715,0,1,0,0,0,
+levels/west_coast_usa/forest/shrub_f.forest4.json,verified,3373,3373,0,1,0,0,0,
+levels/west_coast_usa/forest/shrub_g.forest4.json,verified,2655,2655,0,1,0,0,0,
+levels/west_coast_usa/forest/spanishbayonet1.forest4.json,verified,153,153,0,1,0,0,0,
+levels/west_coast_usa/forest/spanishbayonet2.forest4.json,verified,50,50,0,1,0,0,0,
+levels/west_coast_usa/forest/storagerack.forest4.json,verified,21,21,0,1,0,0,0,
+levels/west_coast_usa/forest/substation_circuitbreaker.forest4.json,verified,1,1,0,1,0,0,0,
+levels/west_coast_usa/forest/substation_support.forest4.json,verified,12,12,0,1,0,0,0,
+levels/west_coast_usa/forest/substation_truss.forest4.json,verified,2,2,0,1,0,0,0,
+levels/west_coast_usa/forest/train_support1.forest4.json,verified,30,30,0,1,0,0,0,
+levels/west_coast_usa/forest/tree_cypress.forest4.json,verified,223,223,0,1,0,0,0,
+levels/east_coast_usa/forest/Clover_closetop.forest4.json,verified,44122,44122,0,1,0,0,0,
+levels/east_coast_usa/forest/cork_oak_bush_large.forest4.json,verified,461,461,0,1,0,0,0,
+levels/east_coast_usa/forest/cork_oak_bush_medium.forest4.json,verified,2265,2265,0,1,0,0,0,
+levels/east_coast_usa/forest/daisies_closetop.forest4.json,verified,3509,3509,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_grocerystore.forest4.json,reference_warnings,1,1,0,1,1,0,0,
+levels/east_coast_usa/forest/eca_bld_house_01_a.forest4.json,verified,4,4,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_house_02_a.forest4.json,reference_warnings,2,2,0,1,1,0,0,
+levels/east_coast_usa/forest/eca_bld_house_03_a.forest4.json,verified,3,3,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_house_04_a.forest4.json,verified,5,5,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_house_05_a.forest4.json,verified,2,2,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_house_05_b.forest4.json,verified,4,4,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_house_05_c.forest4.json,verified,4,4,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_house_05_d.forest4.json,verified,1,1,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_house_05_e.forest4.json,verified,4,4,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_house_sml_01.forest4.json,verified,3,3,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_house_sml_02.forest4.json,verified,1,1,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_shop_town_a.forest4.json,verified,7,7,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_shop_town_b.forest4.json,verified,6,6,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_shop_town_bwhite.forest4.json,verified,2,2,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_shop_town_c.forest4.json,verified,4,4,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_shop_town_d.forest4.json,verified,3,3,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_shop_town_e.forest4.json,verified,5,5,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_shop_town_f.forest4.json,verified,10,10,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_store_fish_a.forest4.json,verified,1,1,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_bld_townblock_a.forest4.json,verified,13,13,0,1,0,0,0,
+levels/east_coast_usa/forest/eca_drain_12m.forest4.json,verified,24,24,0,1,0,0,0,
+levels/east_coast_usa/forest/fir_dead_branches.forest4.json,verified,1801,1801,0,1,0,0,0,
+levels/east_coast_usa/forest/generibush.forest4.json,verified,1144,1144,0,1,0,0,0,
+levels/east_coast_usa/forest/generibush_small.forest4.json,verified,1657,1657,0,1,0,0,0,
+levels/east_coast_usa/forest/lush_ferns_01_a.forest4.json,verified,4374,4374,0,1,0,0,0,
+levels/east_coast_usa/forest/lush_ferns_01_b.forest4.json,verified,4174,4174,0,1,0,0,0,
+levels/east_coast_usa/forest/lush_ferns_02_a.forest4.json,verified,4200,4200,0,1,0,0,0,
+levels/east_coast_usa/forest/lush_ferns_02_b.forest4.json,verified,2885,2885,0,1,0,0,0,
+levels/east_coast_usa/forest/maritime_pine_bush.forest4.json,verified,1449,1449,0,1,0,0,0,
+levels/east_coast_usa/forest/sawmill_log_long1.forest4.json,verified,4,4,0,1,0,0,0,
+levels/east_coast_usa/forest/sawmill_log_long2.forest4.json,verified,20,20,0,1,0,0,0,
+levels/east_coast_usa/forest/sawmill_log_short1.forest4.json,verified,144,144,0,1,0,0,0,
+levels/east_coast_usa/forest/sawmill_log_short2.forest4.json,verified,101,101,0,1,0,0,0,
+levels/east_coast_usa/forest/sawmill_log_thick.forest4.json,verified,14,14,0,1,0,0,0,
+levels/east_coast_usa/forest/sawmill_logstack.forest4.json,verified,130,130,0,1,0,0,0,
+levels/east_coast_usa/forest/sawmill_timberstack1.forest4.json,verified,7,7,0,1,0,0,0,
+levels/east_coast_usa/forest/tall_plant2.forest4.json,verified,207,207,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_blocker_a.forest4.json,verified,283,283,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_bush_a.forest4.json,verified,963,963,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_bush_b.forest4.json,verified,2182,2182,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_bush_c.forest4.json,verified,989,989,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_forest_a.forest4.json,verified,299,299,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_forest_b.forest4.json,verified,320,320,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_forest_group.forest4.json,verified,245,245,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_large_a.forest4.json,verified,283,283,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_large_b.forest4.json,verified,92,92,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_overhang_a.forest4.json,verified,7,7,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_small_a.forest4.json,verified,281,281,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_small_b.forest4.json,verified,226,226,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_small_c.forest4.json,verified,260,260,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_small_d.forest4.json,verified,248,248,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_small_low.forest4.json,verified,112,112,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_aspen_small_low_group.forest4.json,verified,461,461,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_blocker_a.forest4.json,verified,2953,2953,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_bush_a.forest4.json,verified,599,599,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_bush_b.forest4.json,verified,873,873,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_bush_c.forest4.json,verified,895,895,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_bush_d.forest4.json,verified,767,767,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_bush_e.forest4.json,verified,802,802,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_dead_a.forest4.json,verified,1855,1855,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_dead_b.forest4.json,verified,4,4,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_forest_a.forest4.json,verified,322,322,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_forest_b.forest4.json,verified,319,319,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_forest_group.forest4.json,verified,970,970,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_large_b.forest4.json,verified,828,828,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_large_c.forest4.json,verified,865,865,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_overhang_a.forest4.json,verified,68,68,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_small_b.forest4.json,verified,128,128,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_small_c.forest4.json,verified,119,119,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_small_d.forest4.json,verified,24,24,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_beech_small_forest_group2.forest4.json,verified,1069,1069,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_bush_a.forest4.json,verified,2013,2013,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_bush_b.forest4.json,verified,1935,1935,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_chopped.forest4.json,verified,968,968,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_dead.forest4.json,verified,544,544,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_dead_02.forest4.json,verified,464,464,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_group.forest4.json,verified,5878,5878,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_group_low.forest4.json,verified,1530,1530,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_large_a.forest4.json,verified,7708,7708,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_large_b.forest4.json,verified,483,483,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_large_c.forest4.json,verified,690,690,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_large_d.forest4.json,verified,804,804,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_small_a.forest4.json,verified,1061,1061,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_small_b.forest4.json,verified,4315,4315,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_small_c.forest4.json,verified,4822,4822,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_douglasfir_small_d.forest4.json,verified,1519,1519,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_oak_blocker_a.forest4.json,verified,8526,8526,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_oak_bush_a.forest4.json,verified,483,483,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_oak_bush_b.forest4.json,verified,370,370,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_oak_bush_c.forest4.json,verified,495,495,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_oak_dead_a.forest4.json,verified,5,5,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_oak_dead_b.forest4.json,verified,3,3,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_oak_forest_a.forest4.json,verified,233,233,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_oak_forest_b.forest4.json,verified,256,256,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_oak_forest_group.forest4.json,verified,817,817,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_oak_large_a.forest4.json,verified,101,101,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_oak_large_b.forest4.json,verified,588,588,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_oak_large_c.forest4.json,verified,166,166,0,1,0,0,0,
+levels/east_coast_usa/forest/tree_oak_sml_b.forest4.json,verified,81,81,0,1,0,0,0,
+levels/driver_training/forest/Clover_closetop.forest4.json,verified,185,185,0,1,0,0,0,
+levels/driver_training/forest/cork_oak_bush_large.forest4.json,verified,2,2,0,1,0,0,0,
+levels/driver_training/forest/cork_oak_bush_medium.forest4.json,verified,6,6,0,1,0,0,0,
+levels/driver_training/forest/cork_oak_large_1.forest4.json,verified,583,583,0,1,0,0,0,
+levels/driver_training/forest/cork_oak_medium.forest4.json,verified,617,617,0,1,0,0,0,
+levels/driver_training/forest/daisies_closetop.forest4.json,verified,2271,2271,0,1,0,0,0,
+levels/driver_training/forest/fir_dead_branches.forest4.json,verified,25,25,0,1,0,0,0,
+levels/driver_training/forest/generibush.forest4.json,verified,443,443,0,1,0,0,0,
+levels/driver_training/forest/generibush_small.forest4.json,verified,149,149,0,1,0,0,0,
+levels/driver_training/forest/holm_oak_bush.forest4.json,verified,417,417,0,1,0,0,0,
+levels/driver_training/forest/holm_oak_bush_huge.forest4.json,verified,352,352,0,1,0,0,0,
+levels/driver_training/forest/holm_oak_test.forest4.json,verified,607,607,0,1,0,0,0,
+levels/driver_training/forest/lush_ferns_01_a.forest4.json,verified,4783,4783,0,1,0,0,0,
+levels/driver_training/forest/lush_ferns_01_b.forest4.json,verified,4639,4639,0,1,0,0,0,
+levels/driver_training/forest/lush_ferns_02_a.forest4.json,verified,4850,4850,0,1,0,0,0,
+levels/driver_training/forest/lush_ferns_02_b.forest4.json,verified,2752,2752,0,1,0,0,0,
+levels/driver_training/forest/tall_plant.forest4.json,verified,27,27,0,1,0,0,0,
+levels/driver_training/forest/tall_plant_bush.forest4.json,verified,37,37,0,1,0,0,0,
+levels/driver_training/forest/tree_aspen_bush_a.forest4.json,verified,34,34,0,1,0,0,0,
+levels/driver_training/forest/tree_aspen_bush_b.forest4.json,verified,293,293,0,1,0,0,0,
+levels/driver_training/forest/tree_aspen_bush_c.forest4.json,verified,197,197,0,1,0,0,0,
+levels/driver_training/forest/tree_aspen_forest_a.forest4.json,verified,14,14,0,1,0,0,0,
+levels/driver_training/forest/tree_aspen_forest_b.forest4.json,verified,13,13,0,1,0,0,0,
+levels/driver_training/forest/tree_aspen_forest_group.forest4.json,verified,11,11,0,1,0,0,0,
+levels/driver_training/forest/tree_aspen_large_a.forest4.json,verified,40,40,0,1,0,0,0,
+levels/driver_training/forest/tree_aspen_large_b.forest4.json,verified,24,24,0,1,0,0,0,
+levels/driver_training/forest/tree_aspen_small_a.forest4.json,verified,58,58,0,1,0,0,0,
+levels/driver_training/forest/tree_aspen_small_b.forest4.json,verified,34,34,0,1,0,0,0,
+levels/driver_training/forest/tree_aspen_small_c.forest4.json,verified,61,61,0,1,0,0,0,
+levels/driver_training/forest/tree_aspen_small_d.forest4.json,verified,34,34,0,1,0,0,0,
+levels/driver_training/forest/tree_aspen_small_low.forest4.json,verified,14,14,0,1,0,0,0,
+levels/driver_training/forest/tree_aspen_small_low_group.forest4.json,verified,1,1,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_blocker_a.forest4.json,verified,66,66,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_bush_a.forest4.json,verified,82,82,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_bush_b.forest4.json,verified,206,206,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_bush_c.forest4.json,verified,222,222,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_bush_d.forest4.json,verified,566,566,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_bush_e.forest4.json,verified,506,506,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_forest_a.forest4.json,verified,17,17,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_forest_b.forest4.json,verified,116,116,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_forest_group.forest4.json,verified,86,86,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_large_b.forest4.json,verified,58,58,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_large_c.forest4.json,verified,59,59,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_overhang_a.forest4.json,verified,2,2,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_small_b.forest4.json,verified,19,19,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_small_c.forest4.json,verified,17,17,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_small_d.forest4.json,verified,13,13,0,1,0,0,0,
+levels/driver_training/forest/tree_beech_small_forest_group2.forest4.json,verified,1546,1546,0,1,0,0,0,
+levels/driver_training/forest/tree_douglasfir_bush_a.forest4.json,verified,693,693,0,1,0,0,0,
+levels/driver_training/forest/tree_douglasfir_bush_b.forest4.json,verified,638,638,0,1,0,0,0,
+levels/driver_training/forest/tree_douglasfir_dead.forest4.json,verified,1,1,0,1,0,0,0,
+levels/driver_training/forest/tree_douglasfir_dead_02.forest4.json,verified,8,8,0,1,0,0,0,
+levels/driver_training/forest/tree_douglasfir_group.forest4.json,verified,269,269,0,1,0,0,0,
+levels/driver_training/forest/tree_douglasfir_group_low.forest4.json,verified,6339,6339,0,1,0,0,0,
+levels/driver_training/forest/tree_douglasfir_large_a.forest4.json,verified,6633,6633,0,1,0,0,0,
+levels/driver_training/forest/tree_douglasfir_large_b.forest4.json,verified,6715,6715,0,1,0,0,0,
+levels/driver_training/forest/tree_douglasfir_large_c.forest4.json,verified,4737,4737,0,1,0,0,0,
+levels/driver_training/forest/tree_douglasfir_large_d.forest4.json,verified,4775,4775,0,1,0,0,0,
+levels/driver_training/forest/tree_douglasfir_small_a.forest4.json,verified,691,691,0,1,0,0,0,
+levels/driver_training/forest/tree_douglasfir_small_b.forest4.json,verified,299,299,0,1,0,0,0,
+levels/driver_training/forest/tree_douglasfir_small_c.forest4.json,verified,327,327,0,1,0,0,0,
+levels/driver_training/forest/tree_douglasfir_small_d.forest4.json,verified,334,334,0,1,0,0,0,
+levels/driver_training/forest/tree_oak_blocker_a.forest4.json,verified,294,294,0,1,0,0,0,
+levels/driver_training/forest/tree_oak_bush_a.forest4.json,verified,55,55,0,1,0,0,0,
+levels/driver_training/forest/tree_oak_bush_b.forest4.json,verified,7,7,0,1,0,0,0,
+levels/driver_training/forest/tree_oak_bush_c.forest4.json,verified,33,33,0,1,0,0,0,
+levels/driver_training/forest/tree_oak_forest_a.forest4.json,verified,487,487,0,1,0,0,0,
+levels/driver_training/forest/tree_oak_forest_b.forest4.json,verified,95,95,0,1,0,0,0,
+levels/driver_training/forest/tree_oak_forest_group.forest4.json,verified,522,522,0,1,0,0,0,
+levels/driver_training/forest/tree_oak_large_a.forest4.json,verified,89,89,0,1,0,0,0,
+levels/driver_training/forest/tree_oak_large_b.forest4.json,verified,106,106,0,1,0,0,0,
+levels/driver_training/forest/tree_oak_large_c.forest4.json,verified,373,373,0,1,0,0,0,
+levels/driver_training/forest/tree_oak_sml_a.forest4.json,verified,91,91,0,1,0,0,0,
+levels/driver_training/forest/tree_oak_sml_b.forest4.json,verified,96,96,0,1,0,0,0,
+levels/snowy_mountain/forest/cork_oak_bush_large.forest4.json,verified,1793,1793,0,1,0,0,0,
+levels/snowy_mountain/forest/cork_oak_large_1.forest4.json,verified,16,16,0,1,0,0,0,
+levels/snowy_mountain/forest/cork_oak_medium.forest4.json,verified,169,169,0,1,0,0,0,
+levels/snowy_mountain/forest/deserttree_bush_medium.forest4.json,verified,38533,38533,0,1,0,0,0,
+levels/snowy_mountain/forest/deserttree_bush_medium_dead.forest4.json,verified,5298,5298,0,1,0,0,0,
+levels/snowy_mountain/forest/deserttree_bush_tiny.forest4.json,verified,1417,1417,0,1,0,0,0,
+levels/snowy_mountain/forest/deserttree_dead.forest4.json,verified,1825,1825,0,1,0,0,0,
+levels/snowy_mountain/forest/fir_dead_branches.forest4.json,verified,1893,1893,0,1,0,0,0,
+levels/snowy_mountain/forest/s_log_fir_01.forest4.json,verified,14,14,0,1,0,0,0,
+levels/snowy_mountain/forest/s_log_fir_02.forest4.json,verified,47,47,0,1,0,0,0,
+levels/snowy_mountain/forest/s_log_pine_01.forest4.json,verified,54,54,0,1,0,0,0,
+levels/snowy_mountain/forest/s_log_pine_02.forest4.json,verified,60,60,0,1,0,0,0,
+levels/snowy_mountain/forest/s_poplar_large_01.forest4.json,verified,9,9,0,1,0,0,0,
+levels/snowy_mountain/forest/s_poplar_large_02.forest4.json,verified,6,6,0,1,0,0,0,
+levels/snowy_mountain/forest/s_poplar_large_03.forest4.json,verified,11,11,0,1,0,0,0,
+levels/snowy_mountain/forest/shrub_a.forest4.json,verified,4040,4040,0,1,0,0,0,
+levels/snowy_mountain/forest/shrub_b.forest4.json,verified,4073,4073,0,1,0,0,0,
+levels/snowy_mountain/forest/shrub_c.forest4.json,verified,4090,4090,0,1,0,0,0,
+levels/snowy_mountain/forest/shrub_d.forest4.json,verified,1336,1336,0,1,0,0,0,
+levels/snowy_mountain/forest/shrub_e.forest4.json,verified,4079,4079,0,1,0,0,0,
+levels/snowy_mountain/forest/shrub_f.forest4.json,verified,920,920,0,1,0,0,0,
+levels/snowy_mountain/forest/shrub_g.forest4.json,verified,1109,1109,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_aspen_bush_a.forest4.json,verified,835,835,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_aspen_bush_b.forest4.json,verified,827,827,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_aspen_bush_c.forest4.json,verified,838,838,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_aspen_large_a.forest4.json,verified,93,93,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_aspen_large_b.forest4.json,verified,93,93,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_aspen_small_a.forest4.json,verified,179,179,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_aspen_small_b.forest4.json,verified,189,189,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_aspen_small_c.forest4.json,verified,191,191,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_aspen_small_d.forest4.json,verified,180,180,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_aspen_small_low.forest4.json,verified,112,112,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_aspen_small_low_group.forest4.json,verified,1685,1685,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_douglasfir_bush_a.forest4.json,verified,37028,37028,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_douglasfir_bush_b.forest4.json,verified,34966,34966,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_douglasfir_chopped.forest4.json,verified,2668,2668,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_douglasfir_dead.forest4.json,verified,528,528,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_douglasfir_dead_02.forest4.json,verified,425,425,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_douglasfir_group_low.forest4.json,verified,1457,1457,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_douglasfir_large_a.forest4.json,verified,2913,2913,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_douglasfir_large_b.forest4.json,verified,2819,2819,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_douglasfir_large_c.forest4.json,verified,9919,9919,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_douglasfir_large_d.forest4.json,verified,8675,8675,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_douglasfir_small_a.forest4.json,verified,9939,9939,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_douglasfir_small_b.forest4.json,verified,3142,3142,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_douglasfir_small_c.forest4.json,verified,8329,8329,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_douglasfir_small_d.forest4.json,verified,18354,18354,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_tall_douglasfir_group_low.forest4.json,verified,5384,5384,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_tall_douglasfir_large_a.forest4.json,verified,6375,6375,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_tall_douglasfir_large_b.forest4.json,verified,7849,7849,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_tall_douglasfir_large_c.forest4.json,verified,8134,8134,0,1,0,0,0,
+levels/snowy_mountain/forest/tree_tall_douglasfir_large_d.forest4.json,verified,7782,7782,0,1,0,0,0,

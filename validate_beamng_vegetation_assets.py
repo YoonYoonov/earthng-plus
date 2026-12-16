@@ -347,6 +347,23 @@ def managed_item_matches(index: dict[tuple[str, str], list[dict[str, Any]]],
     return index.get((scope, forest_type.casefold()), [])
 
 
+def managed_item_name_candidates(items: list[dict[str, Any]], scope: str,
+                                 forest_type: str) -> list[dict[str, Any]]:
+    """Find diagnostic JSON key/name candidates without treating them as valid type links."""
+    target = forest_type.casefold()
+    candidates = []
+    for item in items:
+        if item.get("level_scope", "") != scope:
+            continue
+        matched_by = [
+            field for field in ("json_key", "name")
+            if isinstance(item.get(field), str) and item[field].casefold() == target
+        ]
+        if matched_by:
+            candidates.append({"definition": item, "matched_by": "+".join(matched_by)})
+    return candidates
+
+
 def parse_managed_item_cs(data: bytes, path: str) -> list[dict[str, Any]]:
     """Parse legacy TorqueScript ForestItemData datablocks used as JSON fallback."""
     source = data.decode("utf-8-sig", errors="replace")
@@ -382,10 +399,11 @@ def parse_managed_item_json(data: bytes, path: str) -> list[dict[str, Any]]:
     if not isinstance(obj, dict):
         raise ValueError("managedItemData root must be a JSON object")
     rows = []
-    for value in obj.values():
+    for json_key, value in obj.items():
         if not isinstance(value, dict):
             continue
         internal, shape, klass = value.get("internalName"), value.get("shapeFile"), value.get("class", "")
+        item_name = value.get("name", "")
         errors = []
         if not isinstance(internal, str) or not internal.strip():
             errors.append("missing_or_invalid_internalName")
@@ -397,7 +415,9 @@ def parse_managed_item_json(data: bytes, path: str) -> list[dict[str, Any]]:
         if klass and not (isinstance(klass, str) and klass in {"ForestItemData", "TSForestItemData"}):
             if not class_case_warning:
                 errors.append("unsupported_class:" + str(klass))
-        rows.append({"path": path, "internal_name": internal.strip() if isinstance(internal, str) else "",
+        rows.append({"path": path, "json_key": str(json_key),
+                     "name": item_name.strip() if isinstance(item_name, str) else "",
+                     "internal_name": internal.strip() if isinstance(internal, str) else "",
                      "class": klass, "shape_file": norm(shape) if isinstance(shape, str) else "",
                      "status": ("invalid_definition" if errors else
                                 "parsed_with_class_case_warning" if class_case_warning else "parsed"),
@@ -671,7 +691,7 @@ def main() -> int:
     reused = 0
     def fingerprint(task):
         st = Path(task["zip_path"]).stat()
-        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 7}
+        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 8}
     def merge_result(result):
         for key in aggregate:
             aggregate[key].extend(result.get(key, []))
@@ -730,8 +750,30 @@ def main() -> int:
         matches = managed_item_matches(managed_by_scope, ref_row.get("level_scope", ""), ref_row["type"])
         row = dict(ref_row)
         if not matches:
+            candidates = managed_item_name_candidates(
+                aggregate["managed_items"], ref_row.get("level_scope", ""), ref_row["type"]
+            )
+            candidate_items = [candidate["definition"] for candidate in candidates]
+            candidate_paths = sorted({item.get("path", "") for item in candidate_items if item.get("path")})
+            candidate_methods = sorted({candidate["matched_by"] for candidate in candidates})
             row.update(status="unresolved_type", managed_definition_path="", shape_file="", shape_status="not_checked",
-                       resolved_shape_path="", error="no_matching_internalName_in_level_managedItemData")
+                       resolved_shape_path="", candidate_definition_path=";".join(candidate_paths),
+                       candidate_match_method=";".join(candidate_methods), candidate_internal_name="",
+                       candidate_shape_file="", candidate_shape_status="not_checked",
+                       error="no_matching_internalName_in_level_managedItemData")
+            if len(candidate_items) == 1:
+                candidate = candidate_items[0]
+                candidate_shape = candidate.get("shape_file", "")
+                candidate_shape_path = shape_path_match(candidate_shape, row.get("level_scope", ""), shape_paths) if candidate_shape else None
+                row.update(candidate_internal_name=candidate.get("internal_name", ""),
+                           candidate_shape_file=candidate_shape,
+                           candidate_shape_status=("found_in_scanned_archives" if candidate_shape_path
+                                                    else "not_found_in_scanned_archives" if candidate_shape
+                                                    else "missing"))
+                row["error"] += ";json_key_or_name_candidate_only_not_valid_internalName_match"
+            elif len(candidate_items) > 1:
+                row["candidate_shape_status"] = "multiple_candidates_not_checked"
+                row["error"] += ";multiple_json_key_or_name_candidates_not_valid_internalName_match"
         elif len(matches) > 1:
             row.update(status="ambiguous_definition", managed_definition_path=";".join(sorted(x["path"] for x in matches)),
                        shape_file="", shape_status="not_checked", resolved_shape_path="", error="multiple_definitions_for_same_level_and_internalName")
@@ -779,9 +821,12 @@ def main() -> int:
               ["path","status","placement_count","valid_placements","invalid_placement_lines","unique_type_count",
                "unresolved_type_count","ambiguous_type_count","missing_shape_count","error"])
     write_csv(out / "forest_type_references_validation.csv", forest_type_rows,
-              ["forest_path","level_scope","type","instance_count","status","managed_definition_path","shape_file","resolved_shape_path","shape_status","error"])
+              ["forest_path","level_scope","type","instance_count","status","managed_definition_path","shape_file",
+               "resolved_shape_path","shape_status","candidate_definition_path","candidate_match_method",
+               "candidate_internal_name","candidate_shape_file","candidate_shape_status","error"])
     write_csv(out / "managed_item_definitions_validation.csv", managed_rows,
-              ["path","format","datablock_name","internal_name","class","shape_file","resolved_shape_path","status","shape_status","error"])
+              ["path","format","datablock_name","json_key","name","internal_name","class","shape_file",
+               "resolved_shape_path","status","shape_status","error"])
     write_csv(out / "forest_placement_errors.csv", aggregate["forest_line_errors"],
               ["path","line","error","raw_excerpt"])
     write_csv(out / "materials_validation.csv", aggregate["materials"],
@@ -806,6 +851,9 @@ def main() -> int:
         "managed_item_definitions_checked": len(managed_rows),
         "forest_type_references_checked": len(forest_type_rows),
         "forest_type_references_unresolved": sum(1 for r in forest_type_rows if r["status"] == "unresolved_type"),
+        "forest_type_references_with_name_candidates": sum(
+            1 for r in forest_type_rows if r.get("candidate_definition_path")
+        ),
         "forest_type_references_ambiguous": sum(1 for r in forest_type_rows if r["status"] == "ambiguous_definition"),
         "forest_shape_assets_missing": sum(1 for r in forest_type_rows if r["status"] in {"missing_shape_file", "missing_shape_asset"}),
         "forest_definition_files_with_parse_errors": sum(1 for r in aggregate["definitions"] if r.get("status") in {"parse_error", "unreadable"}),

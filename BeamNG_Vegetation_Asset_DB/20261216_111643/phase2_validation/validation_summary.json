@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T15:41:58+0300",
+  "generated_at": "2026-12-16T15:47:56+0300",
   "inventory_dir": "C:\\Users\\alexey\\Documents\\GitHub\\earthng-plus\\BeamNG_Vegetation_Asset_DB\\20261216_111643",
   "game_root": "E:\\SteamLibrary\\steamapps\\common\\BeamNG.drive",
   "archives_queued": 176,
@@ -8,7 +8,7 @@
   "archives_rechecked": 176,
   "workers": 16,
   "logical_cpus": 16,
-  "elapsed_seconds": 11.77,
+  "elapsed_seconds": 12.13,
   "models_checked": 740,
   "model_status": {
     "verified": 725,
@@ -20,6 +20,7 @@
   "managed_item_definitions_checked": 1674,
   "forest_type_references_checked": 639,
   "forest_type_references_unresolved": 2,
+  "forest_type_references_with_name_candidates": 2,
   "forest_type_references_ambiguous": 0,
   "forest_shape_assets_missing": 0,
   "forest_definition_files_with_parse_errors": 0,

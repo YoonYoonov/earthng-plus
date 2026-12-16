@@ -535,7 +535,7 @@ The agreed order is:
 8. Test in BeamNG and optimize.
 9. Document and expand.
 
-**Current authorization:** documentation of this roadmap only. The user has now asked to begin after this note is saved and reported. That means the next work session may start with Phase 0/Phase 1 research and inventory, but does not grant blanket permission to modify generator logic or perform rollbacks. Any implementation beyond the approved preparatory/inventory work must be agreed separately.
+**Current authorization:** the user has explicitly authorized starting Phase 0 and Phase 1 research/inventory. This does not authorize implementation changes to the generator, vegetation rules or runtime behavior, and does not authorize rollbacks. Phase 7 generator integration and any other implementation changes require separate explicit approval.
 
 
 ## Phase 0–1 initial research notes (2026-12-16)

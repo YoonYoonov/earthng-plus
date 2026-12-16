@@ -1,0 +1,64 @@
+"""Unit tests for the standalone BeamNG vegetation validator."""
+from __future__ import annotations
+
+import importlib.util
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "validate_beamng_vegetation_assets",
+    ROOT / "validate_beamng_vegetation_assets.py",
+)
+validator = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(validator)
+
+
+class ForestFormatTests(unittest.TestCase):
+    def test_forest4_is_parsed_as_line_delimited_json(self):
+        payload = (
+            b'{"type":"pine_small","pos":[1,2,3],"rotationMatrix":[1,0,0,0,1,0,0,0,1],"scale":1}\n'
+            b'{"type":"pine_small","pos":[4,5,6],"rotationMatrix":[1,0,0,0,1,0,0,0,1],"scale":0.8}\n'
+            b'{"type":"oak_large","pos":[7,8,9],"rotationMatrix":[1,0,0,0,1,0,0,0,1],"scale":1.2}\n'
+        )
+        summary, type_rows, errors = validator.parse_forest_jsonl(
+            payload, "levels/example/forest/trees.forest4.json"
+        )
+        self.assertEqual(summary["placement_count"], 3)
+        self.assertEqual(summary["valid_placements"], 3)
+        self.assertEqual(summary["invalid_placement_lines"], 0)
+        self.assertEqual(summary["unique_type_count"], 2)
+        self.assertEqual({row["type"]: row["instance_count"] for row in type_rows},
+                         {"oak_large": 1, "pine_small": 2})
+        self.assertEqual(errors, [])
+
+    def test_invalid_lines_are_reported_without_rejecting_whole_file(self):
+        payload = (
+            b'{"type":"pine","pos":[1,2,3],"rotationMatrix":[1,0,0,0,1,0,0,0,1],"scale":1}\n'
+            b'{not-json}\n'
+            b'{"type":"oak","pos":[1,2],"rotationMatrix":[1,0],"scale":0}\n'
+        )
+        summary, type_rows, errors = validator.parse_forest_jsonl(
+            payload, "levels/example/forest/trees.forest4.json"
+        )
+        self.assertEqual(summary["placement_count"], 3)
+        self.assertEqual(summary["valid_placements"], 1)
+        self.assertEqual(summary["invalid_placement_lines"], 2)
+        self.assertEqual([row["line"] for row in errors], [2, 3])
+        self.assertEqual({row["type"] for row in type_rows}, {"oak", "pine"})
+
+    def test_managed_item_json_extracts_internal_name_and_shape(self):
+        payload = b'{"pine_small":{"class":"ForestItemData","internalName":"pine_small","shapeFile":"/levels/example/art/shapes/pine.dae"}}'
+        rows = validator.parse_managed_item_json(
+            payload, "levels/example/art/forest/managedItemData.json"
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["internal_name"], "pine_small")
+        self.assertEqual(rows[0]["shape_file"], "levels/example/art/shapes/pine.dae")
+        self.assertEqual(rows[0]["level_scope"], "levels/example")
+        self.assertEqual(rows[0]["status"], "parsed")
+
+
+if __name__ == "__main__":
+    unittest.main()

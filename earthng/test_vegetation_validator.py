@@ -134,6 +134,23 @@ class ForestFormatTests(unittest.TestCase):
         self.assertEqual(candidates[0]["definition"], rows[0])
         self.assertEqual(candidates[0]["matched_by"], "json_key+name")
 
+    def test_degenerate_triangle_details_classify_collinear_and_repeated_indices(self):
+        dae = b"""<?xml version="1.0"?>
+        <COLLADA><library_geometries><geometry id="sample"><mesh>
+          <source id="positions"><float_array id="positions-array" count="12">0 0 0 1 0 0 2 0 0 0 1 0</float_array>
+            <technique_common><accessor source="#positions-array" count="4" stride="3"/></technique_common></source>
+          <vertices id="vertices"><input semantic="POSITION" source="#positions"/></vertices>
+          <triangles count="2"><input semantic="VERTEX" source="#vertices" offset="0"/><p>0 1 2 0 0 3</p></triangles>
+        </mesh></geometry></library_geometries></COLLADA>"""
+        result = validator.parse_dae(dae)
+        self.assertEqual(result["degenerate_triangle_count"], 2)
+        details = result["degenerate_triangle_details"]
+        self.assertEqual(details[0]["classification"], "near_collinear_or_tiny_area")
+        self.assertEqual(details[0]["vertex_indices"], [0, 1, 2])
+        self.assertEqual(details[0]["vertex_b"], [1.0, 0.0, 0.0])
+        self.assertEqual(details[1]["classification"], "repeated_vertex_index")
+        self.assertEqual(details[1]["vertex_indices"], [0, 0, 3])
+
     def test_managed_item_json_extracts_internal_name_and_shape(self):
         payload = b'{"pine_small":{"class":"ForestItemData","internalName":"pine_small","shapeFile":"/levels/example/art/shapes/pine.dae"}}'
         rows = validator.parse_managed_item_json(

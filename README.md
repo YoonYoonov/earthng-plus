@@ -1,4 +1,4 @@
-# EarthNG+
+# EarthNG
 
 Drive through real places in BeamNG.drive. EarthNG builds roads, buildings and
 terrain from OpenStreetMap and elevation data as you drive.

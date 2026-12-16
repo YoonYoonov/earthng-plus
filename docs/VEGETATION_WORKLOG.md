@@ -625,3 +625,36 @@ No changes were made to:
 - `mod/lua/ge/extensions/e2r/biome.lua`;
 - any game archives or model assets;
 - the active three-species diagnostic behavior.
+
+
+## Phase 1 refined inventory and dependency audit (2026-12-16)
+
+Starting HEAD: `df7760968216f5d2dd21bd70c75fdc81bf820c98`. This was a file-inventory-only pass. No Lua source, runtime behavior, biome rule, or game archive was changed.
+
+### Corrected model candidate set
+
+The first filtered file had 974 DAE rows and 806 provisional plant candidates. Further path review found 132 rock/landform DAE entries under `.../s_rocks_desert_moss/` and 5 planter/batching-plant props falsely classified as plants. Those 137 paths are now explicitly classified as non-vegetation false positives, with reasons preserved. The refined result contains 740 retained plant-model paths and 492 CRC32+uncompressed-size content fingerprints. 161 fingerprints have repeated paths, producing 248 extra copy paths. CRC32 values with multiple uncompressed sizes: 0. Different fingerprints under the same basename remain separate variants.
+
+Retained model role counts (name/path heuristic): shrub_or_bush=202, deadwood_or_dead_tree=80, tree_candidate=322, groundcover=67, vine=52, specialized_plant=17. All 740 retained model paths have same-archive CDAE pairs. 539 have same-archive `.dae.asset.json` sidecars. 580 retained paths are exactly referenced by scanned metadata entries (from 41 source files); this is not a complete usage audit because forest4 contents were not parsed.
+
+### Forest definitions, materials and textures
+
+- 1283 vegetation-path-hit `.forest4.json` candidates; name heuristic: plant_name=570, obvious_nonplant_name=644, ambiguous=69. Same-archive basename matches: 533. Forest4 contents remain unparsed.
+- 103 candidate material files; classification: wood_or_deadwood=11, vegetation_directory=83, ambiguous=1, nonvegetation_or_decor=8.
+- 2425 material-reference rows; scanner resolution: UNRESOLVED=2380, BASENAME_CANDIDATE=35, EXACT_SAME_ARCHIVE=10. 136 rows have a same-path or sibling `.link` pointer in the inventory. Link targets were not read; unresolved-by-scanner must not be interpreted as confirmed missing.
+- 2925 texture candidates; 2324 CRC32+size fingerprints; 450 duplicate groups. Winter decor, particles, groundcover, woody foliage, deadwood and ambiguous surface textures are separated in the reviewed file.
+
+### New audit deliverables
+
+All files are under `BeamNG_Vegetation_Asset_DB/20261216_111643/`:
+- `vegetation_models_reviewed.csv` (refined all-DAE classification, DAE/CDAE, sidecar, forest-name and metadata reference checks)
+- `vegetation_models_unique.csv` (deduplicated model content fingerprints and all source paths)
+- `vegetation_forest_definitions_reviewed.csv` (forest-definition name heuristics and basename correlations)
+- `vegetation_materials_reviewed.csv` (material classification and dependency counts)
+- `vegetation_textures_reviewed.csv` (texture classification and duplicate fingerprint counts)
+- `vegetation_material_dependencies_reviewed.csv` (row-level dependency and .link evidence)
+- `vegetation_phase1_audit.md` (summary, methodology and limitations)
+
+### Boundaries and next phase
+
+This completes the path/name/reference cleanup portion of Phase 1. It does **not** complete Phase 2 technical validation. DAE/CDAE geometry, material contents, actual .link targets, forest4 placement payloads, pivot/scale/LOD behavior and in-game rendering remain unverified. Keep the currently working three-species diagnostic unchanged. Generator and runtime changes remain prohibited until Phases 2–6 are documented and the user separately approves Phase 7.

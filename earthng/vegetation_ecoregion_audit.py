@@ -67,7 +67,7 @@ def query_point(name: str, lon: float, lat: float, timeout: float = 30.0,
         headers = None
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
-                headers = response.headers
+                headers = getattr(response, "headers", None)
                 payload = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             if exc.code == 429 and attempt < max_retries:

@@ -959,3 +959,18 @@ Added the first Phase 5 research note: [PHASE5_PNW_NORTHERN_ROCKIES_COMMUNITIES.
 - Registry family hints remain filename/path-derived. Aspen/birch naming conflict and redwood ambiguity remain unresolved; no taxonomic or ecological registry fields were populated.
 - Main finding: keep maritime coastal, inland dry mixed-conifer/woodland and Northern Rockies montane/subalpine contexts distinct. Climate group and one ecoregion point are insufficient to select species or elevation communities.
 - Documentation only. No Lua/runtime, selector, model/archive, registry record, temporary diagnostic mix or branch history changed. Phase 6 integration design and separate explicit approval remain prerequisites before Phase 7 implementation.
+
+
+## Phase 5 California Central Valley ecological communities (2026-12-16)
+
+Added `docs/vegetation/PHASE5_CALIFORNIA_CENTRAL_VALLEY_COMMUNITIES.md`.
+
+- Reviewed the Sacramento Phase 4 point: RESOLVE ECO_ID 385 (California Central Valley grasslands), Temperate Grasslands, Savannas & Shrublands / Nearctic; EKG1 neighbourhood Csa 25/25.
+- Cross-checked the existing selector crosswalk: current `west=true` + broad Mediterranean path selects western oak/pine/chaparral-oriented sets and Pacific turf. This does not resolve Central Valley grassland, riparian or vernal-pool communities.
+- Researched six distinct candidate profiles: Central Valley grassland, valley-oak savanna, blue-oak/foothill-pine woodland, valley-foothill riparian forest, vernal pools/seasonal wetlands, and managed urban/agricultural planting.
+- Distinguished native perennial grassland remnants from modern annual-grass-dominated valley grasslands; separated valley-floor communities from foothill woodland; described riparian terrace gradients and ephemeral vernal-pool hydrology.
+- Cross-checked the 492-record Phase 3 registry. Generic oak records and three poplar tree records are only visual/name hints; no verified Valley Oak, Blue Oak or Fremont Cottonwood asset identity is established. No clearly named willow, sycamore, alder or ash tree family was identified in the reviewed registry. Generic grass/groundcover records do not establish native grass or vernal-pool taxa.
+- Proposed a research-level selection contract using ecoregion, exact climate, habitat/landform, independent vegetation layers, technical/visual validation, explicit fallbacks and coordinate-seeded variation. No numeric weights were invented.
+- No registry taxonomy/ecology fields, Lua, generator rules, runtime behavior, assets, climate data, temporary diagnostic mix or branch history were changed. No in-game result is claimed.
+- Phase 6 integration design and separate explicit approval remain prerequisites before Phase 7 implementation.
+

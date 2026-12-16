@@ -118,7 +118,7 @@ M.SPECIES = {
   spruce = {latin = 'Picea abies', height = 32, conifer = true},
   fir = {latin = 'Abies alba', height = 33, conifer = true},
   larch = {latin = 'Larix decidua', height = 28, conifer = true},
-  douglas_fir = {latin = 'Pseudotsuga menziesii', height = 55, conifer = true},
+  douglas_fir = {latin = 'Pseudotsuga menziesii', height = 35, conifer = true},
   western_aspen = {latin = 'Populus tremuloides', height = 24},
   black_cottonwood = {latin = 'Populus trichocarpa', height = 35},
   thuja = {latin = 'Thuja occidentalis', height = 8, conifer = true},

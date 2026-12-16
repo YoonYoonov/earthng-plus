@@ -267,9 +267,18 @@ def run_audit(game_root: Path, inventory_dir: Path, output_dir: Path,
             bindings, parse_status = parse_dae_bindings(data, archive_rel, model_path)
             parsed_models += int(parse_status == "parsed")
             for binding in bindings:
-                candidate_records = match_catalogs(binding, [
-                    record for records in catalog_index.values() for record in records
-                ])
+                candidate_pool = []
+                candidate_seen = set()
+                for field, kind in (("material_symbol", "symbol"),
+                                    ("material_target", "target"),
+                                    ("effect_target", "effect")):
+                    for key, _method in identifier_variants(binding.get(field, ""), kind):
+                        for record in catalog_index.get(key, []):
+                            ident = (record["archive"], record["catalog"], record["name"], record["map_to"])
+                            if ident not in candidate_seen:
+                                candidate_seen.add(ident)
+                                candidate_pool.append(record)
+                candidate_records = match_catalogs(binding, candidate_pool)
                 signatures = {catalog_definition_signature(r) for r in candidate_records}
                 status = ("unmatched" if not candidate_records else
                           "matched" if len(signatures) == 1 else "ambiguous")

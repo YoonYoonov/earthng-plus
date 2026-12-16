@@ -297,7 +297,8 @@ end
 -- plant's own hash (models of much the same fit are told apart by it).
 -- TEMPORARY IN-GAME VISUAL DIAGNOSTIC: force canopy trees through one stock Douglas-fir model.
 -- FS is nil in the offline Lua tests; the game has its virtual filesystem from startup.
-M.DEBUG_ALL_TREES_DOUGLAS_FIR = FS ~= nil
+M.DEBUG_ALL_TREES_DOUGLAS_FIR = FS ~= nil and STOCK.spruce and STOCK.spruce[1]
+  and have(STOCK.spruce[1].shape) or false
 function M.plant(species, height, h)
   if M.DEBUG_ALL_TREES_DOUGLAS_FIR and M.SPECIES[species] and not M.SPECIES[species].shrub
       and not M.SPECIES[species].herb and not M.SPECIES[species].dead then

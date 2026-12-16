@@ -1,11 +1,4 @@
-<a href=" target semantics still need a format-aware pass.
-- Texture checks validate supported headers/dimensions, not full pixel decoding, color-space semantics, mip chains or renderer compatibility.
-- The script does not validate pivots, scale, LOD transitions, normals/tangents quality, in-game appearance, runtime spawn compatibility or performance.
-- Static self-intersection checks are limited to small polygons and use a projected 2D test; treat findings as review candidates.
-- The cache fingerprint uses ZIP size and modification time. If an archive is replaced while preserving both values, remove the cache and run a forced recheck.
-
-No generator Lua, biome rules, spawn logic, runtime behavior or game archives are changed by this tool.
-"># Vegetation asset validator (Phase 2)
+# Vegetation asset validator (Phase 2)
 
 The validator is a read-only technical pass over the Phase 1 inventory. It reads ZIP members directly and does not extract, modify, or repack game archives. It enumerates every ZIP under `<game-root>/content` so shape-file references can be checked beyond the vegetation-only candidate shortlist; non-candidate archives are indexed for DAE/CDAE paths without parsing every model.
 
@@ -19,7 +12,7 @@ The validator is a read-only technical pass over the Phase 1 inventory. It reads
 From the repository root on Windows:
 
 ```powershell
-py -3 -m unittest earthng.test_vegetation_validator
+py -3 -m unittest discover -s earthng -p "test_vegetation_validator.py"
 py -3 validate_beamng_vegetation_assets.py
 ```
 
@@ -59,5 +52,11 @@ Reports are written to `<inventory-dir>/phase2_validation/`:
 - CDAE is a compiled format. Unless the payload is directly XML or gzip/zlib-compressed XML, it is deliberately reported as opaque rather than guessed at.
 - `.forest4.json` files are parsed as line-delimited JSON, one object per non-empty line. Each placement is checked for a non-empty `type`, a three-number finite `pos`, a nine-number finite `rotationMatrix` and a positive finite `scale`.
 - The validator discovers `managedItemData.json` files in scanned archives, matches placement `type` values to `internalName` within the same level namespace, then checks whether the exact normalized `shapeFile` path exists in any scanned DAE/CDAE archive entry across all ZIPs under the game's `content` directory.
-- This is static archive-level resolution, not a complete BeamNG VFS simulation: archive priority/overlays, external mods not included in the scanned inventory, and `.link` target semantics are not fully emulated. Legacy `managedItemData.cs` files are not yet parsed.
-- Material references are compared against entries in the same archive only. BeamNG VFS resolution, cross-archive dependencies and </a>
+- This is static archive-level resolution, not a complete BeamNG VFS simulation: archive priority/overlays, external mods outside the scanned `content` directory, and `.link` target semantics are not fully emulated. Legacy `managedItemData.cs` files are not yet parsed.
+- Material references are compared against entries in the same archive only.
+- Texture checks validate supported headers/dimensions, not full pixel decoding, color-space semantics, mip chains or renderer compatibility.
+- The script does not validate pivots, LOD transitions, normals/tangents quality, in-game appearance, runtime spawn compatibility or performance.
+- Static self-intersection checks are limited to small polygons and use a projected 2D test; treat findings as review candidates.
+- The cache fingerprint uses ZIP size, modification time and validator version. If an archive is replaced while preserving both file metadata values, remove the cache and run a forced recheck.
+
+No generator Lua, biome rules, spawn logic, runtime behavior or game archives are changed by this tool.

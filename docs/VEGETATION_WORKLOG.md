@@ -683,3 +683,22 @@ Added `validate_beamng_vegetation_assets.py` and `docs/VEGETATION_VALIDATOR.md` 
 - The script has been committed but not executed or benchmarked against the local game installation. CPU utilization and wall-clock performance therefore remain unmeasured.
 
 This work does not change generator Lua, flora/biome rules, spawn behavior, runtime behavior or game archives. Phase 2 remains in progress.
+
+
+## Phase 2 forest-format parser correction (2026-12-16)
+
+The first full local run completed 71/71 archives and checked 639 selected forest definitions, but 627 were reported as `parse_error: JSONDecodeError: Extra data`. Inspection showed that the validator incorrectly treated `.forest4.json` as one JSON document. BeamNG documents this format as line-delimited JSON: each non-empty line is a separate placement object.
+
+Corrected `validate_beamng_vegetation_assets.py`:
+
+- Parses each non-empty `.forest4.json` line independently.
+- Validates placement `type`, `pos[3]`, `rotationMatrix[9]` and positive finite `scale`.
+- Records malformed line numbers and reasons instead of failing the entire file.
+- Discovers `managedItemData.json` in every scanned archive and parses each item's `internalName` and `shapeFile`.
+- Matches placement types to managed definitions within the same level namespace, avoiding false matches between different levels that reuse a type name.
+- Checks exact normalized DAE/CDAE shape paths across the scanned archives.
+- Adds `forest_type_references_validation.csv`, `managed_item_definitions_validation.csv` and `forest_placement_errors.csv`.
+- Adds placement/type/shape-resolution counters to `validation_summary.json`.
+- Bumps the per-archive cache fingerprint version so the next run rechecks archives using the new parser.
+
+The validator documentation was updated. This remains a read-only static check; it does not emulate full VFS archive priority/overlays, parse legacy `managedItemData.cs`, or prove in-game rendering. The updated script has been committed, but still requires a fresh local run before its results can be considered verified. No Lua, biome, generator, runtime or game archive files were changed.

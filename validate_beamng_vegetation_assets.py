@@ -341,6 +341,36 @@ def shape_path_match(shape_file: str, scope: str, available_paths: set[str]) -> 
             return relative
     return None
 
+def parse_managed_item_cs(data: bytes, path: str) -> list[dict[str, Any]]:
+    """Parse legacy TorqueScript ForestItemData datablocks used as JSON fallback."""
+    source = data.decode("utf-8-sig", errors="replace")
+    source = re.sub(r"/\*.*?\*/", "", source, flags=re.DOTALL)
+    source = re.sub(r"(?m)//.*$", "", source)
+    pattern = re.compile(
+        r"(?is)\bdatablock\s+(?:TS)?ForestItemData\s*\(\s*([^)]+?)\s*\)\s*\{(.*?)\}\s*;?"
+    )
+    rows = []
+    for match in pattern.finditer(source):
+        datablock_name, body = match.group(1).strip().strip('"\'') , match.group(2)
+        def field(name: str) -> str:
+            found = re.search(rf"""(?is)\b{re.escape(name)}\s*=\s*["']([^"']*)["']\s*;""", body)
+            return found.group(1).strip() if found else ""
+        internal, shape = field("internalName"), field("shapeFile")
+        errors = []
+        if not internal:
+            errors.append("missing_or_invalid_internalName")
+        if not shape:
+            errors.append("missing_or_invalid_shapeFile")
+        rows.append({
+            "path": path, "internal_name": internal, "class": "ForestItemData",
+            "shape_file": norm(shape) if shape else "", "status": "invalid_definition" if errors else "parsed",
+            "error": ";".join(errors), "level_scope": level_scope(path),
+            "format": "legacy_cs", "datablock_name": datablock_name,
+        })
+    if not rows:
+        raise ValueError("no ForestItemData datablocks found in managedItemData.cs")
+    return rows
+
 def parse_managed_item_json(data: bytes, path: str) -> list[dict[str, Any]]:
     obj = json.loads(data.decode("utf-8-sig"))
     if not isinstance(obj, dict):
@@ -412,7 +442,7 @@ def inspect_archive(task: dict[str, Any]) -> dict[str, Any]:
     path = task["zip_path"]
     results = {"archive": archive, "models": [], "definitions": [], "materials": [],
                "textures": [], "dependencies": [], "errors": [], "managed_items": [],
-               "forest_types": [], "forest_line_errors": [], "shape_paths": []}
+               "forest_types": [], "forest_line_errors": [], "shape_paths": [], "managed_item_json_scopes": []}
     try:
         with zipfile.ZipFile(path, "r") as zf:
             infos = zf.infolist()
@@ -458,9 +488,12 @@ def inspect_archive(task: dict[str, Any]) -> dict[str, Any]:
                             continue
                     results["models"].append({"path": name, "status": status, "note": detail})
 
-            managed_names = [i.filename for i in infos if not i.is_dir()
-                             and PurePosixPath(i.filename).name.lower() == "manageditemdata.json"]
-            for managed_name in managed_names:
+            managed_json_names = [i.filename for i in infos if not i.is_dir()
+                                  and PurePosixPath(i.filename).name.lower() == "manageditemdata.json"]
+            managed_cs_names = [i.filename for i in infos if not i.is_dir()
+                                and PurePosixPath(i.filename).name.lower() == "manageditemdata.cs"]
+            results["managed_item_json_scopes"].extend(level_scope(name) for name in managed_json_names)
+            for managed_name in managed_json_names:
                 data, err = read_member(managed_name, MAX_TEXT_BYTES)
                 if err:
                     results["managed_items"].append({"path": managed_name, "internal_name": "", "class": "",
@@ -472,6 +505,20 @@ def inspect_archive(task: dict[str, Any]) -> dict[str, Any]:
                     results["managed_items"].append({"path": managed_name, "internal_name": "", "class": "",
                         "shape_file": "", "status": "parse_error", "error": f"{type(exc).__name__}: {exc}",
                         "level_scope": level_scope(managed_name)})
+
+            for managed_name in managed_cs_names:
+                data, err = read_member(managed_name, MAX_TEXT_BYTES)
+                if err:
+                    results["managed_items"].append({"path": managed_name, "internal_name": "", "class": "ForestItemData",
+                        "shape_file": "", "status": "unreadable", "error": err, "level_scope": level_scope(managed_name),
+                        "format": "legacy_cs", "datablock_name": ""})
+                    continue
+                try:
+                    results["managed_items"].extend(parse_managed_item_cs(data, managed_name))
+                except Exception as exc:
+                    results["managed_items"].append({"path": managed_name, "internal_name": "", "class": "ForestItemData",
+                        "shape_file": "", "status": "parse_error", "error": f"{type(exc).__name__}: {exc}",
+                        "level_scope": level_scope(managed_name), "format": "legacy_cs", "datablock_name": ""})
 
             for name in task["definitions"]:
                 data, err = read_member(name, MAX_TEXT_BYTES)
@@ -602,7 +649,7 @@ def main() -> int:
     started = time.perf_counter()
     aggregate = {"models": [], "definitions": [], "materials": [], "textures": [],
                  "dependencies": [], "errors": [], "managed_items": [], "forest_types": [],
-                 "forest_line_errors": [], "shape_paths": []}
+                 "forest_line_errors": [], "shape_paths": [], "managed_item_json_scopes": []}
     cache_path = out / "validation_cache.json"
     try:
         cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
@@ -613,7 +660,7 @@ def main() -> int:
     reused = 0
     def fingerprint(task):
         st = Path(task["zip_path"]).stat()
-        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 4}
+        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 5}
     def merge_result(result):
         for key in aggregate:
             aggregate[key].extend(result.get(key, []))
@@ -657,10 +704,14 @@ def main() -> int:
                "polygon_count","triangle_count","vertex_count","bad_index_count","degenerate_triangle_count",
                "nonfinite_position_count","self_intersect_polygon_count","error","note","warnings"])
     shape_paths = set(aggregate["shape_paths"])
+    managed_json_scopes = set(aggregate["managed_item_json_scopes"])
     managed_by_scope: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for item in aggregate["managed_items"]:
+        scope = item.get("level_scope", "")
+        if item.get("format") == "legacy_cs" and scope in managed_json_scopes:
+            continue  # BeamNG prefers managedItemData.json when present.
         if item.get("status") == "parsed" and item.get("internal_name"):
-            managed_by_scope[(item.get("level_scope", ""), item["internal_name"])].append(item)
+            managed_by_scope[(scope, item["internal_name"])].append(item)
 
     forest_type_rows = []
     type_status_by_file: dict[str, Counter[str]] = defaultdict(Counter)
@@ -707,7 +758,9 @@ def main() -> int:
     for item in aggregate["managed_items"]:
         row = dict(item)
         shape = row.get("shape_file", "")
-        row["shape_status"] = ("found_in_scanned_archives" if shape and shape.lower() in shape_paths
+        matched_shape = shape_path_match(shape, row.get("level_scope", ""), shape_paths) if shape else None
+        row["resolved_shape_path"] = matched_shape or ""
+        row["shape_status"] = ("found_in_scanned_archives" if matched_shape
                                else "not_found_in_scanned_archives" if shape else "missing")
         managed_rows.append(row)
 
@@ -717,7 +770,7 @@ def main() -> int:
     write_csv(out / "forest_type_references_validation.csv", forest_type_rows,
               ["forest_path","level_scope","type","instance_count","status","managed_definition_path","shape_file","resolved_shape_path","shape_status","error"])
     write_csv(out / "managed_item_definitions_validation.csv", managed_rows,
-              ["path","internal_name","class","shape_file","status","shape_status","error"])
+              ["path","format","datablock_name","internal_name","class","shape_file","resolved_shape_path","status","shape_status","error"])
     write_csv(out / "forest_placement_errors.csv", aggregate["forest_line_errors"],
               ["path","line","error","raw_excerpt"])
     write_csv(out / "materials_validation.csv", aggregate["materials"],
@@ -739,7 +792,7 @@ def main() -> int:
         "forest_definitions_checked": len(aggregate["definitions"]),
         "forest_placements_checked": sum(r.get("placement_count", 0) for r in aggregate["definitions"]),
         "forest_placement_lines_invalid": sum(r.get("invalid_placement_lines", 0) for r in aggregate["definitions"]),
-        "managed_item_definitions_checked": len(aggregate["managed_items"]),
+        "managed_item_definitions_checked": len(managed_rows),
         "forest_type_references_checked": len(forest_type_rows),
         "forest_type_references_unresolved": sum(1 for r in forest_type_rows if r["status"] == "unresolved_type"),
         "forest_type_references_ambiguous": sum(1 for r in forest_type_rows if r["status"] == "ambiguous_definition"),

@@ -62,3 +62,15 @@ This registry is the structured Phase 3 catalogue for BeamNG vegetation assets. 
 - The 15 model warning rows include non-vegetation support candidates; warnings must be joined to the exact model path before interpretation.
 - Material dependency resolution is incomplete because full BeamNG VFS overlays and `.link` semantics are not emulated.
 - CRC32 + size is a practical deduplication fingerprint, not a cryptographic identity guarantee.
+
+## Tree-family review extension (registry 0.2.0)
+
+Tree-role records may include a `tree_review` object:
+
+- `visual_family_hint`: conservative common-name or morphotype hint derived from path/basename; not a confirmed species.
+- `source_of_hint`: evidence origin, currently `model_path_and_filename`.
+- `identity_status`: review flag such as `FAMILY_HINT_ONLY`, `IDENTITY_CONFLICT`, `GENERIC_OR_AMBIGUOUS`, `TROPICAL_MORPHOTYPE`, `STRUCTURAL_OR_DISTANCE_VARIANT`, or `POSSIBLE_NON_INSTANCE`.
+- `identity_note`: reason for the flag and outstanding ambiguity.
+- `taxonomic_assignment`: remains null until supported by visual inspection and authoritative botanical evidence.
+
+These fields deliberately separate a useful search/grouping label from an ecological or taxonomic conclusion.

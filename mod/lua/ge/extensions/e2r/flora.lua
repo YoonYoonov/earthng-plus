@@ -257,14 +257,22 @@ local function load()
   local pack = M.manifest and M.manifest.species or {}
   for name in pairs(M.SPECIES) do
     local list = {}
-    for _, model in ipairs(type(pack[name]) == 'table' and pack[name].models or {}) do
-      if type(model.shape) == 'string' and tonumber(model.height) and have(model.shape) then
-        list[#list + 1] = {shape = model.shape, height = tonumber(model.height), materials = model.materials, own = true}
-      end
-    end
-    if #list == 0 then
-      for _, model in ipairs(STOCK[name] or {}) do
+    local forceStockSpruce = M.DEBUG_ALL_TREES_STOCK_SPRUCE and not M.SPECIES[name].shrub
+    if forceStockSpruce then
+      -- Diagnostic: bypass optional flora-pack models and use the game's own spruce asset.
+      for _, model in ipairs(STOCK.spruce or {}) do
         if have(model.shape) then list[#list + 1] = model end
+      end
+    else
+      for _, model in ipairs(type(pack[name]) == 'table' and pack[name].models or {}) do
+        if type(model.shape) == 'string' and tonumber(model.height) and have(model.shape) then
+          list[#list + 1] = {shape = model.shape, height = tonumber(model.height), materials = model.materials, own = true}
+        end
+      end
+      if #list == 0 then
+        for _, model in ipairs(STOCK[name] or {}) do
+          if have(model.shape) then list[#list + 1] = model end
+        end
       end
     end
     models[name] = list
@@ -287,10 +295,10 @@ end
 -- stock shape) and the model's own height; nil when the species has no model here. h: the
 -- plant's own hash (models of much the same fit are told apart by it).
 -- TEMPORARY VISUAL DIAGNOSTIC: force every non-shrub tree through one known Douglas-fir model.
-M.DEBUG_ALL_TREES_DOUGLAS_FIR = true
+M.DEBUG_ALL_TREES_STOCK_SPRUCE = true
 function M.plant(species, height, h)
-  if M.DEBUG_ALL_TREES_DOUGLAS_FIR and M.SPECIES[species] and not M.SPECIES[species].shrub then
-    species = 'douglas_fir'
+  if M.DEBUG_ALL_TREES_STOCK_SPRUCE and M.SPECIES[species] and not M.SPECIES[species].shrub then
+    species = 'spruce'
   end
   local list = M.models(species)
   local n = #list

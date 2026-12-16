@@ -932,3 +932,18 @@ Completed a documentation-only crosswalk of the 12 user-run RESOLVE 2017 point r
 - No Lua source, runtime behavior, game asset/archive, climate data, Registry record, temporary diagnostic, branch history or existing selector was changed.
 - Phase 5 may proceed as documentation/research only. Phase 6 integration design and explicit approval remain required before any Phase 7 generator implementation.
 
+
+
+## Phase 4 EKG1 climate matrix results (2026-12-16)
+
+Recorded the successful user-side climate block build and 300-sample neighbourhood audit in [PHASE4_EKG1_CLIMATE_MATRIX_RESULTS.md](vegetation/PHASE4_EKG1_CLIMATE_MATRIX_RESULTS.md).
+
+- The user installed the missing Python raster dependency, then ran `earthng/build_climate.py`: source archive downloaded (one read timeout recovered by resume), 464 EKG1 blocks generated, total reported size 167,043 kB, and `index.txt` verified.
+- The user ran `vegetation_geo_audit.py` for 12 centres, radius 2, 1 km spacing: 300 samples, 10 base pixels with class 0.
+- Regional distributions: Sacramento Csa 25/25; Santiago BSk 18 + Csa 7; Reno BSk 18 + Csa 7; Las Vegas BWh 25/25; Seattle Csb 25/25; Vancouver Cfb 25/25; Spokane Dsa 25/25; Cape Town Csb 25/25; Perth Csa 25/25; Riyadh BWh 25/25; Denpasar Am 25/25; Manaus Af 25/25.
+- The 10 base-class-zero samples occur in Seattle (6), Vancouver (2) and Cape Town (2). Base class zero is not equivalent to a missing final classification: dither/regional fallback can resolve a nearby nonzero class. A Seattle sample was directly verified as base 0 -> dithered/regional Csb (class 9).
+- Python csv.DictReader verified the CSV structure: 25 Seattle rows, no blank offset values and one true centre row. The apparent blank y offsets were a PowerShell Import-Csv display/parsing issue; casting blank strings to [double] zero also caused the earlier false multi-centre result. No CSV source correction was needed.
+- The report reconciles the neighbourhood screen with the 12 RESOLVE point labels and records selector implications, Phase 5 research priorities and methodological limits.
+- The 5x5 samples are spatially correlated; EKG1 source cells are about 1.85 km. The utility does not reproduce the generator's 100 m cache-centre/map transform, all runtime spawn conditions, terrain/habitat or final model selection. No native species palette or in-game correctness is established.
+- The earlier run against the absent climate directory (300 base zeros) is invalid and superseded by the successful build/run.
+- Documentation only. No Lua, runtime, archives/assets, registry, temporary diagnostic mix, branch history or selector behavior changed. Phase 6 design and explicit approval remain prerequisites before Phase 7 implementation.

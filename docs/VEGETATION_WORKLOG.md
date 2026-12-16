@@ -293,3 +293,45 @@ The mixed-tree commits remain in Git history, but the active branch now restores
 single Douglas fir diagnostic. Do not retry the mixed replacement until a fresh log is
 available and the failing runtime path is understood. After installing this rollback,
 confirm that the location chooser and subsequent location streaming work again.
+
+## Root cause and repair of the empty-world regression (2026-12-16)
+
+The user's uploaded `beamng.log` is available in the repository root on `master`:
+`beamng.log`, blob `bdf157cabfcbda8e1db38d33b14e0ef0bae0c08f`.
+
+The decisive log entry is at 4.96693 seconds:
+
+```
+error loading module 'ge/extensions/e2r/generator' ...
+generator.lua:26014: function at line 20604 has more than 60 upvalues
+```
+
+Immediately before it, `modScript.lua` fails to execute. The `e2r_world` extension therefore never loads its generator. BeamNG still opens the level and spawns the vehicle, but EarthNG does not generate the world, matching the empty-square symptom.
+
+GitHub Actions run `49772342494` independently reproduced the same LuaJIT compile error. No `missing mesh` / tree material failure appears before this startup error. The mixed tree models are not being spawned when the failure occurs.
+
+### Exact code cause
+
+The large `build()` function in `generator.lua` already used the LuaJIT maximum of 60 upvalues. The mixed-tree patch added a direct reference to the new module-local `DEBUG_ALL_TREES_NORTHWEST` inside `build()`, making it the 61st captured upvalue. This caused LuaJIT to reject the whole module at compile time.
+
+### Repair committed
+
+- The three-species mixed diagnostic is restored and remains active.
+- `VEG.debugNorthwest = DEBUG_ALL_TREES_NORTHWEST` stores the switch on the existing `VEG` table.
+- The large `build()` function now reads `VEG.debugNorthwest`, reusing the `VEG` upvalue it already captures rather than adding a 61st local upvalue.
+- No changes were made to generic `static()` scene creation.
+
+Commits:
+- Generator upvalue repair: `3451ddd7d33a3119c6b553f10de511cb99505fb0`
+- Mixed Flora implementation restored: `38c7936f051c51e4c8397de8d2657da00bbce481`
+- Branch HEAD after these changes: `38c7936f051c51e4c8397de8d2657da00bbce481`
+
+### Verification
+
+At the time this note was written, CI runs `49775018813` and `49775026513` were still in progress. Do not mark the fix as fully verified until the run for HEAD `38c7936f051c51e4c8397de8d2657da00bbce481` completes.
+
+In-game verification is still required: reinstall the branch, confirm the location selector loads the generated EarthNG world, and stream several locations. No runtime test has yet been reported after this correction.
+
+### Process note
+
+The mixed-tree commits were restored after the diagnosis. Do not discard the feature or roll back the branch without the user's explicit approval.

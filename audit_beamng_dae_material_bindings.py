@@ -55,7 +55,13 @@ def parse_material_catalog(data: bytes, archive: str, entry: str) -> list[dict[s
         if isinstance(value, dict):
             name = value.get("name") or value.get("internalName") or ""
             map_to = value.get("mapTo") or value.get("mapto") or ""
-            # BeamNG catalogs can be arrays or dictionaries keyed by material name.
+            # Some BeamNG catalogs store material definitions as objects keyed by
+            # material name instead of repeating that name in a "name" field.
+            material_shape = any(k in value for k in (
+                "class", "Stages", "stages", "mapTo", "mapto", "persistentId"
+            ))
+            if not name and not map_to and key_hint and material_shape:
+                name = key_hint
             if name or map_to:
                 textures: set[str] = set()
                 def collect(node: Any, parent_key: str = "") -> None:
@@ -145,23 +151,57 @@ def parse_dae_bindings(data: bytes, model_archive: str, model_path: str) -> tupl
     return rows, "parsed"
 
 
-def match_catalogs(binding: dict[str, str], catalogs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    keys = {
-        x.strip().lower()
-        for x in (binding.get("material_symbol", ""), binding.get("material_target", ""),
-                  binding.get("effect_target", ""))
-        if x.strip()
-    }
-    if not keys:
+def identifier_variants(value: str, kind: str) -> list[tuple[str, str]]:
+    """Return conservative identifier forms, retaining the original identifier."""
+    original = value.strip().lower()
+    if not original:
         return []
-    matches = []
+    variants = [(original, "exact")]
+    suffixes = ("-material", "_material") if kind in {"symbol", "target"} else ("-effect", "_effect")
+    for suffix in suffixes:
+        if original.endswith(suffix) and len(original) > len(suffix):
+            variants.append((original[:-len(suffix)], "suffix_normalized"))
+            break
+    return variants
+
+
+def match_catalogs(binding: dict[str, str], catalogs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Match exact identifiers first, then conservative COLLADA suffix variants."""
+    lookup: dict[str, tuple[int, str]] = {}
+    for field, kind in (("material_symbol", "symbol"),
+                        ("material_target", "target"),
+                        ("effect_target", "effect")):
+        for key, method in identifier_variants(binding.get(field, ""), kind):
+            rank = 0 if method == "exact" else 1
+            if key not in lookup or rank < lookup[key][0]:
+                lookup[key] = (rank, method)
+    if not lookup:
+        return []
+
+    matches: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     for material in catalogs:
-        identifiers = {str(material.get("name", "")).strip().lower(),
-                       str(material.get("map_to", "")).strip().lower()}
+        identifiers = {
+            str(material.get("name", "")).strip().lower(),
+            str(material.get("map_to", "")).strip().lower(),
+        }
         identifiers.discard("")
-        if keys & identifiers:
-            matches.append(material)
-    return matches
+        hits = [(key, method) for key, (_, method) in lookup.items() if key in identifiers]
+        if not hits:
+            continue
+        method = "exact" if any(m == "exact" for _, m in hits) else "suffix_normalized"
+        ident = (str(material.get("archive", "")), str(material.get("catalog", "")),
+                 str(material.get("name", "")), str(material.get("map_to", "")))
+        candidate = dict(material)
+        candidate["_match_method"] = method
+        matches[ident] = candidate
+    return list(matches.values())
+
+
+def catalog_definition_signature(record: dict[str, Any]) -> tuple[str, str, tuple[str, ...]]:
+    """Collapse identical definitions repeated in level archives, but retain real conflicts."""
+    return (str(record.get("name", "")).strip().lower(),
+            str(record.get("map_to", "")).strip().lower(),
+            tuple(sorted(record.get("textures", []))))
 
 
 def write_csv(path: Path, rows: list[dict[str, Any]], fields: list[str]) -> None:
@@ -227,18 +267,12 @@ def run_audit(game_root: Path, inventory_dir: Path, output_dir: Path,
             bindings, parse_status = parse_dae_bindings(data, archive_rel, model_path)
             parsed_models += int(parse_status == "parsed")
             for binding in bindings:
-                keys = [binding.get("material_symbol", ""), binding.get("material_target", ""),
-                        binding.get("effect_target", "")]
-                candidate_records = []
-                seen = set()
-                for key in keys:
-                    for record in catalog_index.get(key.strip().lower(), []):
-                        ident = (record["archive"], record["catalog"], record["name"], record["map_to"])
-                        if ident not in seen:
-                            seen.add(ident)
-                            candidate_records.append(record)
+                candidate_records = match_catalogs(binding, [
+                    record for records in catalog_index.values() for record in records
+                ])
+                signatures = {catalog_definition_signature(r) for r in candidate_records}
                 status = ("unmatched" if not candidate_records else
-                          "matched" if len(candidate_records) == 1 else "ambiguous")
+                          "matched" if len(signatures) == 1 else "ambiguous")
                 if not candidate_records:
                     candidate_records = [{}]
                 for record in candidate_records:
@@ -246,6 +280,7 @@ def run_audit(game_root: Path, inventory_dir: Path, output_dir: Path,
                         **binding,
                         "parse_status": parse_status,
                         "catalog_match_status": status,
+                        "catalog_match_method": record.get("_match_method", ""),
                         "catalog_archive": record.get("archive", ""),
                         "catalog_path": record.get("catalog", ""),
                         "catalog_material_name": record.get("name", ""),
@@ -258,7 +293,7 @@ def run_audit(game_root: Path, inventory_dir: Path, output_dir: Path,
         fields = [
             "model_archive", "model_path", "geometry_target", "material_symbol",
             "material_target", "effect_target", "binding_source", "parse_status",
-            "catalog_match_status", "catalog_archive", "catalog_path",
+            "catalog_match_status", "catalog_match_method", "catalog_archive", "catalog_path",
             "catalog_material_name", "catalog_map_to", "catalog_material_class",
             "texture_references",
         ]
@@ -277,8 +312,10 @@ def run_audit(game_root: Path, inventory_dir: Path, output_dir: Path,
             "binding_match_status_counts": dict(sorted(counts.items())),
             "cdae_note": "CDAE is not parsed; only DAE files listed in vegetation_models_reviewed.csv are processed.",
             "limitations": [
-                "Material catalog matching uses exact case-insensitive equality against COLLADA symbol, target and effect identifiers.",
-                "Unmatched may indicate an external/global material library or a BeamNG-specific mapping not represented by these exact identifiers.",
+                "Material catalogs are parsed from array records and material-shaped objects keyed by material name.",
+                "Matching tries exact case-insensitive identifiers first, then only terminal -material/_material or -effect/_effect suffix normalization; the original DAE identifiers are preserved.",
+                "Repeated identical catalog definitions are treated as one logical match; conflicting definitions remain ambiguous.",
+                "Unmatched may indicate an external/global material library, a catalog format not recognized by the parser, or a BeamNG-specific mapping not represented by supported identifiers.",
                 "Catalog matches are metadata matches, not proof of runtime VFS resolution or successful rendering.",
                 "Archive overlay precedence and loose files outside content ZIPs are not simulated.",
             ],

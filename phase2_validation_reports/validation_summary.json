@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-12-16T16:44:47+0300",
+  "inventory_dir": "C:\\Users\\alexey\\Documents\\GitHub\\earthng-plus\\BeamNG_Vegetation_Asset_DB\\20261216_111643",
+  "game_root": "E:\\SteamLibrary\\steamapps\\common\\BeamNG.drive",
+  "archives_queued": 176,
+  "archives_missing": 0,
+  "archives_reused_from_cache": 176,
+  "archives_rechecked": 0,
+  "workers": 4,
+  "logical_cpus": 16,
+  "elapsed_seconds": 0.06,
+  "models_checked": 740,
+  "model_status": {
+    "verified": 725,
+    "warning": 15
+  },
+  "forest_definitions_checked": 639,
+  "forest_placements_checked": 991392,
+  "forest_placement_lines_invalid": 0,
+  "managed_item_definitions_checked": 1674,
+  "forest_type_references_checked": 639,
+  "forest_type_references_unresolved": 2,
+  "forest_type_references_with_name_candidates": 2,
+  "forest_type_references_ambiguous": 0,
+  "forest_shape_assets_missing": 0,
+  "forest_definition_files_with_parse_errors": 0,
+  "forest_files_with_reference_warnings": 2,
+  "managed_item_definitions_invalid": 0,
+  "managed_item_class_case_warnings": 32,
+  "materials_checked": 90,
+  "textures_checked": 4888,
+  "dependency_references": 2026,
+  "errors": 0,
+  "limitations": [
+    "DAE XML geometry/index validation is static analysis, not a full renderer or visual check.",
+    "CDAE is only parsed if its payload is directly XML or gzip/zlib-compressed XML; otherwise it is explicitly marked opaque.",
+    "Forest type resolution is scoped to the level and searches exact normalized DAE/CDAE paths across scanned archives.",
+    "Cross-archive VFS overlays, archive priority, and .link target semantics are not fully emulated.",
+    "No in-game material, LOD, pivot, scale, collision, or runtime performance claim is made."
+  ]
+}

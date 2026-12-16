@@ -918,3 +918,17 @@ RESOLVE is an ecoregion geography reference, not a species-range database. These
 ### Next work
 
 Build a comparison matrix combining these RESOLVE results, exact in-game EKG1 climate samples, and current selector outcomes; then perform neighbourhood sensitivity checks and prepare evidence-backed Phase 5 ecological community candidates. Preserve the current working vegetation diagnostic unchanged.
+
+
+## Phase 4 RESOLVE-to-selector crosswalk (2026-12-16)
+
+Completed a documentation-only crosswalk of the 12 user-run RESOLVE 2017 point results against the existing Phase 4 coordinate selector matrix and spawn-path audit.
+
+- New report: `docs/vegetation/PHASE4_ECOREGION_SELECTOR_CROSSWALK.md`.
+- Reviewed branch baseline: `c753714ba600de57084ed1585cc9980914c33bac`.
+- The report records per-point ecoregion/biome/realm, current selector path, confirmed gaps, uncertainties and Phase 5 research priorities.
+- Key cases: Sacramento grassland ecoregion vs. broad Mediterranean climate selector; Seattle/Vancouver shared ecoregion but different climate-gated paths; Spokane's conifer-forest ecoregion vs. BSk steppe selector; Perth's canopy-only Australia override; Cape Town/Chile and Bali/Amazon regional distinctions hidden by broad climate groups.
+- These are design findings, not proof of exact in-game output or native species composition. Exact EKG1 samples, neighborhood review, elevation/landform, Flora Pack availability and botanical range evidence remain outstanding.
+- No Lua source, runtime behavior, game asset/archive, climate data, Registry record, temporary diagnostic, branch history or existing selector was changed.
+- Phase 5 may proceed as documentation/research only. Phase 6 integration design and explicit approval remain required before any Phase 7 generator implementation.
+

@@ -335,3 +335,204 @@ In-game verification is still required: reinstall the branch, confirm the locati
 ### Process note
 
 The mixed-tree commits were restored after the diagnosis. Do not discard the feature or roll back the branch without the user's explicit approval.
+
+
+## Agreed comprehensive vegetation roadmap (2026-12-16)
+
+**This section is the current agreed plan and takes precedence over older roadmap/status notes above wherever they conflict.** Older entries are retained as historical records of earlier experiments and diagnoses.
+
+### Current user-confirmed direction
+
+- The user reports that the current in-game version works correctly.
+- The current tree mix contains three stock species/models: Douglas fir, western aspen and black cottonwood. This is a temporary limited mix, not the intended final vegetation system.
+- The long-term goal is to use as many suitable BeamNG stock vegetation assets as can be safely verified: trees, shrubs, grasses, ferns, flowers, branches, logs, stumps, deadwood and other useful natural props.
+- Assets must be selected for technical suitability and ecological/geographical plausibility. Do not use every discovered path indiscriminately.
+- Natural/wild vegetation must be distinguished from urban and decorative plantings.
+- The user asked for planning and documentation only at this stage. **Do not begin implementation until the user explicitly says to start.**
+- In particular, do not modify `generator.lua` during the inventory, validation, registry, geography-audit or design phases. The generator is first eligible for modification only in Phase 7 below, after the user has reviewed and approved the prepared design.
+- Do not roll back, remove the mixed-tree feature, alter existing behavior, or change branch history without explicit user approval.
+
+### Phase 0 — Preserve and document the working baseline
+
+1. Inspect the active branch HEAD and working tree before any future work.
+2. Confirm the current three-species mixed-tree implementation and its fallback behavior in `generator.lua` and `flora.lua`.
+3. Record all current diagnostic switches, availability checks, fallbacks and excluded vegetation categories.
+4. Preserve the current working in-game behavior as the regression baseline.
+5. Keep historical worklog entries intact; append corrections/current status rather than silently rewriting history.
+
+Deliverable: a concise baseline record with exact branch/commit and relevant implementation points.
+
+### Phase 1 — Complete inventory of BeamNG vegetation assets
+
+Use the existing `BeamNG_Vegetation_Asset_DB` inventory as the starting point. Reinspect its actual files and provenance rather than relying solely on previously quoted summary numbers. Cross-check candidate paths against the installed game's archives and VFS where needed.
+
+Inventory all potentially useful categories:
+
+- trees: conifers, broadleaf/deciduous, evergreen, palms, dryland and other distinctive forms;
+- shrubs and bushes;
+- grasses, ground cover, flowers, ferns and other low vegetation;
+- branches, twigs, fallen logs, stumps, roots and other deadwood;
+- moss, leaf litter, rocks and other natural ground/forest details;
+- relevant variants, seasonal forms, size variants and LOD/imposter assets.
+
+For each candidate, record model path, source archive/mod, associated materials and textures, dependencies, variants and known metadata. Distinguish unique models from duplicate files, LODs, material variants and supporting files.
+
+Deliverable: a complete searchable candidate inventory, with counts clearly separating unique models from files/variants/supporting assets.
+
+### Phase 2 — Technical validation of candidate assets
+
+Determine which candidates can actually be used safely in the target BeamNG environment. Validate, as far as the available tooling permits:
+
+- model/geometry presence and readability;
+- material and texture references, including dependent files;
+- VFS path and archive availability;
+- scale, pivot, ground contact and orientation;
+- LOD/imposter availability and transitions;
+- visual quality and obvious rendering defects;
+- expected cost when many instances are placed;
+- compatibility with the actual spawning mechanism used by EarthNG.
+
+Assign explicit statuses such as `verified`, `needs_in-game-test`, `unsupported/missing-dependency` and `rejected`. A path in an inventory is only a candidate, not proof that the model works in-game. Do not claim runtime verification unless it has actually been performed.
+
+Deliverable: a technically assessed asset catalogue and a shortlist of models suitable for controlled in-game testing.
+
+### Phase 3 — Create a unified vegetation asset registry
+
+Create a structured registry that other modules can query, rather than scattering hundreds of hard-coded paths and assumptions across Lua files.
+
+Potential fields include:
+
+- stable asset ID and model path;
+- vegetation type and subcategory;
+- species/common name, or best-known visual/taxonomic grouping;
+- coniferous/broadleaf/evergreen/deciduous characteristics where known;
+- native geographic range and confidence/source;
+- suitable climate groups and ecoregions;
+- habitat/landform (forest, wetland, riparian, mountain, scrub, desert, urban, etc.);
+- moisture and elevation preferences where supported by evidence;
+- approximate size/height class and canopy role;
+- wild, agricultural, roadside or decorative use;
+- technical validation status, dependencies and LOD information;
+- fallback group and any usage restrictions.
+
+Unknown properties must remain unknown rather than being invented from a model name or appearance. Keep source/provenance notes so ecological assignments can be reviewed.
+
+Deliverable: a versioned registry with schema documentation and validation checks.
+
+### Phase 4 — Audit current geography rules and every vegetation spawn path
+
+Read and map the existing logic in `biome.lua`, `flora.lua`, `generator.lua`, `world.lua` and any other actual caller discovered during the audit.
+
+Trace all independent vegetation sources, including:
+
+- main forest and near-tree generation;
+- biome/climate-specific tree sets;
+- Flora species and optional Flora Pack integration;
+- towns, parks, gardens and decorative planting;
+- roadside rows and individual OSM trees;
+- water-edge/riparian vegetation;
+- palms and tropical vegetation;
+- shrubs, grasses, ground cover and deadwood;
+- far trees, imposters and LOD/streaming transitions;
+- any additional object-spawn path discovered in the repository.
+
+For each path, document its selector, input data, availability checks, fallback behavior, and whether it is natural or decorative vegetation.
+
+Audit geographical plausibility. In particular, inspect over-broad latitude/climate rules such as the current palm eligibility logic. Compare species assignments with authoritative range/ecoregion references where needed. Similar climate does not automatically mean the same native species. Distinguish native vegetation from deliberately planted urban ornamentals.
+
+Deliverable: a spawn-path map and a geography/rules audit listing confirmed issues, uncertain cases and proposed corrections. Do not change the rules during this audit phase.
+
+### Phase 5 — Design region-aware vegetation communities
+
+Design the target selection model around multiple layers rather than climate alone:
+
+1. geographic region / ecoregion and plausible species range;
+2. climate and natural vegetation zone;
+3. local habitat and landform (wetland, riverbank, slope, forest edge, dry scrub, etc.);
+4. vegetation community composition and asset roles.
+
+Define community profiles for forests, open woodland, forest edges, riparian zones, wetlands, mountain forests, scrub, grassland, desert, tropical vegetation and urban/decorative spaces.
+
+A community should describe more than a list of canopy trees. Where appropriate it should define:
+- dominant canopy species and weighted alternatives;
+- secondary/small trees;
+- shrubs and understory;
+- grasses, ferns and ground cover;
+- deadwood, fallen branches, stumps and other forest-floor details;
+- density, spacing and relative proportions;
+- exclusions and fallback choices.
+
+Use weighted, constrained selection so a region has natural variation without becoming a random mixture of unrelated species. Preserve a clear distinction between naturally occurring species and planted ornamentals. Include confidence/coverage notes where the available stock assets cannot represent a real ecosystem accurately.
+
+Deliverable: documented community definitions and a proposed selection contract, reviewed with the user before implementation.
+
+### Phase 6 — Plan integration without changing the generator yet
+
+Before touching the generator, decide the module boundaries and data flow. Prefer separate, testable registry/community/selection modules where practical. Define how selectors will provide validated model choices to existing spawn paths while preserving the current availability and fallback behavior.
+
+Plan compatibility for:
+- Flora Pack present and absent;
+- near trees versus far imposters/LODs;
+- normal forest, urban and roadside paths;
+- missing or invalid assets;
+- deterministic variation where stable world coordinates are available;
+- performance limits and density controls.
+
+Review LuaJIT constraints. The earlier `build()` upvalue-limit failure is a known regression risk: avoid adding captured locals to already-large functions and keep logic modular. Do not use a blanket shape substitution in generic `static()` or bypass normal validation/fallback paths.
+
+Deliverable: an integration design, list of exact files expected to change, test plan and rollback/recovery plan. Obtain user approval before implementation.
+
+### Phase 7 — Generator integration (first phase allowed to modify generator.lua)
+
+Only begin this phase after Phases 0–6 are documented and the user explicitly approves implementation.
+
+1. Add the registry/community selection path in small, reviewable increments.
+2. Integrate one spawn path or vegetation category at a time.
+3. Preserve existing validated asset checks and fallbacks.
+4. Keep shrubs, ground cover, deadwood and decorative vegetation separate from canopy-tree selection.
+5. Avoid broad refactors and generic `static()` overrides.
+6. Keep functions below LuaJIT's upvalue limit; prefer module/table references or separate modules over extra captured locals in large functions.
+7. Update tests and documentation alongside each change.
+
+Deliverable: incremental commits with narrowly scoped diffs and explicit user-facing reports.
+
+### Phase 8 — In-game validation and performance
+
+Validate representative locations across continents, climates, elevations and habitats. Test both initial location selection/world generation and subsequent streaming.
+
+Check:
+- correct regional species and no obvious ecological mismatches;
+- community diversity and believable proportions;
+- canopy/understory/ground-layer composition;
+- urban decorative exceptions;
+- model, material, texture and LOD correctness;
+- missing-asset fallback behavior;
+- memory, draw calls and frame-time impact where measurable;
+- stable generation and no regression to the empty location-selection screen.
+
+Inspect fresh `beamng.log` after any failure before attempting a fix. Run repository tests and Lua/LuaJIT compile checks. Do not describe a change as in-game verified until the user has tested it or an actual reproducible game test has been performed.
+
+Deliverable: test matrix, logs/results, performance observations and a list of remaining limitations.
+
+### Phase 9 — Documentation and ongoing expansion
+
+Update `docs/FLORA.md`, the asset-registry documentation and this worklog. Document how to add a model, validate it, assign ecological metadata and include it in a community. Keep an audit trail of asset provenance and rule changes.
+
+The registry should make future expansion data-driven: adding a verified model or community should not require repeatedly rewriting the main generator.
+
+### Execution order and stop conditions
+
+The agreed order is:
+
+0. Preserve baseline.
+1. Inventory all assets.
+2. Technically validate assets.
+3. Build the unified registry.
+4. Audit geography and all spawn paths.
+5. Design ecological communities and rules.
+6. Design integration and obtain approval.
+7. Only then modify `generator.lua` and integrate incrementally.
+8. Test in BeamNG and optimize.
+9. Document and expand.
+
+**Current authorization:** documentation of this roadmap only. The user has now asked to begin after this note is saved and reported. That means the next work session may start with Phase 0/Phase 1 research and inventory, but does not grant blanket permission to modify generator logic or perform rollbacks. Any implementation beyond the approved preparatory/inventory work must be agreed separately.

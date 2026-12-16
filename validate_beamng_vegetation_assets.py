@@ -754,7 +754,7 @@ def main() -> int:
     write_csv(out / "models_validation.csv", aggregate["models"],
               ["path","status","size_bytes","geometry_count","mesh_count","source_count","primitive_count",
                "polygon_count","triangle_count","vertex_count","bad_index_count","degenerate_triangle_count",
-               "nonfinite_position_count","self_intersect_polygon_count","error","note","warnings"])
+               "nonfinite_position_count","self_intersect_polygon_count","degenerate_triangle_details_truncated","error","note","warnings"])
     write_csv(out / "model_geometry_warnings.csv", aggregate["geometry_warnings"],
               ["archive","path","geometry_id","primitive_kind","primitive_index","triangle_index",
                "vertex_indices","vertex_a","vertex_b","vertex_c","cross_norm_sq","max_edge_length",

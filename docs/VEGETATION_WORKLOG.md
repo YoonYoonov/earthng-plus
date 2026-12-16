@@ -777,3 +777,33 @@ The Phase 2 model report contained 15 DAE warning rows. All had non-zero degener
 The read-only Collada parser now retains per-triangle evidence for every triangle counted by the existing threshold: geometry ID, primitive kind/index, triangle index, vertex indices and coordinates, squared cross-product magnitude, maximum edge length, dimensionless relative area ratio, and a conservative classification (repeated index, repeated position, zero-size, or near-collinear/tiny-area). The detailed rows are written to model_geometry_warnings.csv.
 
 The existing absolute threshold and model status semantics are unchanged; the relative ratio is diagnostic only. Cache validator version is bumped to 9. Added unit coverage for collinear and repeated-index triangles. A fresh local scan and test run are required before drawing conclusions. No game assets, generator Lua, biome rules, or runtime behavior are changed.
+
+
+## Phase 4 initial spawn-path and geography audit (2026-12-16)
+
+Created `docs/vegetation/PHASE4_SPAWN_PATH_GEOGRAPHY_AUDIT.md`.
+
+### Reviewed source paths
+
+- `generator.lua`: natural forest/open-ground tree lattices, town/park/garden/orchard planting, mapped OSM single trees and tree rows, inferred street trees, wetland/riparian vegetation, beaches/palms, shrubs/grass/flowers/ferns/rocks, far-tree cards.
+- `flora.lua`: Ukraine natural zones, climate-based world zones, stand composition, planted species, optional Flora Pack model loading and stock proxies.
+- `biome.lua`: Köppen climate grid, broad climate groups, latitude/longitude heuristics, Pacific Northwest rectangle and palm eligibility.
+- `world.lua`: ForestItemData/Forest spawning, TSStatic fallback, queued streaming and near/far representation.
+- `turf.lua` and `detail.lua`: separate engine GroundCover definitions, climate set switching and near-camera grass/rock streaming.
+
+### Confirmed findings
+
+1. The temporary global Pacific Northwest diagnostic supersedes ecological canopy model selection while enabled. It remains untouched.
+2. The `west` flag is longitude < -30, not a continent or ecoregion classification; it drives West Coast USA tree/shrub and Pacific ground-cover set selection.
+3. Palm eligibility is broad climate/latitude logic and does not check the native range of the selected palm species.
+4. The Pacific Northwest community is selected by a broad geographic rectangle plus temperate/boreal class, not by ecoregion.
+5. Several runtime species labels are more specific than the Phase 3 asset identity evidence; some models are intentional visual proxies.
+6. Mapped individual OSM tree points use one fixed VEG.tree model; tree rows have a separate selector.
+7. Engine GroundCover in turf.lua is a separate geography/asset system and must be audited alongside DAE scatter assets.
+8. Wetland layers, Flora Pack-only herbs, deadwood and far cards have distinct selectors or representations and need separate validation criteria.
+
+### Boundaries
+
+This was a static code audit and documentation-only commit. No generator, flora, biome, turf, world, detail, registry, model, archive, runtime behavior, diagnostic mix or branch history was changed. No in-game result is claimed.
+
+Next: perform coordinate-based rule checks for the test regions in the Phase 4 report, reconcile species/proxy metadata, and prepare proposed region resolver and natural-vs-planted policy. Do not implement until the user separately approves the Phase 7 work.

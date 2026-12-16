@@ -42,16 +42,21 @@ Reports are written to `<inventory-dir>/phase2_validation/`:
 
 - `validation_summary.json`: counts, runtime, worker count and limitations.
 - `models_validation.csv`: DAE XML structure, mesh/index bounds, non-finite position values, degenerate triangles and small-polygon self-intersections.
-- `forest_definitions_validation.csv`: JSON parsing and model references found in the selected forest definitions.
+- `forest_definitions_validation.csv`: per-file placement totals, invalid-line counts and unresolved type/shape counts.
+- `forest_type_references_validation.csv`: unique forest `type` references, instance counts, matching managed-item definition and resolved shape path.
+- `managed_item_definitions_validation.csv`: parsed `internalName` and `shapeFile` records from each discovered `managedItemData.json`.
+- `forest_placement_errors.csv`: exact line numbers and reasons for malformed placement records.
 - `materials_validation.csv` and `dependencies_validation.csv`: text reference extraction and same-archive resolution evidence.
 - `textures_validation.csv`: basic file/header validation and dimensions where supported.
 - `validation_errors.csv`: unreadable archives and source errors.
-- `validation_cache.json`: per-archive results keyed by archive size and modification time. Re-running against unchanged ZIPs reuses results. Delete this file to force a full recheck.
+- `validation_cache.json`: per-archive results keyed by archive size, modification time and validator version. Re-running against unchanged ZIPs reuses results. Delete this file to force a full recheck.
 
 ## Interpretation and limitations
 
 - `verified` means the implemented static checks passed. It does not mean BeamNG rendered the asset correctly.
 - DAE is parsed as Collada XML. The checks cover geometry presence, position/index bounds, finite positions, triangle degeneracy and a bounded self-intersection check for small polygons. This is not a full Collada conformance validator.
 - CDAE is a compiled format. Unless the payload is directly XML or gzip/zlib-compressed XML, it is deliberately reported as opaque rather than guessed at.
-- Forest definitions are parsed as JSON and references are extracted from string values. Format-specific placement semantics, transforms and spawn behavior are not inferred.
+- `.forest4.json` files are parsed as line-delimited JSON, one object per non-empty line. Each placement is checked for a non-empty `type`, a three-number finite `pos`, a nine-number finite `rotationMatrix` and a positive finite `scale`.
+- The validator discovers `managedItemData.json` files in scanned archives, matches placement `type` values to `internalName` within the same level namespace, then checks whether the exact normalized `shapeFile` path exists in any scanned DAE/CDAE archive entry.
+- This is static archive-level resolution, not a complete BeamNG VFS simulation: archive priority/overlays, external mods not included in the scanned inventory, and `.link` target semantics are not fully emulated. Legacy `managedItemData.cs` files are not yet parsed.
 - Material references are compared against entries in the same archive only. BeamNG VFS resolution, cross-archive dependencies and </a>

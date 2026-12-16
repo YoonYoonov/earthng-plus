@@ -1071,3 +1071,15 @@ Inspected the inventory scanner and Phase 2 validator source after triaging the 
 - Added `earthng/test_dae_material_binding_audit.py` with unit tests for binding extraction, symbol-only fallback, no-material models, catalog texture collection and exact matching.
 - Existing Phase 2 validator, scanner, Lua, generator, selector, spawn weights, registry and runtime behavior remain unchanged.
 - GitHub Actions unit test run is the next verification gate; no local BeamNG archive scan has been run from this environment.
+
+
+## Phase 5 DAE material audit matching correction (2026-12-16)
+
+The user's local full-game archive search found material definitions that the first analyzer version had missed: keyed generibush_leaves entries, shared leaves_thin / leaves_strong entries, and the global ColorEffectR27G177B88 entry. The cause was limited catalog parsing and exact-only COLLADA identifier matching.
+
+- Updated catalog parsing to recognize material-shaped JSON objects keyed by their material name.
+- Added exact-first matching plus conservative terminal suffix normalization for -material, -effect and underscore equivalents, including stacked suffixes.
+- Added a match-method field and ambiguity assessment that treats identical definitions repeated across level archives as one logical definition while retaining their source rows; conflicting definitions remain ambiguous.
+- Added unit-test cases for keyed catalog objects, normalized identifiers, exact-match priority, repeated suffixes and repeated identical definitions.
+- The user must pull the branch and rerun the audit to obtain corrected counts. Test execution has not yet been confirmed in this environment.
+- Runtime VFS resolution and rendered appearance remain unverified. No generator, Lua, selector, spawn weights, registry, assets or diagnostic mix changed.

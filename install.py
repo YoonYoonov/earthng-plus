@@ -188,6 +188,14 @@ def main() -> int:
             bad = archive.testzip()
             if bad:
                 raise RuntimeError(f"Built planet ZIP is damaged at: {bad}")
+            names = set(archive.namelist())
+            required = (
+                "scripts/earth2road_world/modScript.lua",
+                "lua/ge/extensions/e2r/world.lua",
+            )
+            missing = [name for name in required if name not in names]
+            if missing:
+                raise RuntimeError("Built planet ZIP is missing required files: " + ", ".join(missing))
 
         backup = installed_zip.with_suffix(".zip.backup")
         if not backup.exists():
@@ -200,8 +208,13 @@ def main() -> int:
             if bad:
                 raise RuntimeError(f"Installed planet ZIP is damaged at: {bad}")
             names = set(archive.namelist())
-            if "lua/ge/extensions/e2r/world.lua" not in names:
-                raise RuntimeError("Installed ZIP is missing EarthNG world.lua.")
+            required = (
+                "scripts/earth2road_world/modScript.lua",
+                "lua/ge/extensions/e2r/world.lua",
+            )
+            missing = [name for name in required if name not in names]
+            if missing:
+                raise RuntimeError("Installed ZIP is missing required files: " + ", ".join(missing))
 
         say(f"Installed and verified: {installed_zip}")
         say("Restart BeamNG.drive to load the updated planet.")

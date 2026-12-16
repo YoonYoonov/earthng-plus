@@ -179,7 +179,7 @@ class AreaPhotoTests(unittest.TestCase):
         # a 500 that never passes is given up after RETRIES waits
         slept.clear()
         answers.extend(HTTPError('u', 500, 'Server Error', Message(), None) for _ in range(photos.RETRIES + 1))
-        with patch.object(photos, 'urlopen', urlopen), self.assertRaises(HTTPError):
+        with patch.object(photos, 'urlopen', urlopen), patch.object(photos, 'fetch_eox', side_effect=OSError('fallback disabled in this retry test')), self.assertRaises(OSError):
             photos.fetch(9, 299, 172, sleep=slept.append)
         self.assertEqual(len(slept), photos.RETRIES)
         # an untrusted certificate, and a 404, are not asked again

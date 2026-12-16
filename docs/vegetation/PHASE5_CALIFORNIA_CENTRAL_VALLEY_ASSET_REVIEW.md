@@ -155,3 +155,31 @@ Cross-checked the candidate shortlist against `phase2_validation/models_validati
 - Generic `generibush` / `generibush_small`, green long/short grass variants, dry grass variants, roadside 4 m grass assets, West Coast `grassclump_large`, Utah juniper tree variants, radiata pine variants, and `eucalyptus_tall` are marked `verified` in the listed model-validation records.
 
 The word `verified` here means the static geometry/index checks passed; it does not mean visually suitable, correctly scaled, materially complete, correctly placed, or botanically identified. Oak large B's warning is a triage note, not grounds for assuming it is unusable. No runtime or registry changes were made.
+
+
+## Follow-up: material dependency audit and extension-normalization correction
+
+The first read of `phase2_validation/materials_validation.csv` and `textures_validation.csv` appeared to show that all references for the candidate families were missing. A deeper cross-check against the raw archive texture inventory corrected that interpretation.
+
+### What the archive inventory actually shows
+
+- Candidate-related material files are successfully parsed. The material references commonly use `.png` paths, for example `assets/materials/tree/oak/t_oak_bark/t_oak_bark_b.color.png`.
+- The raw `textures.csv` inventory records the corresponding texture asset in the archive with the same path stem but a `.dds` extension, e.g. `assets/materials/tree/oak/t_oak_bark/t_oak_bark_b.color.dds` in `content/assets/materials/tree.zip`.
+- Across the candidate-related material dependency rows selected from the reviewed dependency inventory, **1,182 of 1,222 rows** have an exact path match after normalizing the referenced `.png` extension to the archived `.dds` extension. These 1,182 rows represent 285 distinct archived texture paths.
+- **40 rows / 11 distinct references** remain unmatched by that extension-normalized lookup. Most unmatched references belong to merged-foliage material variants in the broad oak/Italy material libraries. Four West Coast USA references also remain unmatched in the oak/conifer material set: three WCU oak bark textures and one Douglas-fir trunk color texture. These require targeted follow-up rather than being silently counted as resolved.
+- Generic bush textures are present in `content/assets/materials/foliage.zip`; oak, poplar, eucalyptus and conifer texture families are present in `content/assets/materials/tree.zip`; green and dry grass texture families are present in `content/assets/materials/foliage.zip`.
+
+### Correct interpretation
+
+The earlier `UNRESOLVED_BY_INDEX` / `not_found_in_archive` flags are false negatives for many of these dependencies because the Phase 2 validator compares the literal `.png` reference against archive paths while the raw inventory contains corresponding `.dds` entries. The extension-normalized archive match is stronger evidence that the texture payload exists in scanned archives, but it does **not** prove that the engine resolves the material's `.png` reference to that `.dds` payload at runtime. That mapping, VFS overlay precedence, and actual material rendering still need an in-game check.
+
+Therefore, do not label the oak/poplar/grass/generic-bush texture sets as missing wholesale. Record them as `archive_texture_counterpart_found_runtime_mapping_unverified` where the extension-normalized path match exists. Keep the 11 unmatched reference paths in a separate follow-up queue. This is a correction to the interpretation of the Phase 2 dependency report, not a change to the original scanner output.
+
+### Practical effect on the shortlist
+
+- Generic oak, poplar, generic bush, and green/dry grass candidates remain viable for the next visual inspection stage; their principal texture families have corresponding `.dds` archive entries.
+- West Coast oak and radiata pine candidates need extra care because a small number of West Coast-specific material references remain unmatched.
+- Eucalyptus has its bark texture counterpart in the tree texture archive; its leaf/material completeness and visual suitability remain subject to runtime inspection.
+- No material has been visually approved, and no species identity is inferred from texture names.
+
+No Lua, generator, selector, spawn weight, registry taxonomy/ecology, asset, or diagnostic mix was modified.

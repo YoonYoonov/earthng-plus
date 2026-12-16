@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 import unittest
 from unittest.mock import patch
@@ -69,7 +71,10 @@ class ResolveQueryTests(unittest.TestCase):
             "eco_ids": "7", "eco_names": "Example", "biomes": "", "realms": "", "licenses": "",
         }
         rendered = render_rows([row], "csv")
-        self.assertIn('"ECO_ID": 7', rendered)
+        parsed = next(csv.DictReader(io.StringIO(rendered)))
+        matches = json.loads(parsed["matches"])
+        self.assertEqual(matches[0]["ECO_ID"], 7)
+        self.assertEqual(matches[0]["ECO_NAME"], "Example")
 
 
 if __name__ == "__main__":

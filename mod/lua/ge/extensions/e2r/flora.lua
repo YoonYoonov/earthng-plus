@@ -295,8 +295,9 @@ end
 -- A plant of `species` about `height` m tall: shape, scale, the shape's material file (nil for a
 -- stock shape) and the model's own height; nil when the species has no model here. h: the
 -- plant's own hash (models of much the same fit are told apart by it).
--- TEMPORARY VISUAL DIAGNOSTIC: force every canopy tree through one known Douglas-fir model.
-M.DEBUG_ALL_TREES_DOUGLAS_FIR = true
+-- TEMPORARY IN-GAME VISUAL DIAGNOSTIC: force canopy trees through one stock Douglas-fir model.
+-- FS is nil in the offline Lua tests; the game has its virtual filesystem from startup.
+M.DEBUG_ALL_TREES_DOUGLAS_FIR = FS ~= nil
 function M.plant(species, height, h)
   if M.DEBUG_ALL_TREES_DOUGLAS_FIR and M.SPECIES[species] and not M.SPECIES[species].shrub
       and not M.SPECIES[species].herb and not M.SPECIES[species].dead then

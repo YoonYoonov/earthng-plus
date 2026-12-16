@@ -63,7 +63,7 @@ def parse_dae(data: bytes) -> dict[str, Any]:
         "status": "verified", "geometry_count": 0, "mesh_count": 0,
         "source_count": 0, "primitive_count": 0, "polygon_count": 0,
         "triangle_count": 0, "vertex_count": 0, "bad_index_count": 0,
-        "degenerate_triangle_count": 0, "nonfinite_position_count": 0,
+        "degenerate_triangle_count": 0, "degenerate_triangle_details": [], "nonfinite_position_count": 0,
         "self_intersect_polygon_count": 0, "warnings": []
     }
     try:
@@ -144,7 +144,7 @@ def parse_dae(data: bytes) -> dict[str, Any]:
                 return None
             return (p[0], p[1], p[2])
 
-        def check_triangle(src: str | None, tri: tuple[int, int, int]):
+        def check_triangle(src: str | None, tri: tuple[int, int, int], geometry_id: str, primitive_kind: str, primitive_index: int, triangle_index: int):
             result["triangle_count"] += 1
             pts = [point(src, i) for i in tri]
             if any(p is None for p in pts):
@@ -156,10 +156,24 @@ def parse_dae(data: bytes) -> dict[str, Any]:
             cross = (ab[1]*ac[2]-ab[2]*ac[1],
                      ab[2]*ac[0]-ab[0]*ac[2],
                      ab[0]*ac[1]-ab[1]*ac[0])
-            if sum(v*v for v in cross) <= 1e-24:
+            cross_norm_sq = sum(v*v for v in cross)
+            if cross_norm_sq <= 1e-24:
                 result["degenerate_triangle_count"] += 1
+                edge_sq = [sum((pts[j][k] - pts[i][k])**2 for k in range(3)) for i, j in ((0, 1), (1, 2), (2, 0))]
+                max_edge_sq = max(edge_sq)
+                same_index = len(set(tri)) < 3
+                same_position = (a == b or b == c or c == a)
+                relative_area_ratio = math.sqrt(cross_norm_sq) / max_edge_sq if max_edge_sq > 0 else 0.0
+                classification = ("repeated_vertex_index" if same_index else "repeated_vertex_position" if same_position else "zero_size_triangle" if max_edge_sq == 0 else "near_collinear_or_tiny_area")
+                result["degenerate_triangle_details"].append({
+                    "geometry_id": geometry_id, "primitive_kind": primitive_kind,
+                    "primitive_index": primitive_index, "triangle_index": triangle_index,
+                    "vertex_indices": list(tri), "vertex_a": list(a), "vertex_b": list(b), "vertex_c": list(c),
+                    "cross_norm_sq": cross_norm_sq, "max_edge_length": math.sqrt(max_edge_sq),
+                    "relative_area_ratio": relative_area_ratio, "classification": classification,
+                })
 
-        for prim in (e for e in mesh if local_name(e.tag) in {"triangles", "polylist", "polygons", "trifans", "tristrips"}):
+        for primitive_index, prim in enumerate(e for e in mesh if local_name(e.tag) in {"triangles", "polylist", "polygons", "trifans", "tristrips"}):
             kind = local_name(prim.tag)
             result["primitive_count"] += 1
             inputs = [e for e in prim if local_name(e.tag) == "input"]
@@ -192,7 +206,7 @@ def parse_dae(data: bytes) -> dict[str, Any]:
                     raw_polys = raw_polys[1:] if len(raw_polys) > 1 else raw_polys
                 except (ValueError, TypeError):
                     result["warnings"].append("invalid polylist vcount")
-            for flat in raw_polys:
+            for polygon_index, flat in enumerate(raw_polys):
                 if stride < 1 or len(flat) % stride:
                     result["bad_index_count"] += 1
                     continue
@@ -209,14 +223,14 @@ def parse_dae(data: bytes) -> dict[str, Any]:
                     if n % 3:
                         result["bad_index_count"] += 1
                     for i in range(0, n - 2, 3):
-                        check_triangle(src, (indices[i], indices[i+1], indices[i+2]))
+                        check_triangle(src, (indices[i], indices[i+1], indices[i+2]), geometry.attrib.get("id", ""), kind, primitive_index, i // 3)
                 elif kind == "trifans":
                     for i in range(1, n-1):
-                        check_triangle(src, (indices[0], indices[i], indices[i+1]))
+                        check_triangle(src, (indices[0], indices[i], indices[i+1]), geometry.attrib.get("id", ""), kind, primitive_index, i - 1)
                 elif kind == "tristrips":
                     for i in range(n-2):
                         tri = (indices[i], indices[i+1], indices[i+2]) if i % 2 == 0 else (indices[i+1], indices[i], indices[i+2])
-                        check_triangle(src, tri)
+                        check_triangle(src, tri, geometry.attrib.get("id", ""), kind, primitive_index, i)
                 else:
                     for i in range(1, n-1):
                         check_triangle(src, (indices[0], indices[i], indices[i+1]))
@@ -473,7 +487,7 @@ def inspect_archive(task: dict[str, Any]) -> dict[str, Any]:
     path = task["zip_path"]
     results = {"archive": archive, "models": [], "definitions": [], "materials": [],
                "textures": [], "dependencies": [], "errors": [], "managed_items": [],
-               "forest_types": [], "forest_line_errors": [], "shape_paths": [], "managed_item_json_scopes": []}
+               "forest_types": [], "forest_line_errors": [], "geometry_warnings": [], "shape_paths": [], "managed_item_json_scopes": []}
     try:
         with zipfile.ZipFile(path, "r") as zf:
             infos = zf.infolist()
@@ -499,6 +513,8 @@ def inspect_archive(task: dict[str, Any]) -> dict[str, Any]:
                         results["models"].append({"path": name, "status": "unreadable", "error": err})
                     else:
                         checked = parse_dae(data)
+                        for detail in checked.get("degenerate_triangle_details", []):
+                            results["geometry_warnings"].append({"archive": archive, "path": name, **detail})
                         results["models"].append({"path": name, "size_bytes": len(data), **checked})
                 else:
                     # CDAE is a compiled/cache format, not assumed to be XML.
@@ -515,6 +531,8 @@ def inspect_archive(task: dict[str, Any]) -> dict[str, Any]:
                                 pass
                         if probe.lstrip().startswith(b"<?xml") or probe.lstrip().startswith(b"<COLLADA"):
                             checked = parse_dae(probe)
+                            for detail in checked.get("degenerate_triangle_details", []):
+                                results["geometry_warnings"].append({"archive": archive, "path": name, **detail})
                             results["models"].append({"path": name, "size_bytes": len(data), "cdae_decoded": True, **checked})
                             continue
                     results["models"].append({"path": name, "status": status, "note": detail})
@@ -691,7 +709,7 @@ def main() -> int:
     reused = 0
     def fingerprint(task):
         st = Path(task["zip_path"]).stat()
-        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 8}
+        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 9}
     def merge_result(result):
         for key in aggregate:
             aggregate[key].extend(result.get(key, []))
@@ -734,6 +752,10 @@ def main() -> int:
               ["path","status","size_bytes","geometry_count","mesh_count","source_count","primitive_count",
                "polygon_count","triangle_count","vertex_count","bad_index_count","degenerate_triangle_count",
                "nonfinite_position_count","self_intersect_polygon_count","error","note","warnings"])
+    write_csv(out / "model_geometry_warnings.csv", aggregate["geometry_warnings"],
+              ["archive","path","geometry_id","primitive_kind","primitive_index","triangle_index",
+               "vertex_indices","vertex_a","vertex_b","vertex_c","cross_norm_sq","max_edge_length",
+               "relative_area_ratio","classification"])
     shape_paths = set(aggregate["shape_paths"])
     managed_json_scopes = set(aggregate["managed_item_json_scopes"])
     managed_by_scope: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)

@@ -143,3 +143,15 @@ A second pass over the complete `vegetation_models_unique.csv` model-path invent
 | CV-URBAN | Eucalyptus tall / radiata pine only as managed planting candidates where appropriate | Must remain separate from native vegetation profiles |
 
 No screenshot or rendered model was available in this audit. No candidate has gained visual approval or botanical species status. The next screenshot queue should remain limited to the oak variants, poplar variants, grass/grassclump candidates, generic shrub, and (only if needed for managed planting) eucalyptus/radiata pine. No Lua, generator, selector, spawn weight, registry taxonomy/ecology, asset, or diagnostic mix was modified.
+
+
+## Follow-up: candidate mesh-validation status
+
+Cross-checked the candidate shortlist against `phase2_validation/models_validation.csv` and the associated geometry-warning detail file. The relevant snapshot summary is 740 models checked (725 `verified`, 15 `warning`), with zero fatal errors reported by the validation summary. These are static DAE/index checks only.
+
+- The canonical generic oak candidates `tree_oak_large_a.dae` and `tree_oak_large_c.dae`, plus `tree_oak_bush_a/b/c.dae`, are marked `verified`.
+- Canonical `tree_oak_large_b.dae` is marked `warning`: two degenerate/repeated-vertex triangles are recorded in the source asset. Its level copies also carry repeated-vertex warnings (five in the scanned copies). This is not a demonstrated runtime failure, but it should be a lower-priority visual candidate and should not be described as cleanly verified.
+- The three `s_poplar_large_01/02/03.dae` candidates are marked `verified` in both Automation Test Track and Snowy Mountain copies.
+- Generic `generibush` / `generibush_small`, green long/short grass variants, dry grass variants, roadside 4 m grass assets, West Coast `grassclump_large`, Utah juniper tree variants, radiata pine variants, and `eucalyptus_tall` are marked `verified` in the listed model-validation records.
+
+The word `verified` here means the static geometry/index checks passed; it does not mean visually suitable, correctly scaled, materially complete, correctly placed, or botanically identified. Oak large B's warning is a triage note, not grounds for assuming it is unusable. No runtime or registry changes were made.

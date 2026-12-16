@@ -12,6 +12,7 @@ import csv
 import json
 import math
 import os
+import posixpath
 import re
 import struct
 import sys
@@ -327,6 +328,19 @@ def level_scope(path: str) -> str:
 def finite_number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value))
 
+def shape_path_match(shape_file: str, scope: str, available_paths: set[str]) -> str | None:
+    """Resolve an exact VFS path, then a level-root-relative path."""
+    raw = norm(shape_file).lower()
+    if not raw:
+        return None
+    if raw in available_paths:
+        return raw
+    if scope and not raw.startswith("levels/"):
+        relative = posixpath.normpath(f"{scope}/{raw}").lower()
+        if relative in available_paths:
+            return relative
+    return None
+
 def parse_managed_item_json(data: bytes, path: str) -> list[dict[str, Any]]:
     obj = json.loads(data.decode("utf-8-sig"))
     if not isinstance(obj, dict):
@@ -599,7 +613,7 @@ def main() -> int:
     reused = 0
     def fingerprint(task):
         st = Path(task["zip_path"]).stat()
-        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 3}
+        return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "validator_version": 4}
     def merge_result(result):
         for key in aggregate:
             aggregate[key].extend(result.get(key, []))
@@ -655,21 +669,26 @@ def main() -> int:
         row = dict(ref_row)
         if not matches:
             row.update(status="unresolved_type", managed_definition_path="", shape_file="", shape_status="not_checked",
-                       error="no_matching_internalName_in_level_managedItemData")
+                       resolved_shape_path="", error="no_matching_internalName_in_level_managedItemData")
         elif len(matches) > 1:
             row.update(status="ambiguous_definition", managed_definition_path=";".join(sorted(x["path"] for x in matches)),
-                       shape_file="", shape_status="not_checked", error="multiple_definitions_for_same_level_and_internalName")
+                       shape_file="", shape_status="not_checked", resolved_shape_path="", error="multiple_definitions_for_same_level_and_internalName")
         else:
             definition = matches[0]
             shape = definition.get("shape_file", "")
             row.update(managed_definition_path=definition["path"], shape_file=shape)
             if not shape:
-                row.update(status="missing_shape_file", shape_status="missing", error="managed_definition_has_no_shapeFile")
-            elif shape.lower() in shape_paths:
-                row.update(status="resolved", shape_status="found_in_scanned_archives", error="")
+                row["resolved_shape_path"] = ""
+            if not shape:
+                row.update(status="missing_shape_file", shape_status="missing", resolved_shape_path="", error="managed_definition_has_no_shapeFile")
             else:
-                row.update(status="missing_shape_asset", shape_status="not_found_in_scanned_archives",
-                           error="shapeFile_path_not_found_in_any_scanned_archive")
+                matched_shape = shape_path_match(shape, row.get("level_scope", ""), shape_paths)
+                if matched_shape:
+                    row.update(status="resolved", shape_status="found_in_scanned_archives",
+                               resolved_shape_path=matched_shape, error="")
+                else:
+                    row.update(status="missing_shape_asset", shape_status="not_found_in_scanned_archives",
+                               error="shapeFile_path_not_found_in_any_scanned_archive")
         forest_type_rows.append(row)
         type_status_by_file[row["forest_path"]][row["status"]] += 1
 
@@ -698,7 +717,7 @@ def main() -> int:
               ["path","status","placement_count","valid_placements","invalid_placement_lines","unique_type_count",
                "unresolved_type_count","ambiguous_type_count","missing_shape_count","error"])
     write_csv(out / "forest_type_references_validation.csv", forest_type_rows,
-              ["forest_path","level_scope","type","instance_count","status","managed_definition_path","shape_file","shape_status","error"])
+              ["forest_path","level_scope","type","instance_count","status","managed_definition_path","shape_file","resolved_shape_path","shape_status","error"])
     write_csv(out / "managed_item_definitions_validation.csv", managed_rows,
               ["path","internal_name","class","shape_file","status","shape_status","error"])
     write_csv(out / "forest_placement_errors.csv", aggregate["forest_line_errors"],

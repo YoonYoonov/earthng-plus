@@ -1,0 +1,90 @@
+# Phase 5 — California Central Valley BeamNG asset review shortlist
+
+Date: 2026-12-16  
+Branch: `feature/earthng-1.3-radar`  
+Inventory snapshot: `BeamNG_Vegetation_Asset_DB/20261216_111643`  
+Registry: `docs/vegetation/VEGETATION_ASSET_REGISTRY.json` v0.2.0
+
+## Scope and limitation
+
+This is a path, role, metadata and static-validation shortlist for the six communities in `PHASE5_CALIFORNIA_CENTRAL_VALLEY_COMMUNITIES.md`. It is **not visual approval**. The inventory's model validator checks DAE structure and indices; it does not render meshes or establish leaf shape, bark, colour, scale, material, LOD quality, pivot, collision, or ecological identity.
+
+The validation snapshot reports 740 models checked: 725 verified and 15 warning. The report explicitly says this is static analysis, not a full renderer or visual check. The model path list is deduplicated by content fingerprint and may have several VFS paths/copies. Do not copy a path from the inventory into runtime code without checking the actual active VFS path and existing spawn mechanism.
+
+## Candidate queue
+
+### A. First-priority visual inspection
+
+| Priority | Candidate path | Static result | Potential use | Decision |
+|---|---|---|---|---|
+| A1 | `assets/meshes/foliage/trees_library/oak/tree_oak_large_a.dae` | verified; 4 geometries, 4 meshes, 7,968 triangles | Valley-oak savanna canopy visual proxy | Inspect silhouette, canopy spread, scale and leaf material. Taxonomy stays *Quercus* spp. / generic oak. |
+| A1 | `assets/meshes/foliage/trees_library/oak/tree_oak_large_b.dae` | verified; 4 geometries, 4 meshes | Valley-oak savanna canopy visual proxy | Same checks; compare with large_a. |
+| A1 | `assets/meshes/foliage/trees_library/oak/tree_oak_large_c.dae` | registry candidate; technical result not separately quoted here | Valley-oak savanna canopy visual proxy | Check before use. |
+| A1 | `levels/west_coast_usa/art/shapes/trees/trees_oak/oak_a.dae` | verified; 5 geometries, 5 meshes | Alternate generic oak silhouette | Compare visually with library oak. Keep generic identity. |
+| A1 | `levels/west_coast_usa/art/shapes/trees/trees_oak/oak_b.dae` | candidate | Alternate generic oak silhouette | Inspect. |
+| A1 | `levels/west_coast_usa/art/shapes/trees/trees_oak/oak_c.dae` | candidate | Alternate generic oak silhouette | Inspect. |
+| A1 | `levels/west_coast_usa/art/shapes/trees/trees_oak/oak_d.dae` | candidate | Alternate generic oak silhouette | Inspect. |
+| A1 | `levels/automation_test_track/art/shapes/trees/trees_poplar/s_poplar_large_01.dae` | verified; 5 geometries, 5 meshes, 28,642 triangles | Tall riparian-tree visual proxy only | Compare crown, trunk and branching to Fremont cottonwood references. Never label as *Populus fremontii* from filename alone. |
+| A1 | `levels/automation_test_track/art/shapes/trees/trees_poplar/s_poplar_large_02.dae` | candidate | Alternate poplar visual proxy | Inspect. |
+| A1 | `levels/automation_test_track/art/shapes/trees/trees_poplar/s_poplar_large_03.dae` | candidate | Alternate poplar visual proxy | Inspect. |
+| A1 | `levels/east_coast_usa/art/shapes/groundcover/3d_grass_test/s_grass_green_long_01.dae` | verified; 1 geometry, 1 mesh | Grassland structure | Inspect whether this is an individual tuft, patch or test-only helper; assess repetition and scale. |
+| A1 | `levels/east_coast_usa/art/shapes/groundcover/3d_grass_test/s_grass_green_short_01.dae` | registry candidate | Short grassland layer | Inspect with long variant. |
+| A1 | `levels/johnson_valley/art/shapes/groundcover/s_gc_dry_grass_01.dae` | verified; 1 geometry, 1 mesh | Dry-season grass colour/structure proxy | Inspect hue and silhouette; Johnson Valley provenance does not make it ecologically native to the Central Valley. |
+| A1 | `assets/meshes/props/nature/s_road_side_drain_dirt/s_road_side_drain_grass_4m_a.dae` | registry groundcover candidate | Broad groundcover patch | Inspect whether it is a roadside drainage assembly rather than a reusable groundcover instance. |
+| A1 | `assets/meshes/foliage/bushes/generibush.dae` | verified; 4 geometries, 4 meshes | Generic shrub layer | Inspect silhouette and whether it looks natural in oak savanna/riparian edge. Generic morphotype only. |
+
+### B. Conditional / community-specific inspection
+
+| Candidate | Potential use | Why conditional |
+|---|---|---|
+| `levels/Utah/art/shapes/trees/Juniper/Juniper_bush_small_01.dae` and dry variants | Dry foothill scrub / open woodland edge | Not a default Central Valley grassland shrub. Confirm species identity and visual form; likely genus-only at best. |
+| `levels/Utah/art/shapes/trees/Juniper/Juniper_tree_01.dae` through `04.dae` | Dry foothill / rocky scrub candidate | Check actual form, scale and whether they are single-tree instances. Do not assume all junipers represent California native foothill taxa. |
+| `levels/west_coast_usa/art/shapes/trees/trees_eucalyptus/eucalyptus_tall.dae` | Managed urban/agricultural planting only | Introduced genus; not native Central Valley wild community. The `eucalyptus_group.dae` is a group mesh and `eucalyptus_tall_distant.dae` is a distant/LOD asset, not a normal single-tree candidate. |
+| `levels/west_coast_usa/art/shapes/trees/trees_conifer/redwood_tall.dae` and related redwood forms | Not in the Central Valley base palette | Coast redwood vs giant sequoia identity unresolved; coastal/fog-belt or Sierra montane context is not Sacramento valley-floor grassland. Exclude from initial valley-floor shortlist. |
+| `levels/italy/art/shapes/trees/trees_italy/cork_oak_large_1.dae`, `cork_oak_medium.dae` | No default Central Valley assignment | Cork oak is Mediterranean; it is not a substitute for Valley Oak. |
+| `levels/italy/art/shapes/trees/trees_italy/holm_oak.dae` and city variants | No default Central Valley assignment | Holm oak is Mediterranean; urban ornamental planting would need a separate explicit managed-planting decision. |
+| `levels/east_coast_usa/art/shapes/trees/trees_aspen/tree_aspen_large_a.dae` | Not a Central Valley cottonwood substitute | Birch-folder/aspen-basename identity conflict remains unresolved; aspen ecology is not a defensible proxy for riparian Fremont cottonwood. |
+
+## Explicit exclusions from normal single-instance candidate pools
+
+Keep these roles separate unless their intended placement path is confirmed:
+- `*_forest_*.dae` group/forest variants;
+- `*_group.dae` combined group meshes;
+- `*_distant.dae` LOD/distant models;
+- `*_wall.dae`, `*_overhang_*.dae` special-placement geometry;
+- deadwood, logs, blockers, collision helpers and compound road-sign grove assets.
+
+## Community coverage assessment
+
+| Community | Best available current candidate class | Coverage |
+|---|---|---|
+| CV-GRASS | Generic long/short/dry grass and generic groundcover | Partial structural proxy; no verified native perennial grass or vernal-pool taxa |
+| CV-OAK-SAVANNA | Generic oak large variants + grass layer | Best current candidate; species identity and visual fit unconfirmed |
+| CV-FOOTHILL | Generic oak + conditional juniper/grass | Weak; no verified blue oak or foothill pine identity |
+| CV-RIPARIAN | Generic poplar candidates + generic shrub | Weak; no verified Fremont cottonwood, willow, sycamore, alder or ash model |
+| CV-VERNAL | Generic low groundcover only | Major gap; no verified vernal-pool flora or seasonal wetland plant set |
+| CV-URBAN | Eucalyptus and existing planted/decorative sets | Possible managed planting only; inspect existing selector ownership and intended placement |
+
+## Recommended visual review protocol
+
+For each candidate, collect:
+1. one isolated daylight screenshot at a consistent camera distance;
+2. one close view of canopy/leaf material;
+3. one scale comparison beside a known-size object or player vehicle;
+4. one in-world placement screenshot showing how it reads in a small group;
+5. exact VFS model path and whether the model is individual, group, LOD, or special-placement geometry.
+
+Then assign one of:
+- `visual_approved_proxy`: acceptable shape for a named broad morphotype, not a botanical species claim;
+- `visual_rejected`;
+- `needs_material_or_scale_check`;
+- `special_placement_only`;
+- `identity_unresolved`.
+
+Do not change registry taxonomy/ecology fields until evidence supports them. Do not change runtime selectors or spawn weights as part of this review.
+
+## Current conclusion
+
+The most defensible first inspection set is generic oak canopy + generic grass + generic shrub. Poplar is a secondary riparian silhouette candidate only. Eucalyptus belongs, if anywhere, in a separate managed/ornamental planting layer. Cork oak, holm oak, redwood and ambiguous aspen assets must not be used as automatic Central Valley native vegetation.
+
+No Lua, generator, flora, biome, asset, registry taxonomy, runtime selector, or diagnostic mix was modified. No in-game visual verification is claimed. This shortlist is a request for actual rendered inspection, not approval to integrate the assets.

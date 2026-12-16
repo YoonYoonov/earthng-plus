@@ -474,6 +474,7 @@ function WATER.riverNodes(rings, rect, x0, y0, x1, y1, surface, demAt, level, in
   return n >= 2 and nodes or nil
 end
 local ECA_TREE = '/levels/east_coast_usa/art/shapes/trees/'
+local SNOWY_TREE = '/levels/snowy_mountain/art/shapes/trees/'
 local LAMP = '/art/shapes/objects/lamp1.dae'
 -- The bus shelter by where the tile is (issue #47): the game's own glass shelters (art_shapes.zip,
 -- in 0.39 too), West Coast's west of 100 W in North America, East Coast's east of it, the Italian
@@ -502,17 +503,51 @@ local TREES = {
   ECA_TREE .. 'trees_aspen/tree_aspen_small_a.dae',
   ECA_TREE .. 'trees_aspen/tree_aspen_forest_b.dae',
   '/assets/meshes/foliage/trees_library/oak/tree_oak_sml_a.dae'}
--- A single OSM tree node (not the forest lattice); the diagnostic uses the verified Douglas fir model too.
--- Temporary in-game visual diagnostic: use one verified stock Douglas fir for every tree.
--- FS is nil in the offline Lua test harness, so the diagnostic does not change unit-test fixtures.
--- This is intentionally applied before scene creation, not by rewriting static() objects.
+-- A single OSM tree node (not the forest lattice) uses the same diagnostic selection.
+-- Temporary visual test: mix three Pacific Northwest canopy species globally, with the
+-- game's Snowy Mountain models. Keep the known-good East Coast Douglas fir as the fallback.
+-- Check both loose and compiled assets; some game levels ship only the .cdae copy.
+-- FS is nil in the offline Lua test harness, so normal unit-test fixtures are unchanged.
+-- This is applied before selection/scene creation, never by rewriting static() objects.
 local DEBUG_DOUGLAS_FIR_SHAPE = ECA_TREE .. 'trees_douglasfir/tree_douglasfir_large_b.dae'
-local DEBUG_ALL_TREES_DOUGLAS_FIR = false
-if FS then
-  local ok, found = pcall(function() return FS:fileExists(DEBUG_DOUGLAS_FIR_SHAPE) end)
-  DEBUG_ALL_TREES_DOUGLAS_FIR = ok and found and true or false
+local DEBUG_NORTHWEST_TREE_GROUPS = {
+  {SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_a.dae',
+    SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_b.dae',
+    SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_c.dae',
+    SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_d.dae',
+    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_large_a.dae', DEBUG_DOUGLAS_FIR_SHAPE},
+  {SNOWY_TREE .. 'trees_birch/tree_aspen_forest_a.dae',
+    SNOWY_TREE .. 'trees_birch/tree_aspen_forest_b.dae'},
+  {SNOWY_TREE .. 'trees_poplar/s_poplar_large_01.dae',
+    SNOWY_TREE .. 'trees_poplar/s_poplar_large_02.dae',
+    SNOWY_TREE .. 'trees_poplar/s_poplar_large_03.dae'},
+}
+local function debugTreeExists(shape)
+  if not FS then return false end
+  local ok, found = pcall(function()
+    return FS:fileExists(shape) or (shape:match('%.dae$') and FS:fileExists(shape:sub(1, -5) .. '.cdae'))
+  end)
+  return ok and found and true or false
 end
-local TREE = DEBUG_ALL_TREES_DOUGLAS_FIR and DEBUG_DOUGLAS_FIR_SHAPE or TREES[1]
+local DEBUG_NORTHWEST_TREE_SHAPES, debugNorthwestGroups = {}, 0
+if FS then
+  for _, group in ipairs(DEBUG_NORTHWEST_TREE_GROUPS) do
+    local foundGroup = false
+    for _, shape in ipairs(group) do
+      if debugTreeExists(shape) then
+        DEBUG_NORTHWEST_TREE_SHAPES[#DEBUG_NORTHWEST_TREE_SHAPES + 1] = shape
+        foundGroup = true
+      end
+    end
+    if foundGroup then debugNorthwestGroups = debugNorthwestGroups + 1 end
+  end
+end
+local DEBUG_ALL_TREES_NORTHWEST = FS ~= nil and debugNorthwestGroups >= 2
+if not DEBUG_ALL_TREES_NORTHWEST and debugTreeExists(DEBUG_DOUGLAS_FIR_SHAPE) then
+  DEBUG_NORTHWEST_TREE_SHAPES = {DEBUG_DOUGLAS_FIR_SHAPE}
+  DEBUG_ALL_TREES_NORTHWEST = true
+end
+local TREE = DEBUG_ALL_TREES_NORTHWEST and DEBUG_NORTHWEST_TREE_SHAPES[1] or TREES[1]
 local CONIFERS = {'/levels/italy/art/shapes/trees/trees_italy/scots_pine.dae',
   '/levels/italy/art/shapes/trees/trees_italy/scots_pine_filler.dae'}
 local BUSHES = {
@@ -799,6 +834,9 @@ VEG.stock = {
   [WCA .. 'trees/trees_shrub/'] = WCA .. 'trees/trees_shrub/main.materials.json',
   [WCA .. 'trees/trees_palm/'] = WCA .. 'trees/trees_palm/main.materials.json',
   [WCA .. 'trees/'] = WCA .. 'trees/main.materials.json',
+  [SNOWY_TREE .. 'trees_douglasfir/'] = SNOWY_TREE .. 'trees_douglasfir/main.materials.json',
+  [SNOWY_TREE .. 'trees_birch/'] = SNOWY_TREE .. 'trees_birch/main.materials.json',
+  [SNOWY_TREE .. 'trees_poplar/'] = SNOWY_TREE .. 'trees_poplar/main.materials.json',
   [JRI .. 'trees/trees_palm/'] = JRI .. 'trees/trees_palm/main.materials.json',
   [JRI .. 'trees/trees_tropical_1/'] = JRI .. 'trees/trees_tropical_1/main.materials.json',
   [JRI .. 'trees/trees_tropical_2/'] = JRI .. 'trees/trees_tropical_2/main.materials.json',
@@ -810,7 +848,8 @@ VEG.stock = {
 }
 -- A level's shared tree materials sit one folder up (JRI's leaves, West Coast's bark)
 VEG.stockParent = {[JRI .. 'trees/'] = JRI .. 'trees/main.materials.json', [UT .. 'trees/'] = UT .. 'trees/main.materials.json',
-  [WCA .. 'trees/'] = WCA .. 'trees/main.materials.json', [JV .. 'trees/'] = JV .. 'trees/main.materials.json'}
+  [WCA .. 'trees/'] = WCA .. 'trees/main.materials.json', [JV .. 'trees/'] = JV .. 'trees/main.materials.json',
+  [SNOWY_TREE] = SNOWY_TREE .. 'main.materials.json'}
 -- Materials a folder's shapes take from another folder (a material audit of every set against the
 -- level files, 22.10): Jungle Rock's lianas, its second tropical tree's branches and leaves from the
 -- first. Zanzibar's trees hung with orange NO MATERIAL ribbons without them. (The thin-leaf physics
@@ -1102,30 +1141,21 @@ function VEG.have(name)
     if found then out[#out + 1] = shape end
   end
   if #out == 0 and name ~= 'forest' then out = VEG.have(VEG.fallback[name] or 'forest') end
-  if DEBUG_ALL_TREES_DOUGLAS_FIR and DEBUG_TREE_SETS[name] then
-    local shape = DEBUG_DOUGLAS_FIR_SHAPE
-    local found = VEG.seen[shape]
-    if found == nil then
-      found = true
-      if FS then
-        local ok, exists = pcall(function() return FS:fileExists(shape) end)
-        found = ok and exists and true or false
-      end
-      VEG.seen[shape] = found
+  if DEBUG_ALL_TREES_NORTHWEST and DEBUG_TREE_SETS[name] then
+    local forced = {}
+    for _, shape in ipairs(DEBUG_NORTHWEST_TREE_SHAPES) do
+      forced[#forced + 1] = shape
     end
-    if found then
-      local forced = {shape}
-      -- A garden set also carries bushes. Keep those as shrubs; only its tree models change.
-      if name == 'garden' then
-        for _, candidate in ipairs(out) do
-          local lower = candidate:lower()
-          if lower:find('bush', 1, true) or lower:find('shrub', 1, true) then
-            forced[#forced + 1] = candidate
-          end
+    -- A garden set also carries bushes. Keep those as shrubs; only its tree models change.
+    if name == 'garden' then
+      for _, candidate in ipairs(out) do
+        local lower = candidate:lower()
+        if lower:find('bush', 1, true) or lower:find('shrub', 1, true) then
+          forced[#forced + 1] = candidate
         end
       end
-      out = forced
     end
+    if #forced > 0 then out = forced end
   end
   VEG.ok[name] = out
   return out
@@ -25564,6 +25594,10 @@ local function build(cells, i, j, options)
       local set = VEG.have('town')
       if p and (p.group == 'desert' or p.group == 'savanna' or p.group == 'rainforest') then set = VEG.use('palmFan')
       elseif p and p.group == 'mediterranean' then set = VEG.use('med') end
+      if DEBUG_ALL_TREES_NORTHWEST and #set > 1 then
+        local index = math.floor(math.abs(x * 73856093 + y * 19349663)) % #set + 1
+        return set[index]
+      end
       return set[1]
     end
     local tree = (options.maxTrees or 2400) > 0 and {TREE, kind = 'tree', priority = 2, scale = .65,

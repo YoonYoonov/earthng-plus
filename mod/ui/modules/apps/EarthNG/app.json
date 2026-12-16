@@ -1,21 +1,18 @@
 {
-  "domElement": "<earthng-options></earthng-options>",
-  "directive": "earthngOptions",
   "name": "EarthNG",
-  "description": "EarthNG settings: world quality, traffic, pedestrians, language. The same settings as the EarthNG widget.",
+  "author": "EarthNG",
+  "version": "1.0",
+  "description": "EarthNG settings: world quality, traffic, pedestrians, language.",
+  "directive": "earthngOptions",
+  "domElement": "<earthng-options></earthng-options>",
+  "css": {
+    "width": "340px",
+    "height": "560px",
+    "top": "120px",
+    "right": "20px"
+  },
   "types": [
     "ui.apps.categories.utility"
   ],
-  "css": {
-    "right": "20px",
-    "top": "120px",
-    "width": "340px",
-    "height": "560px"
-  },
-  "author": "EarthNG",
-  "version": "1.0",
-  "category": "Gameplay",
-  "preserveAspectRatio": false,
-  "isAuxiliary": false,
-  "interactive": "required"
+  "preserveAspectRatio": false
 }

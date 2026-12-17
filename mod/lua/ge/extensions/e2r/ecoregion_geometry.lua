@@ -150,6 +150,17 @@ local function ringRelation(x, y, ring)
   return inside and 'inside' or 'outside'
 end
 
+local function hasAntimeridianEdge(polygons)
+  for _, rings in ipairs(polygons) do
+    for _, ring in ipairs(rings) do
+      for i = 2, #ring do
+        if math.abs(ring[i][1] - ring[i - 1][1]) > 180 then return true end
+      end
+    end
+  end
+  return false
+end
+
 local function geometryRelation(x, y, polygons)
   local anyInside = false
   for _, rings in ipairs(polygons) do
@@ -168,10 +179,11 @@ local function geometryRelation(x, y, polygons)
   return anyInside and 'inside' or 'outside'
 end
 
-function M.new(binary, manifest)
+function M.new(binary, manifest, sha256)
   if type(binary) ~= 'string' or type(manifest) ~= 'table' then
     return nil, 'invalid_geometry_inputs'
   end
+  if type(sha256) ~= 'function' then return nil, 'artifact_sha256_verifier_required' end
   if manifest.format ~= 'earthng-resolve-exact-geometry'
       or manifest.formatVersion ~= FORMAT_VERSION
       or manifest.recordEncoding ~= 'earthng-ecoregion-feature-record-v1' then
@@ -195,6 +207,12 @@ function M.new(binary, manifest)
   end
   if type(manifest.geometryFileBytes) ~= 'number' or manifest.geometryFileBytes ~= #binary then
     return nil, 'geometry_file_size_mismatch'
+  end
+  if type(manifest.geometryFileSha256) ~= 'string' then return nil, 'missing_artifact_fingerprint' end
+  local digestOk, actualDigest = pcall(sha256, binary)
+  if not digestOk or type(actualDigest) ~= 'string'
+      or actualDigest:lower() ~= manifest.geometryFileSha256:lower() then
+    return nil, 'geometry_artifact_fingerprint_mismatch'
   end
 
   local directory = {}
@@ -223,10 +241,10 @@ function M.new(binary, manifest)
         or readU16(binary, offset + 4) ~= row.ecoId then return nil, 'geometry_record_identity_mismatch' end
     local bounds = {}
     for i = 1, 4 do
-      bounds[i] = readF64(binary, offset + 5 + (i - 1) * 8)
+      bounds[i] = readF64(binary, offset + 6 + (i - 1) * 8)
       if bounds[i] == nil then return nil, 'invalid_geometry_record_bounds' end
     end
-    local payloadLength = readU32(binary, offset + 37)
+    local payloadLength = readU32(binary, offset + 38)
     if not payloadLength or payloadLength ~= length - RECORD_HEADER_BYTES then
       return nil, 'geometry_record_payload_length_mismatch'
     end
@@ -262,6 +280,9 @@ function M.new(binary, manifest)
               and latitude >= b[2] - BOUNDARY_EPSILON and latitude <= b[4] + BOUNDARY_EPSILON then
             local polygons, reason = decodeRecord(row)
             if not polygons then return fail(reason) end
+            if hasAntimeridianEdge(polygons) then
+              return fail('antimeridian_geometry_requires_unwrap')
+            end
             local relation = geometryRelation(longitude, latitude, polygons)
             if relation == 'boundary' then boundary = true
             elseif relation == 'inside' then

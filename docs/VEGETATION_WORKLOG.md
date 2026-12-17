@@ -1615,3 +1615,19 @@ Commit:
 - Research note: `746566161a935e0362183f973af12b091af96a5f`.
 
 No tests, CI jobs, validators or benchmarks were run.
+
+
+### Phase 7 continuation — withhold Old World Mediterranean Flora Pack zone in the Southern Hemisphere (2026-12-17)
+
+A focused review of `flora.lua` showed that `M.worldZone()` mapped every Mediterranean climate to the Flora Pack's `mediterranean` zone. That zone is explicitly weighted toward olive, stone pine and cypress. The climate group alone cannot justify applying this Old World species pool to Cape fynbos or Chilean matorral.
+
+- Southern-hemisphere Mediterranean places now return no Flora Pack world zone.
+- They retain the conservative generator climate fallback until region-specific Cape and Chile communities and suitable assets are available.
+- This is a guard against a known wrong species pool, not a claim that the fallback is locally accurate.
+- Updated the Phase 5 Southwest Australia/Cape/Chile research note.
+
+Commits:
+- Runtime guard: `20eadd5b0d53b1ff0d02209011683fbc64722d9c`.
+- Research note: `d47dcbc7456761370ec187c53b53f200124daabd`.
+
+No tests, CI jobs, validators or benchmarks were run.

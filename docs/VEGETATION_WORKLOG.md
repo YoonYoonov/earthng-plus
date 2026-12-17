@@ -1420,3 +1420,14 @@ Added:
 - `docs/vegetation/PHASE7_RESOLVE_SOURCE_AND_INDEX_BENCHMARK.md` (commit `2306bec9e095dfee54eed2396802880f8026a5f6`).
 
 Preliminary direction: 1° candidate buckets are the leading option (under 0.7 MiB, lowest anchor candidate counts); 2° remains a smaller-map alternative. No runtime format is finalized. Candidate buckets are not exact point-in-polygon, and the 12 anchors are not global proof. Next: design a separate reproducible geometry-preparation artifact with explicit invalid-topology policy and streaming/CI build, then validate exact point queries including boundaries, antimeridian and islands. No Lua runtime, generator, spawn path, asset assignment or diagnostic mixture changed.
+
+
+## Phase 7 progress — invalid source geometry diagnostics (2026-12-17)
+
+- Re-read the exact preserved RESOLVE GeoJSON with a streaming feature decoder; no source rewrite was performed.
+- Targeted the five distinct invalid features that intersect the six invalid anchor hits (Seattle/Vancouver share ECO_ID 364).
+- GEOS `make_valid` returned valid MultiPolygons for all five targeted features, with 4–492 polygon components and no non-polygon remnants in this sample.
+- Repair area deltas are not uniformly trivial: planar longitude/latitude area changes ranged from about -0.0038 to -6.0769 degrees². These are diagnostic planar values, not geodesic area measurements.
+- This is not a full audit of all 281 invalid geometries. No global repair policy or runtime geometry format is approved by these results. Blanket silent `make_valid` is explicitly rejected pending per-feature diagnostics and policy.
+- Detailed results and the next policy gate: `docs/vegetation/PHASE7_RESOLVE_SOURCE_AND_INDEX_BENCHMARK.md`.
+- CI run #49971759515 is still running at the time of this update; no outcome is claimed yet.

@@ -1774,3 +1774,16 @@ Commits:
 Commits:
 - `8d9cca702e1b9e6b00564b96a5c3219eeb11cae8` — add Cape Floristic candidate review queue.
 - `12c6a8c1d3e37162bc4e36ae730e56dda215f7c3` — document Cape Floristic candidate review limits.
+
+
+
+## 2026-12-17 — Southwest Australia candidate review queue
+
+- Added a restricted visual-review queue to `southwest_australia_mosaic`: generic eucalyptus for jarrah-marri canopy silhouette only; generic bush and dry-grass for kwongan structure only.
+- Explicitly withheld jarrah/marri/karri, Banksia/Hakea/Grevillea, restioid, multi-stem mallee, Triodia and saline halophyte identities. Mallee and saline transition receive no candidate authorization; radiata pine is not native canopy.
+- The profile is `candidate_review_required`, rejected by the current palette accessor. No generator, spawn weights or runtime assignments changed.
+- No tests, validators, benchmarks, CI or game runs were performed.
+
+Commits:
+- `4023c85360400e69eb822981ba9ce0fb95d180fb` — add Southwest Australia candidate review queue.
+- `3287ac3a1de1022d5196bf5e835080127117d24a` — document Southwest Australia candidate review limits.

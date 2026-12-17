@@ -18,6 +18,7 @@ from typing import Any
 import numpy as np
 import rasterio
 from shapely.geometry import shape
+from shapely.geometry import shape
 from affine import Affine
 from rasterio.enums import Resampling
 from rasterio.features import geometry_mask
@@ -244,6 +245,8 @@ class ResolveWorldCoverZonalAggregator:
                 }
                 tile_record["intersections"].append(output_intersection)
             output.append(tile_record)
+        if any(_sha256(ds.name) != digest for ds, digest in zip(self.datasets, source_digests)):
+            raise ValueError("a WorldCover source raster changed during zonal aggregation")
         if any(_sha256(ds.name) != digest for ds, digest in zip(self.datasets, source_digests)):
             raise ValueError("a WorldCover source raster changed during zonal aggregation")
         return {

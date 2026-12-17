@@ -4,6 +4,26 @@
 local M = {}
 
 local MIN_CONFIDENCE = 0.80
+local VALUE_FIELDS = {
+  communityKey = true, habitatKey = true, landUseKey = true,
+  hydrologyKey = true, substrateKey = true, elevationBand = true, wetnessClass = true,
+}
+local EVIDENCE_DIMENSIONS = {
+  community = true, habitat = true, landUse = true,
+  hydrology = true, substrate = true, elevation = true, wetness = true,
+}
+local EVIDENCE_FIELDS = {
+  value = true, sourceId = true, dataset = true, version = true,
+  featureId = true, confidence = true, resolutionM = true,
+}
+
+local function onlyAllowedKeys(value, allowed)
+  if type(value) ~= 'table' then return false end
+  for key in pairs(value) do
+    if type(key) ~= 'string' or not allowed[key] then return false end
+  end
+  return true
+end
 
 local function nonEmpty(value)
   return type(value) == 'string' and value ~= '' and not value:match('^%s*$')
@@ -16,6 +36,10 @@ end
 
 local function evidenceValid(item, expectedValue)
   if type(item) ~= 'table' then return false, 'missing_evidence' end
+  if not onlyAllowedKeys(item, EVIDENCE_FIELDS) then return false, 'invalid_evidence_fields' end
+  for field in pairs(EVIDENCE_FIELDS) do
+    if item[field] == nil then return false, 'missing_evidence_field_' .. field end
+  end
   if not nonEmpty(item.value) or item.value ~= expectedValue then return false, 'evidence_value_mismatch' end
   if not nonEmpty(item.sourceId) then return false, 'missing_source_id' end
   if not nonEmpty(item.dataset) then return false, 'missing_dataset' end
@@ -84,6 +108,12 @@ function M.resolve(input)
   if type(values) ~= 'table' or type(evidence) ~= 'table' then
     return {status = 'unresolved', reason = 'missing_values_or_evidence'}
   end
+  if not onlyAllowedKeys(values, VALUE_FIELDS) then
+    return {status = 'unresolved', reason = 'invalid_context_value_fields'}
+  end
+  if not onlyAllowedKeys(evidence, EVIDENCE_DIMENSIONS) then
+    return {status = 'unresolved', reason = 'invalid_context_evidence_dimensions'}
+  end
   if not nonEmpty(values.communityKey) then return {status = 'unresolved', reason = 'missing_community'} end
   if not nonEmpty(values.habitatKey) then return {status = 'unresolved', reason = 'missing_habitat'} end
   if not nonEmpty(values.landUseKey) then return {status = 'unresolved', reason = 'missing_land_use'} end
@@ -109,6 +139,11 @@ function M.resolve(input)
     'community', 'habitat', 'landUse', 'hydrology',
     'substrate', 'elevation', 'wetness',
   }
+  for dimension in pairs(evidence) do
+    if expectedValues[dimension] == nil then
+      return {status = 'unresolved', reason = 'unpaired_' .. dimension .. '_evidence', dimension = dimension}
+    end
+  end
   for _, dimension in ipairs(dimensionOrder) do
     local expectedValue = expectedValues[dimension]
     local record = evidence[dimension]

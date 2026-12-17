@@ -262,7 +262,7 @@ local bundle, err = loader.open({
   index = '/mods/unpacked/earthng-plus/out/ecoregions/index.json',
   indexManifest = '/mods/unpacked/earthng-plus/out/ecoregions/index.json.manifest.json',
   geometry = '/mods/unpacked/earthng-plus/out/ecoregions/geometry/resolve_2017.geometry.bin',
-  geometryManifest = '/mods/unpacked/earthng-plus/out/ecoregions/geometry/resolve_2017.geometry.manifest.json',
+  geometryManifest = '/mods/unpacked/earthng-plus/out/ecoregions/geometry/resolve_2017.geometry.json',
 }, jsonDecode, {maxEntries = 32, maxPoints = 100000})
 
 if bundle then
@@ -271,7 +271,7 @@ if bundle then
 end
 ```
 
-The example paths are illustrative and must be replaced with the actual installed artifact paths. The loader intentionally requires files that resolve to ordinary local filesystem paths; VFS archive/ZIP extraction semantics are not assumed. It retains one read-only-by-convention file handle for random access and exposes `bundle:close()`. The package must remain immutable while loaded: changing bytes after SHA-256 verification would invalidate the integrity guarantee.
+The example paths are illustrative and must be replaced with actual installed artifact paths. **The current `install.py` installs EarthNG as `earthng_planet.zip`; it does not yet install these generated artifacts as unpacked files.** The loader intentionally requires files that resolve to ordinary local filesystem paths; VFS archive/ZIP extraction semantics are not assumed. Therefore this loader is not yet usable with the current ZIP-only installation flow. A separate unpacked artifact installation/package step is still required. It retains one read-only-by-convention file handle for random access and exposes `bundle:close()`. The package must remain immutable while loaded: changing bytes after SHA-256 verification would invalidate the integrity guarantee.
 
 ### BeamNG API evidence and limits
 

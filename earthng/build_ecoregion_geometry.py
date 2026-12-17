@@ -273,7 +273,7 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                     "length": len(record),
                     "bounds": [float(value) for value in geom.bounds],
                     "sourceValid": valid,
-                    "queryable": valid,
+                    "topologyAccepted": valid,
                     "invalidityReason": reason,
                 })
                 record_count += 1
@@ -334,8 +334,8 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                 "terrestrialRecordCount": record_count,
                 "sentinelFeatureCountExcluded": sentinel_count,
                 "invalidSourceGeometryCount": invalid_count,
-                "queryableRecordCount": record_count - invalid_count,
-                "nonQueryableRecordCount": invalid_count,
+                "topologyAcceptedRecordCount": record_count - invalid_count,
+                "topologyRejectedRecordCount": invalid_count,
             },
             "records": records,
         }

@@ -217,7 +217,8 @@ function M.new(source, manifest, sha256, cacheOptions)
   if manifest.format ~= 'earthng-resolve-exact-geometry'
       or manifest.formatVersion ~= FORMAT_VERSION
       or manifest.recordEncoding ~= 'earthng-ecoregion-feature-record-v1'
-      or manifest.boundsEncoding ~= 'earthng-picodegree-v1' then
+      or manifest.boundsEncoding ~= 'earthng-picodegree-v1'
+      or manifest.topologyPolicy ~= 'source-valid-non-antimeridian-v1' then
     return nil, 'unsupported_geometry_manifest'
   end
   if type(manifest.source) ~= 'table' or type(manifest.source.sha256) ~= 'string' then

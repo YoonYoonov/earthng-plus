@@ -162,6 +162,7 @@ class WorldCoverTileAggregator:
                     "sha256": source["sha256"], "file": source["file"],
                     "assignedPixels": pixels, "fractionOfTile": pixels / total,
                 })
+        unrecognized &= chosen == 0
         missing = total - valid
         return {
             "tile": {"i": i, "j": j, "tileSizeM": self.tile_size},

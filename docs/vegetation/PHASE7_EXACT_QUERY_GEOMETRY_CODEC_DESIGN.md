@@ -365,3 +365,10 @@ The resolver now exposes its verified source SHA-256 and bounds-encoding identif
 ### Boundary tolerance contract
 
 The Lua point-on-segment predicate now measures perpendicular Euclidean distance to each segment and classifies distances at or below (10^{-12}) degrees as boundary, while retaining the same (10^{-12})-degree coordinate bounding-box expansion. The GEOS corpus oracle applies the same declared tolerance using distance to the decoded geometry boundary. It samples both sides of exterior and hole edges at (0.5\times10^{-12}), (2\times10^{-12}), and (10^{-9}) degrees, in addition to exact vertices and edge midpoints. The sub-epsilon samples should be ambiguous; the larger offsets should follow the actual polygon interior/exterior relation. This is a deliberately defined tolerance contract, not exact-arithmetic equivalence to GEOS at arbitrary floating-point inputs.
+
+ 
+### Antimeridian topology gate
+
+The offline geometry builder now records antimeridianCrossing per feature and sets topologyAccepted=false for any source-valid or invalid feature with a ring edge whose longitude delta exceeds 180 degrees. Such records remain in EGR1 and the manifest for audit, but the Lua exact reader skips them before decoding. This is important because the coarse index conservatively places very wide-bounds features in its global candidate list; treating those records as queryable would otherwise make an unsupported antimeridian candidate force unrelated world queries to unresolved.
+
+The geometry manifest now requires topologyPolicy=source-valid-non-antimeridian-v1. The Lua reader and GEOS oracle reject artifacts without this marker, so previously built artifacts must be regenerated together. The manifest statistics distinguish invalid source geometries, antimeridian-crossing geometries, and the total rejected topology count; invalid and antimeridian counts may overlap, while accepted/rejected totals do not double-count.

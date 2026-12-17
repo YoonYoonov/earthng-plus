@@ -1372,3 +1372,10 @@ Follow-up hardening:
 - The design compares simplified vector polygons with coarse spatial buckets, a tiled ECO_ID raster, and a hybrid boundary fallback.
 - It defines a source-audit gate, 100/250/500/1,000 m vector simplification experiments, 1/2/5 km raster experiments, accuracy/size/memory/latency metrics, a fail-closed offline lookup contract, and an offline in-game validation gate.
 - No runtime provider, generator, asset assignment, spawn rule or diagnostic mix was changed.
+
+
+## Phase 7 — context compatibility hardening
+
+A review of the isolated context resolver and 11-profile registry found that profile realm/biome metadata was recorded but not checked when callers supplied those fields. The resolver now fails closed on explicit realm or biome conflicts. The Central Amazon registry realm label was normalized from `Neotropical` to the canonical RESOLVE value `Neotropic`. Added regression tests for realm mismatch, biome mismatch and canonical realm vocabulary.
+
+Commits: `fda6003ed2997ee61498d2af6b87f19ad3a59f93`, `da3e6a817c261b7704dc088d3706c4160e30e8e3`, `6c04ea8ad6d582f3c15c6017abce854c081d0556`, `c7695cc9a2bff79192b6fe24306cdcba31a9903a`, `d8a4025f075e7eec28a1c2c59612b3325f229964`.

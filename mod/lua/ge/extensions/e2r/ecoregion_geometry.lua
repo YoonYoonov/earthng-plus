@@ -78,6 +78,7 @@ local function readZigzag(data, offset, limit)
 end
 
 local function decodeGeometry(data, first, last)
+  local totalPoints = 0
   local kindCode = data:byte(first)
   if kindCode ~= 1 and kindCode ~= 2 then return nil, 'unknown_geometry_type' end
   local offset = first + 1
@@ -100,6 +101,7 @@ local function decodeGeometry(data, first, last)
       if not pointCount or pointCount < 4 or pointCount > 10000000 then
         return nil, 'invalid_point_count'
       end
+      totalPoints = totalPoints + pointCount
       local points, x, y = {}, 0, 0
       for i = 1, pointCount do
         local dx, dy
@@ -125,7 +127,7 @@ local function decodeGeometry(data, first, last)
   end
   if offset ~= last + 1 then return nil, 'geometry_payload_trailing_bytes' end
   if kindCode == 1 and polygonCount ~= 1 then return nil, 'invalid_polygon_payload' end
-  return polygons
+  return polygons, nil, totalPoints
 end
 
 local function pointOnSegment(x, y, a, b)
@@ -184,7 +186,7 @@ local function geometryRelation(x, y, polygons)
   return anyInside and 'inside' or 'outside'
 end
 
-function M.new(source, manifest, sha256)
+function M.new(source, manifest, sha256, cacheOptions)
   if type(manifest) ~= 'table' then return nil, 'invalid_geometry_inputs' end
   local binarySize, readAt, hashTarget
   if type(source) == 'string' then
@@ -263,8 +265,51 @@ function M.new(source, manifest, sha256)
     directory[row.featureIndex] = row
   end
 
+  cacheOptions = type(cacheOptions) == 'table' and cacheOptions or {}
+  local maxCacheEntries = cacheOptions.maxEntries or 64
+  local maxCachePoints = cacheOptions.maxPoints or 250000
+  if not finiteNumber(maxCacheEntries) or maxCacheEntries < 0 or maxCacheEntries > 128
+      or maxCacheEntries % 1 ~= 0 or not finiteNumber(maxCachePoints)
+      or maxCachePoints < 0 or maxCachePoints > 500000 or maxCachePoints % 1 ~= 0 then
+    return nil, 'invalid_geometry_cache_limits'
+  end
+  local cache, cacheClock, cachedPoints, cachedEntries = {}, 0, 0, 0
   local self = {source = source, manifest = manifest, directory = directory,
     sourceSha256 = manifest.source.sha256:lower()}
+
+  local function cacheGet(featureIndex)
+    local entry = cache[featureIndex]
+    if not entry then return nil end
+    cacheClock = cacheClock + 1
+    entry.used = cacheClock
+    return entry.polygons
+  end
+
+  local function cachePut(featureIndex, polygons, pointCount)
+    if maxCacheEntries == 0 or pointCount > maxCachePoints then return end
+    local previous = cache[featureIndex]
+    if previous then
+      cachedPoints = cachedPoints - previous.pointCount
+      cachedEntries = cachedEntries - 1
+    end
+    cacheClock = cacheClock + 1
+    cache[featureIndex] = {polygons = polygons, pointCount = pointCount, used = cacheClock}
+    cachedPoints = cachedPoints + pointCount
+    cachedEntries = cachedEntries + 1
+    while cachedEntries > maxCacheEntries or cachedPoints > maxCachePoints do
+      local oldestKey, oldestUse
+      for key, entry in pairs(cache) do
+        if oldestUse == nil or entry.used < oldestUse then
+          oldestKey, oldestUse = key, entry.used
+        end
+      end
+      if oldestKey == nil then break end
+      local evicted = cache[oldestKey]
+      cache[oldestKey] = nil
+      cachedPoints = cachedPoints - evicted.pointCount
+      cachedEntries = cachedEntries - 1
+    end
+  end
 
   local function decodeRecord(row)
     local length = row.length
@@ -313,10 +358,15 @@ function M.new(source, manifest, sha256)
           local b = row.bounds
           if longitude >= b[1] - BOUNDARY_EPSILON and longitude <= b[3] + BOUNDARY_EPSILON
               and latitude >= b[2] - BOUNDARY_EPSILON and latitude <= b[4] + BOUNDARY_EPSILON then
-            local polygons, reason = decodeRecord(row)
-            if not polygons then return fail(reason) end
-            if hasAntimeridianEdge(polygons) then
-              return fail('antimeridian_geometry_requires_unwrap')
+            local polygons = cacheGet(featureIndex)
+            if not polygons then
+              local pointCount, reason
+              polygons, reason, pointCount = decodeRecord(row)
+              if not polygons then return fail(reason) end
+              if hasAntimeridianEdge(polygons) then
+                return fail('antimeridian_geometry_requires_unwrap')
+              end
+              cachePut(featureIndex, polygons, pointCount)
             end
             local relation = geometryRelation(longitude, latitude, polygons)
             if relation == 'boundary' then boundary = true

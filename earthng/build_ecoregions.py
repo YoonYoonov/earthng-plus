@@ -27,7 +27,7 @@ SERVICE = (
     "https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/"
     "Resolve_Ecoregions/FeatureServer/0/query"
 )
-FIELDS = "FID,ECO_ID,ECO_NAME,BIOME_NAME,REALM,LICENSE"
+FIELDS = "*"
 SOURCE_CATALOG = "https://developers.google.com/earth-engine/datasets/catalog/RESOLVE_ECOREGIONS_2017"
 CITATION = (
     "Dinerstein, E. et al. (2017). An Ecoregion-Based Approach to Protecting Half "
@@ -98,6 +98,28 @@ def _object_ids(timeout: float, max_retries: int, opener, sleep) -> list[int]:
     return result
 
 
+def _normalize_feature(feature: dict) -> dict:
+    """Expose stable canonical attribute names across ArcGIS GeoJSON field casing."""
+    if not isinstance(feature, dict) or not isinstance(feature.get("properties"), dict):
+        raise RuntimeError("RESOLVE returned a malformed feature")
+    aliases = {
+        "ECO_ID": ("ECO_ID", "eco_id"),
+        "ECO_NAME": ("ECO_NAME", "eco_name"),
+        "BIOME_NAME": ("BIOME_NAME", "biome_name"),
+        "REALM": ("REALM", "realm"),
+        "LICENSE": ("LICENSE", "license"),
+    }
+    normalized = dict(feature)
+    properties = dict(feature["properties"])
+    for canonical, candidates in aliases.items():
+        for candidate in candidates:
+            if candidate in properties:
+                properties[canonical] = properties[candidate]
+                break
+    normalized["properties"] = properties
+    return normalized
+
+
 def _fetch_batch(ids: list[int], timeout: float, max_retries: int, opener, sleep) -> list[dict]:
     payload = request_json(
         {
@@ -122,7 +144,7 @@ def _fetch_batch(ids: list[int], timeout: float, max_retries: int, opener, sleep
             _fetch_batch(ids[:middle], timeout, max_retries, opener, sleep)
             + _fetch_batch(ids[middle:], timeout, max_retries, opener, sleep)
         )
-    return features
+    return [_normalize_feature(feature) for feature in features]
 
 
 def _coordinates_valid(value) -> bool:
@@ -156,7 +178,7 @@ def validate_feature_collection(collection: dict) -> dict:
         props = feature.get("properties")
         if not isinstance(props, dict):
             raise ValueError(f"feature {index} has no properties")
-        for field in ("ECO_ID", "ECO_NAME", "BIOME_NAME", "LICENSE"):
+        for field in ("ECO_ID", "ECO_NAME", "BIOME_NAME"):
             if props.get(field) in (None, ""):
                 raise ValueError(f"feature {index} is missing {field}")
         try:

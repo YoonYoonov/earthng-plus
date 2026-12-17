@@ -36,7 +36,9 @@
   python install.py
   ```
 
-## Current verified state (2026-12-16)
+## Historical in-game diagnostic state (2026-12-16; superseded)
+
+**Historical record only.** The temporary Douglas Fir diagnostic described below was retired when the global override was removed. Its implementation details and the old current-implementation notes are not instructions for the present branch state. The active generator uses its regional selectors again; do not restore the diagnostic override.
 
 **The temporary one-tree diagnostic works in-game.** The user has installed it and confirmed:
 

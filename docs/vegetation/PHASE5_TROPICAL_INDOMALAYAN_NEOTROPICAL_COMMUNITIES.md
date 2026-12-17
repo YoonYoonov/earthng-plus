@@ -186,3 +186,33 @@ The climate-only world flora profiles for rainforest and western-hemisphere sava
 - The current savanna world profile is an African-leaning acacia/date-palm palette. It is not a valid universal profile for the Cerrado and other American savannas.
 - Those cases now fall through to the generator's generic climate structural sets rather than receiving a region-specific species list from the wrong realm.
 - This is deliberately conservative: the fallback still does not distinguish terra-firme, várzea, igapó, campinarana, Bali seasonal-deciduous forest or semi-evergreen forest. Those require local habitat/hydrology/soil context and their own evidence-backed profiles.
+
+
+## Phase 7 targeted asset/selector crosswalk (2026-12-17)
+
+This is a static source review of the existing tropical Flora Pack catalog and the active `flora.lua` selectors. It does not approve any of these assets for a native Amazon palette and does not change runtime behavior.
+
+### Existing tropical pack inventory
+
+`earthng/flora/tropics.json` declares 12 model species: coconut palm, banana, mango, rubber tree, breadfruit, tree fern, bamboo, hanging/trunk lianas, papaya, pandan, monstera and alocasia. Their source is the existing FoliMesh wet-tropics pack. The manifest's `use` labels (`jungle`, `coast`, `village`) are pack authoring categories, not biogeographic native-range evidence. Several entries are explicitly cultivated food plants or broad horticultural groups; none should be promoted to a Central Amazon native taxon merely because it appears in the tropical pack.
+
+### Existing selector behavior
+
+- `flora.lua` declares a broad `tropics` zone with rubber tree, mango, breadfruit, coconut palm, banana, pandan, tree fern, bamboo and liana entries; the rainforest floor layer uses monstera, alocasia and bracken.
+- The general world-zone resolver explicitly returns no world zone for every `rainforest` climate group. This guard prevents the Indo-Pacific/cultivated tropical pool from being assigned to Neotropical Amazonia or other rainforest regions without community context.
+- Tropical planted-set entries are separate managed-land-use candidates and must not be interpreted as wild Amazon forest composition.
+- `M.models(species)` first uses installed Flora Pack manifest models and otherwise falls back to `STOCK[species]`. The current stock table has no dedicated tropical entries for these pack species, so effective availability depends on the installed pack manifest and VFS checks. A species declaration alone does not prove a model is available.
+- Existing `jungle_floor` layer is a Flora Pack layer. Its presence does not establish that the forest canopy, understorey or hydrological community is classified locally.
+
+### Consequence for the Amazon profile
+
+The Phase 5 AMA-TF / AMA-VAR / AMA-IGA / AMA-CAMP distinctions remain valid design targets, but there is currently no approved species-to-model palette for any of them. The generic tropical pack is a structural candidate source for targeted review only. In particular:
+
+- Do not use coconut, mango, breadfruit or papaya as default wild terra-firme canopy species; managed/cultivated use must remain separate.
+- Do not treat palms as a sufficient igapó classifier.
+- Tree fern, bamboo, lianas, monstera and alocasia are broad growth-form candidates, not verified Amazon taxa or universal rainforest understory.
+- The pack contains no demonstrated white-sand campina-specific palette and no evidence-backed white-water vs black-water tree split.
+
+### Next bounded step
+
+Build a read-only candidate crosswalk from the existing 492-record asset registry and installed Flora Pack species metadata to the four Amazon habitat profiles, preserving separate statuses for (1) model exists in archive/manifest, (2) technical validation, (3) visual review, (4) taxonomic identity, (5) habitat suitability and (6) generator placement path. Do not edit weights, world-zone gates, spawn paths or regional selectors until that crosswalk identifies evidence-backed candidates and the user approves a narrowly scoped integration change.

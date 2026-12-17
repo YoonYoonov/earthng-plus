@@ -25831,7 +25831,7 @@ local function build(cells, i, j, options)
       local g, kind, treeline = p.group, candidate.kind, bio.treeline(p)
       -- "west" is a hemisphere-scale longitude flag, not a North American range.
       -- Keep the California-specific proxy sets out of southern South America.
-      local westernNorthAmerica = westernNorthAmerica and not p.south
+      local westernNorthAmerica = p.west and not p.south
       local scrubby = candidate.shrub or kind == 'scrub' or kind == 'heath'
       if scrubby then
         if e > treeline - 100 or g == 'tundra' then return 'tundraShrub', .45 + u * .4 end

@@ -420,31 +420,33 @@ function M.new(source, manifest, sha256, cacheOptions)
     end
 
     local matches, boundary = {}, false
-    local seen = {}
+    local previousFeatureIndex = -1
     for position = 1, maxCandidatePosition do
       local featureIndex = candidateFeatureIndices[position]
-      if not seen[featureIndex] then
-        seen[featureIndex] = true
-        local row = self.directory[featureIndex]
-        if row and row.topologyAccepted == true then
-          local b = row.bounds
-          if longitude >= b[1] - BOUNDARY_EPSILON and longitude <= b[3] + BOUNDARY_EPSILON
-              and latitude >= b[2] - BOUNDARY_EPSILON and latitude <= b[4] + BOUNDARY_EPSILON then
-            local polygons = cacheGet(featureIndex)
-            if not polygons then
-              local pointCount, reason
-              polygons, reason, pointCount = decodeRecord(row)
-              if not polygons then return fail(reason) end
-              if hasAntimeridianEdge(polygons) then
-                return fail('antimeridian_geometry_requires_unwrap')
-              end
-              cachePut(featureIndex, polygons, pointCount)
+      if featureIndex <= previousFeatureIndex then
+        return fail('coarse_candidates_not_sorted_unique')
+      end
+      previousFeatureIndex = featureIndex
+      local row = self.directory[featureIndex]
+      if not row then return fail('coarse_candidate_missing_geometry_record') end
+      if row.topologyAccepted == true then
+        local b = row.bounds
+        if longitude >= b[1] - BOUNDARY_EPSILON and longitude <= b[3] + BOUNDARY_EPSILON
+            and latitude >= b[2] - BOUNDARY_EPSILON and latitude <= b[4] + BOUNDARY_EPSILON then
+          local polygons = cacheGet(featureIndex)
+          if not polygons then
+            local pointCount, reason
+            polygons, reason, pointCount = decodeRecord(row)
+            if not polygons then return fail(reason) end
+            if hasAntimeridianEdge(polygons) then
+              return fail('antimeridian_geometry_requires_unwrap')
             end
-            local relation = geometryRelation(longitude, latitude, polygons)
-            if relation == 'boundary' then boundary = true
-            elseif relation == 'inside' then
-              matches[#matches + 1] = {ecoId = row.ecoId, featureIndex = row.featureIndex}
-            end
+            cachePut(featureIndex, polygons, pointCount)
+          end
+          local relation = geometryRelation(longitude, latitude, polygons)
+          if relation == 'boundary' then boundary = true
+          elseif relation == 'inside' then
+            matches[#matches + 1] = {ecoId = row.ecoId, featureIndex = row.featureIndex}
           end
         end
       end

@@ -131,3 +131,8 @@ The previous open prerequisite to identify the native tile-to-WGS84 transform is
 - Added earthng/vegetation_tile_grid.py to export explicit tile footprints as densified WGS84 GeoJSON, and earthng/test_vegetation_tile_grid.py with contract tests. Tests were authored but not run under the active policy.
 - This exporter does not enumerate unknown tiles, fetch/aggregate source rasters, classify habitat or alter runtime generation.
 - The next source aggregation can now operate on actual country-region footprints, but must preserve mixed ecoregion intersections rather than assigning one ECO_ID from a tile centre.
+
+
+### Existing WorldCover authoring implementation
+
+The repository already includes earthng/landcover.py and earthng/nature.py. The optional authoring path reads local ESA WorldCover GeoTIFFs, records file checksums and source metadata, and warps nearest-neighbour classes to a 25 m region-aligned grid for the existing 1 km source-cell area fallback. It does not produce 500 m tile class fractions, nodata/valid-coverage statistics or reviewed habitat evidence. The new tile-footprint exporter therefore solves georeferencing only; the missing source-summary product remains separate. See [PHASE7_GAME_TILE_GEOREFERENCING.md](PHASE7_GAME_TILE_GEOREFERENCING.md).

@@ -1705,3 +1705,5 @@ No tests, CI, validators or benchmarks were run.
 - Runtime remains unchanged: registry is not imported by the generator; no spawn path, density, weight or species pool was activated.
 - No tests, validators, benchmarks, CI or game runs were performed, per current working policy.
 
+
+- Follow-up: every profile now defaults to an explicit `palette.status = withheld` unless a reviewed existing palette link is supplied. This prevents a missing field from being mistaken for an approved empty or generic palette.

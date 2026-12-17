@@ -4067,7 +4067,9 @@ local function updateTiles()
   LIMIT.lap('road')
   -- Start the nearest wanted scene as soon as its road is ready. A busy spawn queue must
   -- not starve scenes indefinitely: far cards are only a temporary stand-in for these crowns.
-  if fast and st.scenes then
+  -- Keep scene starts behind the same queue-pressure gate as the established streamer.
+  -- Near crowns must not be allowed to grow the global spawn queue without bound.
+  if fast and #S.queue < 300 and st.scenes then
     local bestS, bestSD
     for key, tile in pairs(S.tiles) do
       if tile.roadComplete and not tile.sceneStarted and st.scenes[key] then
@@ -4076,16 +4078,9 @@ local function updateTiles()
         if not bestSD or d < bestSD then bestS, bestSD = {key, tile}, d end
       end
     end
-    -- A scene due within roadAhead (18 s) is already urgent enough to bypass the ordinary
-    -- queue-depth and next-road gates. Otherwise a steady stream of road jobs could keep
-    -- #S.queue >= 300 or make best point at the next road forever, leaving this tile's four-face
-    -- far-tree cards visible right beside the car.
     local sceneDue = bestS and dueNear(bestS[1])
-    local sceneAhead = sceneDue and sceneDue < LIMIT.roadAhead
     local sceneOk = allowLoad or (sceneDue and sceneDue < LIMIT.roadUrgent)
-    local queueOk = #S.queue < 300 or sceneAhead
-    local roadOk = not best or bestSD < bestD or sceneAhead
-    if bestS and sceneOk and queueOk and roadOk then startScene(bestS[1], bestS[2]) end
+    if bestS and sceneOk and (not best or bestSD < bestD) then startScene(bestS[1], bestS[2]) end
   end
   LIMIT.lap('scene')
   if NATIVE and st.grass then

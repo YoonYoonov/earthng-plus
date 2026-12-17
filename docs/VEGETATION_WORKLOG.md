@@ -1442,3 +1442,13 @@ Preliminary direction: 1° candidate buckets are the leading option (under 0.7 M
 - The 281st invalid source feature is the non-terrestrial Rock and Ice sentinel (feature index 205, ECO_ID 0). Its repair remains unprocessed and it must be excluded from vegetation assignment by policy, not treated as an ecoregion.
 - Blanket production `make_valid` remains rejected. Runtime must not repair polygons. Exact-query representation must account for high component counts and large coverage changes before any runtime integration.
 - Full metrics and policy gate: `docs/vegetation/PHASE7_RESOLVE_SOURCE_AND_INDEX_BENCHMARK.md`.
+
+
+## Phase 7 progress — exact geometry codec design (2026-12-17)
+
+- Added `docs/vegetation/PHASE7_EXACT_QUERY_GEOMETRY_CODEC_DESIGN.md`.
+- The design separates immutable source provenance, coarse candidate lookup and exact polygon payload. It specifies offline-only runtime, fail-closed ambiguity, sentinel exclusion, explicit holes/islands/antimeridian/boundary semantics, streaming build, bounded decoded-feature cache and required LuaJIT/in-game measurements.
+- Proposed prototype: signed integer microdegree coordinates with deterministic delta encoding and a feature-offset directory. This is a hypothesis to benchmark, not an approved runtime format. No Lua runtime code was added.
+- Corrected audit detail: among 280 terrestrial invalid features, maximum repaired component count is **5,311** (ECO_ID 127); the previously cited 4,561 was the second-largest case. Rock and Ice sentinel remains excluded/unrepaired.
+- CI #49971759515 passed in full. Documentation commits since that run may trigger another workflow; check the latest run before reporting current branch CI status.
+- Next: implement a standalone streaming build/codec prototype and Python reference decoder; compare exact results against GEOS before any Lua or vegetation integration.

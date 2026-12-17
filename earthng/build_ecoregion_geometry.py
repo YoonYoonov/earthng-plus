@@ -214,7 +214,10 @@ def audit_source(path: Path, chunk_size: int = 1024 * 1024) -> dict:
                     report["quantized_topology_invalid_count"] += 1
                     if geom.is_valid:
                         report["quantization_topology_regression_count"] += 1
-                    quantized_reason = explain_validity(quantized_geometry)
+                    quantized_reason = (
+                        "quantization_collapsed_to_empty_geometry"
+                        if quantized_geometry.is_empty else explain_validity(quantized_geometry)
+                    )
                     report["quantized_invalidity_reasons"][quantized_reason.split("[", 1)[0]] += 1
             except Exception as exc:
                 report["encoding_failures"] += 1
@@ -310,7 +313,10 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                     quantized_topology_invalid_count += 1
                     if valid:
                         quantization_topology_regression_count += 1
-                    quantized_reason = explain_validity(quantized_geometry)
+                    quantized_reason = (
+                        "quantization_collapsed_to_empty_geometry"
+                        if quantized_geometry.is_empty else explain_validity(quantized_geometry)
+                    )
                 topology_accepted = valid and not crosses_antimeridian and quantized_valid
                 if not topology_accepted:
                     topology_rejected_count += 1

@@ -1890,3 +1890,14 @@ Commits:
 - No filesystem/JSON loading was added because the GE loader API and packaging location for the future shard have not been established. The caller supplies an already-loaded table.
 - No runtime integration, selector change, palette approval, spawn weights or generator behavior change.
 - No tests, validators, CI workflows or BeamNG runs were executed, per the current working policy.
+
+
+## Streaming RESOLVE geometry and candidate-index artifact builders (2026-12-17)
+
+- Extended `earthng/build_ecoregion_geometry.py` with `--output-dir` to stream original RESOLVE features into a versioned `EGR1` binary artifact and a provenance/offset manifest.
+- The artifact header carries magic, format version, terrestrial record count and source SHA-256. Per-feature manifest rows carry source FeatureCollection index, ECO_ID, bounds, byte offset/length, original validity and queryability.
+- ECO_ID 0 / Rock and Ice is excluded. Original invalid terrestrial geometries are retained without repair but marked non-queryable; a future resolver must skip them. This avoids silently converting GEOS diagnostic repairs into ecological truth.
+- The builder records Shapely version, source attribution/license, coordinate scale and artifact checksum, and re-hashes the source after the stream to detect source mutation during the build.
+- Updated `earthng/build_ecoregion_index.py` so its existing API accepts either a FeatureCollection or an iterable. The CLI now consumes the shared streaming FeatureCollection reader and no longer materializes the full source JSON object. Sentinel ECO_ID 0 remains in feature metadata for index alignment but is not included in candidate buckets.
+- Updated `docs/vegetation/PHASE7_EXACT_QUERY_GEOMETRY_CODEC_DESIGN.md` with the artifact layout, CLI sequence, invalid-topology policy and remaining gates.
+- No source download or artifact build was run. No Lua decoder, exact point-in-polygon runtime or generator integration was added. No tests, benchmarks, CI workflows or BeamNG runs were executed.

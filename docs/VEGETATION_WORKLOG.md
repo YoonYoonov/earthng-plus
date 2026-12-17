@@ -2104,3 +2104,4 @@ Commits:
 - Evidence `confidence` and `resolutionM` fields must now be actual finite Lua numbers; numeric strings are no longer coerced with `tonumber()`. This keeps the provider contract's types explicit and prevents loosely typed payloads from entering provenance.
 - Palette metadata validation now also requires every declared habitat-scope entry to exist in the community profile's supported habitat map; unknown scope entries invalidate the palette link.
 - Dataset reader now requires actual numeric tile indices and tile-size values; it no longer coerces numeric strings. The dataset remains a lazy reader over immutable caller-loaded shard data.
+- Context `ecoregionId` and offline dataset tile coordinates/tile sizes now require actual numeric values (not numeric strings). Partial palette scope validation no longer consults Lua `#` for empty/sparse tables; it counts keys and checks the maximum numeric index explicitly.

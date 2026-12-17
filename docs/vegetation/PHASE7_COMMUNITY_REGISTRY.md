@@ -78,7 +78,7 @@ These guards reduce known false regional assignments. They do not create new com
 
 `flora.lua` now exposes two read-only catalog helpers:
 
-- `M.roleOf(species)` classifies a declared flora species by placement form: `canopy`, `canopy_conifer`, `shrub`, `herb`, `grass`, `reed`, `aquatic`, `vine`, `deadwood`, or `ground_debris`.
+- `M.roleOf(species)` classifies a declared flora species by placement form: `canopy`, `canopy_conifer`, `subcanopy`, `shrub`, `herb`, `grass`, `reed`, `aquatic`, `vine`, `deadwood`, or `ground_debris`.
 - `M.availableByRole()` groups only species whose models are actually available through the current installed VFS / Flora Pack manifest. It uses the same model resolver as spawning, so a species declared in metadata but lacking an installed model is omitted. Results are sorted and cached against the current model table; `M.setManifest()` invalidates the cache.
 
 This is deliberately an asset-role inventory, not an ecological assignment. A shrub model being available does not make that shrub native to every shrubland; a reed model does not imply a wetland; and a conifer model does not establish a local conifer community. The 11 registry profiles therefore remain policy-only until habitat-specific species evidence is added.
@@ -113,3 +113,5 @@ Manual source review also corrected two role edge cases:
 This API creates a factual bridge between installed models, the existing layer catalog and placement roles. It does not activate the experimental community registry, alter spawn weights, or establish that a layer or species is ecologically appropriate at a given location.
 
 The role taxonomy also distinguishes `ground_debris` from `deadwood`: the mossy-boulder entry belongs to the existing deadwood scatter layer for placement purposes, but it is not woody material. Explicit per-species role overrides therefore take precedence over generic dead-material metadata. Runtime commit: `bfce704ba9426bdac02adb554782cce0cbd81e15`.
+
+Young-tree variants in `M.SPECIES` carry an explicit `of` parent-species field (for example, `oak_young` / `pine_young`). `M.roleOf()` now classifies those as `subcanopy` before the generic shrub flag is considered. This aligns the asset catalog with the registry's existing subcanopy policy role without changing their current generator placement or claiming a separate sapling spawn path. Runtime commit: `71c1ef4b951764988b45306c18bada60e0089267`.

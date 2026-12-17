@@ -4,7 +4,7 @@ Date: 2026-12-17
 
 ## Status
 
-Design only. No runtime geometry provider is implemented or connected. `generator.lua` remains untouched. This document defines a bounded prototype and the evidence required before runtime integration.
+Offline build artifacts and standalone LuaJIT reader prototypes now exist: the EGR1 geometry writer/reader, source-bound coarse-index writer/reader, and a resolver facade. They are not loaded by the game and are not connected to the habitat provider or `generator.lua`. Exactness, integrity-provider compatibility, performance and BeamNG file-loading behavior remain unverified.
 
 ## Inputs and constraints
 
@@ -84,7 +84,7 @@ A failed feature build must not leave a partially valid artifact that runtime co
 
 ## Immediate next implementation step
 
-Build a standalone streaming codec prototype and Python reference decoder first. Keep the Lua runtime out of scope until the binary layout, exact topology semantics and cross-checks against GEOS are stable. Benchmark raw integer delta encoding against a per-feature/sharded representation; choose based on measured size, build memory and the eventual LuaJIT access pattern, not on compression ratio alone.
+Next, implement a BeamNG-specific bounded local artifact loader and a vetted SHA-256 provider, then validate the Lua readers against the Python/GEOS reference using anchor, boundary, corruption and randomized fixtures. Keep generator integration disabled until exactness, memory, latency and in-game gates pass.
 
 
 ## Streaming artifact builder implementation (2026-12-17)
@@ -198,3 +198,8 @@ local index = assert(indexReader.new(indexTable, rawIndexJson, indexManifestTabl
 ```
 
 All artifacts still need to be loaded and parsed by a caller. The two sidecar files are integrity metadata, not signatures: source authenticity and trusted packaging remain external responsibilities.
+
+
+### Build command output
+
+The index command now emits both the requested index JSON and a sibling `<output>.manifest.json`. The latter binds the raw index bytes to their SHA-256, byte length, tile size, feature count and source GeoJSON SHA-256. The index embeds the same source digest. The Lua reader requires both artifacts and the original JSON bytes, and the resolver facade verifies that the coarse index and EGR1 geometry were built from the same source snapshot.

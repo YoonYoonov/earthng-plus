@@ -146,3 +146,42 @@ It must not yet:
 Before writing the provider, establish the missing spatial community source. Evaluate a distributable, versioned ecoregion polygon/raster dataset that can be transformed into a compact runtime lookup, and document licensing, resolution, edge behaviour, storage size and update/version provenance. The provider can then use that source for community selection while the existing OSM/WorldCover/DEM/hydrology evidence refines local habitat.
 
 No generator/runtime changes are made by this audit.
+
+## Ecoregion source evaluation
+
+The best-supported source for the missing regional layer is the original **RESOLVE Ecoregions 2017** polygon dataset.
+
+Official metadata:
+- Global coverage of 846 terrestrial ecoregions, grouped into 14 biomes and 8 realms.
+- The source defines ecoregions as regional ecosystems representing distinct biodiversity assemblages; it is an appropriate *regional boundary layer*, not a local vegetation/land-cover map.
+- Required attributes are present: `ECO_ID`, `ECO_NAME`, `BIOME_NAME`, `REALM`.
+- Licence is CC BY 4.0; attribution and the Dinerstein et al. (2017) BioScience citation must ship with the derived data.
+- The ArcGIS FeatureServer exposes polygon geometry in EPSG:4326 and supports JSON, GeoJSON and PBF query formats. The service layer advertises a 2,000-record response limit, above the dataset's 846 ecoregion count.
+- Some source geometries are exceptionally complex (the official catalog specifically warns that Rock and Ice features can exceed one million vertices and may be split while retaining ECO_ID).
+
+Recommended source endpoints:
+- Google Earth Engine catalogue: https://developers.google.com/earth-engine/datasets/catalog/RESOLVE_ECOREGIONS_2017
+- ArcGIS FeatureServer layer: https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Resolve_Ecoregions/FeatureServer/0
+- Citation: Dinerstein et al. (2017), *An Ecoregion-Based Approach to Protecting Half the Terrestrial Realm*, BioScience 67(6), 534–545, DOI 10.1093/biosci/bix014.
+
+The ArcGIS FeatureServer is the more practical extraction candidate for a reproducible offline build pipeline: it exposes the source polygons and required fields without requiring the game runtime to contact an external service. Earth Engine is a valid authoritative catalogue view, but it requires Earth Engine access and is not a suitable runtime dependency.
+
+### Runtime packaging recommendation
+
+Do not ship the raw global polygons unchanged into the Lua runtime, and do not use a third-party simplified copy as the canonical source. Build a derived, versioned offline index from the official source:
+
+1. Fetch and archive the original source response plus its metadata, licence and citation.
+2. Normalize multipart/split features by `ECO_ID`; preserve all source IDs and attributes.
+3. Build a spatial index in geographic tiles (for example 1° tiles), clipping polygons to tile bounds while retaining seam-safe shared edges and duplicate feature references where needed.
+4. Apply controlled, topology-preserving simplification in a suitable metric projection, with a documented maximum boundary displacement. Preserve small islands and narrow polygons; do not simplify away a region merely to meet a size target.
+5. Encode the derived polygons in a compact runtime-friendly format and load only the tile(s) needed for the current world location. The game must never query the online FeatureServer.
+6. Validate all 12 Phase 4 anchor coordinates against the original source and the derived index, including Seattle/Vancouver shared ECO_ID, coastal points, small islands and boundary-adjacent samples.
+7. Record source version, extraction date, simplification tolerance, generator version, licence and attribution alongside the generated index.
+
+A global raster is not the first choice: even a 0.05° uint16 ID grid is about 52 MB uncompressed (7,200 × 3,600 cells), while 0.01° is about 1.3 GB uncompressed. Coarser grids reduce size but introduce multi-kilometre boundary quantization. A tiled vector index preserves actual polygon boundaries and allows storage/performance to be measured before choosing a tolerance.
+
+A third-party 4%-vertex simplified derivative is useful as a prototype comparison, but its simplification tolerance and boundary displacement must be independently measured before it can be accepted for production.
+
+### Decision
+
+**Proceed with RESOLVE 2017 as the candidate regional boundary source, subject to extraction and validation.** Do not treat this as approval to map each ecoregion directly to a complete species palette. The existing community registry remains a conservative, partial profile set; unsupported ECO_IDs must remain unresolved until their profiles and local habitat rules are researched.

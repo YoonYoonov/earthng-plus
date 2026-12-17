@@ -2584,3 +2584,18 @@ Changed the scene-start gate globally:
 This corrects a distinct near-scene *start* starvation path that the earlier native worker-priority patch did not address. The Ashford location is not hardcoded; the rule applies to every streamed road tile. In-game verification is still required. No tests, validators, CI, benchmarks or BeamNG runs were performed.
 
 Runtime commit: d3c74d77e6b4c383d636980a4e09f6cd36da04bd
+
+
+## Restore scene queue-pressure gate after streaming regression (2026-12-17)
+
+The user reported a severe long-drive regression after the near-scene start starvation change: initial near scenery improved, but vegetation progressively fell behind, broad areas loaded without nearby trees, and eventually map streaming stopped until respawn. The most direct new risk was the change that let due scenes bypass the global `#S.queue < 300` gate and the next-road ordering gate. This could enqueue near-scene work while the global spawn queue was already saturated.
+
+Restored the established conservative scene-start policy in `world.lua`:
+- Scene starts are again considered only while `#S.queue < 300`.
+- A scene must again win the existing nearest-scene versus next-road distance comparison.
+- The existing grave-backlog/urgent-scene check remains.
+- The earlier `native.lua` priority and parked-scene corrections are retained for now; this isolates the highest-risk queue-bypass change rather than rolling back unrelated scheduler behavior.
+
+This deliberately prioritizes stable world streaming over forcing near crowns to start under queue saturation. It may allow some flat far-tree cards to remain longer in overloaded areas; that tradeoff is preferable to unbounded queue growth and a stalled map. No tests, validators, CI, benchmarks or BeamNG runs were performed. The user must verify a longer drive in-game.
+
+Runtime rollback commit: 3e4665d7053875b7f59edf30c3df25fa6761276c

@@ -112,6 +112,18 @@ class EcoregionBuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "coordinates"):
             validate_feature_collection(bad)
 
+    def test_reports_invalid_polygon_topology_and_vertex_metrics(self):
+        item = feature(1, 364)
+        item["geometry"]["coordinates"] = [[
+            [-123.0, 48.0], [-122.0, 49.0], [-123.0, 49.0],
+            [-122.0, 48.0], [-123.0, 48.0],
+        ]]
+        summary = validate_feature_collection({"type": "FeatureCollection", "features": [item]})
+        self.assertEqual(summary["invalid_geometry_count"], 1)
+        self.assertEqual(summary["empty_geometry_count"], 0)
+        self.assertEqual(summary["total_vertices"], 5)
+        self.assertEqual(summary["max_vertices_per_feature"], 5)
+
     def test_writes_source_and_attribution_manifest_atomically(self):
         collection = {"type": "FeatureCollection", "features": [feature(1, 364)]}
         with tempfile.TemporaryDirectory() as tmp:

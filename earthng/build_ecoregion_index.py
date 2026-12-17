@@ -131,13 +131,33 @@ def candidates_at(index: dict, longitude: float, latitude: float) -> list[int]:
     return sorted(set(index["global_candidates"]) | set(index["tiles"].get(key, [])))
 
 
-def write_index(index: dict, output: Path) -> str:
+def write_index(index: dict, output: Path, source_digest: str) -> str:
     output.parent.mkdir(parents=True, exist_ok=True)
+    index["source"] = {
+        "name": "RESOLVE Ecoregions 2017",
+        "version": "2017",
+        "sha256": source_digest,
+        "crs": "EPSG:4326",
+    }
     payload = (json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
     digest = hashlib.sha256(payload).hexdigest()
     temporary = output.with_name(output.name + ".tmp")
+    manifest_path = output.with_name(output.name + ".manifest.json")
+    manifest_temporary = manifest_path.with_name(manifest_path.name + ".tmp")
+    manifest = {
+        "format": "earthng-ecoregion-tile-index-manifest",
+        "version": 1,
+        "indexFile": output.name,
+        "indexBytes": len(payload),
+        "indexSha256": digest,
+        "sourceSha256": source_digest,
+        "tileDegrees": index["tile_degrees"],
+        "featureCount": len(index["features"]),
+    }
     temporary.write_bytes(payload)
+    manifest_temporary.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     temporary.replace(output)
+    manifest_temporary.replace(manifest_path)
     return digest
 
 
@@ -152,11 +172,14 @@ def main() -> int:
     try:
         if args.chunk_size < 1:
             parser.error("--chunk-size must be positive")
-        from build_ecoregion_geometry import iter_feature_collection
+        from build_ecoregion_geometry import iter_feature_collection, source_sha256
+        source_digest = source_sha256(args.source)
         with args.source.open("rb") as stream:
             index = build_index(iter_feature_collection(stream, args.chunk_size),
                                 args.tile_degrees, args.max_tiles_per_feature)
-        digest = write_index(index, args.output)
+        if source_sha256(args.source) != source_digest:
+            raise ValueError("source GeoJSON changed while the index was being built")
+        digest = write_index(index, args.output, source_digest)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

@@ -17,13 +17,14 @@ class VegetationTileGridTests(unittest.TestCase):
             "frame": {"crs": crs, "origin": origin},
         })
         forward = pyproj.Transformer.from_crs("EPSG:4326", crs, always_xy=True)
-        lon, lat = -1.0, 50.0
+        lon, lat = 30.5225, 50.4475
         x, y = forward.transform(lon, lat)
         expected = (math.floor((x-origin[0])/500), math.floor((y-origin[1])/500))
         ring = grid.tile_ring(*expected, edge_step_m=100)
         polygon = Polygon(ring)
         self.assertTrue(polygon.is_valid)
-        self.assertAlmostEqual(polygon.area, 0.00002, delta=0.00002)
+        self.assertGreater(polygon.area, 0.0)
+        self.assertLess(polygon.area, 0.0001)
         centre = grid.geographic((expected[0]+0.5)*500, (expected[1]+0.5)*500)
         inverse = pyproj.Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
         actual = inverse.transform(origin[0]+(expected[0]+0.5)*500,

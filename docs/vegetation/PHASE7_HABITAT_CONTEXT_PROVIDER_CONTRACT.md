@@ -50,7 +50,7 @@ Every required evidence record must:
 - carry a non-empty source ID, dataset name/version and feature/record ID;
 - include confidence in the inclusive range [0.80, 1.0];
 - declare a finite positive source resolution in metres;
-- include a `value` exactly equal to the selected context value.
+- include a `value` exactly equal to the selected context value; mismatched evidence cannot authorize a different selected class.
 
 The 0.80 threshold is a conservative software acceptance floor, not a scientifically calibrated probability. Providers must document how their confidence values are produced. Do not convert categorical confidence labels into numeric probabilities without a defensible method.
 
@@ -70,7 +70,7 @@ These are minimum gates, not a complete habitat ontology. A production provider 
 
 - Success: `{status = 'resolved', context = ..., provenance = ...}`.
 - Failure: `{status = 'unresolved', reason = ...}`; callers must not pass a partial or guessed context to the registry resolver.
-- The context uses `source = 'habitat_context_provider'` and carries the provider identity and required evidence records in `provenance`.
+- The context uses `source = 'habitat_context_provider'` and carries the provider identity and required evidence records in `provenance`. Validated `hydrologyKey`, `substrateKey` and `elevationBand` values are preserved in the normalized context.
 - The adapter does not invent `communityKey`, `habitatKey`, `landUseKey` or habitat dimensions.
 - Optional climate, realm and ecoregion fields are not copied from the provider payload by this first contract revision. They must not be used as substitute evidence for habitat classification.
 

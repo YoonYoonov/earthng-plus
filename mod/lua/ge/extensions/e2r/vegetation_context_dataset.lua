@@ -21,6 +21,11 @@ local function tileKey(i, j)
   return tostring(i) .. '_' .. tostring(j)
 end
 
+local function cacheKeyPart(value)
+  local text = tostring(value)
+  return tostring(#text) .. ':' .. text
+end
+
 local function evidencePresent(evidence)
   if type(evidence) ~= 'table' then return false end
   for _, dimension in ipairs({'community', 'habitat', 'landUse'}) do
@@ -102,8 +107,14 @@ function M.new(dataset, expectedTileSizeM)
   function self:cacheKey(i, j)
     local key = tileKey(i, j)
     if not key then return nil end
-    return table.concat({self.datasetId, self.datasetVersion, self.provider.id,
-      self.provider.version, tostring(self.tileSizeM), key}, ':')
+    return table.concat({
+      cacheKeyPart(self.datasetId),
+      cacheKeyPart(self.datasetVersion),
+      cacheKeyPart(self.provider.id),
+      cacheKeyPart(self.provider.version),
+      cacheKeyPart(self.tileSizeM),
+      cacheKeyPart(key),
+    }, '|')
   end
 
   return self

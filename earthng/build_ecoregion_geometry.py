@@ -298,14 +298,15 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                 if not valid:
                     invalid_count += 1
                     reason = explain_validity(geom)
-                crosses_antimeridian = has_antimeridian_edge(geom)
-                if crosses_antimeridian:
-                    antimeridian_count += 1
+                source_crosses_antimeridian = has_antimeridian_edge(geom)
                 record = encode_feature_record(
                     index, eco_id, geometry_data,
                     allow_quantized_degeneracy=True,
                 )
                 quantized_geometry = shape(decode_feature_record(record)["geometry"])
+                crosses_antimeridian = has_antimeridian_edge(quantized_geometry)
+                if source_crosses_antimeridian or crosses_antimeridian:
+                    antimeridian_count += 1
                 quantized_valid = bool(
                     not quantized_geometry.is_empty and quantized_geometry.is_valid
                 )
@@ -318,11 +319,14 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                         "quantization_collapsed_to_empty_geometry"
                         if quantized_geometry.is_empty else explain_validity(quantized_geometry)
                     )
-                topology_accepted = valid and not crosses_antimeridian and quantized_valid
+                topology_accepted = (
+                    valid and not source_crosses_antimeridian
+                    and not crosses_antimeridian and quantized_valid
+                )
                 if not topology_accepted:
                     topology_rejected_count += 1
                 topology_reason = reason
-                if valid and crosses_antimeridian:
+                if valid and (source_crosses_antimeridian or crosses_antimeridian):
                     topology_reason = "antimeridian_unwrap_required"
                 elif valid and not quantized_valid:
                     topology_reason = "quantization_topology_invalid"
@@ -340,6 +344,7 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                     "sourceValid": valid,
                     "quantizedTopologyValid": quantized_valid,
                     "quantizedTopologyReason": quantized_reason,
+                    "sourceAntimeridianCrossing": source_crosses_antimeridian,
                     "antimeridianCrossing": crosses_antimeridian,
                     "topologyAccepted": topology_accepted,
                     "topologyReason": topology_reason,

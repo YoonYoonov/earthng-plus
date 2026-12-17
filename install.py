@@ -139,6 +139,41 @@ def patch_installed_planet(base_zip: Path, output_zip: Path, lang: str) -> Path:
     return output_zip
 
 
+def install_ecoregion_artifacts(game_dir: Path) -> bool:
+    """Install optional RESOLVE query artifacts as a separate unpacked BeamNG mod."""
+    sources = {
+        "index.json": ROOT / "out" / "ecoregions" / "index.json",
+        "index.json.manifest.json": ROOT / "out" / "ecoregions" / "index.json.manifest.json",
+        "resolve_2017.geometry.bin": ROOT / "out" / "ecoregions" / "geometry" / "resolve_2017.geometry.bin",
+        "resolve_2017.geometry.json": ROOT / "out" / "ecoregions" / "geometry" / "resolve_2017.geometry.json",
+    }
+    present = [source.is_file() for source in sources.values()]
+    if not any(present):
+        say("RESOLVE query artifacts are absent; no unpacked artifact package was installed.")
+        return False
+    if not all(present):
+        missing = [name for name, exists in zip(sources, present) if not exists]
+        raise RuntimeError(
+            "RESOLVE artifact package is incomplete; missing: " + ", ".join(missing)
+        )
+
+    package_root = game_dir / "mods" / "unpacked" / "earthng_plus_ecoregions"
+    artifact_dir = package_root / "earthng_plus_ecoregions" / "ecoregions"
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    for name, source in sources.items():
+        destination = artifact_dir / name
+        temporary = destination.with_name(destination.name + ".tmp")
+        try:
+            shutil.copy2(source, temporary)
+            os.replace(temporary, destination)
+        finally:
+            if temporary.exists():
+                temporary.unlink()
+    say(f"Installed unpacked RESOLVE artifacts: {package_root}")
+    say("VFS paths begin with /earthng_plus_ecoregions/ecoregions/.")
+    return True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -217,6 +252,7 @@ def main() -> int:
                 raise RuntimeError("Installed ZIP is missing required files: " + ", ".join(missing))
 
         say(f"Installed and verified: {installed_zip}")
+        install_ecoregion_artifacts(game_dir)
         say("Restart BeamNG.drive to load the updated planet.")
         return 0
     except subprocess.CalledProcessError as exc:

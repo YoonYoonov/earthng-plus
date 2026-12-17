@@ -16,7 +16,7 @@ import re
 from typing import Any
 
 import pyproj
-from shapely.geometry import Polygon, mapping
+from shapely.geometry import Polygon
 
 _EPSG = re.compile(r"^EPSG:(326|327)([0-9]{2})$")
 

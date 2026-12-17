@@ -57,3 +57,18 @@ Regression tests cover both mismatch paths and enforce the canonical realm set. 
 ## Current implementation policy (2026-12-17)
 
 No test suites, CI runs, long validators or benchmarks are to be launched while implementation continues. Historical test files and results remain documentation only. The user will perform the final in-game launch and report runtime issues.
+
+
+## Selector safeguards added after the initial registry
+
+The existing climate/world-zone path now has several conservative anti-misassignment guards while the explicit community resolver remains isolated:
+
+- PNW profile accepts both Seattle Csb and Vancouver Cfb within the existing geographic bounds.
+- Australian eucalyptus proxy is limited to temperate and lowland Mediterranean canopy candidates; it no longer overrides tropical or arid climate groups.
+- Beach palms respect the existing climate palm-eligibility flag.
+- California/western North American proxy sets and sagebrush-style dry-steppe density are restricted to the Northern Hemisphere; southern-hemisphere deserts do not receive the Sonoran saguaro profile.
+- The Flora Pack rainforest world zone is withheld globally because its current list mixes Indo-Pacific/cultivated taxa and cannot represent Neotropical or African rainforest communities.
+- The African-leaning savanna Flora Pack zone is withheld in the western hemisphere.
+- Southern-hemisphere Mediterranean and temperate climates do not receive the Old World / northern-temperate Flora Pack species pools.
+
+These guards reduce known false regional assignments. They do not create new community classification, species-accurate palettes, or habitat resolution. The generic generator climate fallback remains active where a Flora Pack world zone is withheld.

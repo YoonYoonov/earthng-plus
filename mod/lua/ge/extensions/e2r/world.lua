@@ -687,6 +687,31 @@ local function forestQueue(name)
   return q
 end
 
+-- A newly discovered tree kind is warmed while its tile is still ahead of the car. The
+-- first Forest crown otherwise pays the engine's cold-shape Ticking cost in the visible scene,
+-- and cold kinds cannot share a commit. Reuse the same off-world keeper used by forestWarmStep:
+-- no extra visible crowns, density or per-frame Forest work beyond the one-time shape warm-up.
+function M.forestWarmKind(name, forest, kind)
+  local q = forestQueue(name)
+  if q.keep or q.met or S.forestOff or not MatrixF then return q end
+  local data = forest and forest:getData()
+  if not data then return q end
+  local n = S.forestKeepers or 0
+  local maxKeepers = LIMIT.forestWarm and LIMIT.forestWarm.max or 240
+  if n >= maxKeepers then return q end
+  local m, at = MatrixF(true), vec3(0, 0, 0)
+  at.x, at.y, at.z = LIMIT.forestKeep + (n % 64) * 16, LIMIT.forestKeep + math.floor(n / 64) * 16, 0
+  m:setPosition(at)
+  local ok, item = pcall(data.createNewItem, data, kind, m, 1)
+  if ok and item then
+    q.since, q.keep, q.met, S.forestKeepers = nil, true, true, n + 1
+    S.forestKinds = (S.forestKinds or 0) + 1
+    S.metKinds = S.metKinds or {}
+    S.metKinds[name] = true
+  end
+  return q
+end
+
 -- The engine's deferred work for a Forest change (its Ticking, a few frames later) grows with
 -- every crown of each kind the change touched, ~0.5 us a crown (switzerlandNG measured it,
 -- BeamNG.Earth splits populations by path): a commit to a birch kind holding 20k crowns of the
@@ -734,12 +759,16 @@ local function spawnForestItem(it, tile)
     S.forestSeen = S.forestSeen or {}
     S.forestSeen[it.shape] = (S.forestSeen[it.shape] or 0) + 1
   end
-  local kind = forestFor(tile) and plantDataFor(key)
+  local forest = forestFor(tile)
+  local kind = forest and plantDataFor(key)
   if not kind then return false end
+  -- Warm a new shape ahead of its first visible crowns. This makes its later real crowns a warm
+  -- queue kind, so several species can share the existing bounded Forest commit.
+  local queue = M.forestWarmKind(key, forest, kind)
+  queue.since = queue.since or (S.now or 0)
   -- the far crowns of this kind that stood here go in the commit this one comes in (M.farSwap)
   if tile.farItems then M.farSwap(tile, key) end
-  local adds = forestQueue(key).adds
-  M.fifo.push(adds, {it, tile, tile.forestGen or 0})
+  M.fifo.push(queue.adds, {it, tile, tile.forestGen or 0})
   return true
 end
 

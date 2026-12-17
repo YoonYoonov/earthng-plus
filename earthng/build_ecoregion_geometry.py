@@ -19,7 +19,7 @@ from typing import BinaryIO, Iterator
 from shapely.geometry import shape
 from shapely.validation import explain_validity
 
-from ecoregion_geometry_codec import encode_feature_record, quantized_geometry_bounds
+from ecoregion_geometry_codec import decode_feature_record, encode_feature_record, quantized_geometry_bounds
 
 
 class _JSONStream:
@@ -163,6 +163,8 @@ def audit_source(path: Path, chunk_size: int = 1024 * 1024) -> dict:
         "largest_record_bytes": 0,
         "geometry_types": Counter(),
         "invalidity_reasons": Counter(),
+        "quantized_topology_invalid_count": 0,
+        "quantized_invalidity_reasons": Counter(),
         "failures": [],
     }
     with path.open("rb") as stream:
@@ -201,7 +203,16 @@ def audit_source(path: Path, chunk_size: int = 1024 * 1024) -> dict:
                     report["source_invalid"] += 1
                     reason = explain_validity(geom).split("[", 1)[0]
                     report["invalidity_reasons"][reason] += 1
-                record = encode_feature_record(index, int(eco_id), geometry_data)
+                record = encode_feature_record(
+                    index, int(eco_id), geometry_data,
+                    allow_quantized_degeneracy=True,
+                )
+                quantized_geometry = shape(decode_feature_record(record)["geometry"])
+                quantized_valid = bool(not quantized_geometry.is_empty and quantized_geometry.is_valid)
+                if not quantized_valid:
+                    report["quantized_topology_invalid_count"] += 1
+                    quantized_reason = explain_validity(quantized_geometry)
+                    report["quantized_invalidity_reasons"][quantized_reason.split("[", 1)[0]] += 1
             except Exception as exc:
                 report["encoding_failures"] += 1
                 report["failures"].append({
@@ -216,6 +227,9 @@ def audit_source(path: Path, chunk_size: int = 1024 * 1024) -> dict:
             report["largest_record_bytes"] = max(report["largest_record_bytes"], record_size)
     report["geometry_types"] = dict(sorted(report["geometry_types"].items()))
     report["invalidity_reasons"] = dict(sorted(report["invalidity_reasons"].items()))
+    report["quantized_invalidity_reasons"] = dict(
+        sorted(report["quantized_invalidity_reasons"].items())
+    )
     report["failures"].sort(key=lambda row: row["feature_index"])
     return report
 
@@ -243,6 +257,7 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
     records = []
     invalid_count = 0
     antimeridian_count = 0
+    quantized_topology_invalid_count = 0
     topology_rejected_count = 0
     sentinel_count = 0
     feature_count = 0
@@ -278,13 +293,26 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                 crosses_antimeridian = has_antimeridian_edge(geom)
                 if crosses_antimeridian:
                     antimeridian_count += 1
-                topology_accepted = valid and not crosses_antimeridian
+                record = encode_feature_record(
+                    index, eco_id, geometry_data,
+                    allow_quantized_degeneracy=True,
+                )
+                quantized_geometry = shape(decode_feature_record(record)["geometry"])
+                quantized_valid = bool(
+                    not quantized_geometry.is_empty and quantized_geometry.is_valid
+                )
+                quantized_reason = None
+                if not quantized_valid:
+                    quantized_topology_invalid_count += 1
+                    quantized_reason = explain_validity(quantized_geometry)
+                topology_accepted = valid and not crosses_antimeridian and quantized_valid
                 if not topology_accepted:
                     topology_rejected_count += 1
                 topology_reason = reason
                 if valid and crosses_antimeridian:
                     topology_reason = "antimeridian_unwrap_required"
-                record = encode_feature_record(index, eco_id, geometry_data)
+                elif valid and not quantized_valid:
+                    topology_reason = "quantization_topology_invalid"
                 offset = output_stream.tell()
                 output_stream.write(record)
                 records.append({
@@ -297,6 +325,8 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                     "length": len(record),
                     "bounds": list(quantized_geometry_bounds(geometry_data)),
                     "sourceValid": valid,
+                    "quantizedTopologyValid": quantized_valid,
+                    "quantizedTopologyReason": quantized_reason,
                     "antimeridianCrossing": crosses_antimeridian,
                     "topologyAccepted": topology_accepted,
                     "topologyReason": topology_reason,
@@ -355,13 +385,14 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                 "geometryEngine": "Shapely",
                 "geometryEngineVersion": geometry_engine_version,
                 "coordinateScale": 1000000000000,
-                "topologyPolicy": "preserve-original; invalid and antimeridian-crossing source features are retained but non-queryable",
+                "topologyPolicy": "preserve-original; source-invalid, quantization-invalid, and antimeridian-crossing features are retained but non-queryable",
             },
             "stats": {
                 "sourceFeatureCount": feature_count,
                 "terrestrialRecordCount": record_count,
                 "sentinelFeatureCountExcluded": sentinel_count,
                 "invalidSourceGeometryCount": invalid_count,
+                "quantizedTopologyInvalidCount": quantized_topology_invalid_count,
                 "topologyAcceptedRecordCount": record_count - topology_rejected_count,
                 "topologyRejectedRecordCount": topology_rejected_count,
                 "antimeridianGeometryCount": antimeridian_count,

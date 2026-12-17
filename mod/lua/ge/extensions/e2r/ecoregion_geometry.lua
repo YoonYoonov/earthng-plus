@@ -391,12 +391,24 @@ function M.new(source, manifest, sha256, cacheOptions)
     if type(candidateFeatureIndices) ~= 'table' then
       return fail('coarse_candidates_required')
     end
-    local matches, boundary = {}, false
-    local seen = {}
-    for _, featureIndex in ipairs(candidateFeatureIndices) do
-      if type(featureIndex) ~= 'number' or featureIndex % 1 ~= 0 then
+    local candidateCount, maxCandidatePosition = 0, 0
+    for position, featureIndex in pairs(candidateFeatureIndices) do
+      if not finiteNumber(position) or position < 1 or position % 1 ~= 0
+          or not finiteNumber(featureIndex) or featureIndex < 0
+          or featureIndex > 4294967295 or featureIndex % 1 ~= 0 then
         return fail('invalid_coarse_candidate')
       end
+      candidateCount = candidateCount + 1
+      if position > maxCandidatePosition then maxCandidatePosition = position end
+    end
+    if candidateCount ~= maxCandidatePosition then
+      return fail('sparse_coarse_candidate_list')
+    end
+
+    local matches, boundary = {}, false
+    local seen = {}
+    for position = 1, maxCandidatePosition do
+      local featureIndex = candidateFeatureIndices[position]
       if not seen[featureIndex] then
         seen[featureIndex] = true
         local row = self.directory[featureIndex]

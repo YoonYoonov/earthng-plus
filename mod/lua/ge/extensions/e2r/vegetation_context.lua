@@ -141,7 +141,7 @@ function M.palette(resolution)
   if type(palette.scope) ~= 'table' or #palette.scope == 0 then
     return nil, 'palette_scope_missing'
   end
-  local inScope, scopeCount, scopeSeen = false, 0, {}
+  local inScope, scopeCount, maxScopeIndex, scopeSeen = false, 0, 0, {}
   for index, habitat in pairs(palette.scope) do
     if type(index) ~= 'number' or index < 1 or index % 1 ~= 0
         or not key(habitat) or scopeSeen[habitat] then
@@ -149,9 +149,10 @@ function M.palette(resolution)
     end
     scopeSeen[habitat] = true
     scopeCount = scopeCount + 1
+    if index > maxScopeIndex then maxScopeIndex = index end
     if habitat == resolution.habitatKey then inScope = true end
   end
-  if scopeCount ~= #palette.scope then return nil, 'invalid_palette_scope' end
+  if scopeCount ~= maxScopeIndex then return nil, 'invalid_palette_scope' end
   if not inScope then return nil, 'habitat_outside_palette_scope' end
   return palette
 end

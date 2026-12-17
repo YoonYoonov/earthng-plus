@@ -200,7 +200,7 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
             or source_meta.get("crs") != "EPSG:4326"
             or source_meta.get("geometryModified") is not True
             or source_meta.get("geometryTransformation")
-                != "coordinates rounded to 1e-12 degrees for deterministic integer encoding"
+                != "2D longitude/latitude coordinates rounded to 1e-12 degrees for deterministic integer encoding"
             or source_meta.get("geometrySimplified") is not False
             or source_meta.get("geometryRepaired") is not False):
         raise ValueError("geometry source transformation provenance is missing or inconsistent")

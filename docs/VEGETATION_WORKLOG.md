@@ -1986,3 +1986,8 @@ Commits:
 - Updated both the coarse index builder and EGR1 manifest builder to use those quantized bounds. This removes a source-vs-encoded bbox mismatch that could otherwise reject an edge point before exact point-in-polygon evaluation. Existing artifacts must be rebuilt because the index/manifest bounds semantics changed.
 - Added pre-allocation Lua gates: maximum 2,000,000 decoded coordinate entries per feature and maximum 128 MiB record read by default (hard configurable ceilings 2,000,000 points / 256 MiB). Oversized features return unresolved before coordinate-table allocation.
 - Documented that actual source maximum feature size must be checked against the decode cap before runtime enablement. No tests, artifact builds, benchmarks, CI workflows or BeamNG runs were executed.
+
+
+- Added explicit `earthng-picodegree-v1` bounds-encoding compatibility markers to the coarse index payload/sidecar and geometry manifest. Lua readers reject artifacts that lack the marker, preventing old source-bounds artifacts from being mixed with quantized-bounds artifacts sharing the same source hash.
+- Tightened EGR1 record-header/manifest bounds validation from a 1e-9-degree tolerance to exact binary64 equality; both are emitted from the same quantized bounds helper and JSON serialization is round-trip safe.
+- All generated index and geometry artifacts must be rebuilt together before use.

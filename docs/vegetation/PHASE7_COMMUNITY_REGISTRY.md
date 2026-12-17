@@ -138,3 +138,13 @@ All profiles now expose a palette status. The ten profiles without an evidence-b
 ## Palette metadata resolver API
 
 `vegetation_context.lua` now exposes `M.palette(resolution)` alongside `M.layer()`. It returns a palette link only for a resolved context, rejects missing/withheld palettes, checks the exact habitat against a partial palette's declared scope, and rejects unknown palette statuses. Current accepted status is only `partial_existing_flora_zone`; it returns a reference to the existing Flora zone, not species weights or a spawn-ready pool. Callers must still validate model availability and preserve the existing selector fallback. This API does not activate the registry in runtime generation.
+
+
+## Regional candidate review queues (2026-12-17)
+
+Two additional profiles now record concrete existing Flora model keys for future visual review, without promoting them to ecological palettes:
+
+- **Northern Rockies interior:** `douglas_fir`, `pine`, `spruce`, `fir`, `larch`, `aspen`, `black_cottonwood`; scope is the three forest structures and riparian. The keys are mostly generic. Douglas-fir is explicitly named, but that alone does not establish local suitability. Elevation/aspect selection and native-range claims remain excluded.
+- **Central Valley:** `oak`, `poplar`, `willow`, `alder`, `aspen`; scope is oak savanna, foothill oak woodland and riparian woodland. The stock oak is not confirmed valley/blue oak, and poplar is not confirmed Fremont cottonwood. Grassland and vernal-pool/seasonal-wetland flora remain unsupported.
+
+Both use `palette.status = candidate_review_required`. `vegetation_context.palette()` deliberately rejects this status: it is a review queue, not a spawn-ready palette. The other eight unsupported profiles remain `withheld`; Puget remains the only partial existing-zone reference. No registry palette is connected to runtime generation.

@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Build a deterministic, compact coarse spatial index for RESOLVE polygons.
+
+The index stores feature metadata and tile-to-feature candidate lists only.
+It deliberately does not copy polygon coordinates, repair topology, or infer
+vegetation. A later geometry codec can be benchmarked independently.
+
+Usage:
+  python earthng/build_ecoregion_index.py source.geojson --output index.json
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+import sys
+
+from shapely.geometry import shape
+
+
+def _tile_axis(value: float, size: float, low: float, high: float) -> int:
+    # Keep the upper world edge inside the final tile.
+    value = min(math.nextafter(high, low), max(low, value))
+    return math.floor((value - low) / size)
+
+
+def _tile_key(x: int, y: int) -> str:
+    return f"{x},{y}"
+
+
+def build_index(collection: dict, tile_degrees: float = 5.0,
+                max_tiles_per_feature: int = 4096) -> dict:
+    if not math.isfinite(tile_degrees) or not 0.25 <= tile_degrees <= 30:
+        raise ValueError("tile_degrees must be between 0.25 and 30")
+    if max_tiles_per_feature < 1:
+        raise ValueError("max_tiles_per_feature must be positive")
+    if collection.get("type") != "FeatureCollection" or not isinstance(collection.get("features"), list):
+        raise ValueError("source must be a GeoJSON FeatureCollection")
+
+    nx = math.ceil(360.0 / tile_degrees)
+    ny = math.ceil(180.0 / tile_degrees)
+    tiles: dict[str, list[int]] = {}
+    global_features: list[int] = []
+    feature_rows = []
+    invalid = []
+
+    for index, feature in enumerate(collection["features"]):
+        props = feature.get("properties") or {}
+        geometry_data = feature.get("geometry")
+        if not geometry_data:
+            raise ValueError(f"feature {index} has no geometry")
+        geom = shape(geometry_data)
+        if geom.is_empty:
+            raise ValueError(f"feature {index} has empty geometry")
+        if not geom.is_valid:
+            invalid.append(index)
+        min_lon, min_lat, max_lon, max_lat = geom.bounds
+        if not all(math.isfinite(v) for v in (min_lon, min_lat, max_lon, max_lat)):
+            raise ValueError(f"feature {index} has non-finite bounds")
+        if min_lon < -180.001 or max_lon > 180.001 or min_lat < -90.001 or max_lat > 90.001:
+            raise ValueError(f"feature {index} bounds outside WGS84")
+
+        feature_rows.append({
+            "i": index,
+            "eco": int(float(props["ECO_ID"])),
+            "b": [round(min_lon, 6), round(min_lat, 6), round(max_lon, 6), round(max_lat, 6)],
+        })
+
+        # A polygon whose ordinary bbox spans most of the world is commonly
+        # an antimeridian representation. Put it in a conservative global
+        # fallback list rather than exploding the tile map or missing matches.
+        if max_lon - min_lon > 180.0:
+            global_features.append(index)
+            continue
+
+        x0 = _tile_axis(min_lon, tile_degrees, -180.0, 180.0)
+        x1 = _tile_axis(max_lon, tile_degrees, -180.0, 180.0)
+        y0 = _tile_axis(min_lat, tile_degrees, -90.0, 90.0)
+        y1 = _tile_axis(max_lat, tile_degrees, -90.0, 90.0)
+        count = (x1 - x0 + 1) * (y1 - y0 + 1)
+        if count > max_tiles_per_feature:
+            global_features.append(index)
+            continue
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                tiles.setdefault(_tile_key(x, y), []).append(index)
+
+    # Stable order makes repeated builds byte-for-byte deterministic.
+    tiles = {key: sorted(set(values)) for key, values in sorted(tiles.items())}
+    return {
+        "format": "earthng-ecoregion-tile-index",
+        "version": 1,
+        "crs": "EPSG:4326",
+        "tile_degrees": tile_degrees,
+        "grid": {"columns": nx, "rows": ny},
+        "features": feature_rows,
+        "tiles": tiles,
+        "global_candidates": sorted(set(global_features)),
+        "invalid_geometry_indices": invalid,
+        "stats": {
+            "feature_count": len(feature_rows),
+            "tile_count": len(tiles),
+            "tile_memberships": sum(len(v) for v in tiles.values()),
+            "global_candidate_count": len(set(global_features)),
+            "invalid_geometry_count": len(invalid),
+        },
+    }
+
+
+def candidates_at(index: dict, longitude: float, latitude: float) -> list[int]:
+    if not (-180.0 <= longitude <= 180.0 and -90.0 <= latitude <= 90.0):
+        raise ValueError("query coordinate outside WGS84")
+    size = float(index["tile_degrees"])
+    x = _tile_axis(longitude, size, -180.0, 180.0)
+    y = _tile_axis(latitude, size, -90.0, 90.0)
+    key = _tile_key(x, y)
+    return sorted(set(index["global_candidates"]) | set(index["tiles"].get(key, [])))
+
+
+def write_index(index: dict, output: Path) -> str:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    payload = (json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+    digest = hashlib.sha256(payload).hexdigest()
+    temporary = output.with_name(output.name + ".tmp")
+    temporary.write_bytes(payload)
+    temporary.replace(output)
+    return digest
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--tile-degrees", type=float, default=5.0)
+    parser.add_argument("--max-tiles-per-feature", type=int, default=4096)
+    args = parser.parse_args()
+    try:
+        source = json.loads(args.source.read_text(encoding="utf-8"))
+        index = build_index(source, args.tile_degrees, args.max_tiles_per_feature)
+        digest = write_index(index, args.output)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps({**index["stats"], "output_bytes": args.output.stat().st_size,
+                      "sha256": digest, "invalid_geometry_indices": index["invalid_geometry_indices"]},
+                     indent=2))
+    print("Candidate index only: exact point-in-polygon checks still require source geometry.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

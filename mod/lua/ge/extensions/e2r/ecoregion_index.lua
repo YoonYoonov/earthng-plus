@@ -7,13 +7,29 @@ local function finite(value)
       and value > -math.huge and value < math.huge
 end
 
+local function denseArrayLength(values)
+  if type(values) ~= 'table' then return nil end
+  local count, maximum = 0, 0
+  for index in pairs(values) do
+    if not finite(index) or index < 1 or index % 1 ~= 0 then return nil end
+    count = count + 1
+    if index > maximum then maximum = index end
+  end
+  if count ~= maximum then return nil end
+  return count
+end
+
 local function validIndexList(values, featureCount, allowEmpty)
-  if type(values) ~= 'table' or (not allowEmpty and #values == 0) then return false end
-  local seen = {}
-  for _, value in ipairs(values) do
-    if not finite(value) or value % 1 ~= 0 or value < 0 or value >= featureCount
-        or seen[value] then return false end
-    seen[value] = true
+  local count = denseArrayLength(values)
+  if count == nil or (not allowEmpty and count == 0) then return false end
+  local previous = -1
+  for index = 1, count do
+    local value = values[index]
+    if not finite(value) or value % 1 ~= 0 or value < 0
+        or value >= featureCount or value <= previous then
+      return false
+    end
+    previous = value
   end
   return true
 end
@@ -66,13 +82,16 @@ function M.new(index, rawJson, manifest, sha256)
     return nil, 'incomplete_ecoregion_index'
   end
 
-  local featureCount = #index.features
+  local featureCount = denseArrayLength(index.features)
+  if featureCount == nil then return nil, 'invalid_ecoregion_feature_array' end
   if manifest.featureCount ~= featureCount or manifest.tileDegrees ~= index.tile_degrees then
     return nil, 'coarse_index_manifest_metadata_mismatch'
   end
   local featureByIndex = {}
-  for _, row in ipairs(index.features) do
-    if type(row) ~= 'table' or not finite(row.i) or row.i < 0 or row.i >= featureCount
+  for position = 1, featureCount do
+    local row = index.features[position]
+    if type(row) ~= 'table' or not finite(row.i) or row.i ~= position - 1
+        or row.i < 0 or row.i >= featureCount
         or row.i % 1 ~= 0 or not finite(row.eco) or row.eco < 0
         or row.eco > 65535 or row.eco % 1 ~= 0
         or type(row.b) ~= 'table' or #row.b ~= 4 then

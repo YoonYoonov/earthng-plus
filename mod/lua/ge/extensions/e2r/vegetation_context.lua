@@ -28,9 +28,18 @@ end
 function M.normalize(input)
   if type(input) ~= 'table' then return nil, 'invalid_context' end
   local authored = type(input.authored) == 'table' and input.authored or nil
+  local ecoregionId = nil
+  if input.ecoregionId ~= nil then
+    ecoregionId = tonumber(input.ecoregionId)
+    if not ecoregionId or ecoregionId ~= ecoregionId
+        or ecoregionId == math.huge or ecoregionId == -math.huge
+        or ecoregionId % 1 ~= 0 or ecoregionId < 1 or ecoregionId > 65535 then
+      return nil, 'invalid_ecoregion_id'
+    end
+  end
   local context = {
     realm = key(input.realm),
-    ecoregionId = tonumber(input.ecoregionId),
+    ecoregionId = ecoregionId,
     ecoregionKey = key(input.ecoregionKey),
     biomeKey = key(input.biomeKey),
     communityKey = key(first(authored and authored.communityKey, input.communityKey)),

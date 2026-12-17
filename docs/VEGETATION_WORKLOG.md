@@ -1407,3 +1407,16 @@ Commits:
 - Tests: `52e5ec1617d4028d75185b958fb21e7244f96900`.
 
 This is the first executable index prototype, not yet a runtime-ready dataset. It has not been benchmarked against the real RESOLVE source because the source audit artifact is still pending. No Lua runtime, generator, vegetation spawn path, asset assignment or diagnostic mixture changed.
+
+
+## Phase 7 — RESOLVE source audit and real-source index benchmark (2026-12-17)
+
+Downloaded and inspected artifact `resolve-ecoregions-source-and-audit` from workflow run `49967388843`. The preserved source has 847 features, 15,149,590 vertices and 555,137,604 bytes (SHA256 `05911d6b9108354c5a25a8153bbacd77a3d852b16597148ebc5ba6580e62bbc3`). Geometry audit reports 281 invalid features (211 nested shells, 70 ring self-intersections), zero empty geometries. Original GeoJSON remains unchanged. All 12 Phase 4 anchors matched exactly one expected ECO_ID; six matching source features were invalid and were handled in-memory for the audit only.
+
+Benchmarked the real-source coarse index at 1°, 2°, 5° and 10°. Output sizes: 715,052 B; 234,059 B; 96,041 B; 73,103 B respectively. All four indexes retained the expected ECO_ID as a candidate at all 12 anchors. Candidate counts ranged 10–15 (1°), 11–16 (2°), 13–22 (5°), and 14–28 (10°). Build times were 10.4–12.9 seconds. Peak Python process RSS was about 3.0 GiB, dominated by loading/parsing the 555 MB GeoJSON and GEOS geometry work; this is a build-time tooling concern, not runtime memory. Do not ask the user to run this locally without addressing the memory cost.
+
+Added:
+- `earthng/benchmark_ecoregion_index.py` (commits `bfc5edc8d284082468c0bbb43571af320af38bb4`, `d81f0d07f26766a6ca0f5f5fd8044650135bc47e`).
+- `docs/vegetation/PHASE7_RESOLVE_SOURCE_AND_INDEX_BENCHMARK.md` (commit `2306bec9e095dfee54eed2396802880f8026a5f6`).
+
+Preliminary direction: 1° candidate buckets are the leading option (under 0.7 MiB, lowest anchor candidate counts); 2° remains a smaller-map alternative. No runtime format is finalized. Candidate buckets are not exact point-in-polygon, and the 12 anchors are not global proof. Next: design a separate reproducible geometry-preparation artifact with explicit invalid-topology policy and streaming/CI build, then validate exact point queries including boundaries, antimeridian and islands. No Lua runtime, generator, spawn path, asset assignment or diagnostic mixture changed.

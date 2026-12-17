@@ -360,3 +360,8 @@ This creates the comparison machinery but does not claim parity. No corpus has b
 The corpus also includes the 12 established Phase 4 anchor coordinates with their expected ECO_IDs (Sacramento 385, Santiago 596, Reno 430, Las Vegas 433, Seattle/Vancouver 364, Spokane 361, Cape Town 90, Perth 206, Riyadh 809, Denpasar 230, Manaus 473). Corpus generation reports an anchor mismatch if GEOS does not resolve the expected ECO_ID. The Lua runner independently checks those anchor IDs against its actual result.
 
 The resolver now exposes its verified source SHA-256 and bounds-encoding identifier. The Lua parity runner refuses to compare a corpus unless both match the loaded resolver, preventing accidental comparison across different artifact builds.
+
+
+### Boundary tolerance contract
+
+The Lua point-on-segment predicate now measures perpendicular Euclidean distance to each segment and classifies distances at or below (10^{-12}) degrees as boundary, while retaining the same (10^{-12})-degree coordinate bounding-box expansion. The GEOS corpus oracle applies the same declared tolerance using distance to the decoded geometry boundary. It samples both sides of exterior and hole edges at (0.5\times10^{-12}), (2\times10^{-12}), and (10^{-9}) degrees, in addition to exact vertices and edge midpoints. The sub-epsilon samples should be ambiguous; the larger offsets should follow the actual polygon interior/exterior relation. This is a deliberately defined tolerance contract, not exact-arithmetic equivalence to GEOS at arbitrary floating-point inputs.

@@ -2013,3 +2013,5 @@ Commits:
 - Hardened the corpus exporter to verify the raw coarse-index bytes against `index.json.manifest.json` (SHA-256 and byte length), require the explicit bounds-encoding marker in both manifests, and require source fingerprints to match across index payload, index sidecar and geometry manifest.
 
 - Extended boundary coverage to sampled hole-ring vertices, edge midpoints and points offset to both sides of hole edges. The corpus now verifies both exterior and interior ring boundary behavior, in addition to one interior point per MultiPolygon part.
+
+- Converted the Lua comparator to an incremental runner: default 250 queries per `step`, hard cap 1,000. It accumulates results across calls, avoiding an unbounded synchronous full-corpus loop on BeamNG's game thread. Documentation now shows the bounded invocation.

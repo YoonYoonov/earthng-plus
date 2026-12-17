@@ -40,6 +40,110 @@ def _is_json_integer(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def _is_finite_json_number(value: Any) -> bool:
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+    )
+
+
+def _validate_candidate_indices(values: Any, feature_count: int, label: str) -> None:
+    if not isinstance(values, list):
+        raise ValueError(f"{label} must be an array")
+    previous = -1
+    for value in values:
+        if not _is_json_integer(value) or value < 0 or value >= feature_count or value <= previous:
+            raise ValueError(f"{label} must contain sorted unique in-range integer feature indices")
+        previous = value
+
+
+def _validate_coarse_index(index: Any, sidecar: Any = None) -> None:
+    if (not isinstance(index, dict)
+            or index.get("format") != "earthng-ecoregion-tile-index"
+            or not _is_json_integer(index.get("version"))
+            or index.get("version") != 1
+            or index.get("crs") != "EPSG:4326"
+            or index.get("bounds_encoding") != "earthng-picodegree-v1"):
+        raise ValueError("unsupported coarse-index format")
+    tile_degrees = index.get("tile_degrees")
+    if not _is_finite_json_number(tile_degrees) or not 0.25 <= tile_degrees <= 30:
+        raise ValueError("invalid coarse-index tile size")
+    expected_columns = math.ceil(360 / tile_degrees)
+    expected_rows = math.ceil(180 / tile_degrees)
+    grid = index.get("grid")
+    if (not isinstance(grid, dict)
+            or not _is_json_integer(grid.get("columns"))
+            or not _is_json_integer(grid.get("rows"))
+            or grid.get("columns") != expected_columns
+            or grid.get("rows") != expected_rows):
+        raise ValueError("coarse-index grid dimensions do not match tile size")
+    source = index.get("source")
+    source_digest = source.get("sha256") if isinstance(source, dict) else None
+    if not isinstance(source_digest, str) or len(source_digest) != 64:
+        raise ValueError("coarse index has no valid source fingerprint")
+    try:
+        if len(bytes.fromhex(source_digest)) != 32:
+            raise ValueError
+    except ValueError as exc:
+        raise ValueError("coarse-index source fingerprint is malformed") from exc
+
+    features = index.get("features")
+    if not isinstance(features, list):
+        raise ValueError("coarse-index features must be an array")
+    feature_count = len(features)
+    for position, row in enumerate(features):
+        if (not isinstance(row, dict)
+                or not _is_json_integer(row.get("i"))
+                or row.get("i") != position
+                or not _is_json_integer(row.get("eco"))
+                or not 0 <= row["eco"] <= 0xFFFF):
+            raise ValueError("coarse-index feature rows must be contiguous and have valid ECO_IDs")
+        bounds = row.get("b")
+        if (not isinstance(bounds, list) or len(bounds) != 4
+                or any(not _is_finite_json_number(value) for value in bounds)):
+            raise ValueError("coarse-index feature bounds are malformed")
+        min_lon, min_lat, max_lon, max_lat = bounds
+        if (min_lon < -180 or max_lon > 180 or min_lat < -90 or max_lat > 90
+                or min_lon > max_lon or min_lat > max_lat):
+            raise ValueError("coarse-index feature bounds are outside WGS84")
+
+    _validate_candidate_indices(index.get("global_candidates"), feature_count, "global candidates")
+    tiles = index.get("tiles")
+    if not isinstance(tiles, dict):
+        raise ValueError("coarse-index tile map must be an object")
+    for tile_key, candidates in tiles.items():
+        if not isinstance(tile_key, str) or "," not in tile_key:
+            raise ValueError("coarse-index tile key is malformed")
+        x_text, y_text = tile_key.split(",", 1)
+        try:
+            x, y = int(x_text), int(y_text)
+        except ValueError as exc:
+            raise ValueError("coarse-index tile key is malformed") from exc
+        if (str(x) != x_text or str(y) != y_text
+                or x < 0 or y < 0 or x >= expected_columns or y >= expected_rows):
+            raise ValueError("coarse-index tile key is outside its grid")
+        _validate_candidate_indices(candidates, feature_count, f"tile {tile_key} candidates")
+
+    if sidecar is not None:
+        if (not isinstance(sidecar, dict)
+                or sidecar.get("format") != "earthng-ecoregion-tile-index-manifest"
+                or not _is_json_integer(sidecar.get("version"))
+                or sidecar.get("version") != 1
+                or sidecar.get("boundsEncoding") != "earthng-picodegree-v1"
+                or not _is_json_integer(sidecar.get("indexBytes"))
+                or not _is_json_integer(sidecar.get("featureCount"))
+                or sidecar.get("featureCount") != feature_count
+                or not _is_finite_json_number(sidecar.get("tileDegrees"))
+                or sidecar.get("tileDegrees") != tile_degrees
+                or sidecar.get("sourceSha256") != source_digest):
+            raise ValueError("coarse-index sidecar metadata is inconsistent")
+        sidecar_digest = sidecar.get("indexSha256")
+        if (not isinstance(sidecar_digest, str) or len(sidecar_digest) != 64
+                or any(ch not in "0123456789abcdefABCDEF" for ch in sidecar_digest)):
+            raise ValueError("coarse-index sidecar fingerprint is malformed")
+
+
 def _geometry_metrics(geometry) -> tuple[int, bool]:
     polygons = list(geometry.geoms) if geometry.geom_type == "MultiPolygon" else [geometry]
     point_count = 0
@@ -316,10 +420,7 @@ def _expected(records: dict[int, dict[str, Any]], candidates: list[int],
 def build_corpus(index: dict[str, Any], records: dict[int, dict[str, Any]],
                  random_count: int = 256, seed: int = 20261217,
                  vertex_limit: int = 32) -> dict[str, Any]:
-    if index.get("bounds_encoding") != "earthng-picodegree-v1":
-        raise ValueError("unsupported coarse-index bounds encoding")
-    if index.get("source", {}).get("sha256") is None:
-        raise ValueError("coarse index has no source fingerprint")
+    _validate_coarse_index(index)
     feature_ids = sorted(i for i, row in records.items() if row["topologyAccepted"])
 
     raw_points: list[tuple[str, float, float, int | None]] = [
@@ -434,12 +535,11 @@ def main() -> int:
     try:
         index_raw = args.index.read_bytes()
         index_manifest = json.loads(args.index_manifest.read_text(encoding="utf-8"))
-        if len(index_raw) != index_manifest.get("indexBytes") \
-                or hashlib.sha256(index_raw).hexdigest() != index_manifest.get("indexSha256"):
-            raise ValueError("coarse index bytes do not match index sidecar manifest")
-        if index_manifest.get("boundsEncoding") != "earthng-picodegree-v1":
-            raise ValueError("unsupported coarse-index bounds encoding")
         index = json.loads(index_raw)
+        _validate_coarse_index(index, index_manifest)
+        if (len(index_raw) != index_manifest["indexBytes"]
+                or hashlib.sha256(index_raw).hexdigest() != index_manifest.get("indexSha256")):
+            raise ValueError("coarse index bytes do not match index sidecar manifest")
         manifest = json.loads(args.geometry_manifest.read_text(encoding="utf-8"))
         if index.get("source", {}).get("sha256") != manifest.get("source", {}).get("sha256") \
                 or index_manifest.get("sourceSha256") != manifest.get("source", {}).get("sha256"):

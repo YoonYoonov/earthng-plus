@@ -14,6 +14,11 @@ local function fail(reason)
   return {status = 'unresolved', reason = reason}
 end
 
+local function finiteNumber(value)
+  return type(value) == 'number' and value == value
+      and value > -math.huge and value < math.huge
+end
+
 local function hexBytes(value)
   if type(value) ~= 'string' or #value ~= 64 or value:find('[^%x]') then return nil end
   local out = {}
@@ -217,11 +222,20 @@ function M.new(binary, manifest, sha256)
 
   local directory = {}
   for _, row in ipairs(manifest.records) do
-    if type(row) ~= 'table' or type(row.featureIndex) ~= 'number'
-        or type(row.ecoId) ~= 'number' or row.ecoId <= 0
-        or type(row.offset) ~= 'number' or type(row.length) ~= 'number'
+    if type(row) ~= 'table' or not finiteNumber(row.featureIndex)
+        or row.featureIndex < 0 or row.featureIndex > 4294967295 or row.featureIndex % 1 ~= 0
+        or not finiteNumber(row.ecoId) or row.ecoId <= 0 or row.ecoId > 65535 or row.ecoId % 1 ~= 0
+        or not finiteNumber(row.offset) or not finiteNumber(row.length)
         or type(row.bounds) ~= 'table' or #row.bounds ~= 4 then
       return nil, 'invalid_geometry_directory_entry'
+    end
+    for i = 1, 4 do
+      if not finiteNumber(row.bounds[i]) then return nil, 'invalid_geometry_directory_bounds' end
+    end
+    if row.bounds[1] < -180 or row.bounds[3] > 180
+        or row.bounds[2] < -90 or row.bounds[4] > 90
+        or row.bounds[1] > row.bounds[3] or row.bounds[2] > row.bounds[4] then
+      return nil, 'geometry_directory_bounds_outside_wgs84'
     end
     if directory[row.featureIndex] then return nil, 'duplicate_geometry_feature_index' end
     local offset, length = row.offset, row.length

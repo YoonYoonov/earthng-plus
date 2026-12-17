@@ -178,3 +178,16 @@ The Mojave profile now records a narrow visual-review queue, not an ecological p
 - `palette.status = candidate_review_required`; `vegetation_context.palette()` rejects it. No density, species weights, model assignments or runtime spawn behavior were added.
 
 This keeps low-elevation creosote-bursage scrub, saline basin vegetation, Joshua-tree woodland and montane transitions distinct. A generic shrub silhouette is not botanical evidence.
+
+
+
+## Arabian desert candidate review queue (2026-12-17)
+
+The Arabian profile now records a review-only candidate queue, not an ecological palette:
+
+- Existing `acacia`, `generic_bush` and `dry_grass` families may be inspected as broad structural candidates for wadi/sand-desert contexts. Their model keys do not establish *Vachellia*, ghaf, *Tamarix*, *Calligonum*, *Haloxylon* or native desert-grass identity.
+- `date_palm` is review-only for the explicit managed scope `oasis_or_irrigated_settlement`. It is not authorized as wild gravel-desert, dune or generic wadi canopy. A fan-palm mesh is not a date-palm substitute.
+- `gravel_rock_desert` receives no woody candidate authorization until a sparse-cover policy exists. Southwest montane transition also remains unassigned.
+- `palette.status = candidate_review_required`; `vegetation_context.palette()` rejects it. No density, species weights, model assignments or runtime spawn behavior were added.
+
+This keeps open gravel/rock desert, drainage-fed wadi vegetation, psammophilous dune communities, montane systems and managed oasis planting distinct. Climate class BWh alone cannot select among them.

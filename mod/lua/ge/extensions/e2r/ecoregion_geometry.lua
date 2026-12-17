@@ -384,6 +384,16 @@ function M.new(source, manifest, sha256, cacheOptions)
     return {status = 'resolved', ecoId = matches[1].ecoId, featureIndex = matches[1].featureIndex}
   end
 
+  function self:cacheStats()
+    return {entries = cachedEntries, points = cachedPoints,
+      maxEntries = maxCacheEntries, maxPoints = maxCachePoints}
+  end
+
+  function self:clearCache()
+    cache = {}
+    cachedEntries, cachedPoints = 0, 0
+  end
+
   return self
 end
 

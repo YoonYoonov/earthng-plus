@@ -1431,3 +1431,14 @@ Preliminary direction: 1° candidate buckets are the leading option (under 0.7 M
 - This is not a full audit of all 281 invalid geometries. No global repair policy or runtime geometry format is approved by these results. Blanket silent `make_valid` is explicitly rejected pending per-feature diagnostics and policy.
 - Detailed results and the next policy gate: `docs/vegetation/PHASE7_RESOLVE_SOURCE_AND_INDEX_BENCHMARK.md`.
 - CI run #49971759515 is still running at the time of this update; no outcome is claimed yet.
+
+
+## Phase 7 progress — full terrestrial invalid-geometry audit (2026-12-17)
+
+- CI run #49971759515 completed successfully: the full `python -m unittest discover -s earthng -p "test_*.py"` job passed. [Run details](https://github.com/Yoooooon666/earthng-plus/actions/runs/49971759515).
+- A streaming audit processed all 280 invalid **terrestrial** RESOLVE features without loading the complete 555 MB FeatureCollection into one Python object and without modifying the source.
+- GEOS `make_valid` produced valid polygonal output for all 280: 275 MultiPolygons and 5 Polygons; 47,474 polygon components total; no non-polygon remnants. The maximum was 5,311 components in ECO_ID 127. Eleven features exceed 1,000 components.
+- Coverage changes are material: 79 features have planar lon/lat area delta below -1 degree²; 12 below -10 degree²; largest reduction -110.219970 degree² (ECO_ID 714). These are not geodesic areas.
+- The 281st invalid source feature is the non-terrestrial Rock and Ice sentinel (feature index 205, ECO_ID 0). Its repair remains unprocessed and it must be excluded from vegetation assignment by policy, not treated as an ecoregion.
+- Blanket production `make_valid` remains rejected. Runtime must not repair polygons. Exact-query representation must account for high component counts and large coverage changes before any runtime integration.
+- Full metrics and policy gate: `docs/vegetation/PHASE7_RESOLVE_SOURCE_AND_INDEX_BENCHMARK.md`.

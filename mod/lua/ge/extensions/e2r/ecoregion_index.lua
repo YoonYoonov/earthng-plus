@@ -1,0 +1,130 @@
+-- Reader for the compact RESOLVE coarse tile-to-feature candidate index.
+-- The caller owns local JSON loading. This module never scans polygons or infers ecology.
+local M = {}
+
+local function finite(value)
+  return type(value) == 'number' and value == value
+      and value > -math.huge and value < math.huge
+end
+
+local function validIndexList(values, featureCount, allowEmpty)
+  if type(values) ~= 'table' or (not allowEmpty and #values == 0) then return false end
+  local seen = {}
+  for _, value in ipairs(values) do
+    if not finite(value) or value % 1 ~= 0 or value < 0 or value >= featureCount
+        or seen[value] then return false end
+    seen[value] = true
+  end
+  return true
+end
+
+local function tileKey(x, y)
+  return tostring(x) .. ',' .. tostring(y)
+end
+
+function M.new(index)
+  if type(index) ~= 'table' or index.format ~= 'earthng-ecoregion-tile-index'
+      or index.version ~= 1 or index.crs ~= 'EPSG:4326' then
+    return nil, 'unsupported_ecoregion_index'
+  end
+  if not finite(index.tile_degrees) or index.tile_degrees < 0.25
+      or index.tile_degrees > 30 then return nil, 'invalid_ecoregion_tile_size' end
+  if type(index.grid) ~= 'table' or not finite(index.grid.columns)
+      or not finite(index.grid.rows) or index.grid.columns < 1 or index.grid.rows < 1
+      or index.grid.columns % 1 ~= 0 or index.grid.rows % 1 ~= 0 then
+    return nil, 'invalid_ecoregion_grid'
+  end
+  local expectedColumns = math.ceil(360 / index.tile_degrees)
+  local expectedRows = math.ceil(180 / index.tile_degrees)
+  if index.grid.columns ~= expectedColumns or index.grid.rows ~= expectedRows then
+    return nil, 'ecoregion_grid_dimension_mismatch'
+  end
+  if type(index.features) ~= 'table' or type(index.tiles) ~= 'table'
+      or type(index.global_candidates) ~= 'table' then
+    return nil, 'incomplete_ecoregion_index'
+  end
+
+  local featureCount = #index.features
+  local featureByIndex = {}
+  for _, row in ipairs(index.features) do
+    if type(row) ~= 'table' or not finite(row.i) or row.i < 0
+        or row.i % 1 ~= 0 or not finite(row.eco) or row.eco < 0
+        or row.eco > 65535 or row.eco % 1 ~= 0
+        or type(row.b) ~= 'table' or #row.b ~= 4 then
+      return nil, 'invalid_ecoregion_feature_row'
+    end
+    if featureByIndex[row.i] then return nil, 'duplicate_ecoregion_feature_index' end
+    for i = 1, 4 do
+      if not finite(row.b[i]) then return nil, 'invalid_ecoregion_feature_bounds' end
+    end
+    if row.b[1] < -180 or row.b[3] > 180 or row.b[2] < -90 or row.b[4] > 90
+        or row.b[1] > row.b[3] or row.b[2] > row.b[4] then
+      return nil, 'ecoregion_feature_bounds_outside_wgs84'
+    end
+    featureByIndex[row.i] = row
+  end
+  if not validIndexList(index.global_candidates, featureCount, true) then
+    return nil, 'invalid_ecoregion_global_candidates'
+  end
+
+  local tiles = {}
+  for key, candidates in pairs(index.tiles) do
+    if type(key) ~= 'string' then return nil, 'invalid_ecoregion_tile_key' end
+    local xText, yText = key:match('^(-?%d+),(-?%d+)$')
+    local x, y = tonumber(xText), tonumber(yText)
+    if not x or not y or x < 0 or y < 0
+        or x >= expectedColumns or y >= expectedRows
+        or not validIndexList(candidates, featureCount, true) then
+      return nil, 'invalid_ecoregion_tile_candidates'
+    end
+    tiles[key] = candidates
+  end
+
+  local self = {
+    tileDegrees = index.tile_degrees,
+    columns = expectedColumns,
+    rows = expectedRows,
+    featureCount = featureCount,
+    featureByIndex = featureByIndex,
+    tiles = tiles,
+    globalCandidates = index.global_candidates,
+  }
+
+  function self:candidatesAt(longitude, latitude)
+    longitude, latitude = tonumber(longitude), tonumber(latitude)
+    if not finite(longitude) or not finite(latitude)
+        or longitude < -180 or longitude > 180 or latitude < -90 or latitude > 90 then
+      return nil, 'invalid_query_coordinate'
+    end
+    -- Match Python's upper-edge clamp without relying on nextafter in LuaJIT.
+    local x = math.min(self.columns - 1, math.max(0,
+      math.floor((longitude + 180) / self.tileDegrees)))
+    local y = math.min(self.rows - 1, math.max(0,
+      math.floor((latitude + 90) / self.tileDegrees)))
+    local localCandidates = self.tiles[tileKey(x, y)] or {}
+    local merged, seen = {}, {}
+    for _, featureIndex in ipairs(self.globalCandidates) do
+      if not seen[featureIndex] then
+        seen[featureIndex] = true
+        merged[#merged + 1] = featureIndex
+      end
+    end
+    for _, featureIndex in ipairs(localCandidates) do
+      if not seen[featureIndex] then
+        seen[featureIndex] = true
+        merged[#merged + 1] = featureIndex
+      end
+    end
+    table.sort(merged)
+    return merged
+  end
+
+  function self:feature(featureIndex)
+    if not finite(featureIndex) or featureIndex % 1 ~= 0 then return nil end
+    return self.featureByIndex[featureIndex]
+  end
+
+  return self
+end
+
+return M

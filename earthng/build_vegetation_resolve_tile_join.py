@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import pyproj
-from shapely.geometry import shape
+from shapely.geometry import mapping, shape
 from shapely.ops import transform
 from shapely.strtree import STRtree
 
@@ -199,6 +199,8 @@ def build_join(region_manifest: Path, tile_geojson: Path, resolve_geojson: Path)
                     "realm": properties.get("REALM"),
                     "intersectionAreaM2": area,
                     "fractionOfTile": area / tile["areaM2"],
+                    "intersectionGeometry": mapping(intersection),
+                    "intersectionCrs": crs,
                 })
                 feature_hits += 1
                 stats["intersectionCount"] += 1
@@ -233,6 +235,7 @@ def build_join(region_manifest: Path, tile_geojson: Path, resolve_geojson: Path)
             "operation": "project both datasets to region UTM and calculate exact polygon intersections",
             "assignment": "all positive-area intersections; no centroid assignment or nearest-region fallback",
             "areaUnits": "square metres",
+            "intersectionGeometry": "per-feature intersection polygons serialized in region UTM CRS",
             "fractionDenominator": "projected tile polygon area",
             "geometryPolicy": "invalid, non-polygon and antimeridian-crossing RESOLVE geometries are skipped; no repair or simplification",
         },

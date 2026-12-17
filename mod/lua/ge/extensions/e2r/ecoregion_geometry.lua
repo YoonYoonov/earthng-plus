@@ -395,6 +395,12 @@ function M.new(source, manifest, sha256, cacheOptions)
     return {status = 'resolved', ecoId = matches[1].ecoId, featureIndex = matches[1].featureIndex}
   end
 
+  function self:featureBounds(featureIndex)
+    local row = self.directory[featureIndex]
+    if not row then return nil end
+    return {row.bounds[1], row.bounds[2], row.bounds[3], row.bounds[4]}
+  end
+
   function self:cacheStats()
     return {entries = cachedEntries, points = cachedPoints,
       maxEntries = maxCacheEntries, maxPoints = maxCachePoints,

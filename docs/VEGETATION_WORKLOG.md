@@ -1560,3 +1560,23 @@ Commits:
 - Regional research note: `1aa4689c002506c280ab1f3684e42c6e6830820f`.
 
 No tests, CI jobs, validators or benchmarks were run.
+
+
+### Phase 7 continuation — climate-gated beach palms (2026-12-17)
+
+A focused review of the climate species selector found that every `kind == 'beach'` candidate was assigned either coconut or fan palm, regardless of the climate's `p.palms` eligibility. This could place fan palms on cold-coast beaches.
+
+- Beach candidates now use a palm only when the biome climate record marks palms as eligible; otherwise the species selector returns nil and leaves the caller's existing fallback path in control.
+- Settled-place palm selection already used the same `p.palms` eligibility and remains unchanged.
+- Warm-climate beach behavior remains; no new native palm-range claim is introduced.
+
+Commit: `9a14df8072f3ea7b1bbab14ec13003c5272e4db5`.
+
+### Phase 7 selector hardening summary
+
+The following narrow selector corrections are now committed:
+- Puget lowland PNW flora remains eligible in Csb as well as Cfb.
+- Australian eucalyptus is climate/elevation constrained and no longer overrides tropical or arid biome groups.
+- Beach palms respect the climate's existing palm eligibility flag.
+
+These are targeted corrections to existing selectors, not a global habitat classifier or a species-accurate world palette. No tests, CI jobs, validators or benchmarks were run.

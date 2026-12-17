@@ -100,3 +100,14 @@ Manual inspection of the current generator confirms these existing consumers:
 | Tropical lianas in the species table | `vine` | No separate general vine spawn path is wired by this work. |
 
 The current species metadata does not expose a distinct subcanopy asset role: young tree growth is represented through the shrub/undergrowth path. That distinction must not be fabricated in the registry merely because the registry schema has a `subcanopy` policy label. The asset catalog reports model form and availability; the generator's existing paths remain the authority for what can actually spawn.
+
+
+### Layer-entry crosswalk and role corrections
+
+The flora asset catalog now also exposes `M.availableLayerEntriesByRole()`. It returns only layer entries whose species have installed models, grouped by the same placement roles, while preserving the original `M.LAYERS` layer name and authored weight. Results are sorted and returned as defensive copies. The cache is tied to the same resolved model table and is invalidated when the manifest changes.
+
+Manual source review also corrected two role edge cases:
+- The generic dead-tree species now carries explicit deadwood metadata, so it is classified as `deadwood`, not canopy.
+- Heather is explicitly a shrub for asset-role reporting, even though its `herb` metadata remains useful to the existing ground-layer placement path.
+
+This API creates a factual bridge between installed models, the existing layer catalog and placement roles. It does not activate the experimental community registry, alter spawn weights, or establish that a layer or species is ecologically appropriate at a given location.

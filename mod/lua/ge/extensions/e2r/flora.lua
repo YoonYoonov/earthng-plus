@@ -281,7 +281,7 @@ end
 -- Stable placement roles for the species catalog. This describes what a model represents,
 -- not where it belongs ecologically; regional profiles must still provide habitat evidence.
 local ROLE = {
-  reed = 'reed', cattail = 'reed', sedge = 'reed', water_lily = 'reed',
+  reed = 'reed', cattail = 'reed', sedge = 'reed', water_lily = 'aquatic',
   feather_grass = 'grass', dry_grass = 'grass', meadow_grass = 'grass', heather = 'grass',
   liana_hang = 'vine', liana_trunk = 'vine',
 }

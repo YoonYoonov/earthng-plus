@@ -2040,3 +2040,8 @@ Commits:
 - Replaced the line-cross-product boundary check in ecoregion_geometry.lua with squared Euclidean distance to the closest point on the finite segment; projection is clamped to endpoints.
 - Degenerate segments use direct point distance. This better matches GEOS boundary-distance semantics and avoids classifying points near an extension of the supporting line as boundary solely from perpendicular distance.
 - No parity corpus, tests, benchmarks, artifact builds, CI, or BeamNG runs were executed.
+## EGR1 directory and coarse-index semantic audit hardening (2026-12-17)
+
+- GEOS exporter now requires EGR1 records to form a contiguous, ordered directory from byte 42 through exact EOF; rejects gaps, overlaps, reordering and trailing unreferenced bytes.
+- Coarse-index candidate audit now compares candidate-limited expected status/reason/result against the full-dataset GEOS outcome, not only hit feature IDs. This detects omitted bbox candidates that suppress fail-closed conditions such as record/point budget errors.
+- This improves artifact structural integrity and candidate-index audit coverage. No corpus generation, tests, CI, benchmarks, artifact builds or BeamNG runs were performed.

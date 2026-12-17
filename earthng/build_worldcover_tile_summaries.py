@@ -83,7 +83,11 @@ class WorldCoverTileAggregator:
             raise ValueError("WorldCover v200 summaries use the nominal 10 m grid; no resampling scale override")
         if not rasters:
             raise ValueError("at least one local WorldCover GeoTIFF is required")
-        self.rasters = sorted({Path(p).resolve() for p in rasters})
+        self.rasters = sorted({Path(p).resolve() for p in rasters},
+                              key=lambda path: (path.name.casefold(), path.name))
+        names = [path.name.casefold() for path in self.rasters]
+        if len(names) != len(set(names)):
+            raise ValueError("WorldCover source filenames must be unique for deterministic mosaic ordering")
         self.sources = []
         self._datasets = []
         try:
@@ -96,11 +100,19 @@ class WorldCoverTileAggregator:
                 if ds.width <= 0 or ds.height <= 0:
                     ds.close()
                     raise ValueError(f"{path.name}: empty raster")
+                if ds.nodata is not None and not math.isfinite(float(ds.nodata)):
+                    ds.close()
+                    raise ValueError(f"{path.name}: NoData metadata must be finite or absent")
+                bounds = [_number(float(v), f"{path.name}: bounds") for v in ds.bounds]
+                pixel_size = [_number(float(v), f"{path.name}: pixel size") for v in ds.res]
+                if any(value <= 0 for value in pixel_size):
+                    ds.close()
+                    raise ValueError(f"{path.name}: pixel dimensions must be positive")
                 self._datasets.append(ds)
                 self.sources.append({
                     "file": path.name, "sha256": digest, "crs": str(ds.crs),
-                    "bounds": [float(v) for v in ds.bounds],
-                    "pixelSize": [float(v) for v in ds.res],
+                    "bounds": bounds,
+                    "pixelSize": pixel_size,
                     "width": ds.width, "height": ds.height,
                     "nodata": ds.nodata, "dtype": ds.dtypes[0],
                 })
@@ -197,7 +209,7 @@ class WorldCoverTileAggregator:
                 "nativeResolutionM": 10, "license": "CC-BY-4.0",
                 "url": "https://esa-worldcover.org/en/data-access",
                 "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
-                "resampling": "nearest-neighbour", "mosaicPolicy": "first valid class in ascending source-path order",
+                "resampling": "nearest-neighbour", "mosaicPolicy": "first valid class in ascending case-folded filename order; filenames must be unique",
                 "files": self.sources,
             },
             "semantics": {

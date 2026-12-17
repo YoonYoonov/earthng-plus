@@ -4,7 +4,8 @@ local M = {}
 
 function M.new(coarseIndex, exactGeometry)
   if type(coarseIndex) ~= 'table' or type(coarseIndex.candidatesAt) ~= 'function'
-      or type(exactGeometry) ~= 'table' or type(exactGeometry.resolve) ~= 'function' then
+      or type(exactGeometry) ~= 'table' or type(exactGeometry.resolve) ~= 'function'
+      or type(exactGeometry.featureBounds) ~= 'function' then
     return nil, 'invalid_ecoregion_resolver_dependencies'
   end
 
@@ -27,8 +28,15 @@ function M.new(coarseIndex, exactGeometry)
     end
     if result.status == 'resolved' then
       local feature = coarseIndex:feature(result.featureIndex)
-      if not feature or feature.eco ~= result.ecoId then
+      local exactBounds = exactGeometry:featureBounds(result.featureIndex)
+      if not feature or feature.eco ~= result.ecoId or type(exactBounds) ~= 'table'
+          or #exactBounds ~= 4 then
         return {status = 'unresolved', reason = 'coarse_exact_feature_mismatch'}
+      end
+      for i = 1, 4 do
+        if feature.b[i] ~= exactBounds[i] then
+          return {status = 'unresolved', reason = 'coarse_exact_bounds_mismatch'}
+        end
       end
       return {
         status = 'resolved',

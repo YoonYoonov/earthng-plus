@@ -2214,3 +2214,18 @@ Commits:
 - Contract tests: e2f1a52bf9608c45d768b786f5a491f391c316bc
 - Georeferencing design note: 568085502e86a6e82ffc2f9fa48da3817e1490f1
 - Source-stack update: 1d379184b22ebf82fa7bee197482a12fc65f3d6f
+
+
+### Georeferencing follow-up: existing WorldCover path and review correction (2026-12-17)
+
+- Confirmed an existing authoring-side WorldCover reader in earthng/landcover.py. It records source hashes/metadata and nearest-neighbour warps WorldCover classes to a 25 m region-aligned grid for the existing 1 km source-cell area fallback.
+- This is not the missing 500 m tile evidence-summary product: it does not emit per-class tile fractions or per-tile valid/nodata coverage and does not classify habitat/community. The distinction is documented in PHASE7_GAME_TILE_GEOREFERENCING.md and PHASE7_HABITAT_SOURCE_STACK.md.
+- Tightened the UTM contract test to use a coordinate inside the declared EPSG:32636 zone and replaced a weak fixed area expectation with positive/bounded footprint checks.
+- Removed an unused import from the footprint exporter.
+- No tests were run. No source rasters, CI, benchmark, artifact build or BeamNG run were triggered.
+
+Follow-up commits:
+- Exporter cleanup: 100d6e92a2c02d37c273fe85aa8e74d1277ab5c7
+- UTM test correction: ef99d98f00cdc9c0d4e26d4a96adc4e72dbbad0f
+- Existing WorldCover path note: 75e21113cd8ee33eefa011b2bb19b5a29f9f4079
+- Source-stack follow-up: 03b1628e845a710ac6f0e8af399434ba90ab52cc

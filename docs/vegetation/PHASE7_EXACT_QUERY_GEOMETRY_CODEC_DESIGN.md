@@ -299,3 +299,6 @@ These limits bound the size of one decode attempt more directly than the LRU ret
 
 
 The quantized-bound convention is now an explicit artifact compatibility field: `boundsEncoding: earthng-picodegree-v1` in the geometry manifest and index sidecar, plus `bounds_encoding` in the index payload. Lua readers reject artifacts without the marker. This intentionally prevents an older source-bounds index from being paired with a newer quantized-bounds geometry artifact merely because both reference the same source GeoJSON hash. The EGR1 record header bounds must now exactly equal the manifest bounds, rather than passing a loose 1e-9-degree tolerance. Rebuild all four artifacts together after this change.
+
+
+The resolver facade now performs one final cross-artifact check on a successful match: the feature's four coarse-index bounds must exactly equal the bounds in the EGR1 directory, in addition to the existing ECO_ID check. A mismatch returns `unresolved` rather than exposing a result from artifacts that happen to share a source hash but disagree about feature metadata.

@@ -319,7 +319,7 @@ Example corpus generation (after building the four artifacts together):
 ```bash
 python earthng/ecoregion_query_oracle.py \
   --index out/ecoregions/index.json \
-  --index-manifest out/ecoregions/index.json.manifest.json \\
+  --index-manifest out/ecoregions/index.json.manifest.json \
   --geometry out/ecoregions/geometry/resolve_2017.geometry.bin \
   --geometry-manifest out/ecoregions/geometry/resolve_2017.geometry.json \
   --output out/ecoregions/geometry/geos_query_corpus.json

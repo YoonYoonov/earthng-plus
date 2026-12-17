@@ -4,7 +4,7 @@ Date: 2026-12-17
 
 ## Status
 
-Offline build artifacts and standalone LuaJIT reader prototypes now exist: the EGR1 geometry writer/reader, source-bound coarse-index writer/reader, and a resolver facade. They are not loaded by the game and are not connected to the habitat provider or `generator.lua`. Exactness, integrity-provider compatibility, performance and BeamNG file-loading behavior remain unverified.
+Offline build artifacts and standalone LuaJIT prototypes now exist: the EGR1 geometry writer/reader, source-bound coarse-index writer/reader, resolver facade, streaming SHA-256, local-file loader and optional unpacked-artifact installation. The loader is not invoked by the game and is not connected to the habitat provider or `generator.lua`. Exactness, SHA-256 parity, VFS real-path resolution, file-handle behavior, performance and in-game memory remain unverified.
 
 ## Inputs and constraints
 
@@ -84,7 +84,7 @@ A failed feature build must not leave a partially valid artifact that runtime co
 
 ## Immediate next implementation step
 
-Next, implement a BeamNG-specific bounded local artifact loader and a vetted SHA-256 provider, then validate the Lua readers against the Python/GEOS reference using anchor, boundary, corruption and randomized fixtures. Keep generator integration disabled until exactness, memory, latency and in-game gates pass.
+Next, perform the first targeted BeamNG smoke check of the optional unpacked package, VFS real-path resolution, binary seek/read, and SHA-256 against a known digest. Then validate the Lua readers against the Python/GEOS reference using anchor, boundary, corruption and randomized fixtures. Keep generator integration disabled until exactness, memory, latency and in-game gates pass.
 
 
 ## Streaming artifact builder implementation (2026-12-17)

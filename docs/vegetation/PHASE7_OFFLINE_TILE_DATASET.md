@@ -57,7 +57,18 @@ The tile record still represents one reviewed habitat context for that tile-regi
 
 ```lua
 local datasetModule = require('ge/extensions/e2r/vegetation_context_dataset')
-local dataset, err = datasetModule.new(loadedShard, 500)
+local sha256 = require('ge/extensions/e2r/sha256')
+
+-- rawShard is the exact shard byte string; manifest is the decoded sidecar.
+-- jsonDecode is the engine's JSON decoder, injected by the caller.
+local dataset, err = datasetModule.loadVerified(
+  rawShard,
+  jsonDecode,
+  manifest,
+  function(bytes) return sha256.digest(bytes) end,
+  500,
+  ecoregionResolver.sourceSha256
+)
 if dataset then
   local key = dataset:cacheKey(tileI, tileJ, ecoId, featureIndex)
   local result = cache:resolve(key, function()
@@ -66,10 +77,13 @@ if dataset then
 end
 ```
 
-- `new(loadedShard, expectedTileSizeM)`: validates schema version, dataset/provider identity, SHA-256 source fingerprint, positive finite tile size and tile map.
+- `loadVerified(rawBytes, jsonDecode, manifest, sha256, expectedTileSizeM, expectedEcoregionSourceSha256)`: checks shard byte length and SHA-256, sidecar schema and metadata, exact RESOLVE source fingerprint, dense canonical tile/region keys, tile/region counts, repeated region identity, and every record's provider evidence contract before returning a reader. JSON and SHA functions are injected; this module still performs no file I/O.
+- `new(loadedShard, expectedTileSizeM)`: constructs a reader over a caller-loaded schema-v2 table. This lower-level constructor validates the root identity and tile-size contract but does not authenticate raw bytes or scan all records; prefer `loadVerified` for packaged shards.
 - `matchesEcoregionSource(sourceSha256)`: confirms the shard was built against the exact RESOLVE source snapshot.
 - `resolveTile(i, j, tileSizeM, ecoId, featureIndex)`: selects only the exact tile-region record, verifies its repeated identity, then validates evidence through the provider.
 - `cacheKey(i, j, ecoId, featureIndex)`: binds dataset/provider versions, tile size, RESOLVE source fingerprint, tile indices and region identity.
+
+The sidecar digest protects against accidental or unsynchronized artifact replacement when the manifest is trusted. It is not a digital signature: authenticity still depends on distributing the sidecar and shard through a trusted, versioned package, and the caller should pin the expected RESOLVE source fingerprint from the verified geometry bundle.
 
 Missing tiles, missing region records, malformed identities, invalid query indices and tile-size/source mismatches return explicit unresolved results. No neighboring tile or region fallback is permitted.
 

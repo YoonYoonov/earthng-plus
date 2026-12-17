@@ -2024,3 +2024,6 @@ Commits:
 - Identified that globally indexed antimeridian features could make unrelated queries unresolved because the Lua reader intentionally refuses to evaluate their planar longitude edges.
 - Geometry builder now records antimeridianCrossing and excludes those records from topologyAccepted while retaining their binary geometry and audit metadata. Invalid and antimeridian counts are tracked separately; topology accepted/rejected totals use a non-overlapping rejection counter.
 - Added required geometry-manifest marker source-valid-non-antimeridian-v1; Lua reader and GEOS oracle reject older geometry manifests. All four artifacts must be rebuilt together.
+
+
+- Changed GEOS oracle artifact verification to stream the binary SHA-256 and seek/read one EGR1 record at a time instead of materializing the full binary artifact in a Python bytes object. The decoded Shapely feature set remains resident for full-dataset reference evaluation, so this is a controlled build-environment operation, not a low-memory runtime task.

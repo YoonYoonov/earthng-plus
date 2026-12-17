@@ -1748,3 +1748,16 @@ Commits:
 Commits:
 - `6d1e8d92fee7471e833c20a033611500a55db795` — add Mojave candidate review queue.
 - `9b7d331b2f5ff4cce5f9e2c76e98c353355dac17` — document Mojave candidate review limits.
+
+
+
+## 2026-12-17 — Arabian desert candidate review queue
+
+- Added a review-only candidate record to `arabian_desert_mosaic`: acacia, generic bush and dry-grass families for visual inspection in wadi/sand-desert contexts, plus date palm restricted to managed oasis/irrigated settlement.
+- Explicitly withheld Vachellia/ghaf, Tamarix, Calligonum, Haloxylon and native desert-grass species identities; excluded date palm as wild desert canopy and fan palm as a date-palm substitute.
+- Gravel/rock desert and southwest montane transition remain without candidate authorization. The profile uses `candidate_review_required`, which the existing palette accessor rejects.
+- No runtime generator or spawn behavior changed. No tests, validators, benchmarks, CI or game runs were performed.
+
+Commits:
+- `27c21ab153e4eb9ddcd59625bb1b384ddc2b336c` — add Arabian desert candidate review queue.
+- `1dbce6adc464e28b2071e92026fdbcdc9e393161` — document Arabian desert candidate review limits.

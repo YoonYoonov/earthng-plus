@@ -23,12 +23,16 @@ end
 
 local MAX_SAFE_INTEGER = 9007199254740991
 
+local function integerText(value)
+  return string.format('%.0f', value)
+end
+
 local function tileKey(i, j)
   if not finiteInteger(i, -MAX_SAFE_INTEGER, MAX_SAFE_INTEGER)
       or not finiteInteger(j, -MAX_SAFE_INTEGER, MAX_SAFE_INTEGER) then return nil end
   if i == 0 then i = 0 end
   if j == 0 then j = 0 end
-  return tostring(i) .. '_' .. tostring(j)
+  return integerText(i) .. '_' .. integerText(j)
 end
 
 local function cacheKeyPart(value)
@@ -47,7 +51,7 @@ end
 local function regionKey(ecoId, featureIndex)
   if not finiteInteger(ecoId, 1, 65535)
       or not finiteInteger(featureIndex, 0, 4294967295) then return nil end
-  return tostring(ecoId) .. '_' .. tostring(featureIndex)
+  return integerText(ecoId) .. '_' .. integerText(featureIndex)
 end
 
 local function parseTileKey(value)
@@ -261,7 +265,7 @@ return M
   local i, j = tonumber(iText), tonumber(jText)
   if not finiteInteger(i, -MAX_SAFE_INTEGER, MAX_SAFE_INTEGER)
       or not finiteInteger(j, -MAX_SAFE_INTEGER, MAX_SAFE_INTEGER)
-      or tostring(i) ~= iText or tostring(j) ~= jText then return nil end
+      or integerText(i) ~= iText or integerText(j) ~= jText then return nil end
   return i, j
 end
 
@@ -383,7 +387,7 @@ return M
   local ecoId, featureIndex = tonumber(ecoText), tonumber(featureText)
   if not finiteInteger(ecoId, 1, 65535)
       or not finiteInteger(featureIndex, 0, 4294967295)
-      or tostring(ecoId) ~= ecoText or tostring(featureIndex) ~= featureText then
+      or integerText(ecoId) ~= ecoText or integerText(featureIndex) ~= featureText then
     return nil
   end
   return ecoId, featureIndex

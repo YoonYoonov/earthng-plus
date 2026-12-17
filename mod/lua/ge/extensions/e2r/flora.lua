@@ -705,7 +705,11 @@ function M.worldZone(place)
   if place.australia then return nil end
   if place.west and place.group == 'steppe' then return nil end
   if place.group == 'desert' then
-    if not place.west then zone = 'desert_east'
+    -- The saguaro profile is Sonoran / southwestern North American, not every western
+    -- longitude in either hemisphere. Southern-hemisphere deserts keep the conservative
+    -- generator fallback until a defensible regional desert palette exists.
+    if place.south then return nil
+    elseif not place.west then zone = 'desert_east'
     elseif abs(place.lat or 0) > M.SAGUARO_NORTH then return nil end
   end
   if not M.zoneOwn(zone) then return nil end

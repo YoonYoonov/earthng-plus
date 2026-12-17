@@ -82,6 +82,12 @@ function M.resolve(input, registry)
   if type(profile.habitats) ~= 'table' or profile.habitats[context.habitatKey] ~= true then
     return {status = 'unresolved', reason = 'unsupported_habitat', context = context}
   end
+  if profile.realm and context.realm and profile.realm ~= context.realm then
+    return {status = 'unresolved', reason = 'realm_mismatch', context = context}
+  end
+  if profile.biomeKey and context.biomeKey and profile.biomeKey ~= context.biomeKey then
+    return {status = 'unresolved', reason = 'biome_mismatch', context = context}
+  end
   if type(profile.ecoregions) == 'table' and context.ecoregionId then
     if profile.ecoregions[context.ecoregionId] ~= true then
       return {status = 'unresolved', reason = 'ecoregion_mismatch', context = context}

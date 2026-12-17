@@ -19,6 +19,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
@@ -237,9 +238,17 @@ def main() -> int:
                 raise RuntimeError("Built planet ZIP is missing required files: " + ", ".join(missing))
 
         backup = installed_zip.with_suffix(".zip.backup")
-        if not backup.exists():
-            shutil.copy2(installed_zip, backup)
-            say(f"Previous planet backed up to: {backup}")
+        if backup.exists():
+            stamp = time.strftime("%Y%m%d-%H%M%S")
+            backup = installed_zip.with_name(f"{installed_zip.stem}.{stamp}.zip.backup")
+            suffix = 1
+            while backup.exists():
+                backup = installed_zip.with_name(
+                    f"{installed_zip.stem}.{stamp}-{suffix}.zip.backup"
+                )
+                suffix += 1
+        shutil.copy2(installed_zip, backup)
+        say(f"Previous planet backed up to: {backup}")
 
         build_mod.install(built, installed_zip)
         with zipfile.ZipFile(installed_zip, "r") as archive:

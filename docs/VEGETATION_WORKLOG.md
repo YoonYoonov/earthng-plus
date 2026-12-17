@@ -2442,3 +2442,20 @@ The new sequence is: freeze scope; audit the actual generator/flora/placement ca
 Explicitly preserved the existing isolated resolver, registry, bootstrap, dataset/evidence builders, asset inventory and regional research without claiming they are runtime-integrated or required for the first launch. Reaffirmed no broad generator rewrite, no duplicate riparian logic, no speculative density/weight changes, no test/CI/benchmark runs and no assistant-launched BeamNG session.
 
 This is a planning/documentation change only. No runtime code, assets, selectors, spawn paths, tests, production artifacts or packaging were changed in this commit.
+
+
+## First-build active runtime foundation audit (2026-12-17)
+
+Completed a read-only call-path audit and recorded it in `docs/vegetation/FIRST_BUILD_RUNTIME_FOUNDATION_AUDIT.md`.
+
+Confirmed that the existing vegetation foundation is already active in the native release path: `world.lua` -> `native.lua` -> `generator.build`; generator loads `biome.lua` and `flora.lua`, resolves per-tile geographic/climate zones, derives forest stands from OSM leaf/wood tags plus elevation/wetland/water-edge context, selects wild or managed species, resolves available Flora Pack/stock models and emits placements through the existing static collector.
+
+Confirmed existing riparian behavior: water/wetland boundary bins are built by the generator; points within the existing 24 m reach use wet stand composition (with a separate tagged-bog path). No second river-distance/riparian rule should be added for the first build.
+
+Confirmed that the Phase 7 explicit context resolver, 11-profile registry, schema-v2 dataset/runtime adapter, bootstrap and offline RESOLVE/WorldCover/DEM evidence builders are not imported by the active generator. They remain preserved expansion modules and are not required to test the current baseline.
+
+Decision: do not modify generator/flora/biome, density, weights, species pools or riparian rules before the first baseline game test. The next task is a focused package/load-path audit and first-build handoff. This audit does not prove VFS contents or in-game rendering.
+
+No tests, validators, CI, benchmarks, source downloads, production artifacts or BeamNG runs were performed. Documentation only; no runtime behavior changed.
+
+Commit: 3f9c8ac2211cd02e71e71790162e7b98f472bd92

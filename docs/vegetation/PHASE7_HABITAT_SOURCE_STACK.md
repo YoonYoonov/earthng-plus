@@ -136,3 +136,23 @@ The previous open prerequisite to identify the native tile-to-WGS84 transform is
 ### Existing WorldCover authoring implementation
 
 The repository already includes earthng/landcover.py and earthng/nature.py. The optional authoring path reads local ESA WorldCover GeoTIFFs, records file checksums and source metadata, and warps nearest-neighbour classes to a 25 m region-aligned grid for the existing 1 km source-cell area fallback. It does not produce 500 m tile class fractions, nodata/valid-coverage statistics or reviewed habitat evidence. The new tile-footprint exporter therefore solves georeferencing only; the missing source-summary product remains separate. See [PHASE7_GAME_TILE_GEOREFERENCING.md](PHASE7_GAME_TILE_GEOREFERENCING.md).
+
+
+## Per-intersection Copernicus DEM GLO-30 elevation summaries
+
+Added `earthng/build_copernicus_dem_resolve_zonal.py` to summarize local Copernicus DEM GeoTIFFs inside each tile/RESOLVE intersection. It consumes the region manifest and geometry-bearing RESOLVE tile join:
+
+```powershell
+py -3 earthng/build_copernicus_dem_resolve_zonal.py path\to\region\region.json `
+  --resolve-join out\vegetation\resolve-tile-join.json `
+  --dem data\Copernicus_DSM_COG_10_N50_00_E010_00_DEM.tif `
+  --output out\vegetation\resolve-dem-zonal.json
+```
+
+The builder uses a region-aligned nominal 30 m UTM grid, bilinear reprojection, and pixel-centre inclusion within both the 500 m game tile and the clipped RESOLVE polygon. Per intersection it reports sampled-centre count, valid elevation sample count, valid coverage, min/max/mean/median and p10/p90, plus source-file contributions and SHA-256 provenance. The edge grid is explicitly clipped by the native tile polygon so the final partial grid cell cannot leak into a neighbouring tile.
+
+**Vertical semantics remain DSM.** The artifact identifies Copernicus GLO-30 as a surface model that may include vegetation, buildings and infrastructure. These statistics are not bare-earth terrain, slope, drainage, habitat labels or calibrated confidence. They are source evidence only. Percentiles are sample statistics on the 30 m grid, not exact area-weighted polygon percentiles. Small intersections may contain no sample centres and remain unresolved.
+
+Input region frame and RESOLVE join identity are checked; intersection polygon validity and area are checked; source raster and join hashes are rechecked after processing. Multiple DEM files use deterministic first-valid-source precedence in ascending case-folded filename order. No source rasters are downloaded.
+
+Contract tests are authored in `earthng/test_copernicus_dem_resolve_zonal.py`; they have not been run under the active no-test-run policy.

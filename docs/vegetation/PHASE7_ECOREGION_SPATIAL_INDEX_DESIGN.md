@@ -199,3 +199,6 @@ No change to `generator.lua`, current diagnostic vegetation mix, species assignm
 ### Lua index directory and candidate-list integrity
 
 The Lua coarse-index reader requires the feature metadata array to be dense and in exact zero-based source-index order (`features[n].i == n - 1`). Per-tile and global candidate arrays must be dense, unique, strictly increasing nonnegative integer feature indices within the feature count. Sparse arrays, extra non-array keys, duplicates and reordered candidates fail closed instead of being silently truncated by `ipairs` or normalized into an accidental result.
+
+
+The Lua reader now additionally requires tile keys to be canonical nonnegative decimal `x,y` coordinates (no leading zeros or alternate spellings), and rejects any tile/global candidate list that contains an `ECO_ID=0` sentinel row. Candidate lists must be dense, strictly increasing and duplicate-free. The exact-geometry reader independently enforces the same sorted-unique contract and reports an unresolved artifact mismatch if a candidate has no EGR1 record.

@@ -184,9 +184,25 @@ local function geometryRelation(x, y, polygons)
   return anyInside and 'inside' or 'outside'
 end
 
-function M.new(binary, manifest, sha256)
-  if type(binary) ~= 'string' or type(manifest) ~= 'table' then
-    return nil, 'invalid_geometry_inputs'
+function M.new(source, manifest, sha256)
+  if type(manifest) ~= 'table' then return nil, 'invalid_geometry_inputs' end
+  local binarySize, readAt, hashTarget
+  if type(source) == 'string' then
+    binarySize = #source
+    readAt = function(offset, length) return source:sub(offset + 1, offset + length) end
+    hashTarget = source
+  elseif type(source) == 'table' and finiteNumber(source.size)
+      and source.size >= HEADER_BYTES and source.size % 1 == 0
+      and type(source.readAt) == 'function' then
+    binarySize = source.size
+    readAt = function(offset, length)
+      local ok, bytes = pcall(source.readAt, source, offset, length)
+      if not ok then return nil end
+      return bytes
+    end
+    hashTarget = source
+  else
+    return nil, 'invalid_geometry_source'
   end
   if type(sha256) ~= 'function' then return nil, 'artifact_sha256_verifier_required' end
   if manifest.format ~= 'earthng-resolve-exact-geometry'
@@ -199,22 +215,23 @@ function M.new(binary, manifest, sha256)
   end
   local expectedSource = hexBytes(manifest.source.sha256)
   if not expectedSource then return nil, 'invalid_source_fingerprint' end
-  if #binary < HEADER_BYTES or binary:sub(1, 4) ~= 'EGR1' then
+  local header = readAt(0, HEADER_BYTES)
+  if type(header) ~= 'string' or #header ~= HEADER_BYTES or header:sub(1, 4) ~= 'EGR1' then
     return nil, 'invalid_geometry_header'
   end
-  local version, count = readU16(binary, 5), readU32(binary, 7)
+  local version, count = readU16(header, 5), readU32(header, 7)
   if version ~= FORMAT_VERSION then return nil, 'unsupported_geometry_version' end
-  if count == nil or binary:sub(11, 42) ~= expectedSource then
+  if count == nil or header:sub(11, 42) ~= expectedSource then
     return nil, 'geometry_source_fingerprint_mismatch'
   end
   if type(manifest.records) ~= 'table' or #manifest.records ~= count then
     return nil, 'geometry_directory_count_mismatch'
   end
-  if type(manifest.geometryFileBytes) ~= 'number' or manifest.geometryFileBytes ~= #binary then
+  if type(manifest.geometryFileBytes) ~= 'number' or manifest.geometryFileBytes ~= binarySize then
     return nil, 'geometry_file_size_mismatch'
   end
   if type(manifest.geometryFileSha256) ~= 'string' then return nil, 'missing_artifact_fingerprint' end
-  local digestOk, actualDigest = pcall(sha256, binary)
+  local digestOk, actualDigest = pcall(sha256, hashTarget)
   if not digestOk or type(actualDigest) ~= 'string'
       or actualDigest:lower() ~= manifest.geometryFileSha256:lower() then
     return nil, 'geometry_artifact_fingerprint_mismatch'
@@ -240,13 +257,13 @@ function M.new(binary, manifest, sha256)
     if directory[row.featureIndex] then return nil, 'duplicate_geometry_feature_index' end
     local offset, length = row.offset, row.length
     if offset < HEADER_BYTES or offset % 1 ~= 0 or length < RECORD_HEADER_BYTES
-        or length % 1 ~= 0 or offset + length > #binary then
+        or length % 1 ~= 0 or offset + length > binarySize then
       return nil, 'geometry_directory_range_invalid'
     end
     directory[row.featureIndex] = row
   end
 
-  local self = {binary = binary, manifest = manifest, directory = directory,
+  local self = {source = source, manifest = manifest, directory = directory,
     sourceSha256 = manifest.source.sha256:lower()}
 
   local function decodeRecord(row)

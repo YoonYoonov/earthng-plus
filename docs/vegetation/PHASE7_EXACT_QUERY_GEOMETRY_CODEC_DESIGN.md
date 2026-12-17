@@ -245,3 +245,40 @@ geometry:clearCache()
 The cache is weighted by decoded coordinate count, not just feature count. A single geometry larger than the configured coordinate budget is evaluated for the current query but is not retained. LRU eviction removes the least recently used cached feature until both budgets are satisfied. Only successful decodes are cached; malformed records and antimeridian-unsupported geometries fail closed and are not retained. The cache is per-reader and can be cleared explicitly.
 
 This bounds retained decoded geometry, not peak memory during one large feature decode. A very large candidate feature can still allocate a substantial temporary Lua table; shard/stream decoding or a lower-level point-in-polygon implementation may be needed if measured LuaJIT memory is unacceptable. The default limits are conservative engineering caps, not benchmark-derived optimal values.
+
+
+## BeamNG local artifact loader prototype (2026-12-17)
+
+Added:
+
+- `mod/lua/ge/extensions/e2r/sha256.lua`: incremental SHA-256 using the LuaJIT `bit` operations. It hashes string chunks and emits lowercase 64-character hexadecimal digests. If the required bit operations are unavailable, it returns an explicit error rather than accepting an unverifiable artifact.
+- `mod/lua/ge/extensions/e2r/ecoregion_asset_loader.lua`: resolves VFS paths through `FS:fileExists` and `FS:getFileRealPath`, opens the resulting local files in binary mode, reads the small JSON index/manifests, and holds a seekable geometry file handle. It hashes the geometry incrementally in 1 MiB chunks, then supplies random-access reads to the EGR1 reader.
+
+The JSON decoder is injected as an argument rather than assuming a specific global JSON function. Example call:
+
+```lua
+local loader = require('ge/extensions/e2r/ecoregion_asset_loader')
+local bundle, err = loader.open({
+  index = '/mods/unpacked/earthng-plus/out/ecoregions/index.json',
+  indexManifest = '/mods/unpacked/earthng-plus/out/ecoregions/index.json.manifest.json',
+  geometry = '/mods/unpacked/earthng-plus/out/ecoregions/geometry/resolve_2017.geometry.bin',
+  geometryManifest = '/mods/unpacked/earthng-plus/out/ecoregions/geometry/resolve_2017.geometry.manifest.json',
+}, jsonDecode, {maxEntries = 32, maxPoints = 100000})
+
+if bundle then
+  local result = bundle.resolver:resolve(longitude, latitude)
+  bundle:close()
+end
+```
+
+The example paths are illustrative and must be replaced with the actual installed artifact paths. The loader intentionally requires files that resolve to ordinary local filesystem paths; VFS archive/ZIP extraction semantics are not assumed. It retains one read-only-by-convention file handle for random access and exposes `bundle:close()`. The package must remain immutable while loaded: changing bytes after SHA-256 verification would invalidate the integrity guarantee.
+
+### BeamNG API evidence and limits
+
+BeamNG's Lua Console/VFS documentation lists `FS:fileExists`, `FS:getFileRealPath`, `FS:fileSize`, and the VFS hash methods. The docs distinguish `FS:hashFileSHA1` from the generic `FS:hashFile` but do not specify the latter's digest algorithm, so this implementation does not mislabel it as SHA-256. BeamNG's v0.23 release notes deprecated the older `openFile()` API; the loader therefore resolves a real path and uses binary `io.open`/seek/read instead of depending on that deprecated call.
+
+Official references:
+- https://docs.beamng.com/modding/programming/console/
+- https://www.beamng.com/game/news/patch/beamng-drive-v0-23/
+
+This adapter is still unexecuted in BeamNG. In particular, real-path resolution for the user's installed mod layout, availability/behavior of `io.open` in the game engine VM, seek/read behavior on the packaged artifact, and LuaJIT SHA-256 output all require a targeted in-game smoke check before enabling the provider. The module fails closed if any prerequisite is unavailable. No generator or vegetation behavior has been changed.

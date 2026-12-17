@@ -258,6 +258,8 @@ function M.new(source, manifest, sha256, cacheOptions)
   end
 
   local directory = {}
+  local expectedOffset = HEADER_BYTES
+  local previousFeatureIndex = nil
   for _, row in ipairs(manifest.records) do
     if type(row) ~= 'table' or not finiteNumber(row.featureIndex)
         or row.featureIndex < 0 or row.featureIndex > 4294967295 or row.featureIndex % 1 ~= 0
@@ -285,11 +287,19 @@ function M.new(source, manifest, sha256, cacheOptions)
     end
     if directory[row.featureIndex] then return nil, 'duplicate_geometry_feature_index' end
     local offset, length = row.offset, row.length
-    if offset < HEADER_BYTES or offset % 1 ~= 0 or length < RECORD_HEADER_BYTES
+    if offset ~= expectedOffset or offset % 1 ~= 0 or length < RECORD_HEADER_BYTES
         or length % 1 ~= 0 or offset + length > binarySize then
       return nil, 'geometry_directory_range_invalid'
     end
+    if previousFeatureIndex ~= nil and row.featureIndex <= previousFeatureIndex then
+      return nil, 'geometry_directory_feature_order_invalid'
+    end
+    expectedOffset = offset + length
+    previousFeatureIndex = row.featureIndex
     directory[row.featureIndex] = row
+  end
+  if expectedOffset ~= binarySize then
+    return nil, 'geometry_directory_trailing_or_unreferenced_bytes'
   end
 
   cacheOptions = type(cacheOptions) == 'table' and cacheOptions or {}

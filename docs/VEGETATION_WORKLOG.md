@@ -2361,3 +2361,20 @@ Implemented `earthng/build_vegetation_tile_evidence_bundle.py` and contract test
 This is a provenance-preserving intermediate evidence bundle, not the runtime schema-v2 habitat dataset. The next necessary spatial step is raster zonal statistics clipped to each actual tile/RESOLVE intersection geometry; tile-wide fractions cannot answer which side of an ecoregion boundary contains the observed cover.
 
 Tests were authored but not run. No CI, benchmarks, source downloads, production artifact generation or BeamNG runs were performed.
+
+
+## Phase 7 per-intersection WorldCover zonal statistics (2026-12-17)
+
+Implemented `earthng/build_vegetation_resolve_zonal_stats.py` and tests in `earthng/test_vegetation_resolve_zonal_stats.py`.
+
+- Extended the RESOLVE tile join to retain each positive-area clipped polygon in the authoritative region UTM CRS, with an explicit geometry CRS field.
+- Samples each tile/RESOLVE intersection independently against local WorldCover v200 GeoTIFFs on the same 10 m region-aligned UTM grid as whole-tile summaries.
+- Uses pixel-centre inclusion (`all_touched=False`), nearest-neighbour categorical reprojection and the same deterministic first-valid-source mosaic order.
+- Emits per-intersection counts/fractions for all WorldCover classes, recognized coverage, unrecognized nonzero pixels, source contributions, ECO_ID and original RESOLVE feature index.
+- Validates exact region frame match, polygon validity, geometry CRS and serialized polygon area against the recorded intersection area.
+- Preserves tiny intersections even when no 10 m pixel centre falls inside; zero sampled coverage is reported rather than borrowed from outside geometry.
+- Records and rechecks input fingerprints to detect source mutation during processing.
+
+The output remains a source-observation artifact. It does not infer named habitat/community, confidence, species palette or runtime selection. Pixel-centre sampling is a 10 m discrete estimate, not exact continuous polygon-area statistics.
+
+Tests were authored but not run. No CI, benchmarks, raster downloads, production artifact generation or BeamNG runs were performed.

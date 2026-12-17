@@ -298,9 +298,18 @@ end
 -- Asset-backed species grouped by placement role for a given installed manifest/VFS.
 -- Models() is authoritative here: a declared species with no installed model is omitted.
 -- This is an asset inventory, not a regional species recommendation.
+local function copyRoles(source)
+  local out = {}
+  for role, list in pairs(source or {}) do
+    local items = {}
+    for i = 1, #list do items[i] = list[i] end
+    out[role] = items
+  end
+  return out
+end
 function M.availableByRole()
   if not models then load() end
-  if roleCache and roleCache.models == models then return roleCache.roles end
+  if roleCache and roleCache.models == models then return copyRoles(roleCache.roles) end
   local roles = {}
   for species in pairs(M.SPECIES) do
     local role = M.roleOf(species)
@@ -312,7 +321,7 @@ function M.availableByRole()
   end
   for _, list in pairs(roles) do table.sort(list) end
   roleCache = {models = models, roles = roles}
-  return roles
+  return copyRoles(roles)
 end
 
 -- Has a species models of its own (the flora pack's), not the stock stand-ins?

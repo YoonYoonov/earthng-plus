@@ -159,8 +159,8 @@ def _geos_hits(records: dict[int, dict[str, Any]], feature_ids: list[int],
         if not row or not row["topologyAccepted"]:
             continue
         geometry = row["geometry"]
-        if not geometry.bounds[0] <= point.x <= geometry.bounds[2] \
-                or not geometry.bounds[1] <= point.y <= geometry.bounds[3]:
+        if not geometry.bounds[0] - 1e-12 <= point.x <= geometry.bounds[2] + 1e-12 \
+                or not geometry.bounds[1] - 1e-12 <= point.y <= geometry.bounds[3] + 1e-12:
             continue
         if geometry.boundary.distance(point) <= 1e-12:
             boundaries.append(feature_index)

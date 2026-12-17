@@ -102,7 +102,14 @@ return {
     'Cape Floristic Region mosaic', 'Afrotropic', 'mediterranean_woodland_scrub',
     {90}, {'fynbos_heath', 'renosterveld', 'strandveld', 'succulent_karoo_transition', 'indigenous_forest_pocket'},
     {'canopy', 'shrub', 'herb', 'grass'},
-    'Fynbos, renosterveld, strandveld and succulent transitions are not interchangeable.'
+    'Fynbos, renosterveld, strandveld, succulent transitions and sheltered forest pockets require separate substrate and moisture evidence.',
+    {
+      status = 'candidate_review_required', sourceModule = 'flora',
+      candidateFamilies = {'generic_bush', 'dry_grass', 'eucalyptus'},
+      scope = {'fynbos_heath', 'renosterveld', 'strandveld'},
+      excludes = {'proteaceae_protea_banksia_identity', 'erica_and_restio_identity', 'renosterbos_identity', 'cape_geophyte_identity', 'strandveld_coastal_succulent_identity', 'succulent_karoo_aizoaceae_identity', 'indigenous_forest_tree_identity', 'eucalyptus_as_native_cape_proxy', 'approved_spawn_weights'},
+      note = 'Generic bush and dry-grass families are broad structural review candidates only; they do not represent proteoid/ericoid/restioid fynbos, renosterbos, native Cape grasses or geophytes by identity. The generic eucalyptus family is excluded as a Cape native proxy. No reviewed stock model confirms Protea, Erica, restio, renosterbos, Cape geophyte, strandveld succulent or Aizoaceae-rich succulent Karoo identity. Succulent Karoo and indigenous forest pockets receive no candidate authorization.',
+    }
   ),
 
   southwest_australia_mosaic = profile(

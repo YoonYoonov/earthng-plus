@@ -118,11 +118,16 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
                 raise ValueError("geometry manifest has no explicit topology decision")
             geometry = shape(decoded["geometry"])
             point_count, antimeridian = _geometry_metrics(geometry)
-            if row.get("antimeridianCrossing") is not None \
-                    and row["antimeridianCrossing"] is not antimeridian:
+            source_valid = row.get("sourceValid")
+            if not isinstance(source_valid, bool):
+                raise ValueError("geometry manifest has no explicit source-validity decision")
+            if row.get("antimeridianCrossing") is not antimeridian:
                 raise ValueError("manifest antimeridian flag does not match encoded geometry")
-            if row["topologyAccepted"] and antimeridian:
-                raise ValueError("antimeridian geometry cannot be topology-accepted")
+            expected_topology_acceptance = source_valid and not antimeridian
+            if row["topologyAccepted"] is not expected_topology_acceptance:
+                raise ValueError("manifest topology decision contradicts source validity or antimeridian status")
+            if row["topologyAccepted"] and not geometry.is_valid:
+                raise ValueError("quantized geometry is topologically invalid despite being marked accepted")
             records[feature_index] = {
                 "ecoId": decoded["eco_id"],
                 "geometry": geometry,

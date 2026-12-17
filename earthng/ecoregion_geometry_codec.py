@@ -58,7 +58,7 @@ def _quantize(value: Any, low: float, high: float) -> int:
     return result
 
 
-def _encode_ring(ring: list[list[float]]) -> bytes:
+def _encode_ring(ring: list[list[float]], allow_quantized_degeneracy: bool = False) -> bytes:
     if not isinstance(ring, list) or len(ring) < 4:
         raise ValueError("a linear ring must contain at least four coordinates")
     if tuple(ring[0][:2]) != tuple(ring[-1][:2]):
@@ -73,16 +73,17 @@ def _encode_ring(ring: list[list[float]]) -> bytes:
         ))
     if coords[0] != coords[-1]:
         raise ValueError("linear ring is not closed after coordinate quantization")
-    if any(coords[i] == coords[i - 1] for i in range(1, len(coords))):
-        raise ValueError("coordinate quantization collapses a ring edge")
-    if len(set(coords[:-1])) < 3:
-        raise ValueError("coordinate quantization collapses a ring")
-    signed_area = sum(
-        coords[i - 1][0] * coords[i][1] - coords[i][0] * coords[i - 1][1]
-        for i in range(1, len(coords))
-    )
-    if signed_area == 0:
-        raise ValueError("coordinate quantization collapses ring area")
+    if not allow_quantized_degeneracy:
+        if any(coords[i] == coords[i - 1] for i in range(1, len(coords))):
+            raise ValueError("coordinate quantization collapses a ring edge")
+        if len(set(coords[:-1])) < 3:
+            raise ValueError("coordinate quantization collapses a ring")
+        signed_area = sum(
+            coords[i - 1][0] * coords[i][1] - coords[i][0] * coords[i - 1][1]
+            for i in range(1, len(coords))
+        )
+        if signed_area == 0:
+            raise ValueError("coordinate quantization collapses ring area")
     out = bytearray(_varuint(len(coords)))
     previous_x = previous_y = 0
     for x, y in coords:
@@ -92,7 +93,7 @@ def _encode_ring(ring: list[list[float]]) -> bytes:
     return bytes(out)
 
 
-def encode_geometry(geometry: dict[str, Any]) -> bytes:
+def encode_geometry(geometry: dict[str, Any], allow_quantized_degeneracy: bool = False) -> bytes:
     """Encode a GeoJSON Polygon or MultiPolygon without changing topology."""
     kind = geometry.get("type")
     coordinates = geometry.get("coordinates")
@@ -111,7 +112,7 @@ def encode_geometry(geometry: dict[str, Any]) -> bytes:
             raise ValueError("polygon must contain an exterior ring")
         out.extend(_varuint(len(polygon)))
         for ring in polygon:
-            out.extend(_encode_ring(ring))
+            out.extend(_encode_ring(ring, allow_quantized_degeneracy))
     return bytes(out)
 
 
@@ -192,12 +193,13 @@ def quantized_geometry_bounds(geometry: dict[str, Any]) -> tuple[float, float, f
 
 
 def encode_feature_record(feature_index: int, eco_id: int,
-                          geometry: dict[str, Any]) -> bytes:
+                          geometry: dict[str, Any],
+                          allow_quantized_degeneracy: bool = False) -> bytes:
     if not 0 <= feature_index <= 0xFFFFFFFF:
         raise ValueError("feature index outside uint32 range")
     if not 0 <= eco_id <= 0xFFFF:
         raise ValueError("ECO_ID outside uint16 range")
-    payload = encode_geometry(geometry)
+    payload = encode_geometry(geometry, allow_quantized_degeneracy)
     bounds = quantized_geometry_bounds(geometry)
     return _RECORD_HEADER.pack(feature_index, eco_id, *bounds, len(payload)) + payload
 

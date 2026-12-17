@@ -74,7 +74,10 @@ def build_index(collection, tile_degrees: float = 5.0,
         feature_rows.append({
             "i": index,
             "eco": eco_id,
-            "b": [round(min_lon, 6), round(min_lat, 6), round(max_lon, 6), round(max_lat, 6)],
+            # Preserve full binary64 bounds. Rounding inward can make the
+            # coarse candidate filter drop points that lie inside the exact
+            # picodegree geometry near a feature edge.
+            "b": [min_lon, min_lat, max_lon, max_lat],
         })
         # Rock and Ice is an unclassified sentinel, never a vegetation candidate.
         if eco_id == 0:

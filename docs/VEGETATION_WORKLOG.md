@@ -2073,3 +2073,5 @@ Commits:
 - EGR1 reader parity hardening: Lua and the GEOS loader now both require the record directory to be contiguous from byte 42 through EOF and feature indices to increase strictly in source order. Gaps, overlaps, reordered rows, and trailing unreferenced bytes are rejected consistently.
 
 - Antimeridian flag consistency: the builder now stores source-edge and decoded-EGR1 edge checks separately (`sourceAntimeridianCrossing`, `antimeridianCrossing`). Query acceptance requires both to be false. GEOS verifies the encoded flag against the decoded geometry; Lua and GEOS enforce the same combined acceptance rule. This avoids source-versus-quantized threshold disagreement near 180 degrees.
+
+- Runtime query input hardening: `ecoregion_geometry.resolve()` now rejects sparse/non-array candidate tables and non-finite, negative, fractional, or out-of-uint32 feature indices instead of silently truncating traversal through `ipairs`. Empty dense candidate arrays remain valid and resolve to `no_match`.

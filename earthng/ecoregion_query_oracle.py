@@ -52,7 +52,11 @@ def _geometry_metrics(geometry) -> tuple[int, bool]:
 
 def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict[str, Any]]:
     file_size = binary_path.stat().st_size
-    if hashlib.sha256(binary_path.read_bytes()).hexdigest() != manifest.get("geometryFileSha256"):
+    digest = hashlib.sha256()
+    with binary_path.open("rb") as hash_stream:
+        for chunk in iter(lambda: hash_stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    if digest.hexdigest() != manifest.get("geometryFileSha256"):
         raise ValueError("geometry artifact SHA-256 does not match manifest")
     if file_size != manifest.get("geometryFileBytes"):
         raise ValueError("geometry artifact byte length does not match manifest")

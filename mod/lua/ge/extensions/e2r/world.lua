@@ -199,11 +199,11 @@ local LIMIT = {pairsDriving = 3, pairsCatch = 6, pairsLanding = 24, plantBatch =
   forestStep = 0.12, forestKind = 1.5, forestMax = 2500, propMax = 600,
   -- A wood's fill (generator.lua VEG.layers.fill; M.fillStep): the trees a tile's cap left out
   -- wait in cells of fillCell m and are planted within fillRadius m of the predicted car position
-  -- once it has stayed below fillSlow m/s (200 km/h) for fillAfter s. fillLead predicts the path;
+  -- once it has stayed below fillSlow m/s (50 km/h) for fillAfter s. fillLead predicts the path;
   -- fillRate caps placements per pass, every fillEvery s.
   -- A moving car's fill is planted from fillNear m out, where the trunks already standing hide it,
   -- to fillRadius; a standing car (under fillStand m/s) can fill right up to itself.
-  fillCell = 32, fillRadius = 160, fillSlow = 55.6, fillAfter = 1.2, fillLead = 3, fillRate = 60, fillEvery = .2,
+  fillCell = 32, fillRadius = 160, fillSlow = 13.9, fillAfter = 1.2, fillLead = 3, fillRate = 120, fillEvery = .2,
   fillNear = 75, fillStand = .7,
   -- Trees of one shape split into forestVariants^2 kinds by cells of forestCell m (0: off), and a
   -- commit takes kinds until forestLive crowns stand in them (see forestCommit)
@@ -687,31 +687,6 @@ local function forestQueue(name)
   return q
 end
 
--- A newly discovered tree kind is warmed while its tile is still ahead of the car. The
--- first Forest crown otherwise pays the engine's cold-shape Ticking cost in the visible scene,
--- and cold kinds cannot share a commit. Reuse the same off-world keeper used by forestWarmStep:
--- no extra visible crowns, density or per-frame Forest work beyond the one-time shape warm-up.
-function M.forestWarmKind(name, forest, kind)
-  local q = forestQueue(name)
-  if q.keep or q.met or S.forestOff or not MatrixF then return q end
-  local data = forest and forest:getData()
-  if not data then return q end
-  local n = S.forestKeepers or 0
-  local maxKeepers = LIMIT.forestWarm and LIMIT.forestWarm.max or 240
-  if n >= maxKeepers then return q end
-  local m, at = MatrixF(true), vec3(0, 0, 0)
-  at.x, at.y, at.z = LIMIT.forestKeep + (n % 64) * 16, LIMIT.forestKeep + math.floor(n / 64) * 16, 0
-  m:setPosition(at)
-  local ok, item = pcall(data.createNewItem, data, kind, m, 1)
-  if ok and item then
-    q.since, q.keep, q.met, S.forestKeepers = nil, true, true, n + 1
-    S.forestKinds = (S.forestKinds or 0) + 1
-    S.metKinds = S.metKinds or {}
-    S.metKinds[name] = true
-  end
-  return q
-end
-
 -- The engine's deferred work for a Forest change (its Ticking, a few frames later) grows with
 -- every crown of each kind the change touched, ~0.5 us a crown (switzerlandNG measured it,
 -- BeamNG.Earth splits populations by path): a commit to a birch kind holding 20k crowns of the
@@ -759,16 +734,12 @@ local function spawnForestItem(it, tile)
     S.forestSeen = S.forestSeen or {}
     S.forestSeen[it.shape] = (S.forestSeen[it.shape] or 0) + 1
   end
-  local forest = forestFor(tile)
-  local kind = forest and plantDataFor(key)
+  local kind = forestFor(tile) and plantDataFor(key)
   if not kind then return false end
-  -- Warm a new shape ahead of its first visible crowns. This makes its later real crowns a warm
-  -- queue kind, so several species can share the existing bounded Forest commit.
-  local queue = M.forestWarmKind(key, forest, kind)
-  queue.since = queue.since or (S.now or 0)
   -- the far crowns of this kind that stood here go in the commit this one comes in (M.farSwap)
   if tile.farItems then M.farSwap(tile, key) end
-  M.fifo.push(queue.adds, {it, tile, tile.forestGen or 0})
+  local adds = forestQueue(key).adds
+  M.fifo.push(adds, {it, tile, tile.forestGen or 0})
   return true
 end
 

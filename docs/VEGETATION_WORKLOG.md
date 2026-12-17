@@ -2015,3 +2015,7 @@ Commits:
 - Extended boundary coverage to sampled hole-ring vertices, edge midpoints and points offset to both sides of hole edges. The corpus now verifies both exterior and interior ring boundary behavior, in addition to one interior point per MultiPolygon part.
 
 - Converted the Lua comparator to an incremental runner: default 250 queries per `step`, hard cap 1,000. It accumulates results across calls, avoiding an unbounded synchronous full-corpus loop on BeamNG's game thread. Documentation now shows the bounded invocation.
+
+
+- Tightened the boundary predicate to use perpendicular distance to the segment rather than a segment-length-scaled cross-product threshold. The declared tolerance is now a true (10^{-12})-degree distance (plus the existing coordinate bbox expansion).
+- GEOS oracle now uses the same boundary-distance tolerance and generates exterior/hole edge offsets on both sides at 0.5e-12, 2e-12 and 1e-9 degrees to exercise inside-tolerance and outside-tolerance behavior.

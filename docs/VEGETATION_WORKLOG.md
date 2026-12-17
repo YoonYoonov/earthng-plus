@@ -1994,3 +1994,13 @@ Commits:
 
 
 - Added a final resolver-level cross-artifact guard: for a resolved feature, ECO_ID and all four bounds must agree exactly between the coarse index and EGR1 directory. A disagreement returns unresolved.
+
+
+## GEOS reference corpus and Lua parity runner (2026-12-17)
+
+- Added `earthng/ecoregion_query_oracle.py`: verifies EGR1 artifact digest/record metadata, decodes quantized records, and emits deterministic Shapely/GEOS query cases for each polygon part, sampled outer vertices/edges, hole interiors/boundaries, near-edge offsets, global random points and random points within feature bounds.
+- Each case records coarse candidates, candidate-limited GEOS expectation and full-dataset GEOS expectation. The exporter reports every boundary/interior hit missing from the coarse candidate list, including boundary-only misses.
+- The oracle models known Lua fail-closed conditions: antimeridian edges, records above 128 MiB, and features above 2,000,000 decoded points. Those cases are expected unresolved until their handling is deliberately changed.
+- Added `mod/lua/ge/extensions/e2r/ecoregion_query_oracle.lua`, a bounded in-game runner that compares the actual Lua resolver result against a precomputed corpus and returns pass/fail counts plus up to 100 mismatch samples.
+- Documented exact artifact identity requirements, corpus-generation command, Lua invocation, and the next validation gate.
+- No tests, corpus generation, artifact builds, benchmarks, CI workflows or BeamNG runs were executed. The oracle and comparator are implementation only; no parity result is claimed.

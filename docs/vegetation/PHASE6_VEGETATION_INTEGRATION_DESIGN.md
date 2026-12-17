@@ -314,3 +314,11 @@ Approval must explicitly cover:
 - the unresolved evidence gaps accepted for the first implementation slice.
 
 Until the user explicitly approves this Phase 6 proposal, keep the current working diagnostic mix and all runtime files unchanged.
+
+
+## Approval record and Phase 7 start
+
+On 2026-12-17 the user explicitly approved continuing from this Phase 6 proposal. Phase 7 implementation is therefore authorized within the staged scope described above.
+
+The first implementation slice is an isolated, data-source-agnostic resolver contract in `mod/lua/ge/extensions/e2r/vegetation_context.lua`, with focused LuaJIT-backed tests in `earthng/test_vegetation_context.py`. It is not yet wired into runtime generation. The resolver refuses to infer a community from climate or ecoregion alone and requires an explicit community+habitat pair. This keeps all existing selectors and the diagnostic mix active while the context contract is validated.
+

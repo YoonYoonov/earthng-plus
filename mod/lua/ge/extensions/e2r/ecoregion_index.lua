@@ -19,6 +19,12 @@ local function denseArrayLength(values)
   return count
 end
 
+local function copyArray(values)
+  local out = {}
+  for index = 1, denseArrayLength(values) or 0 do out[index] = values[index] end
+  return out
+end
+
 local function validIndexList(values, featureCount, allowEmpty, featureByIndex)
   local count = denseArrayLength(values)
   if count == nil or (not allowEmpty and count == 0) then return false end
@@ -108,7 +114,11 @@ function M.new(index, rawJson, manifest, sha256)
         or row.b[1] > row.b[3] or row.b[2] > row.b[4] then
       return nil, 'ecoregion_feature_bounds_outside_wgs84'
     end
-    featureByIndex[row.i] = row
+    featureByIndex[row.i] = {
+      i = row.i,
+      eco = row.eco,
+      b = {row.b[1], row.b[2], row.b[3], row.b[4]},
+    }
   end
   for featureIndex = 0, featureCount - 1 do
     if not featureByIndex[featureIndex] then return nil, 'non_contiguous_ecoregion_feature_indices' end
@@ -128,18 +138,18 @@ function M.new(index, rawJson, manifest, sha256)
         or not validIndexList(candidates, featureCount, true, featureByIndex) then
       return nil, 'invalid_ecoregion_tile_candidates'
     end
-    tiles[key] = candidates
+    tiles[key] = copyArray(candidates)
   end
 
+  local globalCandidates = copyArray(index.global_candidates)
+  local tileDegrees = index.tile_degrees
+  local sourceSha256 = index.source.sha256:lower()
   local self = {
-    tileDegrees = index.tile_degrees,
-    sourceSha256 = index.source.sha256:lower(),
+    tileDegrees = tileDegrees,
+    sourceSha256 = sourceSha256,
     columns = expectedColumns,
     rows = expectedRows,
     featureCount = featureCount,
-    featureByIndex = featureByIndex,
-    tiles = tiles,
-    globalCandidates = index.global_candidates,
   }
 
   function self:candidatesAt(longitude, latitude)
@@ -149,13 +159,13 @@ function M.new(index, rawJson, manifest, sha256)
       return nil, 'invalid_query_coordinate'
     end
     -- Match Python's upper-edge clamp without relying on nextafter in LuaJIT.
-    local x = math.min(self.columns - 1, math.max(0,
-      math.floor((longitude + 180) / self.tileDegrees)))
-    local y = math.min(self.rows - 1, math.max(0,
-      math.floor((latitude + 90) / self.tileDegrees)))
-    local localCandidates = self.tiles[tileKey(x, y)] or {}
+    local x = math.min(expectedColumns - 1, math.max(0,
+      math.floor((longitude + 180) / tileDegrees)))
+    local y = math.min(expectedRows - 1, math.max(0,
+      math.floor((latitude + 90) / tileDegrees)))
+    local localCandidates = tiles[tileKey(x, y)] or {}
     local merged, seen = {}, {}
-    for _, featureIndex in ipairs(self.globalCandidates) do
+    for _, featureIndex in ipairs(globalCandidates) do
       if not seen[featureIndex] then
         seen[featureIndex] = true
         merged[#merged + 1] = featureIndex
@@ -173,7 +183,9 @@ function M.new(index, rawJson, manifest, sha256)
 
   function self:feature(featureIndex)
     if not finite(featureIndex) or featureIndex % 1 ~= 0 then return nil end
-    return self.featureByIndex[featureIndex]
+    local row = featureByIndex[featureIndex]
+    if not row then return nil end
+    return {i = row.i, eco = row.eco, b = {row.b[1], row.b[2], row.b[3], row.b[4]}}
   end
 
   return self

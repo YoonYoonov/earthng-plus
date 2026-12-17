@@ -430,7 +430,7 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                 "citation": "Dinerstein, E. et al. (2017). An Ecoregion-Based Approach to Protecting Half the Terrestrial Realm. BioScience 67(6), 534-545. doi:10.1093/biosci/bix014.",
                 "crs": "EPSG:4326",
                 "geometryModified": True,
-                "geometryTransformation": "coordinates rounded to 1e-12 degrees for deterministic integer encoding",
+                "geometryTransformation": "2D longitude/latitude coordinates rounded to 1e-12 degrees for deterministic integer encoding",
                 "geometrySimplified": False,
                 "geometryRepaired": False,
             },

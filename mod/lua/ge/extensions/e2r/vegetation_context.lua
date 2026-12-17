@@ -1,0 +1,117 @@
+-- Resolve explicit ecological context into a community profile.
+-- This module is deliberately data-source agnostic. It does not infer a community from
+-- longitude, Köppen climate, an ecoregion label or a city/reference point. A caller must
+-- provide an explicit communityKey and habitatKey from an independently validated resolver.
+-- Until then, the caller keeps the existing vegetation selector unchanged.
+local M = {}
+
+local function key(value)
+  if type(value) ~= 'string' or value == '' or value:match('^%s*$') then return nil end
+  return value
+end
+
+local function copy(source)
+  local out = {}
+  if type(source) == 'table' then
+    for k, v in pairs(source) do out[k] = v end
+  end
+  return out
+end
+
+local function first(primary, fallback)
+  if primary ~= nil then return primary end
+  return fallback
+end
+
+-- Normalize the stable context contract. Unknown values stay nil; no geographic or
+-- climatic guess is made here. source is a placement origin, not a land-use class.
+function M.normalize(input)
+  if type(input) ~= 'table' then return nil, 'invalid_context' end
+  local authored = type(input.authored) == 'table' and input.authored or nil
+  local context = {
+    realm = key(input.realm),
+    ecoregionId = tonumber(input.ecoregionId),
+    ecoregionKey = key(input.ecoregionKey),
+    biomeKey = key(input.biomeKey),
+    communityKey = key(first(authored and authored.communityKey, input.communityKey)),
+    habitatKey = key(first(authored and authored.habitatKey, input.habitatKey)),
+    landUseKey = key(first(authored and authored.landUseKey, input.landUseKey)),
+    climateGroup = key(input.climateGroup),
+    climateClass = key(input.climateClass),
+    elevationBand = key(input.elevationBand),
+    wetnessClass = key(input.wetnessClass),
+    substrateKey = key(input.substrateKey),
+    disturbanceKey = key(input.disturbanceKey),
+    source = key(input.source),
+    confidence = key(input.confidence),
+    provenance = copy(input.provenance),
+    authored = authored ~= nil,
+  }
+  if not context.landUseKey then
+    local source = context.source
+    if source == 'osm_point' or source == 'osm_row' then
+      context.landUseKey = 'mapped'
+    elseif source == 'town' or source == 'park' or source == 'garden'
+        or source == 'orchard' or source == 'roadside' then
+      context.landUseKey = 'managed'
+    elseif source == 'wild_lattice' or source == 'wild_wetland' then
+      context.landUseKey = 'wild'
+    end
+  end
+  return context
+end
+
+-- Resolve only an exact community+habitat match. The registry is injected so this module
+-- can be tested independently and does not own unreviewed ecological assignments.
+function M.resolve(input, registry)
+  local context, err = M.normalize(input)
+  if not context then return {status = 'unresolved', reason = err} end
+  if type(registry) ~= 'table' then
+    return {status = 'unresolved', reason = 'missing_registry', context = context}
+  end
+  if not context.communityKey then
+    return {status = 'unresolved', reason = 'missing_community', context = context}
+  end
+  if not context.habitatKey then
+    return {status = 'unresolved', reason = 'missing_habitat', context = context}
+  end
+  local profile = registry[context.communityKey]
+  if type(profile) ~= 'table' then
+    return {status = 'unresolved', reason = 'unknown_community', context = context}
+  end
+  if type(profile.habitats) ~= 'table' or profile.habitats[context.habitatKey] ~= true then
+    return {status = 'unresolved', reason = 'unsupported_habitat', context = context}
+  end
+  if type(profile.ecoregions) == 'table' and context.ecoregionId then
+    if profile.ecoregions[context.ecoregionId] ~= true then
+      return {status = 'unresolved', reason = 'ecoregion_mismatch', context = context}
+    end
+  end
+  if type(profile.landUses) == 'table' and context.landUseKey then
+    if profile.landUses[context.landUseKey] ~= true then
+      return {status = 'unresolved', reason = 'land_use_mismatch', context = context}
+    end
+  end
+  return {
+    status = 'resolved',
+    communityKey = context.communityKey,
+    habitatKey = context.habitatKey,
+    landUseKey = context.landUseKey,
+    profile = profile,
+    context = context,
+  }
+end
+
+-- Return a role policy only when the profile explicitly defines that role.
+-- No cross-role fallback is allowed (tree -> shrub, palm -> generic canopy, etc.).
+function M.layer(resolution, role)
+  if type(resolution) ~= 'table' or resolution.status ~= 'resolved' then return nil end
+  if type(role) ~= 'string' or role == '' then return nil end
+  local layers = resolution.profile and resolution.profile.layers
+  if type(layers) ~= 'table' then return nil end
+  local layer = layers[role]
+  if type(layer) ~= 'table' then return nil end
+  return layer
+end
+
+return M

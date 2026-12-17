@@ -2599,3 +2599,47 @@ Restored the established conservative scene-start policy in `world.lua`:
 This deliberately prioritizes stable world streaming over forcing near crowns to start under queue saturation. It may allow some flat far-tree cards to remain longer in overloaded areas; that tradeoff is preferable to unbounded queue growth and a stalled map. No tests, validators, CI, benchmarks or BeamNG runs were performed. The user must verify a longer drive in-game.
 
 Runtime rollback commit: 3e4665d7053875b7f59edf30c3df25fa6761276c
+
+
+## Restore baseline high-speed streaming balance (2026-12-17)
+
+The user reported a progressive loss of streamed trees while driving at 140-170 km/h, followed by a complete world/terrain streaming stall after switching away from and back to the game. The requested target is to bring high-speed streaming reliability and visual coverage as close as possible to the established 1.3 baseline while preserving the vegetation improvements.
+
+### Comparison finding
+
+Compared with the repository's baseline `master` streaming scheduler, the feature branch had accumulated five high-speed policy changes in `native.lua`:
+
+- `PATH.fastSeconds`: 14 -> 20 seconds, increasing near-scene look-ahead and the amount of near work requested.
+- `PATH.sceneOff`: 55 -> 110 m/s, continuing expensive near-scene builds at much higher speeds instead of relying on the baseline far-tile representation.
+- `REMOTE.farShareFast`: 5 -> 2 workers, reducing the worker share reserved for far ground at speed.
+- `REMOTE.roadStopFrom`: 45 -> 80 m/s, allowing near-tile workers to continue beyond the road stage at speeds where the baseline parks them and frees capacity for far coverage.
+- Late-scene priority and eviction were changed to promote late near scenes above far tiles and evict the farthest late scene instead of the baseline choice.
+
+Taken together, these changes bias worker time toward detailed near scenes and away from the far ring. That is a poor trade at sustained high speed: the far ring is the safety net that keeps terrain and roads present while the detailed near scene catches up. The user's gradual degradation followed by an empty world is consistent with that imbalance, although the exact final runtime failure still requires a fresh log to prove.
+
+### Change made
+
+Restored the baseline `master` policy values and late-scene ordering/eviction in `mod/lua/ge/extensions/e2r/native.lua`:
+
+- `fastSeconds = 14`
+- `sceneOff = 55`
+- `farShareFast = 5`
+- `roadStopFrom = 45`
+- Restored baseline late-scene rank and parked-scene eviction choice.
+
+This makes the scheduler prioritize continuous far-ground coverage at high speed. Above the baseline scene cutoff, the far tiles' tree cards remain the expected lower-detail vegetation representation while full near scenes are deferred. This matches the user's successful 1.3-era behavior more closely: stable road/terrain coverage with most vegetation visible, even when not at full close-up detail.
+
+### Explicitly preserved
+
+- Regional/ecological tree selection and climate-specific vegetation work in `generator.lua`.
+- Deadwood 10 m mapped-road exclusion.
+- Existing forest, understory, grass, fern, flower, shore and rock systems.
+- Existing tile generation, geometry, density, species pools, and spawn logic.
+- The conservative `world.lua` scene-start queue cap. The unsafe queue-depth bypass remains removed.
+
+### Verification status
+
+- Source comparison and targeted replacement completed.
+- No tests, validators, CI, benchmarks, or BeamNG runtime were run.
+- In-game confirmation is still required, especially sustained 170-250 km/h driving and switching away from/back to the game.
+- If the world stalls again, capture a fresh `beamng.log` from that exact session; the current source comparison identifies a strong scheduler regression candidate but does not prove the alt-tab-specific failure mechanism.

@@ -1903,3 +1903,13 @@ Commits:
 - No source download or artifact build was run. No Lua decoder, exact point-in-polygon runtime or generator integration was added. No tests, benchmarks, CI workflows or BeamNG runs were executed.
 
 - Terminology hardening: the geometry manifest now uses `topologyAccepted`, not `queryable`. Passing source-topology validation is not a claim that Lua/runtime point-in-polygon is implemented or validated.
+
+
+## Standalone LuaJIT EGR1 reader prototype (2026-12-17)
+
+- Added `mod/lua/ge/extensions/e2r/ecoregion_geometry.lua`, a standalone reader for the EGR1 artifact and manifest. It uses arithmetic binary64 decoding and varint/zig-zag parsing; no Lua 5.3 `string.unpack`, zlib or GIS dependency is assumed.
+- The constructor requires a caller-supplied SHA-256 callback and validates artifact digest, byte length, EGR1 header/version, source fingerprint, manifest count and directory ranges. Candidate records are checked against record identity, bounds and payload length before decoding.
+- Exact candidate query supports Polygon/MultiPolygon outer rings and holes, returns resolved/no_match/ambiguous/unresolved, rejects boundary and multi-feature matches as ambiguous, and considers only `topologyAccepted` records.
+- Candidate lists are mandatory, keeping the query bounded by the existing coarse index. Antimeridian-crossing rings explicitly return unresolved rather than risking a false planar assignment.
+- Updated `docs/vegetation/PHASE7_EXACT_QUERY_GEOMETRY_CODEC_DESIGN.md` with the reader API and constraints.
+- Not integrated with context provider or generator. A supported BeamNG SHA-256 provider, file-loading adapter, antimeridian/polar semantics, bounded decoded-feature cache and GEOS parity remain open. No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.

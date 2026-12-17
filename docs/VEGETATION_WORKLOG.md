@@ -2416,3 +2416,18 @@ No tests, CI, validators, benchmarks, source downloads, runtime changes or BeamN
 Queried the existing deduplicated 492-record vegetation registry for tropical, palm, fern, vine, monstera/alocasia and related path/family hints. Found 69 candidate records: 16 tree, 14 shrub, 16 groundcover, 12 specialized plant, 3 vine, 8 deadwood. Family hints include 10 palm, 10 tropical-tree-2, 2 tropical-tree-1, 10 tropical-wide-leaf, 13 tropical bush, 16 groundcover, 1 tropical vine, 2 wall-painting vine and 5 Italy palm-family records. Two Phase 2 warnings are `tro_bush_2_small.dae` and `tro_bush_2_wall.dae`; the latter is also special-placement geometry.
 
 This confirms the existing inventory already contains a substantial tropical candidate pool, so no fresh broad asset search is needed. All 69 remain visually/ecologically unreviewed and material dependencies unresolved; static validation is not visual or in-game approval. Updated the Phase 5 tropical community note with representative exact paths and role/family counts. No runtime, species assignments, weights or selectors changed.
+
+
+## Phase 7 Amazon/Bali role-to-habitat crosswalk (2026-12-17)
+
+Completed the bounded read-only crosswalk in `docs/vegetation/PHASE5_TROPICAL_INDOMALAYAN_NEOTROPICAL_COMMUNITIES.md`, using the existing Phase 5 regional research, the 69-record tropical candidate subset, the 492-record asset registry and the existing Flora placement-role/path audit.
+
+- Mapped existing stock tropical canopy morphotypes, shrubs, fern/ground layer, palms, vines and deadwood to candidate review roles across AMA-TF, AMA-VAR, AMA-IGA, AMA-CAMP, BALI-DEC, BALI-SEMI, BALI-LIME and BALI-MONT.
+- Kept archive inventory, Phase 2 static geometry status, material dependency status, installed VFS/pack availability, visual review, taxonomic identity, habitat suitability and generator placement path as separate evidence dimensions.
+- Explicitly excluded wall/roof-attached and painted vine assets from ordinary free-standing scatter; retained vines as candidates because a general vine spawn path is not wired.
+- Kept palms as a specialized role, not an Amazon canopy default or an igapó classifier.
+- Confirmed the existing rainforest world-zone guard should remain unchanged: the generic tropical pack mixes Indo-Pacific and cultivated plants and cannot be assigned to Neotropical Amazonia by climate alone.
+- Kept várzea, igapó and campinarana palettes blocked pending water-regime/type and substrate evidence. River proximity alone does not distinguish them.
+- No new asset inventory, species identity claims, registry assignments, runtime selector/weight/density/spawn changes or hydrology builder were added.
+
+No tests, CI, long validators, benchmarks, source downloads, production artifacts or BeamNG runs were performed. This is a documentation-only crosswalk; visual/material review and actual installed-model verification remain outstanding.

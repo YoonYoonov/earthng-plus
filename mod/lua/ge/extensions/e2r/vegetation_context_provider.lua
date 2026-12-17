@@ -14,8 +14,9 @@ local function finitePositive(value)
   return value and value == value and value > 0 and value < math.huge
 end
 
-local function evidenceValid(item)
+local function evidenceValid(item, expectedValue)
   if type(item) ~= 'table' then return false, 'missing_evidence' end
+  if not nonEmpty(item.value) or item.value ~= expectedValue then return false, 'evidence_value_mismatch' end
   if not nonEmpty(item.sourceId) then return false, 'missing_source_id' end
   if not nonEmpty(item.dataset) then return false, 'missing_dataset' end
   if not nonEmpty(item.version) then return false, 'missing_dataset_version' end
@@ -75,13 +76,25 @@ function M.resolve(input)
     provider = {id = provider.id, version = provider.version},
     evidence = {},
   }
+  local expectedValues = {
+    community = values.communityKey,
+    habitat = values.habitatKey,
+    landUse = values.landUseKey,
+    hydrology = values.hydrologyKey,
+    substrate = values.substrateKey,
+    elevation = values.elevationBand,
+  }
   for _, dimension in ipairs(requiredDimensions(values.habitatKey)) do
     local record = evidence[dimension]
-    local ok, reason = evidenceValid(record)
+    if not nonEmpty(expectedValues[dimension]) then
+      return {status = 'unresolved', reason = 'missing_' .. dimension .. '_value', dimension = dimension}
+    end
+    local ok, reason = evidenceValid(record, expectedValues[dimension])
     if not ok then
       return {status = 'unresolved', reason = dimension .. '_' .. reason, dimension = dimension}
     end
     provenance.evidence[dimension] = {
+      value = record.value,
       sourceId = record.sourceId,
       dataset = record.dataset,
       version = record.version,
@@ -95,16 +108,9 @@ function M.resolve(input)
     communityKey = values.communityKey,
     habitatKey = values.habitatKey,
     landUseKey = values.landUseKey,
-    realm = values.realm,
-    ecoregionId = values.ecoregionId,
-    ecoregionKey = values.ecoregionKey,
-    biomeKey = values.biomeKey,
-    climateGroup = values.climateGroup,
-    climateClass = values.climateClass,
     elevationBand = values.elevationBand,
     wetnessClass = values.wetnessClass,
     substrateKey = values.substrateKey,
-    disturbanceKey = values.disturbanceKey,
     source = 'habitat_context_provider',
     confidence = 'evidence_gated',
     provenance = provenance,

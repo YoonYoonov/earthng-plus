@@ -130,14 +130,22 @@ function M.palette(resolution)
   if type(palette) ~= 'table' then return nil, 'palette_unavailable' end
   if palette.status == 'withheld' then return nil, 'palette_withheld' end
   if palette.status == 'candidate_review_required' then return nil, 'palette_candidate_review_required' end
-  if type(palette.scope) == 'table' then
-    local inScope = false
-    for _, habitat in ipairs(palette.scope) do
-      if habitat == resolution.habitatKey then inScope = true; break end
-    end
-    if not inScope then return nil, 'habitat_outside_palette_scope' end
-  end
   if palette.status ~= 'partial_existing_flora_zone' then return nil, 'unsupported_palette_status' end
+  if type(palette.scope) ~= 'table' or #palette.scope == 0 then
+    return nil, 'palette_scope_missing'
+  end
+  local inScope, scopeCount, scopeSeen = false, 0, {}
+  for index, habitat in pairs(palette.scope) do
+    if type(index) ~= 'number' or index < 1 or index % 1 ~= 0
+        or not key(habitat) or scopeSeen[habitat] then
+      return nil, 'invalid_palette_scope'
+    end
+    scopeSeen[habitat] = true
+    scopeCount = scopeCount + 1
+    if habitat == resolution.habitatKey then inScope = true end
+  end
+  if scopeCount ~= #palette.scope then return nil, 'invalid_palette_scope' end
+  if not inScope then return nil, 'habitat_outside_palette_scope' end
   return palette
 end
 

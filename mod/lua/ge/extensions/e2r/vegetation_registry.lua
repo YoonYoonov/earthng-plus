@@ -1,0 +1,109 @@
+-- Conservative ecological community registry for the Phase 7 resolver.
+-- Context and layer-policy data only: no species, meshes, weights or asset assignments.
+-- Ecoregion IDs are reference constraints, never local habitat classifiers.
+local function set(values)
+  local out = {}
+  for _, value in ipairs(values) do out[value] = true end
+  return out
+end
+
+local function layers(roles)
+  local out = {}
+  for _, role in ipairs(roles) do
+    out[role] = {role = role, policyOnly = true, evidence = 'structural_policy_only'}
+  end
+  return out
+end
+
+local function profile(name, realm, biome, ecoregions, habitats, roles, note)
+  return {
+    name = name, realm = realm, biomeKey = biome,
+    ecoregions = set(ecoregions), habitats = set(habitats),
+    landUses = {wild = true}, layers = layers(roles),
+    evidence = 'phase5_research_profile', note = note,
+  }
+end
+
+local M = {
+  schemaVersion = 1,
+
+  -- Seattle and Vancouver share ECO_ID 364; climate does not select habitat.
+  puget_maritime_forest = profile(
+    'Puget maritime lowland forest', 'Nearctic', 'temperate_conifer_forest',
+    {364}, {'closed_forest', 'open_woodland', 'riparian', 'wetland'},
+    {'canopy', 'subcanopy', 'shrub', 'herb', 'grass', 'reed', 'deadwood'},
+    'Coastal/wet lowland structure. Interior conifer and managed planting are separate.'
+  ),
+
+  northern_rockies_interior = profile(
+    'Northern Rockies interior conifer communities', 'Nearctic', 'temperate_conifer_forest',
+    {361}, {'ponderosa_open_woodland', 'mixed_conifer_forest', 'subalpine_conifer_forest', 'riparian'},
+    {'canopy', 'subcanopy', 'shrub', 'herb', 'grass', 'deadwood'},
+    'Elevation and moisture must be supplied by a future habitat classifier.'
+  ),
+
+  central_valley_mosaic = profile(
+    'California Central Valley mosaic', 'Nearctic', 'grassland_savanna_shrubland',
+    {385}, {'valley_grassland', 'oak_savanna', 'foothill_oak_woodland', 'riparian_woodland', 'vernal_pool', 'seasonal_wetland'},
+    {'canopy', 'shrub', 'herb', 'grass', 'reed', 'deadwood'},
+    'Open grassland, savanna, foothill, riparian and seasonal wetland remain distinct.'
+  ),
+
+  great_basin_shrub_steppe = profile(
+    'Great Basin shrub-steppe', 'Nearctic', 'desert_xeric_shrubland',
+    {430}, {'sagebrush_steppe', 'salt_desert_shrub', 'pinyon_juniper_woodland', 'montane_shrub_woodland'},
+    {'canopy', 'shrub', 'herb', 'grass', 'deadwood'},
+    'No sagebrush, pinyon or other taxon-to-mesh assignment is made here.'
+  ),
+
+  mojave_desert_scrub = profile(
+    'Mojave desert scrub', 'Nearctic', 'desert_xeric_shrubland',
+    {433}, {'creosote_bursage_scrub', 'saline_basin', 'joshua_tree_woodland', 'montane_transition'},
+    {'canopy', 'shrub', 'herb', 'grass'},
+    'Substrate and elevation are required to distinguish these habitats.'
+  ),
+
+  cape_floristic_mosaic = profile(
+    'Cape Floristic Region mosaic', 'Afrotropic', 'mediterranean_woodland_scrub',
+    {90}, {'fynbos_heath', 'renosterveld', 'strandveld', 'succulent_karoo_transition', 'indigenous_forest_pocket'},
+    {'canopy', 'shrub', 'herb', 'grass'},
+    'Fynbos, renosterveld, strandveld and succulent transitions are not interchangeable.'
+  ),
+
+  southwest_australia_mosaic = profile(
+    'Southwest Australia woodland and heath', 'Australasia', 'mediterranean_woodland_scrub',
+    {206}, {'jarrah_marri_woodland', 'kwongan_heath', 'mallee_woodland', 'saline_woodland_transition'},
+    {'canopy', 'subcanopy', 'shrub', 'herb', 'grass'},
+    'Mallee growth form and heath/understory require their own evidence.'
+  ),
+
+  chilean_matorral_mosaic = profile(
+    'Chilean matorral and espinal', 'Neotropic', 'mediterranean_woodland_scrub',
+    {596}, {'sclerophyllous_woodland', 'matorral_scrub', 'espinal_savanna', 'coastal_mountain_transition', 'andean_transition'},
+    {'canopy', 'shrub', 'herb', 'grass'},
+    'The mixed EKG1 neighbourhood is not a habitat selector.'
+  ),
+
+  arabian_desert_mosaic = profile(
+    'Arabian desert and wadi communities', 'Palearctic', 'desert_xeric_shrubland',
+    {809}, {'gravel_rock_desert', 'wadi_corridor', 'sand_desert', 'southwest_montane_transition'},
+    {'canopy', 'shrub', 'herb', 'grass'},
+    'Oasis and irrigated planting are managed land use, not wild desert vegetation.'
+  ),
+
+  java_bali_tropical_mosaic = profile(
+    'Eastern Java-Bali tropical forest', 'Indomalayan', 'tropical_moist_broadleaf_forest',
+    {230}, {'seasonal_moist_deciduous_forest', 'semi_evergreen_lowland_forest', 'limestone_forest', 'montane_volcanic_transition'},
+    {'canopy', 'subcanopy', 'shrub', 'herb', 'grass', 'vine', 'deadwood'},
+    'Monsoon seasonality, substrate and elevation remain independent habitat inputs.'
+  ),
+
+  central_amazon_mosaic = profile(
+    'Central Amazon forest mosaic', 'Neotropical', 'tropical_moist_broadleaf_forest',
+    {473}, {'terra_firme', 'white_water_varzea', 'black_water_igapo', 'white_sand_campina'},
+    {'canopy', 'subcanopy', 'shrub', 'herb', 'grass', 'vine', 'deadwood'},
+    'Flood-water type and white-sand substrate must not be inferred from rainforest climate.'
+  ),
+}
+
+return M

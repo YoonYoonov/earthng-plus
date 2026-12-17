@@ -115,3 +115,18 @@ This API creates a factual bridge between installed models, the existing layer c
 The role taxonomy also distinguishes `ground_debris` from `deadwood`: the mossy-boulder entry belongs to the existing deadwood scatter layer for placement purposes, but it is not woody material. Explicit per-species role overrides therefore take precedence over generic dead-material metadata. Runtime commit: `bfce704ba9426bdac02adb554782cce0cbd81e15`.
 
 Young-tree variants in `M.SPECIES` carry an explicit `of` parent-species field (for example, `oak_young` / `pine_young`). `M.roleOf()` now classifies those as `subcanopy` before the generic shrub flag is considered. This aligns the asset catalog with the registry's existing subcanopy policy role without changing their current generator placement or claiming a separate sapling spawn path. Runtime commit: `71c1ef4b951764988b45306c18bada60e0089267`.
+
+
+## Existing Flora palette crosswalk (2026-12-17)
+
+The Puget maritime profile now carries an explicit, non-executable palette reference:
+
+- `palette.status = partial_existing_flora_zone`
+- `palette.sourceModule = flora`, `palette.sourceZone = pacific_northwest`
+- scope is limited to the existing closed-forest, open-woodland and riparian expressions;
+- wetland habitat classification and complete coastal hemlock/cedar/fir representation remain excluded.
+
+This is a pointer to the existing `flora.lua` zone, not a second copy of its species weights. The current zone already contains Douglas-fir, western aspen and black cottonwood model candidates, plus generic/European stand-ins such as Scots pine, Norway spruce, silver fir, larch, alder and birch. It is therefore a partial visual palette with explicit proxy limitations, not a complete Puget native species list. The existing `q.wet` branch is not equivalent to a wetland habitat classifier.
+
+The other ten regional profiles remain without a palette link. Their Phase 5 evidence and reviewed asset coverage do not justify inventing species/model assignments. Layer role records remain policy-only, and the registry is still not imported by runtime generation. Schema version is now 2 to identify the optional palette metadata field.
+

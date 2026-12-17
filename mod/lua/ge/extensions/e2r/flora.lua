@@ -703,6 +703,12 @@ function M.worldZone(place)
   local zone = pnw and 'pacific_northwest' or (place and M.WORLD[place.group])
   if not zone then return nil end
   if place.australia then return nil end
+  -- These profiles contain region-specific taxa, not universal climate analogues:
+  -- tropical rainforest lists include Indo-Pacific crops/trees, and the savanna list is
+  -- currently an African-leaning acacia/date-palm proxy. Keep them out of the Americas
+  -- (and keep rainforest profiles gated everywhere) until community-level geography exists.
+  if place.group == 'rainforest' then return nil end
+  if place.group == 'savanna' and place.west then return nil end
   if place.west and place.group == 'steppe' then return nil end
   if place.group == 'desert' then
     -- The saguaro profile is Sonoran / southwestern North American, not every western

@@ -282,3 +282,17 @@ Official references:
 - https://www.beamng.com/game/news/patch/beamng-drive-v0-23/
 
 This adapter is still unexecuted in BeamNG. In particular, real-path resolution for the user's installed mod layout, availability/behavior of `io.open` in the game engine VM, seek/read behavior on the packaged artifact, and LuaJIT SHA-256 output all require a targeted in-game smoke check before enabling the provider. The module fails closed if any prerequisite is unavailable. No generator or vegetation behavior has been changed.
+
+
+## Quantized-bound consistency and decode memory gates (2026-12-17)
+
+A precision mismatch was identified during code review: the coarse index and EGR1 directory previously used source-coordinate bounds while the codec stores coordinates rounded to the nearest (10^{-12}) degree. A quantized extreme can differ from its source extreme by up to half a quantization unit, so a source bbox could reject a point that lies on or inside the encoded geometry.
+
+The build-time codec now exposes `quantized_geometry_bounds()`, which derives min/max directly from the same integer coordinates produced by the codec. Both the EGR1 record directory and the coarse tile index use those exact decoded-coordinate bounds. Tile coverage, coarse bbox filtering and exact-reader bbox filtering therefore share one geometry extent. This is a format-consistency correction; previously generated artifacts must be rebuilt before use.
+
+The Lua exact reader also now enforces per-feature allocation gates before allocating coordinate tables:
+- maximum decoded points per feature: 2,000,000 by default, with a hard configurable ceiling of 2,000,000;
+- maximum record bytes read into one temporary string: 128 MiB by default, configurable up to 256 MiB;
+- exceeding either limit returns an explicit unresolved error instead of attempting an unbounded allocation.
+
+These limits bound the size of one decode attempt more directly than the LRU retention budget. They do not prove acceptable runtime memory or latency. The large-feature cap must be checked against the actual RESOLVE artifact before runtime use; any feature exceeding the cap remains unresolved until a deliberate streaming decoder or approved budget change is implemented.

@@ -2329,3 +2329,19 @@ Commits:
 - Exception-safe bootstrap: b69b797cb4658431eccc3f0b32e06c0ecc580a7e
 - Thrown-failure contract cases: 066a6d6068e95fba538b424c85f42092d132764e
 - Lifecycle documentation: 3bad3bd1401bf06f577cfb80ce2f606e210b8288
+
+
+## Phase 7 RESOLVE-to-tile spatial join (2026-12-17)
+
+Implemented `earthng/build_vegetation_resolve_tile_join.py` and contract tests in `earthng/test_vegetation_resolve_tile_join.py`.
+
+- Joins explicit WGS84 tile footprints and original RESOLVE 2017 GeoJSON after transforming both to the region's authoritative UTM CRS.
+- Uses an STRtree to limit candidate tile intersections; calculates positive-area polygon intersections rather than centroid assignments.
+- Preserves every intersecting ECO_ID and the original zero-based RESOLVE FeatureCollection index, plus intersection area and fraction of tile area.
+- Validates region ID, 500 m tile size, CRS and exact frame origin in the tile footprint input.
+- Skips and counts invalid/non-polygon and antimeridian-crossing RESOLVE geometries; does not repair or simplify geometry.
+- Preserves overlap evidence: summed fractions are not clamped, and may exceed 1 when source polygons overlap.
+- Captures source SHA-256 digests and verifies the tile/RESOLVE inputs did not change during the build.
+- Tests cover two ecoregions splitting one tile, zero-area boundary contact, sentinel exclusion and preservation of original feature index.
+
+No tests, CI, benchmarks or BeamNG runs were performed. No RESOLVE source file or WorldCover raster was downloaded; no production tile join was generated. This output is a geographic linkage artifact only, not a local habitat classifier and not connected to runtime vegetation selection.

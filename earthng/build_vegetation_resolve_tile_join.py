@@ -21,7 +21,6 @@ from shapely.strtree import STRtree
 from build_ecoregion_geometry import iter_feature_collection
 
 _EPSG_UTM = __import__("re").compile(r"^EPSG:(326|327)([0-9]{2})$")
-_HASH_LENGTH = 64
 
 
 def _sha256(path: Path) -> str:
@@ -60,7 +59,7 @@ def _crosses_antimeridian(geometry) -> bool:
     return False
 
 
-def load_tiles(path: Path, region_id: str, crs: str, tile_size: int):
+def load_tiles(path: Path, region_id: str, crs: str, origin: list, tile_size: int):
     try:
         collection = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -79,6 +78,8 @@ def load_tiles(path: Path, region_id: str, crs: str, tile_size: int):
             raise ValueError(f"tile footprint {index} does not match region/tile size")
         if props.get("frame") != crs:
             raise ValueError(f"tile footprint {index} frame does not match region CRS")
+        if props.get("origin") != origin:
+            raise ValueError(f"tile footprint {index} origin does not match region frame")
         i, j = _integer(props.get("tileI"), "tileI"), _integer(props.get("tileJ"), "tileJ")
         key = (i, j)
         if key in seen:
@@ -122,7 +123,9 @@ def build_join(region_manifest: Path, tile_geojson: Path, resolve_geojson: Path)
     ):
         raise ValueError("region frame origin must contain two finite numbers")
 
-    tiles = load_tiles(tile_geojson, region_id, crs, tile_size)
+    tile_digest = _sha256(tile_geojson)
+    resolve_digest = _sha256(resolve_geojson)
+    tiles = load_tiles(tile_geojson, region_id, crs, origin, tile_size)
     tile_geometries = [row["geometry"] for row in tiles]
     tree = STRtree(tile_geometries)
     identity = {id(geom): index for index, geom in enumerate(tile_geometries)}
@@ -202,6 +205,9 @@ def build_join(region_manifest: Path, tile_geojson: Path, resolve_geojson: Path)
             if feature_hits:
                 stats["featuresWithTileIntersections"] += 1
 
+    if _sha256(tile_geojson) != tile_digest or _sha256(resolve_geojson) != resolve_digest:
+        raise ValueError("a spatial-join source changed while the join was being built")
+
     output_tiles = []
     for tile, intersections in zip(tiles, joined):
         intersections.sort(key=lambda item: (item["featureIndex"], item["ecoId"]))
@@ -219,8 +225,8 @@ def build_join(region_manifest: Path, tile_geojson: Path, resolve_geojson: Path)
         "provider": {"id": "earthng-resolve-tile-intersection-join", "version": "1.0.0"},
         "region": {"id": region_id, "crs": crs, "origin": origin, "tileSizeM": tile_size},
         "sources": {
-            "tileFootprints": {"file": tile_geojson.name, "sha256": _sha256(tile_geojson)},
-            "resolveGeoJSON": {"file": resolve_geojson.name, "sha256": _sha256(resolve_geojson),
+            "tileFootprints": {"file": tile_geojson.name, "sha256": tile_digest},
+            "resolveGeoJSON": {"file": resolve_geojson.name, "sha256": resolve_digest,
                                "id": "resolve-ecoregions-2017", "crs": "EPSG:4326"},
         },
         "method": {

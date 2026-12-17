@@ -114,7 +114,7 @@ return M
     if not candidates then
       return {status = 'unresolved', reason = candidateError or 'coarse_index_query_failed'}
     end
-    local result = exactGeometry:resolve(longitude, latitude, candidates)
+    local result = exactResolve(exactGeometry, longitude, latitude, candidates)
     if type(result) ~= 'table' then
       return {status = 'unresolved', reason = 'exact_geometry_invalid_result'}
     end
@@ -123,8 +123,8 @@ return M
           or not finiteInteger(result.ecoId, 1, 65535) then
         return {status = 'unresolved', reason = 'exact_geometry_invalid_identity'}
       end
-      local feature = coarseIndex:feature(result.featureIndex)
-      local exactBounds = exactGeometry:featureBounds(result.featureIndex)
+      local feature = featureAt(coarseIndex, result.featureIndex)
+      local exactBounds = exactFeatureBounds(exactGeometry, result.featureIndex)
       if type(feature) ~= 'table' or feature.i ~= result.featureIndex
           or feature.eco ~= result.ecoId or not validBounds(feature.b)
           or not validBounds(exactBounds) then

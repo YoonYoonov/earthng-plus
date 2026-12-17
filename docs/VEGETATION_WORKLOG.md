@@ -1300,3 +1300,23 @@ Commits:
 - Rock and Ice sentinel handling: `fc364383a387b4585a8363ff8c9e85f4da809fb1`.
 - Builder tests: `456926bb9bbc5acbe4b37951297369f45ab063b9`, `4645df1c715bee654dc40f55e94dbbf0df42148d`.
 - Audit update: `842d990e7379ec930d4ec5e0827f05667b1dda1c`.
+
+### Phase 7 RESOLVE downloader hardening and live-source audit workflow (2026-12-17)
+
+The ArcGIS layer schema was checked against the live service metadata. It exposes lowercase source attributes (`eco_id`, `eco_name`, `biome_name`, `realm`, `license`), so the downloader now requests all fields and normalizes source casing into stable canonical keys. Per-feature LICENSE is optional; the dataset-level CC BY 4.0 attribution/citation remain in the manifest.
+
+The official service reports 847 features: 846 terrestrial ecoregions plus the separate Rock and Ice sentinel. This is not 847 terrestrial ecoregions.
+
+The builder now uses Shapely to report invalid/empty polygon counts, total vertices, maximum vertices in one feature and WGS84 bounds, alongside exact GeoJSON byte size and SHA-256.
+
+Added `.github/workflows/resolve-source-audit.yml` to run the live source extraction separately from the long unit-test suite. First extraction run: `49963749101` (still in progress at the time of this note). No actual source file size, geometry validity result or vertex count is claimed until that workflow completes.
+
+Commits:
+- Normalize ArcGIS source attributes: `f0c3547dda805f08ca1307da2524615cdca29487`.
+- Test lowercase field normalization: `e06918c81624ae16e58bcb7745258134e38dbb55`.
+- Geometry quality metrics: `b6e025e4ea40e3cdc6cb51fea9ddcf9bda905c9a`.
+- Geometry metrics test: `84f49a8a3843ad00f76e8a68a0e39e624eaf0c8f`.
+- Dedicated source audit workflow: `d6df876cf8887f8e411ba3d6c0b1d15686954f78`.
+- Audit documentation: `d9f901b36b3d8e28fcc4783c6dc9802a985c43e9`.
+
+No Lua runtime, generator, vegetation spawn path, asset mapping or diagnostic mix was changed.

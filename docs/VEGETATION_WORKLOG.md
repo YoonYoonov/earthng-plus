@@ -1960,3 +1960,12 @@ Commits:
 - API basis: BeamNG's Lua Console/VFS documentation lists `FS:fileExists` and `FS:getFileRealPath`; its v0.23 notes deprecate the older `openFile()` API. The generic `FS:hashFile` algorithm is unspecified in the docs and `FS:hashFileSHA1` is SHA-1, so neither is mislabeled as SHA-256.
 - Important packaging blocker: current `install.py` installs the planet as `earthng_planet.zip` and does not install generated RESOLVE artifacts as unpacked files. The loader deliberately requires a real seekable local file and does not assume ZIP-entry seek semantics. A separate unpacked artifact package/install step remains necessary before this loader can be used in the installed game.
 - Updated the exact-query design doc with API evidence, usage shape, and this blocker. No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.
+
+
+## Optional unpacked RESOLVE artifact installation (2026-12-17)
+
+- Updated `install.py` with an optional artifact package step. When all four generated files exist under `out/ecoregions/`, it copies the coarse index, index sidecar, EGR1 binary and geometry manifest into `mods/unpacked/earthng_plus_ecoregions/earthng_plus_ecoregions/ecoregions/`.
+- The package is separate from `earthng_planet.zip`, so the large geometry binary is not forced into the planet archive. Runtime VFS paths are rooted at `/earthng_plus_ecoregions/ecoregions/`.
+- If no artifact files exist, installation skips the optional package. A partial set fails explicitly rather than installing an incomplete package.
+- Updated the exact-query design doc and loader example paths.
+- This is packaging plumbing only. It does not generate the RESOLVE source/artifacts, activate the resolver, or connect it to vegetation generation. The loader's VFS real-path and binary file-handle behavior remains unverified in BeamNG. No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.

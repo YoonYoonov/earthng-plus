@@ -75,3 +75,29 @@ A second, streaming read of the preserved source decoded only the five distinct 
 The reported area is Shapely's planar area in longitude/latitude coordinate units (degrees²), **not** geodesic surface area. It is a diagnostic comparison only. The changes are not uniformly negligible: the Java-Bali, Amazon and Arabian features show substantial planar-area reductions, while the Puget feature changes very little. Therefore, a blanket assumption that `make_valid` is a harmless cleanup is rejected. This targeted sample does not establish the behavior of all 281 invalid features.
 
 **Policy gate:** do not silently repair source geometries during runtime or overwrite the source artifact. Before producing any runtime geometry, audit all invalid features for output geometry types, polygon component counts, area deltas, vertex changes and validity. Keep non-polygon remnants and discarded components explicitly accounted for. A normalized derivative must carry the source SHA256, GEOS/Shapely version, deterministic build parameters and per-feature diagnostics. Features whose repair materially changes coverage need an explicit accept/reject policy; unresolved features must fail closed rather than receive guessed ecoregions.
+
+
+## Full invalid-geometry repair audit — terrestrial features
+
+A streaming feature-by-feature pass was performed against the preserved source. It did not load the 555 MB FeatureCollection into one Python object and did not write or modify the source GeoJSON. The source audit reports 281 invalid features total: 211 nested-shell cases and 70 ring self-intersections. One of these is the non-terrestrial **Rock and Ice** sentinel (feature index 205, ECO_ID 0); it is deliberately not treated as a vegetation ecoregion and its expensive repair was not completed. The results below cover all **280 terrestrial ecoregion features** (211 nested shells and 69 ring self-intersections).
+
+| Metric | Result for 280 terrestrial invalid features |
+|---|---:|
+| Valid after GEOS `make_valid` | 280 / 280 |
+| Output type | 275 MultiPolygon; 5 Polygon |
+| Polygon components after repair | 47,474 total |
+| Maximum components in one feature | 5,311 (ECO_ID 127, Northwest Antarctic Peninsula tundra) |
+| Features with more than 100 components | 61 |
+| Features with more than 1,000 components | 11 |
+| Non-polygon remnants | 0 |
+| Source vertices / repaired vertices | 10,714,089 / 10,715,446 |
+| Net vertex change | +1,357 |
+| Features with planar area delta below -1 degree² | 79 |
+| Features with planar area delta below -10 degree² | 12 |
+| Largest planar area reduction | -110.219970 degree² (ECO_ID 714, Northeast Siberian taiga) |
+
+All 280 terrestrial outputs were valid polygonal geometries. However, that does **not** make them semantically safe replacements for the source: 79 features lost more than 1 degree² of planar lon/lat area and 12 lost more than 10 degree². The median per-feature area delta was -0.301465 degree². These are planar coordinate-space diagnostics, not geodesic surface-area measurements. Component explosion is also material: the largest repaired feature has 5,311 polygon components, and 11 features exceed 1,000 components.
+
+The Rock and Ice sentinel (feature index 205) remains an explicit unresolved source-topology exception. It is not a terrestrial ecoregion and must be excluded from vegetation classification/index results by ECO_ID/type policy, rather than repaired and treated as a vegetation region. Its source geometry remains preserved.
+
+**Decision:** GEOS `make_valid` is suitable as a diagnostic operation but is not approved as a blanket production normalization policy. Runtime must not repair polygons. Before a derived geometry artifact can be accepted, the build must preserve per-feature provenance and diagnostics, exclude the Rock and Ice sentinel from vegetation assignment, and define an explicit acceptance policy for large coverage changes and high component counts. A compact exact-query codec must also demonstrate that these multipart geometries can be represented and queried within the runtime memory/latency budget.

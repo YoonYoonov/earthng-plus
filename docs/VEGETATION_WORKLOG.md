@@ -2082,3 +2082,5 @@ Commits:
 - `vegetation_context_cache` now caches only valid `resolved` results with a context table or `unresolved` results with a non-empty reason. Unknown statuses and malformed tables are returned as failures and are not cached.
 - `vegetation_context.palette()` now requires a non-empty, dense, unique, string-only habitat scope for every `partial_existing_flora_zone` palette. Missing or malformed scope can no longer bypass the habitat gate.
 - Generator integration remains intentionally unchanged; no tests, artifact builds, CI, or BeamNG runs were performed.
+
+- Provider provenance hardening: every optional dimension supplied in context values (`hydrologyKey`, `substrateKey`, `elevationBand`, or `wetnessClass`) must now have a matching valid evidence record. Required habitat dimensions remain mandatory. Evidence supplied without its corresponding value is also rejected; no optional classifier output is passed through unproven.

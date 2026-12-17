@@ -2517,3 +2517,15 @@ Investigated the report that many trees appear only after slowing down and that 
 - No generator, flora species pools, density, weights, material definitions or model assets were changed. No tests, validators, CI, benchmarks or BeamNG runs were performed. The user must install and test the forest-fill adjustment; grass flicker remains under investigation.
 
 Runtime commit: 05477206d60cc675555f1b6e598154afddf5d802
+
+## High-speed tree LOD replacement: first-use Forest kind warming (2026-12-17)
+
+Follow-up investigation of the user's report that tree cards stayed at the lowest visual representation for long periods at highway speed.
+
+- Confirmed that the very flat distant tree silhouettes are intentional far-tile cards: four triangles per crown, drawn from the far-tree atlas. They are the performance-cheap substitute while a near tile's actual Forest crowns are prepared. They remain visible until the near scene has been queued and the replacement transition completes; rebuild-all recreates these tile layers.
+- Found a likely source of long replacement delays: the first Forest commit for each unseen model kind is a cold kind. The engine's deferred Ticking cost for a cold kind is documented by the existing probes as roughly 40-90 ms, and cold kinds are deliberately prevented from sharing a commit. Diverse/new regions can therefore leave far cards standing while many new model kinds are introduced one after another.
+- Added M.forestWarmKind to use the same off-world keeper-crown technique already used by M.forestWarmStep, but on first discovery of a new near-scene Forest kind. The keeper is created outside the playable area, marks the kind warm, and allows its real crowns to join the existing bounded multi-kind commit. The existing keeper ceiling (LIMIT.forestWarm.max, 240) is respected.
+- This does not change far-card geometry/materials, tree density, species selection, Forest commit cadence/budgets, LOD settings, tile radii or worker counts. It moves the already-required first shape warm-up ahead of the visible replacement and removes the cold-kind single-commit restriction for that model once warmed. It can reduce first-use replacement stalls; it does not turn genuinely distant far tiles into full-detail trees.
+- No tests, validators, CI, benchmarks or BeamNG runs were performed. The user must verify in-game at 180 km/h and report whether near trees now replace the flat cards promptly. The speed-based $pref::TS::detailAdjust policy was intentionally left unchanged: raising it would increase mesh detail at distance and could reduce rendering performance, contrary to the request.
+
+Runtime commit: ff60a16dadd27ffbd20cedd73ed14452eda51ff0

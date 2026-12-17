@@ -25796,6 +25796,7 @@ local function build(cells, i, j, options)
     -- savanna scattered trees, the tundra and the alpine belt dwarf shrubs.
     function bio.open(p, x, y, chance, kind, e)
       local g, treeline = p.group, bio.treeline(p)
+      local westernNorthAmerica = p.west and not p.south
       if kind == 'town' or kind == 'garden' then return chance, kind, false end
       local shrubAbove = e > treeline - 40 and g ~= 'ice' and g ~= 'desert'
       if shrubAbove then
@@ -25810,7 +25811,7 @@ local function build(cells, i, j, options)
         local tree = (g == 'desert' and .45 or .55) * w + (g == 'steppe' and .015 or 0)
         if pick < .5 then return tree * 2, kind, false end
         -- (the American dry steppe is sagebrush over bare ground, the Old World's a grassland)
-        return g == 'desert' and .26 or (p.west and .45 or .2), kind, true
+        return g == 'desert' and .26 or (westernNorthAmerica and .45 or .2), kind, true
       elseif g == 'mediterranean' then
         -- conifer forest of the mountains (the Sierra's west slope, the Apennines) from ~900 m
         local forest = math.max(0, math.min(1, (e - 900) / 600))

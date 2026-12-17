@@ -2171,3 +2171,5 @@ Commits:
 - No tests or packager runs were executed, per the current working policy.
 
 - Follow-up hardening: the schema-v2 packager requires `schemaVersion`, `ecoId` and `featureIndex` to be actual JSON integers (not booleans or integral-looking floats), matching the repository's strict source identity policy.
+
+- Geospatial preprocessing prerequisite: before any raster-to-tile aggregation, locate and document the generator's authoritative transform from tile indices and tile size to WGS84 tile footprints. The runtime bridge intentionally does not invent this transform. Do not assume Web Mercator or another projection until confirmed from the generator's source.

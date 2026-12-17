@@ -312,7 +312,7 @@ Added a two-part offline/in-game comparison path:
 - The corpus includes per-part interior points (therefore separate MultiPolygon islands), sampled exterior vertices and edge midpoints, points on hole interiors and boundaries, two points offset to opposite sides of sampled edges, and deterministic random points both globally and inside feature bounds.
 - Every case includes the actual coarse-index candidate list, the GEOS expected resolver status, and a full-dataset GEOS result. The exporter separately reports any geometry hit omitted by the coarse candidate index. Boundary hits and overlaps are classified as `ambiguous`, matching the resolver contract.
 - The oracle models current deliberate fail-closed behavior for antimeridian features and the Lua per-record byte/decoded-point budgets. These are expected `unresolved` results, not false GEOS parity failures.
-- `mod/lua/ge/extensions/e2r/ecoregion_query_oracle.lua` consumes the decoded corpus table and calls the real Lua resolver for every case, returning counts and a bounded mismatch sample. It does not load files or execute automatically.
+- `mod/lua/ge/extensions/e2r/ecoregion_query_oracle.lua` consumes the decoded corpus table and calls the real Lua resolver in bounded batches (default 250, hard maximum 1,000 queries per step), returning cumulative counts and a bounded mismatch sample. This avoids one unbounded synchronous loop on the game thread. It does not load files or execute automatically.
 
 Example corpus generation (after building the four artifacts together):
 
@@ -329,16 +329,26 @@ Example Lua comparison after the game-side loader and JSON decoder have loaded t
 
 ```lua
 local oracle = require('ge/extensions/e2r/ecoregion_query_oracle')
-local report, err = oracle.run(bundle.resolver, corpusTable)
-if not report then
+local runner, err = oracle.new(bundle.resolver, corpusTable)
+if not runner then
   log('E', 'EarthNG', tostring(err))
-elseif not report.ok then
-  log('E', 'EarthNG', string.format(
-    'RESOLVE GEOS parity failed: %d/%d; candidate misses: %d',
-    report.failed, report.total, report.candidateMisses))
 else
-  log('I', 'EarthNG', string.format(
-    'RESOLVE GEOS parity passed: %d cases', report.passed))
+  local report
+  repeat
+    report, err = runner:step(250) -- at most 250 queries in one game-thread step
+    if not report then break end
+  until report.complete
+
+  if not report then
+    log('E', 'EarthNG', tostring(err))
+  elseif not report.ok then
+    log('E', 'EarthNG', string.format(
+      'RESOLVE GEOS parity failed: %d/%d; candidate misses: %d; anchor mismatches: %d',
+      report.failed, report.total, report.candidateMisses, report.anchorMismatches))
+  else
+    log('I', 'EarthNG', string.format(
+      'RESOLVE GEOS parity passed: %d cases', report.passed))
+  end
 end
 ```
 

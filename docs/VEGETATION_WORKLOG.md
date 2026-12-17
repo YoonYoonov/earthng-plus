@@ -1950,3 +1950,13 @@ Commits:
 - Failed decodes and currently unsupported antimeridian geometries are not cached. Cache memory is bounded by coordinate count as well as entry count; temporary peak allocation for one huge feature is not bounded by this cache.
 - Updated the exact-query design doc with API and memory limitation.
 - No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.
+
+
+## BeamNG artifact loader and streaming SHA-256 prototype (2026-12-17)
+
+- Added `sha256.lua`: incremental SHA-256 implementation using LuaJIT's 32-bit bit operations, suitable for chunked file hashing without materializing the full geometry artifact. It fails closed if the bit operations are unavailable.
+- Added `ecoregion_asset_loader.lua`: checks BeamNG VFS file existence and real-path resolution, reads bounded JSON files, accepts an injected JSON decoder, opens the geometry artifact as a binary file handle, and exposes zero-based seek/read access to the EGR1 reader.
+- Geometry SHA-256 is streamed in 1 MiB chunks through the same random-access source. The loader keeps the file handle open until `bundle:close()`.
+- API basis: BeamNG's Lua Console/VFS documentation lists `FS:fileExists` and `FS:getFileRealPath`; its v0.23 notes deprecate the older `openFile()` API. The generic `FS:hashFile` algorithm is unspecified in the docs and `FS:hashFileSHA1` is SHA-1, so neither is mislabeled as SHA-256.
+- Important packaging blocker: current `install.py` installs the planet as `earthng_planet.zip` and does not install generated RESOLVE artifacts as unpacked files. The loader deliberately requires a real seekable local file and does not assume ZIP-entry seek semantics. A separate unpacked artifact package/install step remains necessary before this loader can be used in the installed game.
+- Updated the exact-query design doc with API evidence, usage shape, and this blocker. No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.

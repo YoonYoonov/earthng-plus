@@ -2160,3 +2160,12 @@ Commits:
 - Updated `docs/vegetation/PHASE7_OFFLINE_TILE_DATASET.md` and `docs/vegetation/PHASE7_HABITAT_SOURCE_STACK.md` to specify schema v2.
 - The tile-region record still requires one reviewed habitat context. Mixed incompatible habitats inside the same tile-region intersection remain unresolved; finer segmentation requires a future schema revision.
 - No production shard, source-to-vocabulary mapping, source downloads or data artifacts were created. No tests, validators, CI workflows, benchmarks or BeamNG runs were executed.
+
+## Schema-v2 dataset packager (2026-12-17)
+
+- Upgraded `earthng/package_vegetation_context_dataset.py` from schema v1 tile-wide records to schema v2 tile-region records.
+- The packager now requires a valid RESOLVE source SHA-256, canonical tile keys, non-empty per-tile region maps, canonical ECO_ID/feature-index keys, repeated region identity matching the key, and an exact source-fingerprint match.
+- Preserved strict duplicate-key rejection, strict evidence/value matching, habitat-specific evidence requirements, confidence/resolution numeric checks, deterministic serialization and artifact/manifest SHA-256 output.
+- The manifest now records the RESOLVE source fingerprint and both tile and tile-region counts.
+- This remains a packager for already-classified input only. It does not acquire or classify ESA WorldCover, Copernicus DEM, HydroSHEDS, SoilGrids or geological data.
+- No tests or packager runs were executed, per the current working policy.

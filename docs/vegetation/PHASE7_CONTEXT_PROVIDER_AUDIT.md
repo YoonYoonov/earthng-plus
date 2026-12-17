@@ -201,3 +201,22 @@ The official dataset's 846 terrestrial ecoregions are accompanied by a separate 
 The official Earth Engine catalogue identifies the 846 terrestrial ecoregions, 14 biomes, 8 realms and CC BY 4.0 licence. The ArcGIS layer schema exposes the source attributes and polygon geometry. One Earth describes the full map count as 847 when the Rock and Ice sentinel is included.
 
 The source downloader has been added but has not yet been run against the live service. Its output size, exact feature/unique-ID counts, geometry validity and extraction reliability remain to be measured before selecting a runtime tile format.
+
+### Source service schema correction and quality reporting
+
+The live ArcGIS layer schema exposes lowercase source field names such as `eco_id`, `eco_name`, `biome_name`, `realm` and `license` (not the uppercase aliases used in the original downloader draft). The downloader now requests all source fields and normalizes these aliases into stable uppercase canonical keys before validation. Per-feature `LICENSE` is optional because the authoritative dataset-level licence and attribution are recorded in the manifest.
+
+The official service reports **847 source features**. This count includes the separate Rock and Ice sentinel in addition to the 846 terrestrial ecoregions; it is not 847 terrestrial ecoregions.
+
+The build report now measures:
+- source feature count and unique ECO_ID count;
+- invalid and empty polygon geometries using Shapely;
+- total vertices and the largest feature's vertex count;
+- WGS84 bounds and exact GeoJSON byte size;
+- SHA-256 and source metadata.
+
+A dedicated GitHub Actions workflow, `.github/workflows/resolve-source-audit.yml`, runs this source extraction independently of the long unit-test suite. This avoids turning a live network download into a normal unit test. The first live extraction has not yet completed; no geometry quality or file-size result is claimed until its job finishes.
+
+Official service schema and count references:
+- https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Resolve_Ecoregions/FeatureServer/0
+- https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Resolve_Ecoregions/FeatureServer/getEstimates

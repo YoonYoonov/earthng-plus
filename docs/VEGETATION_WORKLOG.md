@@ -2494,3 +2494,13 @@ The first game launch is now the only meaningful validation left for this baseli
 Updated `install.py` so every installation preserves the currently installed `earthng_planet.zip`. If the standard `.zip.backup` already exists, the installer creates a timestamped backup instead of silently reusing an older snapshot. This makes rollback correspond to the package immediately preceding the current install. Updated the handoff document accordingly.
 
 No build or install was run.
+
+## First in-game baseline feedback: deadwood road clearance (2026-12-17)
+
+The user completed the first local BeamNG test after installing the baseline package. They reported that regional tree palettes are visibly distinct in Washington, Russia and Finland, vegetation stays out of water, and the map renders without an observed vegetation failure. This is the first user-confirmed in-game validation of the active generator/Flora foundation; the assistant did not launch the game.
+
+Reviewed the committed `beamng.log` (about 1.96 MB). It records the EarthNG world extension loading and a landing in the Pacific Northwest. No Flora/biome/generator-specific Lua error was found in the targeted log scan. The log does contain unrelated third-party vehicle/mod JSON and JBeam errors, missing base-map texture reads, and D3D12 allocation warnings at shutdown; these are not evidence of a Flora runtime failure. The log is a long session log and includes unrelated game activity.
+
+Confirmed the visible layers in source: the generator has separate forest understory, deadwood, flowers, fern, grass and slope-rock scatter paths; shore stones are emitted by the existing `shore.lua` / `WATER.plants` path. Some ground-cover models are stock BeamNG level assets; Flora Pack layers are conditional on installed assets.
+
+Applied a narrow fix for the reported fallen-tree/road overlap: both Flora Pack deadwood and stock fallback deadwood now reject candidate points within 10 m of mapped road edges, using the generator's existing road-segment index (`bio.roadWithin`). This avoids a second road geometry/index and leaves tree, grass, density, weights and species selectors unchanged. It is a conservative deadwood-only exclusion; unmapped paths cannot be guaranteed clear. No tests, validators, CI, benchmarks or BeamNG runs were performed. The user must install and visually verify this focused change in-game.

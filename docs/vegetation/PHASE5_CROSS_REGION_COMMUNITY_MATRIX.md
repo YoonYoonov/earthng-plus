@@ -22,7 +22,7 @@ No Lua, generator, selector, spawn weight, registry taxonomy/ecology field, asse
 
 | Phase 4 point | RESOLVE ecoregion / realm | EKG1 5x5 | Phase 5 community profiles to keep distinct | Main current-selector gap |
 |---|---|---|---|---|
-| Seattle, WA | Puget lowland forests / Nearctic / temperate conifer forest | Csb 25/25 | Maritime coastal/wet lowland forest; local wetland/riparian and urban planting layers | PNW rectangle is true but Csb blocks the PNW flora climate gate; falls to western Mediterranean selector path. |
+| Seattle, WA | Puget lowland forests / Nearctic / temperate conifer forest | Csb 25/25 | Maritime coastal/wet lowland forest; local wetland/riparian and urban planting layers | The PNW flora climate gate previously excluded Csb; the 2026-12-17 selector correction now permits the stock-backed PNW profile in Csb as well as Cfb. Habitat/species accuracy remains unverified. |
 | Vancouver, BC | Puget lowland forests / Nearctic / temperate conifer forest | Cfb 25/25 | Maritime coastal/wet lowland forest; wetland/riparian and urban planting layers | Same RESOLVE ecoregion as Seattle, but Cfb passes the PNW canopy gate. Canopy and turf selectors remain independent. |
 | Spokane, WA | Northern Rockies conifer forests / Nearctic / temperate conifer forest | Dsa 25/25 | Interior dry mixed-conifer/ponderosa woodland; montane wet mixed-conifer; subalpine spruce-fir only where elevation supports it | City-point climate and broad rectangle do not resolve elevation, aspect, moisture or forest type; Dsa selector path can be steppe-like. |
 | Sacramento, CA | California Central Valley grasslands / Nearctic / temperate grassland-savanna-shrubland | Csa 25/25 | Valley grassland/open plain; valley oak savanna; foothill oak-pine woodland; riparian woodland; vernal pools/seasonal wetlands; urban/agricultural planting | Broad western Mediterranean selector does not resolve Central Valley grassland or riparian/wetland mosaics. |
@@ -176,3 +176,8 @@ Internal project evidence:
 The cross-region Phase 5 synthesis is complete for the 12 current reference points at the level of ecological community design and static inventory evidence. It does **not** mean all regions or asset candidates are ready for implementation. The largest remaining blockers are habitat data, tropical and non-US asset visual review, taxonomic identity, and exact runtime climate/cache-centre validation.
 
 Recommended next action: finish the highest-value asset evidence passes and targeted habitat sampling, then draft the Phase 6 integration proposal for review. No runtime implementation is authorized by this document.
+
+
+## Selector follow-up (2026-12-17)
+
+The PNW world-zone gate in `flora.lua` previously allowed only temperate/boreal climate groups. That excluded Seattle's Csb cells even though Seattle and Vancouver share RESOLVE ECO_ID 364 and the existing geographic PNW flag. The gate now also permits the Mediterranean climate group within the existing PNW geographic bounds. Steppe-classified inland locations such as Spokane remain outside this PNW flora branch. This corrects the known climate-gate mismatch; it does not add a local habitat classifier or establish a complete native-species palette.

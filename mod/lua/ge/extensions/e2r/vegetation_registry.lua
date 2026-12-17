@@ -116,7 +116,14 @@ return {
     'Southwest Australia woodland and heath', 'Australasia', 'mediterranean_woodland_scrub',
     {206}, {'jarrah_marri_woodland', 'kwongan_heath', 'mallee_woodland', 'saline_woodland_transition'},
     {'canopy', 'subcanopy', 'shrub', 'herb', 'grass'},
-    'Mallee growth form and heath/understory require their own evidence.'
+    'Jarrah-marri woodland, kwongan heath, mallee and saline transitions are separate communities; tall eucalyptus is not a universal regional proxy.',
+    {
+      status = 'candidate_review_required', sourceModule = 'flora',
+      candidateFamilies = {'eucalyptus', 'generic_bush', 'dry_grass'},
+      scope = {'jarrah_marri_woodland', 'kwongan_heath'},
+      excludes = {'jarrah_marri_karri_species_identity', 'banksia_hakea_grevillea_identity', 'kwongan_restoid_identity', 'mallee_multistem_growth_form', 'triodia_hummock_grass_identity', 'saline_halophyte_and_saltbush_identity', 'eucalyptus_as_mallee_proxy', 'radiata_pine_as_native_canopy', 'approved_spawn_weights'},
+      note = 'Generic eucalyptus is a canopy-silhouette candidate for visual review only in jarrah-marri woodland; it does not confirm jarrah, marri or karri identity and is not authorized for mallee. Generic bush and dry-grass are broad structural candidates for kwongan review only, not Banksia, Hakea, Grevillea or restioid identity. No reviewed asset confirms multi-stem mallee architecture, Triodia hummock grass or saline halophytes. Saline woodland transition and mallee receive no candidate authorization. Radiata pine remains managed/introduced, not native regional canopy.',
+    }
   ),
 
   chilean_matorral_mosaic = profile(

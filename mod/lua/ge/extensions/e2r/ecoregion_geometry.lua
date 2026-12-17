@@ -212,7 +212,8 @@ function M.new(source, manifest, sha256, cacheOptions)
   if type(sha256) ~= 'function' then return nil, 'artifact_sha256_verifier_required' end
   if manifest.format ~= 'earthng-resolve-exact-geometry'
       or manifest.formatVersion ~= FORMAT_VERSION
-      or manifest.recordEncoding ~= 'earthng-ecoregion-feature-record-v1' then
+      or manifest.recordEncoding ~= 'earthng-ecoregion-feature-record-v1'
+      or manifest.boundsEncoding ~= 'earthng-picodegree-v1' then
     return nil, 'unsupported_geometry_manifest'
   end
   if type(manifest.source) ~= 'table' or type(manifest.source.sha256) ~= 'string' then
@@ -339,7 +340,7 @@ function M.new(source, manifest, sha256, cacheOptions)
       return nil, 'geometry_record_payload_length_mismatch'
     end
     for i = 1, 4 do
-      if math.abs(bounds[i] - row.bounds[i]) > 1e-9 then
+      if bounds[i] ~= row.bounds[i] then
         return nil, 'geometry_record_bounds_mismatch'
       end
     end

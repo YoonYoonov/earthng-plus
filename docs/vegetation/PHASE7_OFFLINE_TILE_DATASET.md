@@ -80,3 +80,5 @@ The repository does not currently contain a production shard or a validated sour
 6. Keep the output compact and sharded so the game loads only the relevant local artifact, never a global multi-hundred-megabyte GIS file.
 
 No sample tile in this document is production data. Until a real, versioned shard exists, no runtime integration or ecological classification is enabled.
+
+The dataset reader captures dataset/provider metadata and the tile map in private method state. It does not expose its tile shard or provider table through public fields; the original loaded shard remains caller-owned and must be treated as immutable for the reader lifetime. This keeps the implementation lazy and avoids copying an entire potentially large local shard.

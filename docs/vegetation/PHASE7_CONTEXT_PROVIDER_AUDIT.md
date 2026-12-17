@@ -1,0 +1,148 @@
+# Phase 7 — Runtime ecological context provider audit
+
+Date: 2026-12-17  
+Branch: `feature/earthng-1.3-radar`  
+Scope: read-only audit of data already available to the Lua tile builder. No runtime changes.
+
+## Finding
+
+The generator already receives several useful *local habitat clues*, but it does not currently have a trustworthy global community classifier.
+
+The correct next step is a provider that combines independently sourced evidence and can return `unresolved`. It must not turn a climate group, longitude band, city anchor or generic OSM polygon into a species/community claim.
+
+In particular, the current 11-profile registry constrains profiles by RESOLVE ECO_ID, but the runtime has no global RESOLVE/ecoregion polygon or raster lookup. The Phase 4 reference-point results are research evidence, not a spatial runtime dataset. Therefore a globally correct `communityKey` cannot yet be produced for arbitrary tiles.
+
+## Existing runtime evidence
+
+The audit reviewed `generator.lua`, `biome.lua`, `flora.lua`, `vegetation_context.lua` and `vegetation_registry.lua` on this branch.
+
+### 1. Mapped areas: strongest local habitat evidence
+
+The tile builder's `collect()` produces `lists.areas`. The generator builds a 100 m spatial cover index from areas whose kinds are in `CLAIM` (plus residential), then `coverAt(x, y)` returns the winning `area.kind` and the original area record.
+
+The area record retains `area.tags`, so habitat-relevant OSM semantics can be inspected without re-parsing source geometry. Existing code already uses:
+- `area.kind`: forest, meadow, scrub, heath, wetland, orchard, park, farmland, residential, water and other mapped cover classes.
+- `tags.leaf_type` / `tags.wood`: needle-leaved, broad-leaved, mixed or deciduous forest structure.
+- `tags.wetland`: currently distinguishes bog from other wetland behaviour in the flora stand path.
+- `tags.water` / `tags.waterway`: water-body and channel semantics.
+- `tags.landuse`, `tags.natural`, `tags.leisure` and other original tags: useful provenance and classification evidence where present.
+
+The generator also recognizes satellite-derived cover areas by a `tags.source` value containing `worldcover`. These areas are deliberately assigned a lower cover priority than mapped areas. They are coarse land-cover evidence, not species or detailed habitat evidence.
+
+Important limits:
+- `forest` alone does not distinguish natural forest from plantation, nor does it identify a regional plant community.
+- OSM `landuse=forest` and `natural=wood` must not automatically be treated as proof of unmanaged/wild origin. Mapping conventions and local accuracy vary.
+- Missing tags mean unknown, not a default habitat.
+- A WorldCover forest/shrub/grass class is a broad cover observation, not a botanical inventory.
+
+### 2. Terrain and elevation
+
+The build has access to the tile's terrain grids and sampled ground:
+- `rawHeight(x, y)` / `ground(x, y)`: elevation.
+- `groundNormal()` and `bio.normal()`: local slope and aspect proxies.
+- `bio.zone()`: existing Flora Pack zone logic, with longitude/latitude from `BLD.lonlat(options.geo, x, y)`.
+
+These support elevation bands, slope exposure, treeline constraints and terrain transitions. They do **not** identify geology, soil chemistry, salinity, substrate depth or soil moisture. Do not infer kwongan, white-sand campina, serpentine/fynbos, saline basin or similar edaphic habitats from slope/elevation alone.
+
+### 3. Climate
+
+`biome.lua` reads the EKG1 Köppen-Geiger climate grid through `options.geo`. The generator caches a climate place per 100 m bin and exposes broad group, class, treeline, snowline and related climate properties.
+
+Climate is suitable for plausibility checks and broad vegetation structure. It is not a community or habitat key:
+- one climate group spans multiple realms and ecoregions;
+- adjacent locations can have different habitats under the same climate;
+- the Phase 4 sample matrix already documents several climate/ecoregion divergences.
+
+Climate must remain a constraint or fallback for broad ground appearance, never the source of a precise `communityKey`.
+
+### 4. Hydrology and wetness
+
+The generator retains mapped water and wetland areas, and has a local proximity helper (`bio.wet`) that detects points near water/wetland boundaries. Wetland tags can distinguish at least some wetland forms (for example, bog).
+
+This can support a conservative riparian/wetland flag and local wetness context. It cannot reliably distinguish Amazon white-water várzea from black-water igapó without water chemistry/type or a more specific mapped classification. Proximity to any water is not itself proof of riparian forest.
+
+### 5. Existing mapped and authored vegetation origins
+
+The current generator has separate paths for:
+- mapped tree rows (`natural=tree_row`) and their source line identity;
+- mapped forest/wetland/open-ground scatter candidates;
+- managed town, residential, park, garden and orchard planting;
+- manual/editor-authored objects.
+
+These paths must stay distinct. The existing `editorItems` contract does not, by itself, establish ecological metadata. Only explicit authored fields in a documented schema may override inferred context. A mapped tree point or row is not a wild community sample.
+
+## What is missing
+
+| Required context | Current runtime evidence | Status |
+|---|---|---|
+| Broad climate | EKG1 via `biome.lua` | Available |
+| Elevation / slope / aspect proxy | DEM and ground normals | Available |
+| Mapped land cover | `lists.areas`, `coverAt`, WorldCover source areas | Available, variable coverage |
+| Forest structure | OSM `leaf_type` / `wood` tags | Partial |
+| Wetland subtype | OSM `wetland` tags | Partial |
+| Riparian proximity | Water/wetland polygon edge bins | Available as proximity only |
+| Regional ecoregion / realm | No global runtime spatial layer found | Missing |
+| Soil / geology / substrate | No dependable runtime source found | Missing |
+| Fire / disturbance history | No dependable runtime source found | Missing |
+| Managed vs genuinely wild status | Some origin and land-use tags; incomplete mapping | Partial |
+| Species native-range verification | No runtime species-range dataset | Missing |
+
+## Proposed provider contract
+
+Keep the provider separate from the resolver and registry. The provider should consume a point/tile context and return evidence, not select meshes.
+
+A successful result should contain:
+- `communityKey`: only when a shipped, versioned ecoregion/community spatial source supports it, or when explicitly authored.
+- `habitatKey`: only when local mapped cover/tags and any required terrain/hydrology evidence support an exact registry habitat.
+- `landUseKey`: explicit `wild`, `managed` or `mapped`; never assume wild because a tag is absent.
+- `confidence`: a bounded, documented confidence class, not an unexplained numeric score.
+- `provenance`: source identifiers, source version, source feature/raster class, and the evidence fields used.
+- optional context fields: ecoregion ID, biome/climate, elevation band, wetness, substrate and disturbance where actually available.
+
+A provider failure or insufficient evidence must return a structured unresolved result with a reason such as:
+- `missing_ecoregion_source`
+- `missing_local_habitat`
+- `ambiguous_land_use`
+- `conflicting_sources`
+- `unsupported_habitat`
+
+### Evidence precedence
+
+1. Explicit, validated editor-authored ecological metadata (with provenance).
+2. A validated regional ecoregion/community spatial dataset for `communityKey`.
+3. Local mapped habitat polygons and their original tags for `habitatKey`.
+4. Satellite land-cover classes as coarse corroboration only.
+5. DEM, slope/aspect, climate and hydrology as constraints/refiners, not as substitutes for missing community or habitat evidence.
+
+No lower tier should silently overwrite a stronger contradictory source. Conflicts should be reported as unresolved until a precedence rule is explicitly justified.
+
+### Land-use policy
+
+- `wild`: only when a source explicitly supports unmanaged/natural vegetation or the caller is an explicitly designated wild lattice/wild wetland path.
+- `managed`: parks, gardens, orchards, residential yards, planted roadside rows and other managed origins.
+- `mapped`: OSM or raster mapped vegetation where wild/managed status is not reliable.
+- A mapped forest polygon with ambiguous management remains `mapped`, not `wild`.
+
+This preserves the resolver's fail-closed wild-only registry scope.
+
+## Implementation boundary
+
+The next safe slice should be a pure, testable provider module with injected data adapters. It may:
+- normalize the existing area/tag/terrain/climate evidence into a stable context record;
+- classify only habitat cases whose evidence is explicit and sufficient;
+- emit unresolved for everything else;
+- expose provenance for diagnostics and future in-game validation.
+
+It must not yet:
+- import into `generator.lua` or alter any spawn path;
+- derive community from longitude, climate group, city anchor or a single OSM `forest` label;
+- classify all OSM forest as wild;
+- invent soil, substrate, flood regime or disturbance data;
+- assign species, stock meshes, density or weights;
+- alter the three-group diagnostic mix.
+
+## Next work item
+
+Before writing the provider, establish the missing spatial community source. Evaluate a distributable, versioned ecoregion polygon/raster dataset that can be transformed into a compact runtime lookup, and document licensing, resolution, edge behaviour, storage size and update/version provenance. The provider can then use that source for community selection while the existing OSM/WorldCover/DEM/hydrology evidence refines local habitat.
+
+No generator/runtime changes are made by this audit.

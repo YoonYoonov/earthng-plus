@@ -53,3 +53,19 @@ This summary is not the final Phase 7 context dataset schema v2. It contains no 
 ## Verification status
 
 Contract tests are authored in `earthng/test_worldcover_tile_summaries.py`, but were not executed under the active no-test-run policy. No WorldCover files were downloaded, no production summaries were generated, and no game/runtime generation code was changed.
+
+
+## RESOLVE spatial join for explicit game tiles
+
+Before any tile is allowed to inherit a regional context, \`earthng/build_vegetation_resolve_tile_join.py\` joins the exported game-tile footprints to the original RESOLVE 2017 GeoJSON by positive-area polygon intersection in the region's projected UTM CRS. The join retains every intersecting terrestrial feature, its original zero-based source FeatureCollection index, ECO_ID, and the intersection area/fraction for each tile. It does not choose a single region by centroid, largest overlap, nearest polygon, or neighbouring tile.
+
+Example (after exporting explicit tile footprints):
+
+```powershell
+py -3 earthng/vegetation_tile_grid.py path\to\region\region.json --tile 12,-8 --tile 13,-8 --output out\vegetation\tiles.geojson
+py -3 earthng/build_vegetation_resolve_tile_join.py path\to\region\region.json --tiles out\vegetation\tiles.geojson --resolve data\RESOLVE_Ecoregions_2017.geojson --output out\vegetation\resolve-tile-join.json
+```
+
+The builder checks that the tile GeoJSON matches the region ID, projected CRS, origin and 500 m tile size. It uses a spatial index over the explicit tile polygons, rejects invalid or antimeridian-crossing RESOLVE geometries without repairing them, records source SHA-256 digests, and checks that inputs did not change during the build. Boundary-only touches have zero area and are not treated as habitat coverage. Summed fractions are deliberately not clamped to 1: overlapping source ecoregion polygons remain visible as an overlap signal.
+
+This is still geographic linkage, not ecological classification. ECO_ID/BIOME_NAME do not become plant communities, and no vegetation dataset or runtime selector is produced. Contract tests are authored in `earthng/test_vegetation_resolve_tile_join.py`; they have not been run under the active no-test-run policy.

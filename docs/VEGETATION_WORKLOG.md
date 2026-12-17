@@ -1721,3 +1721,17 @@ No tests, CI, validators or benchmarks were run.
 - Both candidate statuses are rejected by the existing palette accessor, so neither can be consumed as a spawn-ready palette. Runtime generation remains unchanged.
 - No tests, validators, benchmarks, CI or game runs were performed.
 - Tightened `vegetation_context.palette()` to return the explicit `palette_candidate_review_required` reason for review-only candidates; they remain unavailable to consumers.
+
+
+
+## 2026-12-17 — Great Basin candidate review queue
+
+- Added a review-only candidate record to `great_basin_shrub_steppe`: path-derived Utah juniper, generic bush and dry-grass asset families.
+- Restricted the candidate scope to explicitly supplied `pinyon_juniper_woodland`; sagebrush-steppe, salt-desert shrub and montane shrubland remain excluded.
+- Recorded that Utah juniper model identity is not taxonomically verified and that no reviewed stock asset confirms sagebrush, bitterbrush, shadscale, greasewood or singleleaf pinyon.
+- The profile uses `candidate_review_required`, which the existing palette accessor rejects. No runtime generator or spawn behavior changed.
+- No tests, validators, benchmarks, CI or game runs were performed.
+
+Commits:
+- `7898485d767bb2109f8a779aaea142d448ff6180` — add Great Basin candidate review queue.
+- `a93b78ecb5f25c4d1cfd6a0c98ddb096bc24142a` — document Great Basin candidate review limits.

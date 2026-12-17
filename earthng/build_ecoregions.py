@@ -22,6 +22,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from shapely.geometry import shape as shape_geometry
+
 ROOT = Path(__file__).resolve().parents[1]
 SERVICE = (
     "https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/"
@@ -163,6 +165,14 @@ def _coordinates_valid(value) -> bool:
     return all(_coordinates_valid(child) for child in value)
 
 
+def _vertex_count(value) -> int:
+    if not isinstance(value, list) or not value:
+        return 0
+    if isinstance(value[0], (int, float)):
+        return 1
+    return sum(_vertex_count(child) for child in value)
+
+
 def validate_feature_collection(collection: dict) -> dict:
     """Validate source fields and geometry; duplicate ECO_IDs are allowed for split features."""
     if not isinstance(collection, dict) or collection.get("type") != "FeatureCollection":
@@ -172,6 +182,8 @@ def validate_feature_collection(collection: dict) -> dict:
         raise ValueError("FeatureCollection must contain features")
 
     eco_ids, geometry_types = set(), set()
+    invalid_geometry_count = empty_geometry_count = total_vertices = max_vertices = 0
+    bounds = [math.inf, math.inf, -math.inf, -math.inf]
     for index, feature in enumerate(features):
         if not isinstance(feature, dict) or feature.get("type") != "Feature":
             raise ValueError(f"feature {index} is not a GeoJSON Feature")
@@ -200,12 +212,33 @@ def validate_feature_collection(collection: dict) -> dict:
         geometry_types.add(geometry["type"])
         if not _coordinates_valid(geometry.get("coordinates")):
             raise ValueError(f"feature {index} has invalid or out-of-range coordinates")
+        vertices = _vertex_count(geometry["coordinates"])
+        total_vertices += vertices
+        max_vertices = max(max_vertices, vertices)
+        try:
+            polygon = shape_geometry(geometry)
+        except Exception as exc:
+            raise ValueError(f"feature {index} geometry cannot be parsed: {exc}") from exc
+        if polygon.is_empty:
+            empty_geometry_count += 1
+        if not polygon.is_valid:
+            invalid_geometry_count += 1
+        min_x, min_y, max_x, max_y = polygon.bounds
+        bounds[0] = min(bounds[0], min_x)
+        bounds[1] = min(bounds[1], min_y)
+        bounds[2] = max(bounds[2], max_x)
+        bounds[3] = max(bounds[3], max_y)
 
     return {
         "feature_count": len(features),
         "unique_ecoregion_count": len(eco_ids),
         "eco_ids": sorted(eco_ids),
         "geometry_types": sorted(geometry_types),
+        "invalid_geometry_count": invalid_geometry_count,
+        "empty_geometry_count": empty_geometry_count,
+        "total_vertices": total_vertices,
+        "max_vertices_per_feature": max_vertices,
+        "bounds_wgs84": bounds,
     }
 
 
@@ -250,6 +283,7 @@ def write_dataset(collection: dict, output: Path, retrieved_at: str | None = Non
         "crs": "EPSG:4326",
         "fields": ["ECO_ID", "ECO_NAME", "BIOME_NAME", "REALM", "LICENSE"],
         **summary,
+        "source_size_bytes": len(raw),
         "sha256": digest,
         "source_geometry_simplified": False,
     }
@@ -275,7 +309,11 @@ def main() -> int:
         return 1
     summary = validate_feature_collection(collection)
     print(f"Source features: {summary['feature_count']}")
-    print(f"Unique ECO_IDs: {summary['unique_ecoregion_count']}")
+    print(f"Unique ECO_IDs (including Rock and Ice sentinel): {summary['unique_ecoregion_count']}")
+    print(f"Polygon validity: {summary['invalid_geometry_count']} invalid, {summary['empty_geometry_count']} empty")
+    print(f"Vertices: {summary['total_vertices']} total; max feature {summary['max_vertices_per_feature']}")
+    print(f"Bounds WGS84: {summary['bounds_wgs84']}")
+    print(f"Source bytes: {output.stat().st_size}")
     print(f"GeoJSON: {output}")
     print(f"Metadata: {manifest}")
     print("Source geometry preserved; no simplification or habitat inference performed.")

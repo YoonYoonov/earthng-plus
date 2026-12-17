@@ -73,6 +73,14 @@ class EcoregionBuildTests(unittest.TestCase):
         self.assertEqual(delays, [3.0])
         self.assertEqual(urlopen.call_count, 2)
 
+    def test_accepts_the_reserved_rock_and_ice_sentinel(self):
+        item = feature(1, 0)
+        item["properties"]["ECO_NAME"] = "Rock and Ice"
+        item["properties"]["BIOME_NAME"] = "N/A"
+        item["properties"]["REALM"] = None
+        summary = validate_feature_collection({"type": "FeatureCollection", "features": [item]})
+        self.assertEqual(summary["eco_ids"], [0])
+
     def test_rejects_missing_ecoregion_metadata(self):
         bad = {"type": "FeatureCollection", "features": [feature(1, 364)]}
         del bad["features"][0]["properties"]["REALM"]

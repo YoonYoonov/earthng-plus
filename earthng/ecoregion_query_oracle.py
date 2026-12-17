@@ -115,11 +115,13 @@ def _feature_points(feature_index: int, geometry, vertex_limit: int) -> list[tup
                 nx, ny = -dy / length, dx / length
                 # 1e-9 degrees is deliberately outside the Lua boundary epsilon.
                 for side, sign in (("normal-a", 1), ("normal-b", -1)):
-                    _add_point(
-                        points,
-                        f"{prefix}-edge-offset-{vertex_index}-{side}",
-                        Point(midpoint.x + sign * nx * 1e-9, midpoint.y + sign * ny * 1e-9),
-                    )
+                    for distance in (0.5e-12, 2e-12, 1e-9):
+                        _add_point(
+                            points,
+                            f"{prefix}-edge-offset-{vertex_index}-{side}-{distance:g}",
+                            Point(midpoint.x + sign * nx * distance,
+                                  midpoint.y + sign * ny * distance),
+                        )
 
         for hole_index, interior in enumerate(polygon.interiors):
             hole_polygon = Polygon(interior)
@@ -138,12 +140,13 @@ def _feature_points(feature_index: int, geometry, vertex_limit: int) -> list[tup
                     if length:
                         nx, ny = -dy / length, dx / length
                         for side, sign in (("normal-a", 1), ("normal-b", -1)):
-                            _add_point(
-                                points,
-                                f"{prefix}-hole-{hole_index}-offset-{hole_vertex_index}-{side}",
-                                Point(midpoint.x + sign * nx * 1e-9,
-                                      midpoint.y + sign * ny * 1e-9),
-                            )
+                            for distance in (0.5e-12, 2e-12, 1e-9):
+                                _add_point(
+                                    points,
+                                    f"{prefix}-hole-{hole_index}-offset-{hole_vertex_index}-{side}-{distance:g}",
+                                    Point(midpoint.x + sign * nx * distance,
+                                          midpoint.y + sign * ny * distance),
+                                )
     return points
 
 
@@ -159,7 +162,7 @@ def _geos_hits(records: dict[int, dict[str, Any]], feature_ids: list[int],
         if not geometry.bounds[0] <= point.x <= geometry.bounds[2] \
                 or not geometry.bounds[1] <= point.y <= geometry.bounds[3]:
             continue
-        if geometry.touches(point):
+        if geometry.boundary.distance(point) <= 1e-12:
             boundaries.append(feature_index)
         elif geometry.contains(point):
             matches.append((feature_index, row["ecoId"]))

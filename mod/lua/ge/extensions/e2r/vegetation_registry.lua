@@ -88,7 +88,14 @@ return {
     'Mojave desert scrub', 'Nearctic', 'desert_xeric_shrubland',
     {433}, {'creosote_bursage_scrub', 'saline_basin', 'joshua_tree_woodland', 'montane_transition'},
     {'canopy', 'shrub', 'herb', 'grass'},
-    'Substrate and elevation are required to distinguish these habitats.'
+    'Low-desert scrub, saline basins, Joshua-tree woodland and mountain transitions require separate habitat evidence.',
+    {
+      status = 'candidate_review_required', sourceModule = 'flora',
+      candidateFamilies = {'generic_bush', 'dry_grass', 'juniper'},
+      scope = {'creosote_bursage_scrub', 'montane_transition'},
+      excludes = {'creosote_bush_and_white_bursage_identity', 'saline_basin_halophytes', 'joshua_tree_or_yucca_identity', 'saguaro_and_sonoran_cactus_assignment', 'juniper_as_low_desert_canopy', 'approved_spawn_weights'},
+      note = 'Generic bush and dry-grass models are structure-only review candidates for open low scrub; they do not represent Larrea or Ambrosia. The juniper family is limited to visual review for montane transition and is not a Joshua-tree or basin-floor substitute. No reviewed stock model confirms creosote, bursage, Joshua tree, Mojave yucca, saltbush or cactus identity.',
+    }
   ),
 
   cape_floristic_mosaic = profile(

@@ -100,7 +100,7 @@ Do not populate every record with 0.80 or copy the WorldCover global overall acc
 
 ## First implementation slice
 
-The first practical data slice should be a small, explicitly bounded pilot region chosen from a registry profile with an existing ECO_ID constraint, not a global dataset download. It should produce source summaries only, with no community/habitat labels until a reviewable crosswalk exists. The pilot should demonstrate:
+The first practical data slice should be a small, explicitly bounded pilot region chosen from a registry profile with an existing ECO_ID constraint, not a global dataset download. It should produce source summaries only, with no community/habitat labels until a reviewable crosswalk exists. Before raster aggregation, the implementation must locate and document the authoritative transform from generator tile indices (i, j) and tileSizeM to geographic tile bounds/footprints. The runtime adapter deliberately accepts tile indices and longitude/latitude separately; it does not define their relationship. Do not assume a Web Mercator, equirectangular or local tangent-plane mapping without confirming the generator's actual projection and origin. The pilot should demonstrate:
 
 - deterministic 500 m tile indexing;
 - WorldCover class fractions and valid coverage;

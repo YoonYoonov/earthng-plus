@@ -2035,3 +2035,8 @@ Commits:
 - Hardened ecoregion_query_oracle.lua before execution: validates dense case arrays/counts, finite WGS84 coordinates, dense unique candidate-index lists, supported expected-result schemas, and valid anchor ECO_IDs.
 - This closes input-integrity and malformed-corpus handling gaps only. It does not claim Lua/GEOS parity or runtime compatibility.
 - No tests, corpus generation, CI workflows, benchmarks, artifact builds, or BeamNG runs were executed, per the implementation policy.
+## Finite-segment boundary predicate correction (2026-12-17)
+
+- Replaced the line-cross-product boundary check in ecoregion_geometry.lua with squared Euclidean distance to the closest point on the finite segment; projection is clamped to endpoints.
+- Degenerate segments use direct point distance. This better matches GEOS boundary-distance semantics and avoids classifying points near an extension of the supporting line as boundary solely from perpendicular distance.
+- No parity corpus, tests, benchmarks, artifact builds, CI, or BeamNG runs were executed.

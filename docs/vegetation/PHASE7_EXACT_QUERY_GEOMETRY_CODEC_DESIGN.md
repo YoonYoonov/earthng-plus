@@ -259,10 +259,10 @@ The JSON decoder is injected as an argument rather than assuming a specific glob
 ```lua
 local loader = require('ge/extensions/e2r/ecoregion_asset_loader')
 local bundle, err = loader.open({
-  index = '/mods/unpacked/earthng-plus/out/ecoregions/index.json',
-  indexManifest = '/mods/unpacked/earthng-plus/out/ecoregions/index.json.manifest.json',
-  geometry = '/mods/unpacked/earthng-plus/out/ecoregions/geometry/resolve_2017.geometry.bin',
-  geometryManifest = '/mods/unpacked/earthng-plus/out/ecoregions/geometry/resolve_2017.geometry.json',
+  index = '/earthng_plus_ecoregions/ecoregions/index.json',
+  indexManifest = '/earthng_plus_ecoregions/ecoregions/index.json.manifest.json',
+  geometry = '/earthng_plus_ecoregions/ecoregions/resolve_2017.geometry.bin',
+  geometryManifest = '/earthng_plus_ecoregions/ecoregions/resolve_2017.geometry.json',
 }, jsonDecode, {maxEntries = 32, maxPoints = 100000})
 
 if bundle then
@@ -271,7 +271,7 @@ if bundle then
 end
 ```
 
-The example paths are illustrative and must be replaced with actual installed artifact paths. **The current `install.py` installs EarthNG as `earthng_planet.zip`; it does not yet install these generated artifacts as unpacked files.** The loader intentionally requires files that resolve to ordinary local filesystem paths; VFS archive/ZIP extraction semantics are not assumed. Therefore this loader is not yet usable with the current ZIP-only installation flow. A separate unpacked artifact installation/package step is still required. It retains one read-only-by-convention file handle for random access and exposes `bundle:close()`. The package must remain immutable while loaded: changing bytes after SHA-256 verification would invalidate the integrity guarantee.
+The example paths are illustrative and must be replaced with actual installed artifact paths. The installer now optionally copies the four generated artifacts from `out/ecoregions/` into a separate unpacked mod at `mods/unpacked/earthng_plus_ecoregions/`. This keeps the large binary outside `earthng_planet.zip` and gives the loader stable VFS paths under `/earthng_plus_ecoregions/ecoregions/`. The package is installed only when all four files exist; if none exist, the installer skips it, and a partial set is treated as an installation error. The loader still requires those VFS paths to resolve to ordinary local filesystem paths; VFS archive/ZIP extraction semantics are not assumed. It retains one read-only-by-convention file handle for random access and exposes `bundle:close()`. The package must remain immutable while loaded: changing bytes after SHA-256 verification would invalidate the integrity guarantee.
 
 ### BeamNG API evidence and limits
 

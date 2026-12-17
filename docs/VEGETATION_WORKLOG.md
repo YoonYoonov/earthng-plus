@@ -1240,3 +1240,18 @@ Commits:
 - Registry documentation: `9100c72aa14d3c0e801e39359f3fd81d79098f3d`.
 
 No runtime module imports, generator/spawn paths, asset assignments, diagnostic mix or existing selectors changed. Full local test suite was not run; focused checks are covered by the new tests and CI.
+
+## Phase 7 runtime context-provider source audit (2026-12-17)
+
+Added `docs/vegetation/PHASE7_CONTEXT_PROVIDER_AUDIT.md` in commit `6e45ae90cd87f16e434e6413104941af4337101f`.
+
+Read-only audit of `generator.lua`, `biome.lua`, `flora.lua`, `vegetation_context.lua` and `vegetation_registry.lua` established:
+- Runtime already has local mapped-area evidence via `lists.areas` / `coverAt`, including area kinds, original OSM tags, some forest structure tags, wetland tags, water geometry and WorldCover-origin cover areas.
+- DEM-derived elevation and normals provide elevation/slope/aspect proxies; EKG1 provides climate; water/wetland polygons provide limited proximity evidence.
+- These sources can refine local habitat, but do not establish global community identity, soil/geology/substrate, fire history or reliable wild-vs-managed status everywhere.
+- The runtime has no global RESOLVE/ecoregion polygon or raster lookup. The 12 Phase 4 reference-point results are not a spatial classifier.
+- OSM forest labels and WorldCover classes must not be treated as proof of wild vegetation or species identity. Ambiguous mapped cover remains `mapped`, not `wild`.
+
+No runtime modules, generator/spawn paths, asset assignments, diagnostic mix or tests were changed.
+
+Next: evaluate a distributable, versioned ecoregion spatial dataset and a compact runtime lookup (licence, resolution, edge behaviour, size and provenance). Only then implement a pure injected-data provider that returns explicit context or `unresolved`. Do not infer community from climate, longitude, city anchors or generic forest tags.

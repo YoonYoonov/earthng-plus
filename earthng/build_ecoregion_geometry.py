@@ -172,7 +172,23 @@ def audit_source(path: Path, chunk_size: int = 1024 * 1024) -> dict:
     with path.open("rb") as stream:
         for index, feature in enumerate(iter_feature_collection(stream, chunk_size)):
             report["features"] += 1
-            properties = feature.get("properties") or {}
+            if not isinstance(feature, dict) or feature.get("type") != "Feature":
+                report["failures"].append({
+                    "feature_index": index,
+                    "eco_id": None,
+                    "error": "feature entry is not a GeoJSON Feature object",
+                })
+                report["encoding_failures"] += 1
+                continue
+            properties = feature.get("properties")
+            if not isinstance(properties, dict):
+                report["failures"].append({
+                    "feature_index": index,
+                    "eco_id": None,
+                    "error": "feature properties must be an object",
+                })
+                report["encoding_failures"] += 1
+                continue
             try:
                 eco_id = _parse_eco_id(properties.get("ECO_ID"), index)
             except (ValueError, TypeError, OverflowError) as exc:
@@ -294,7 +310,11 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
             ))
             for index, feature in enumerate(iter_feature_collection(input_stream, chunk_size)):
                 feature_count += 1
-                properties = feature.get("properties") or {}
+                if not isinstance(feature, dict) or feature.get("type") != "Feature":
+                    raise ValueError(f"feature {index} is not a GeoJSON Feature object")
+                properties = feature.get("properties")
+                if not isinstance(properties, dict):
+                    raise ValueError(f"feature {index} properties must be an object")
                 if "ECO_ID" not in properties:
                     raise ValueError(f"feature {index} has invalid ECO_ID")
                 eco_id = _parse_eco_id(properties["ECO_ID"], index)

@@ -440,3 +440,8 @@ The EGR1 coordinate codec rounds source longitude/latitude coordinates to intege
 
 
 The geometry reader and GEOS oracle now require the provenance block to state that coordinates were rounded to `1e-12` degrees, with `geometryModified=true`, `geometrySimplified=false`, and `geometryRepaired=false` under EPSG:4326. Old manifests with ambiguous or contradictory transformation metadata are rejected. This records the actual coordinate transformation without implying that topology was repaired or simplified.
+
+
+### Reader and handle ownership
+
+The coarse-index reader copies validated feature rows/bounds and tile/global candidate arrays into private closure state; `feature()` returns a detached row and bounds copy. The EGR1 reader keeps its validated manifest, directory and random-access source private to its methods. The asset bundle does not expose the mutable file handle; its idempotent `close()` method clears the geometry cache and closes the captured handle exactly once. These ownership rules prevent ordinary callers from mutating validated directories or prematurely closing the underlying file through a returned reference.

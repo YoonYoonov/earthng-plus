@@ -219,6 +219,10 @@ Official service schema and count references:
 - https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Resolve_Ecoregions/FeatureServer/getEstimates
 
 
+## Current implementation boundary
+
+The adapter, schema-v1 offline tile dataset reader and bounded cache are now implemented as standalone validation/infrastructure modules. They do not sample raw data or classify coordinates. No production tile shard, licensed source-to-vocabulary mapping, or global community/habitat classifier is present. The RESOLVE 2017 EGR1 path supplies a broad regional boundary lookup prototype only; it is not a local land-cover, soil, flood-regime or botanical source. No provider is connected to `generator.lua`, and the existing vegetation selector remains unchanged.
+
 ## Adapter contract hardening update
 
 The provider adapter now rejects non-numeric confidence and resolution values rather than coercing numeric strings. Habitat-specific evidence gates cover hydrology for wetland/floodplain/riparian/wadi/vernal-pool, substrate for soil/geology/salinity-bound communities (including fynbos, renosterveld, strandveld, kwongan and selected Mediterranean scrub/woodland), and elevation for montane, subalpine, coastal-mountain and Andean transitions. Any optional dimension supplied by a tile must have matching provenance; evidence without its corresponding value is also rejected.

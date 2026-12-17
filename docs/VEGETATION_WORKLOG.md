@@ -2069,3 +2069,5 @@ Commits:
 - The containment rule remains independent per MultiPolygon part: points in a hole are excluded from that part, while a distinct polygon component inside that hole can still resolve as an interior.
 - No tests, parity corpus, artifact builds, CI, benchmarks, or BeamNG runtime checks were run.
 - Follow-up manifest audit: the GEOS loader now also checks that `quantizedTopologyReason`, `invalidityReason`, and `topologyReason` agree with the recorded source validity, decoded quantized validity, and antimeridian flag. This catches stale or contradictory audit metadata before corpus generation.
+
+- EGR1 reader parity hardening: Lua and the GEOS loader now both require the record directory to be contiguous from byte 42 through EOF and feature indices to increase strictly in source order. Gaps, overlaps, reordered rows, and trailing unreferenced bytes are rejected consistently.

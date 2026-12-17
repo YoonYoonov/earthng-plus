@@ -215,6 +215,7 @@ M.SPECIES = {
 
 local models = nil       -- species -> {{shape, height, materials}}: the pack's, else the stock's
 local exists = {}
+local roleCache = nil
 -- A shape is there as its Collada file or as the game's compiled copy alone: the flora pack ships
 -- `<name>.cdae` without `<name>.dae` (FoliMesh licence 4b: no model in an open format), and the
 -- game loads it under the .dae name, as it does 187 shapes of its own levels.
@@ -246,7 +247,7 @@ end
 
 -- Use this manifest (tests; nil: read the pack's again at the next question).
 function M.setManifest(manifest)
-  M.manifest, M.manifestRead, models = manifest, manifest ~= nil, nil
+  M.manifest, M.manifestRead, models, roleCache = manifest, manifest ~= nil, nil, nil
 end
 
 local function load()
@@ -275,6 +276,43 @@ end
 function M.models(species)
   if not models then load() end
   return models[species] or {}
+end
+
+-- Stable placement roles for the species catalog. This describes what a model represents,
+-- not where it belongs ecologically; regional profiles must still provide habitat evidence.
+local ROLE = {
+  reed = 'reed', cattail = 'reed', sedge = 'reed', water_lily = 'reed',
+  feather_grass = 'grass', dry_grass = 'grass', meadow_grass = 'grass', heather = 'grass',
+  liana_hang = 'vine', liana_trunk = 'vine',
+}
+function M.roleOf(species)
+  local meta = M.SPECIES[species]
+  if not meta then return nil end
+  if meta.dead then return 'deadwood' end
+  if ROLE[species] then return ROLE[species] end
+  if meta.herb then return 'herb' end
+  if meta.shrub then return 'shrub' end
+  return meta.conifer and 'canopy_conifer' or 'canopy'
+end
+
+-- Asset-backed species grouped by placement role for a given installed manifest/VFS.
+-- Models() is authoritative here: a declared species with no installed model is omitted.
+-- This is an asset inventory, not a regional species recommendation.
+function M.availableByRole()
+  if not models then load() end
+  if roleCache and roleCache.models == models then return roleCache.roles end
+  local roles = {}
+  for species in pairs(M.SPECIES) do
+    local role = M.roleOf(species)
+    if role and #M.models(species) > 0 then
+      local list = roles[role]
+      if not list then list = {}; roles[role] = list end
+      list[#list + 1] = species
+    end
+  end
+  for _, list in pairs(roles) do table.sort(list) end
+  roleCache = {models = models, roles = roles}
+  return roles
 end
 
 -- Has a species models of its own (the flora pack's), not the stock stand-ins?

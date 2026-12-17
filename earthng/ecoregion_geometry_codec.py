@@ -7,10 +7,12 @@ from __future__ import annotations
 import struct
 from typing import Any
 
-COORDINATE_SCALE = 1_000_000
+# Nanodegree scale; absolute coordinates and deltas stay below LuaJIT's exact 2**53 integer limit.
+COORDINATE_SCALE = 1_000_000_000_000
+MAX_EXACT_INTEGER = 2**53
 MAGIC = b"E2RG"
 VERSION = 1
-_RECORD_HEADER = struct.Struct(">I H i i i i I")
+_RECORD_HEADER = struct.Struct(">I H d d d d I")
 
 
 def _varuint(value: int) -> bytes:
@@ -53,8 +55,8 @@ def _quantize(value: Any, low: float, high: float) -> int:
     if not low <= number <= high:
         raise ValueError(f"coordinate {number} outside [{low}, {high}]")
     result = int(round(number * COORDINATE_SCALE))
-    if not -(2**31) <= result < 2**31:
-        raise ValueError("quantized coordinate outside signed 32-bit range")
+    if not -MAX_EXACT_INTEGER <= result <= MAX_EXACT_INTEGER:
+        raise ValueError("quantized coordinate outside exact integer range")
     return result
 
 
@@ -144,8 +146,8 @@ def decode_geometry(payload: bytes) -> dict[str, Any]:
                 dy, offset = _read_varuint(data, offset)
                 x += _unzigzag(dx)
                 y += _unzigzag(dy)
-                if not -(2**31) <= x < 2**31 or not -(2**31) <= y < 2**31:
-                    raise ValueError("decoded coordinate outside signed 32-bit range")
+                if not -MAX_EXACT_INTEGER <= x <= MAX_EXACT_INTEGER or not -MAX_EXACT_INTEGER <= y <= MAX_EXACT_INTEGER:
+                    raise ValueError("decoded coordinate outside exact integer range")
                 points.append([x / COORDINATE_SCALE, y / COORDINATE_SCALE])
             if points[0] != points[-1]:
                 raise ValueError("decoded ring is not closed")
@@ -177,12 +179,8 @@ def encode_feature_record(feature_index: int, eco_id: int,
     min_lat = min(float(p[1]) for p in points)
     max_lon = max(float(p[0]) for p in points)
     max_lat = max(float(p[1]) for p in points)
-    bounds = (
-        _quantize(min_lon, -180.0, 180.0),
-        _quantize(min_lat, -90.0, 90.0),
-        _quantize(max_lon, -180.0, 180.0),
-        _quantize(max_lat, -90.0, 90.0),
-    )
+    # Preserve source bbox precision independently from coordinate quantization.
+    bounds = (min_lon, min_lat, max_lon, max_lat)
     return _RECORD_HEADER.pack(feature_index, eco_id, *bounds, len(payload)) + payload
 
 
@@ -198,9 +196,6 @@ def decode_feature_record(record: bytes) -> dict[str, Any]:
     return {
         "feature_index": feature_index,
         "eco_id": eco_id,
-        "bounds": [
-            min_lon / COORDINATE_SCALE, min_lat / COORDINATE_SCALE,
-            max_lon / COORDINATE_SCALE, max_lat / COORDINATE_SCALE,
-        ],
+        "bounds": [min_lon, min_lat, max_lon, max_lat],
         "geometry": decode_geometry(payload),
     }

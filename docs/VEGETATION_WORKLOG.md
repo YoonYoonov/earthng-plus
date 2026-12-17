@@ -1389,3 +1389,21 @@ Added `docs/vegetation/PHASE7_PERFORMANCE_CONTRACT.md` (commit `97d0641a9e7498e0
 ## Phase 7 — offline spatial index study (2026-12-17)
 
 Added `docs/vegetation/PHASE7_ECOREGION_INDEX_STUDY.md` to compare tiled categorical raster, packed/simplified vector index, and hybrid raster-plus-boundary refinement. No representation is selected before inspecting the preserved source audit report and benchmarking identical source checksums. Required measurements include build time/memory, package size, decoded runtime memory, cold/warm LuaJIT lookup latency, boundary/anchor accuracy, antimeridian/island handling and deterministic rebuilds. No runtime changes.
+
+
+## Phase 7 — first executable spatial-index prototype (2026-12-17)
+
+Added a build-time coarse tiled candidate index:
+- `earthng/build_ecoregion_index.py` builds deterministic 5-degree WGS84 tile buckets with shared feature metadata and per-tile candidate IDs.
+- It does not duplicate the 555 MB polygon coordinate payload, simplify or repair source geometry, infer habitat, or make runtime/network calls.
+- Antimeridian-spanning/world-scale bounding boxes are conservatively placed in a global candidate list to avoid false negatives from ordinary longitude tiling.
+- Invalid geometries are reported by feature index and retained as candidates; the builder does not silently repair them.
+- `candidates_at()` provides the coarse candidate lookup. Exact point-in-polygon validation still requires the source geometry and is intentionally a separate stage.
+
+Added offline tests for local tile lookup, antimeridian fallback, invalid-geometry retention, deterministic output, atomic write and invalid input rejection.
+
+Commits:
+- Index builder: `5d425784c96bf0c45f55bdefe3ff38b473833748`.
+- Tests: `52e5ec1617d4028d75185b958fb21e7244f96900`.
+
+This is the first executable index prototype, not yet a runtime-ready dataset. It has not been benchmarked against the real RESOLVE source because the source audit artifact is still pending. No Lua runtime, generator, vegetation spawn path, asset assignment or diagnostic mixture changed.

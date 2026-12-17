@@ -1,0 +1,87 @@
+# Phase 7 — exact RESOLVE point-query geometry codec design
+
+Date: 2026-12-17
+
+## Status
+
+Design only. No runtime geometry provider is implemented or connected. `generator.lua` remains untouched. This document defines a bounded prototype and the evidence required before runtime integration.
+
+## Inputs and constraints
+
+- Source: official RESOLVE 2017 GeoJSON, 847 features, 846 terrestrial ecoregions plus Rock and Ice sentinel, 15,149,590 vertices, 555,137,604 bytes, EPSG:4326.
+- Source SHA256: `05911d6b9108354c5a25a8153bbacd77a3d852b16597148ebc5ba6580e62bbc3`.
+- 281 invalid geometries total: 211 nested shells and 70 ring self-intersections. The non-terrestrial Rock and Ice sentinel (ECO_ID 0) is excluded from vegetation assignment; its invalid geometry is not repaired.
+- The other 280 invalid terrestrial features were streamed through GEOS `make_valid` for diagnostics only. Outputs were formally valid, but coverage deltas and component counts are too large to approve blanket normalization: 47,474 polygon components, maximum 5,311 in one feature, 11 features over 1,000 components, 79 features with planar area delta below -1 degree² and 12 below -10 degree².
+- Runtime is offline. No OSM/RESOLVE/API/network calls, no 555 MB GeoJSON parsing, and no runtime geometry repair.
+- Ecoregion lookup occurs once per tile/build context, never per plant or vertex.
+- Runtime must remain LuaJIT/BeamNG compatible; do not assume Lua 5.3 `string.pack`, `string.unpack`, a zlib binding, or third-party geometry libraries are present.
+- The existing 1° candidate index is only a coarse filter. It is not a point-in-polygon result.
+
+## Candidate runtime architecture
+
+Separate three data layers:
+
+1. **Immutable source manifest** — source URL, license/attribution, source SHA256, feature IDs, ECO_ID/name and original validity diagnostics. Never rewritten by the build.
+2. **Coarse candidate index** — current 1° tile-to-feature index (under 0.7 MiB in the benchmark). It narrows the candidate set but cannot assign an ECO_ID.
+3. **Exact geometry payload** — a versioned derived artifact containing only accepted terrestrial geometries and enough metadata to perform exact point-in-polygon tests. It records source SHA256, builder version, geometry engine/version, coordinate quantization, topology policy and per-feature diagnostics.
+
+The runtime resolver must return one of: exact ECO_ID, no match, or ambiguous. It must not choose the first candidate when multiple polygons cover a point. ECO_ID 0 / Rock and Ice is never a vegetation result. If the geometry payload is missing, invalid, incompatible, or a feature's topology policy is unresolved, the resolver fails closed and leaves existing vegetation behavior unchanged.
+
+## Geometry representation prototype
+
+Prototype an integer-coordinate binary payload rather than shipping verbose GeoJSON or materializing 15 million coordinate pairs as Lua tables.
+
+- Quantize WGS84 longitude/latitude to signed integer microdegrees (1e-6 degree). The signed 32-bit range safely covers the valid WGS84 coordinate domain. Quantization error is bounded by 0.5 microdegree per axis; the exact error in metres varies with latitude and must be documented.
+- Preserve the original polygon/ring hierarchy: feature → polygon → rings → coordinate sequence. Ring role (outer vs hole) must remain explicit; do not flatten away holes or islands.
+- Encode coordinate deltas with a deterministic signed-integer encoding. Include a small fixed header with magic, format version, coordinate scale, feature count and source fingerprint.
+- Keep a feature directory with byte offsets/lengths and bounding boxes. The coarse tile index points to feature IDs; runtime seeks/reads only candidate feature payloads where the BeamNG filesystem API permits it.
+- Do not require runtime decompression unless the exact BeamNG Lua runtime exposes and verifies a compatible decoder. Compression can be benchmarked as an optional build/download layer, not a runtime dependency.
+- Use bounded decoded-feature caching. Never keep every decoded ring as nested Lua tables. Cache limits must be explicit and measured.
+- If the BeamNG VFS cannot seek within a binary file, test one-file-per-region or one-file-per-shard packaging against startup and filesystem overhead before choosing.
+
+This is a prototype hypothesis, not a final format. Verify integer precision, decoder compatibility, payload size, peak Lua heap, cold/warm lookup latency and deterministic byte-for-byte builds before selecting it.
+
+## Exact point-in-polygon semantics
+
+- Use an explicitly documented even-odd or winding rule consistent with the accepted source/normalized polygon topology. The chosen rule must be validated against independent GEOS results.
+- Boundary points are not silently assigned by arbitrary candidate order. The resolver reports boundary/ambiguous state; a deterministic boundary policy must be approved and tested separately.
+- Preserve holes, islands, multipart features and disjoint components.
+- Handle antimeridian-crossing rings explicitly. Do not rely only on ordinary min/max longitude bounding boxes. Split/unwrap rings in the build representation with a recorded convention, or keep them in a conservative fallback path.
+- Do not simplify geometry in the first exactness prototype. Simplification can only be evaluated later as a separately measured approximation with an error bound and anchor/boundary regression suite.
+- A feature with large component counts or unresolved topology must not be discarded silently. It either passes exact-query tests or remains unavailable for assignment.
+
+## Build pipeline and memory
+
+The 555 MB source expands to roughly 3 GB RSS when loaded as a complete Python JSON object in the earlier benchmark. The audit demonstrated that individual GeoJSON features can be decoded and processed sequentially. The exact-geometry builder must therefore:
+
+- stream the FeatureCollection one feature at a time;
+- emit each feature's derived geometry and diagnostics incrementally to temporary outputs;
+- use atomic finalization and a manifest checksum;
+- avoid holding all GEOS geometries in memory;
+- run in GitHub Actions or another controlled build environment, not require the user to process the source locally;
+- preserve source artifacts unchanged and retain the generated artifact with source/version provenance.
+
+A failed feature build must not leave a partially valid artifact that runtime could load.
+
+## Required tests before runtime integration
+
+1. Reproduce the 12 known anchor ECO_ID matches and verify exactly one result per anchor.
+2. Compare randomized points against GEOS/Shapely on the same accepted geometry artifact.
+3. Add points on outer boundaries, hole boundaries, island boundaries, shared borders and just to either side of each boundary.
+4. Add antimeridian, polar, tiny-island, multipart and disjoint-component cases.
+5. Verify the sentinel is excluded and no point resolves to ECO_ID 0.
+6. Verify all features have valid offsets, lengths, ring closure, coordinate ranges and checksums; reject truncation/corruption/version mismatch.
+7. Test deterministic output across repeated builds.
+8. Benchmark worst-case candidate features, including the 1.18-million-vertex source feature and repaired features with more than 1,000 components.
+9. Measure LuaJIT decode time, exact lookup median/p95, cache hit/miss, peak memory and world startup/tile generation in-game.
+
+## Performance and release gates
+
+- Target: no more than 2% warm tile median/p95 regression and no material time-to-usable-world regression. This is a target, not a measured result.
+- Feature default remains off until exactness, runtime performance, memory and in-game validation pass.
+- Do not connect this provider to `vegetation_context.lua` until the standalone codec and resolver pass their independent tests.
+- Do not edit `generator.lua` until the user-approved integration gate is explicitly reopened.
+
+## Immediate next implementation step
+
+Build a standalone streaming codec prototype and Python reference decoder first. Keep the Lua runtime out of scope until the binary layout, exact topology semantics and cross-checks against GEOS are stable. Benchmark raw integer delta encoding against a per-feature/sharded representation; choose based on measured size, build memory and the eventual LuaJIT access pattern, not on compression ratio alone.

@@ -2431,3 +2431,14 @@ Completed the bounded read-only crosswalk in `docs/vegetation/PHASE5_TROPICAL_IN
 - No new asset inventory, species identity claims, registry assignments, runtime selector/weight/density/spawn changes or hydrology builder were added.
 
 No tests, CI, long validators, benchmarks, source downloads, production artifacts or BeamNG runs were performed. This is a documentation-only crosswalk; visual/material review and actual installed-model verification remain outstanding.
+
+
+## Foundation-first first in-game build plan (2026-12-17)
+
+Added `docs/vegetation/FIRST_IN_GAME_BUILD_PLAN.md` as the active short-term delivery sequence. The existing Phase 6 architecture and broader Phase 7 roadmap remain intact; this document narrows immediate work to proving the baseline runtime before adding regional diversity.
+
+The new sequence is: freeze scope; audit the actual generator/flora/placement call graph and existing water/forest rules; make only a minimal guarded runtime connection where real inputs and safe fallbacks exist; inspect module/VFS/package/load-time integrity; package and hand off the first build for the user's BeamNG launch. If the baseline fails, fix the earliest failing layer before expansion. If it works, record the tested baseline and add regional/role diversity incrementally.
+
+Explicitly preserved the existing isolated resolver, registry, bootstrap, dataset/evidence builders, asset inventory and regional research without claiming they are runtime-integrated or required for the first launch. Reaffirmed no broad generator rewrite, no duplicate riparian logic, no speculative density/weight changes, no test/CI/benchmark runs and no assistant-launched BeamNG session.
+
+This is a planning/documentation change only. No runtime code, assets, selectors, spawn paths, tests, production artifacts or packaging were changed in this commit.

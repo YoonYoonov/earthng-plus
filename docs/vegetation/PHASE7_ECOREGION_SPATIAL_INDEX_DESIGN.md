@@ -194,3 +194,8 @@ Do not proceed to runtime integration until all are true:
 - a separate integration proposal names exact files, activation gates, fallback behavior and rollback steps.
 
 No change to `generator.lua`, current diagnostic vegetation mix, species assignments or spawn weights is part of this design task.
+
+
+### Lua index directory and candidate-list integrity
+
+The Lua coarse-index reader requires the feature metadata array to be dense and in exact zero-based source-index order (`features[n].i == n - 1`). Per-tile and global candidate arrays must be dense, unique, strictly increasing nonnegative integer feature indices within the feature count. Sparse arrays, extra non-array keys, duplicates and reordered candidates fail closed instead of being silently truncated by `ipairs` or normalized into an accidental result.

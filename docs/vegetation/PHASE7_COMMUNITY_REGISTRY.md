@@ -262,3 +262,11 @@ The Central Amazon profile now records a restricted structural review queue. It 
 - `palette.status = candidate_review_required`; the current accessor rejects it. No model mapping, weights or runtime spawn behavior were added.
 
 Manaus is an urban reference point within a landscape of upland, secondary, riparian and floodplain habitats. The point-level ecoregion label does not classify the local plot or its hydrology.
+
+
+
+## Habitat context provider adapter (2026-12-17)
+
+Added `mod/lua/ge/extensions/e2r/vegetation_context_provider.lua` as a data-source-agnostic validation boundary upstream of the existing context resolver. It requires explicit community, habitat and land-use values with matching evidence records, provider/dataset identity, feature IDs, numeric confidence of at least 0.80 and source resolution. Hydrology, substrate and elevation evidence are additionally required for selected habitat groups. The adapter performs no geographic classification, network access or runtime dataset loading and is not yet connected to the spawn path. See `PHASE7_HABITAT_CONTEXT_PROVIDER_CONTRACT.md` for the payload and integration contract.
+
+A successful provider validation does not approve a candidate palette. The existing resolver and palette gate remain unchanged; all candidate-review profiles continue to fail closed.

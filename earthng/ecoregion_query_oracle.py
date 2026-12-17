@@ -48,13 +48,17 @@ def _is_finite_json_number(value: Any) -> bool:
     return True if isinstance(value, int) else math.isfinite(value)
 
 
-def _validate_candidate_indices(values: Any, feature_count: int, label: str) -> None:
+def _validate_candidate_indices(
+    values: Any, feature_count: int, label: str, eligible_indices: set[int] | None = None
+) -> None:
     if not isinstance(values, list):
         raise ValueError(f"{label} must be an array")
     previous = -1
     for value in values:
         if not _is_json_integer(value) or value < 0 or value >= feature_count or value <= previous:
             raise ValueError(f"{label} must contain sorted unique in-range integer feature indices")
+        if eligible_indices is not None and value not in eligible_indices:
+            raise ValueError(f"{label} contains a sentinel or otherwise ineligible feature")
         previous = value
 
 
@@ -92,6 +96,7 @@ def _validate_coarse_index(index: Any, sidecar: Any = None) -> None:
     if not isinstance(features, list):
         raise ValueError("coarse-index features must be an array")
     feature_count = len(features)
+    eligible_feature_indices: set[int] = set()
     for position, row in enumerate(features):
         if (not isinstance(row, dict)
                 or not _is_json_integer(row.get("i"))
@@ -107,8 +112,12 @@ def _validate_coarse_index(index: Any, sidecar: Any = None) -> None:
         if (min_lon < -180 or max_lon > 180 or min_lat < -90 or max_lat > 90
                 or min_lon > max_lon or min_lat > max_lat):
             raise ValueError("coarse-index feature bounds are outside WGS84")
+        if row["eco"] != 0:
+            eligible_feature_indices.add(position)
 
-    _validate_candidate_indices(index.get("global_candidates"), feature_count, "global candidates")
+    _validate_candidate_indices(
+        index.get("global_candidates"), feature_count, "global candidates", eligible_feature_indices
+    )
     tiles = index.get("tiles")
     if not isinstance(tiles, dict):
         raise ValueError("coarse-index tile map must be an object")
@@ -123,7 +132,9 @@ def _validate_coarse_index(index: Any, sidecar: Any = None) -> None:
         if (str(x) != x_text or str(y) != y_text
                 or x < 0 or y < 0 or x >= expected_columns or y >= expected_rows):
             raise ValueError("coarse-index tile key is outside its grid")
-        _validate_candidate_indices(candidates, feature_count, f"tile {tile_key} candidates")
+        _validate_candidate_indices(
+            candidates, feature_count, f"tile {tile_key} candidates", eligible_feature_indices
+        )
 
     if sidecar is not None:
         if (not isinstance(sidecar, dict)

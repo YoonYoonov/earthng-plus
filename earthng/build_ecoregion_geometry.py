@@ -419,7 +419,7 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                 "geometryEngine": "Shapely",
                 "geometryEngineVersion": geometry_engine_version,
                 "coordinateScale": 1000000000000,
-                "topologyPolicy": "preserve-original; source-invalid, quantization-invalid, and antimeridian-crossing features are retained but non-queryable",
+                "topologyPolicy": "picodegree-quantized coordinates; ring hierarchy retained; no simplification or repair; rejected topologies retained but non-queryable",
             },
             "stats": {
                 "sourceFeatureCount": feature_count,

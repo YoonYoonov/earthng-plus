@@ -219,3 +219,17 @@ The Southwest Australia profile now has a restricted, non-executable visual-revi
 - `palette.status = candidate_review_required`; the existing palette accessor rejects it. No model mapping, spawn weight or runtime behavior was added.
 
 Jarrah-marri woodland, karri tall forest, kwongan heath, mallee and saline transitions remain ecologically distinct. In particular, a tall single-trunk eucalyptus silhouette cannot stand in for multi-stem mallee or the low, species-rich structure of kwongan.
+
+
+
+## Chilean Matorral candidate review queue (2026-12-17)
+
+The Chilean profile now has a narrow, non-executable visual-review queue:
+
+- Generic bush and dry-grass families may be inspected as broad structural forms in open matorral scrub and espinal savanna only.
+- They do not establish peumo, boldo, litre, quillay, patagua, espino (*Vachellia caven*) or native Chilean grass identity.
+- No reviewed asset confirms local cactus/bromeliad forms or Andean Nothofagus identity. Sclerophyllous woodland, coastal/mountain transition and Andean transition receive no candidate authorization.
+- Generic oak, beech and eucalyptus are not accepted as native Chilean sclerophyllous canopy proxies. Radiata pine remains managed/introduced, not native canopy.
+- `palette.status = candidate_review_required`; the palette accessor rejects it. No model mapping, weights or runtime spawn behavior were added.
+
+The Santiago EKG1 neighbourhood's BSk/Csa mix remains a climate sensitivity observation, not a local habitat classifier. Aspect, elevation, moisture and landform are still unresolved inputs; neither broad Mediterranean climate nor the city anchor can choose between matorral, espinal and mountain vegetation.

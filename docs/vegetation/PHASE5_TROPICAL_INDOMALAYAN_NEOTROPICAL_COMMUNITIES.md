@@ -176,3 +176,13 @@ A tree inventory in terra-firme forest near Manaus recorded at least 698 tree sp
 ## Status
 
 Research/design note only. No implementation approval is implied. Phase 6 must produce a concrete integration proposal, file list, test plan and rollback plan for review. Phase 7 runtime changes remain blocked until the user explicitly approves that proposal.
+
+
+## Runtime selector guard (2026-12-17)
+
+The climate-only world flora profiles for rainforest and western-hemisphere savanna are now withheld in `flora.lua` until the runtime has community-level geography.
+
+- The existing rainforest world profile mixes Indo-Pacific/cultivated taxa (including coconut, breadfruit and mango) into one climate bucket. That is not defensible for Manaus's Neotropical forests, and it also erases the seasonal lowland forest distinction around Bali.
+- The current savanna world profile is an African-leaning acacia/date-palm palette. It is not a valid universal profile for the Cerrado and other American savannas.
+- Those cases now fall through to the generator's generic climate structural sets rather than receiving a region-specific species list from the wrong realm.
+- This is deliberately conservative: the fallback still does not distinguish terra-firme, várzea, igapó, campinarana, Bali seasonal-deciduous forest or semi-evergreen forest. Those require local habitat/hydrology/soil context and their own evidence-backed profiles.

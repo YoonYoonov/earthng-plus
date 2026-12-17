@@ -1940,3 +1940,13 @@ Commits:
 - Documented the immutable-source requirement: artifact bytes must not change between full-file digest verification and later candidate reads.
 - Updated the exact-query design doc with the preferred random-access adapter contract. No BeamNG filesystem/hash adapter was invented because the supported API and semantics have not yet been confirmed.
 - No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.
+
+
+## Coordinate-bounded decoded RESOLVE geometry cache (2026-12-17)
+
+- Added a per-reader LRU cache to `ecoregion_geometry.lua` for successfully decoded candidate geometries.
+- Default budget: 64 feature records and 250,000 coordinate entries. Hard configuration ceilings: 128 records and 500,000 coordinate entries. A feature larger than the coordinate budget is evaluated but not retained.
+- Cache exposes `cacheStats()` and `clearCache()`; cache limits are constructor options and can be set to zero.
+- Failed decodes and currently unsupported antimeridian geometries are not cached. Cache memory is bounded by coordinate count as well as entry count; temporary peak allocation for one huge feature is not bounded by this cache.
+- Updated the exact-query design doc with API and memory limitation.
+- No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.

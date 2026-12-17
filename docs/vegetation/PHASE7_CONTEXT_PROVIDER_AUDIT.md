@@ -127,7 +127,7 @@ This preserves the resolver's fail-closed wild-only registry scope.
 
 ## Implementation boundary
 
-The implemented provider adapter is a pure validation layer over an injected, preprocessed tile record. It validates provider identity, exact value-to-evidence binding, source identity/version, confidence and source resolution; habitat-specific gates require hydrology, substrate or elevation evidence where applicable. The tile dataset reader resolves one exact integer tile key and the per-tile cache keeps only structurally valid results. These modules do not inspect coordinates, classify raw OSM/WorldCover/DEM data or create missing evidence.
+The implemented provider adapter is a pure validation layer over an injected, preprocessed tile record. It validates provider identity, exact value-to-evidence binding, source identity/version, confidence and source resolution; habitat-specific gates require hydrology, substrate or elevation evidence where applicable. The schema-v2 tile dataset reader resolves one exact integer tile key plus exact `ECO_ID + source feature index`; its verified loader checks the raw artifact SHA-256, sidecar metadata, source fingerprint, canonical record keys/counts and every record's evidence contract. The per-tile cache keeps only structurally valid results. These modules do not inspect coordinates, classify raw OSM/WorldCover/DEM data or create missing evidence.
 
 The implementation may:
 - validate already-derived values and provenance;
@@ -221,7 +221,7 @@ Official service schema and count references:
 
 ## Current implementation boundary
 
-The adapter, schema-v1 offline tile dataset reader and bounded cache are now implemented as standalone validation/infrastructure modules. They do not sample raw data or classify coordinates. No production tile shard, licensed source-to-vocabulary mapping, or global community/habitat classifier is present. The RESOLVE 2017 EGR1 path supplies a broad regional boundary lookup prototype only; it is not a local land-cover, soil, flood-regime or botanical source. No provider is connected to `generator.lua`, and the existing vegetation selector remains unchanged.
+The adapter, schema-v2 offline tile-region dataset reader and bounded cache are now implemented as standalone validation/infrastructure modules. The verified shard-loading API checks a raw-byte SHA-256 against its sidecar, pins the RESOLVE source fingerprint and validates all region records before exposing the reader. They do not sample raw data or classify coordinates. No production tile shard, licensed source-to-vocabulary mapping, or global community/habitat classifier is present. The RESOLVE 2017 EGR1 path supplies a broad regional boundary lookup prototype only; it is not a local land-cover, soil, flood-regime or botanical source. No provider is connected to `generator.lua`, and the existing vegetation selector remains unchanged.
 
 ## Adapter contract hardening update
 

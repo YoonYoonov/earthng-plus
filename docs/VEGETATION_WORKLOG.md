@@ -1528,3 +1528,19 @@ Commit: `7e9ba6aec975e7cdc86dcd548cca50fdc38d3d10`.
 5. Update the install/runtime hand-off so the user can launch BeamNG and report real errors. No in-game result is claimed by this implementation session.
 
 No tests, CI jobs, validators or benchmarks were run for this continuation.
+
+
+### Phase 7 continuation — Puget lowland climate-gate correction (2026-12-17)
+
+The Phase 5 matrix documented a concrete selector mismatch: Seattle and Vancouver share RESOLVE ECO_ID 364, but Seattle's Csb climate was excluded by the PNW flora gate while Vancouver's Cfb passed.
+
+- Updated `flora.lua` `M.worldZone()` so the existing geographic PNW zone accepts Mediterranean-classified cells as well as temperate and boreal cells. This keeps the stock-backed Puget flora selector available in Seattle's Csb climate.
+- Steppe-classified inland locations remain outside this branch, so Spokane does not inherit the Puget selector through this climate exception.
+- This is a narrow correction to the existing regional selector, not a new ecoregion lookup or habitat classifier.
+- Updated `docs/vegetation/PHASE5_CROSS_REGION_COMMUNITY_MATRIX.md` to record the corrected state.
+
+Commits:
+- Runtime selector: `30f113de30c4b1a5a903df4eb087a480cd0b152e`.
+- Research matrix: `5e60d1d41985dd0428e6e09907353dcf2e56cc98`.
+
+No tests, CI jobs, validators or benchmarks were run.

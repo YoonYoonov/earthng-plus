@@ -1634,3 +1634,23 @@ No tests, CI jobs, validators or benchmarks were run.
 
 
 Follow-up to the Southern Hemisphere flora guard: the same northern-European species-pool problem affected the Flora Pack's generic `temperate` world zone (oak, beech, maple, ash, linden, hornbeam, etc.). `M.worldZone()` now withholds both `temperate` and `mediterranean` world profiles south of the equator. Southern temperate regions such as Patagonia, Tasmania, New Zealand and southern African uplands retain the generic generator structural fallback until their own community profiles exist. Australia remains excluded by its existing regional guard. Runtime commit: `a5c2ba79ee32ab961c306a9200294e933bf47fc8`; research note: `45eeb3e255dcd809d44b2418c8dbdfa4429f2d0f`. No tests or CI were run.
+
+
+### Phase 7 continuation — installed flora asset-role catalog (2026-12-17)
+
+Reviewed the existing flora model resolver and the generator's actual vegetation paths. The runtime already has separate paths for forest undergrowth, ground herbs, deadwood and shoreline bank plants; however, the community registry's layer records are still policy-only and there was no shared API to inventory which declared flora species have usable models in the current VFS / optional pack.
+
+Added to `mod/lua/ge/extensions/e2r/flora.lua`:
+
+- `M.roleOf(species)`: stable placement-form classification (`canopy`, `canopy_conifer`, `shrub`, `herb`, `grass`, `reed`, `aquatic`, `vine`, `deadwood`).
+- `M.availableByRole()`: returns sorted species lists only where the existing model resolver finds at least one installed model. This respects stock stand-ins, the optional Flora Pack manifest and actual VFS availability.
+- The result is cached against the current model table and invalidated by `M.setManifest()`.
+
+The API intentionally does not claim regional suitability. Asset availability is not native-range evidence; role classification is not habitat classification. No species palettes were fabricated for the 11 reference profiles, and no new spawn path was activated. The catalog is the safe bridge needed before evidence-backed layer palettes can be authored.
+
+Commits:
+- `415c0e89a3f4ac85e2c643124fee002df65674b3` — add role catalog.
+- `5f0019e09b19c54fc6ba20206df6aa7e32d84e4a` — classify water lily as aquatic.
+- `11f255b12d76219410e52c2efb0144646e65ed5e` — document catalog.
+
+No tests, CI, validators or benchmarks were run.

@@ -1735,3 +1735,16 @@ No tests, CI, validators or benchmarks were run.
 Commits:
 - `7898485d767bb2109f8a779aaea142d448ff6180` — add Great Basin candidate review queue.
 - `a93b78ecb5f25c4d1cfd6a0c98ddb096bc24142a` — document Great Basin candidate review limits.
+
+
+
+## 2026-12-17 — Mojave candidate review queue
+
+- Added a review-only candidate record to `mojave_desert_scrub`: generic bush and dry-grass forms for low-scrub structure, plus the path-derived juniper family for montane-transition visual review only.
+- Kept saline basins and Joshua-tree woodland outside candidate scope. Explicitly excluded creosote/bursage identity, saltbush/halophyte identity, Joshua tree/Mojave yucca/cactus identity, Sonoran saguaro assignment and juniper as low-desert canopy.
+- The profile uses `candidate_review_required`, which the existing palette accessor rejects. No runtime generator or spawn behavior changed.
+- No tests, validators, benchmarks, CI or game runs were performed.
+
+Commits:
+- `6d1e8d92fee7471e833c20a033611500a55db795` — add Mojave candidate review queue.
+- `9b7d331b2f5ff4cce5f9e2c76e98c353355dac17` — document Mojave candidate review limits.

@@ -16,7 +16,8 @@ local function validPath(value)
 end
 
 local function resolveRealPath(fs, virtualPath)
-  if not fs:fileExists(virtualPath) then return nil, 'artifact_file_missing:' .. virtualPath end
+  local existsOk, exists = pcall(fs.fileExists, fs, virtualPath)
+  if not existsOk or not exists then return nil, 'artifact_file_missing:' .. virtualPath end
   local ok, realPath = pcall(fs.getFileRealPath, fs, virtualPath)
   if not ok or not validPath(realPath) then
     return nil, 'artifact_real_path_unavailable:' .. virtualPath
@@ -123,7 +124,7 @@ function M.open(paths, jsonDecode, cacheOptions)
     return fail('invalid_ecoregion_artifact_paths_or_decoder')
   end
   local fs = rawget(_G, 'FS')
-  if type(fs) ~= 'table' or type(fs.fileExists) ~= 'function'
+  if (type(fs) ~= 'table' and type(fs) ~= 'userdata') or type(fs.fileExists) ~= 'function'
       or type(fs.getFileRealPath) ~= 'function' then
     return fail('beamng_vfs_api_unavailable')
   end

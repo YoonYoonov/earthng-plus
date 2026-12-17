@@ -13,11 +13,18 @@ local function finitePositive(value)
       and value > 0 and value < math.huge
 end
 
+local MAX_SAFE_INTEGER = 9007199254740991
+
 local function tileKey(i, j)
   if type(i) ~= 'number' or type(j) ~= 'number'
       or i ~= i or j ~= j or i == math.huge or i == -math.huge
       or j == math.huge or j == -math.huge
+      or math.abs(i) > MAX_SAFE_INTEGER or math.abs(j) > MAX_SAFE_INTEGER
       or i % 1 ~= 0 or j % 1 ~= 0 then return nil end
+  -- Canonicalize negative zero so semantically identical tile coordinates
+  -- cannot generate two distinct cache/dataset keys.
+  if i == 0 then i = 0 end
+  if j == 0 then j = 0 end
   return tostring(i) .. '_' .. tostring(j)
 end
 

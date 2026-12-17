@@ -17,6 +17,7 @@ from typing import Any
 
 import numpy as np
 import rasterio
+from shapely.geometry import shape
 from affine import Affine
 from rasterio.enums import Resampling
 from rasterio.features import geometry_mask
@@ -160,6 +161,14 @@ class ResolveWorldCoverZonalAggregator:
                 fraction = _number(hit.get("fractionOfTile"), "intersection fraction")
                 if area <= 0 or not 0 < fraction <= 1.000001:
                     raise ValueError("RESOLVE intersection area/fraction is invalid")
+                try:
+                    polygon = shape(geom)
+                except Exception as exc:
+                    raise ValueError("RESOLVE intersection geometry cannot be decoded") from exc
+                if polygon.is_empty or not polygon.is_valid or polygon.area <= 0:
+                    raise ValueError("RESOLVE intersection geometry is empty or invalid")
+                if not math.isclose(polygon.area, area, rel_tol=1e-6, abs_tol=0.01):
+                    raise ValueError("RESOLVE intersection geometry area does not match stored area")
                 checked.append(hit)
             result.append({"i": i, "j": j, "intersections": checked})
         return sorted(result, key=lambda x: (x["i"], x["j"]))
@@ -193,6 +202,7 @@ class ResolveWorldCoverZonalAggregator:
 
     def build(self):
         output = []
+        source_digests = [source["sha256"] for source in self.sources]
         for tile in self.tiles:
             i, j = tile["i"], tile["j"]
             chosen, owner, unrecognized, grid_transform = self._mosaic_tile(i, j)
@@ -234,6 +244,8 @@ class ResolveWorldCoverZonalAggregator:
                 }
                 tile_record["intersections"].append(output_intersection)
             output.append(tile_record)
+        if any(_sha256(ds.name) != digest for ds, digest in zip(self.datasets, source_digests)):
+            raise ValueError("a WorldCover source raster changed during zonal aggregation")
         return {
             "schemaVersion": 1,
             "provider": {"id": "earthng-worldcover-resolve-zonal-statistics", "version": "1.0.0"},

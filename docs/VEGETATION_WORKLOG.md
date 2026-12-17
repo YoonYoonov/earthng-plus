@@ -2409,3 +2409,10 @@ Findings:
 Documentation updated in `docs/vegetation/PHASE5_TROPICAL_INDOMALAYAN_NEOTROPICAL_COMMUNITIES.md` with this source crosswalk and the next bounded task: create a read-only candidate crosswalk for the four Amazon habitats, keeping archive availability, technical, visual, taxonomic, habitat and spawn-path evidence separate.
 
 No tests, CI, validators, benchmarks, source downloads, runtime changes or BeamNG launch were performed. Historical tests remain authored but unrun under the current work policy.
+
+
+## Phase 7 tropical candidate subset extracted from existing asset registry (2026-12-17)
+
+Queried the existing deduplicated 492-record vegetation registry for tropical, palm, fern, vine, monstera/alocasia and related path/family hints. Found 69 candidate records: 16 tree, 14 shrub, 16 groundcover, 12 specialized plant, 3 vine, 8 deadwood. Family hints include 10 palm, 10 tropical-tree-2, 2 tropical-tree-1, 10 tropical-wide-leaf, 13 tropical bush, 16 groundcover, 1 tropical vine, 2 wall-painting vine and 5 Italy palm-family records. Two Phase 2 warnings are `tro_bush_2_small.dae` and `tro_bush_2_wall.dae`; the latter is also special-placement geometry.
+
+This confirms the existing inventory already contains a substantial tropical candidate pool, so no fresh broad asset search is needed. All 69 remain visually/ecologically unreviewed and material dependencies unresolved; static validation is not visual or in-game approval. Updated the Phase 5 tropical community note with representative exact paths and role/family counts. No runtime, species assignments, weights or selectors changed.

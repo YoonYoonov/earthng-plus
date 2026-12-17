@@ -35,6 +35,10 @@ ANCHOR_POINTS = (
 )
 
 
+def _is_json_integer(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 def _geometry_metrics(geometry) -> tuple[int, bool]:
     polygons = list(geometry.geoms) if geometry.geom_type == "MultiPolygon" else [geometry]
     point_count = 0
@@ -51,6 +55,12 @@ def _geometry_metrics(geometry) -> tuple[int, bool]:
 
 
 def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict[str, Any]]:
+    if (not isinstance(manifest, dict)
+            or manifest.get("format") != "earthng-resolve-exact-geometry"
+            or not _is_json_integer(manifest.get("formatVersion"))
+            or manifest.get("formatVersion") != 1
+            or manifest.get("recordEncoding") != "earthng-ecoregion-feature-record-v1"):
+        raise ValueError("unsupported geometry manifest format")
     file_size = binary_path.stat().st_size
     digest = hashlib.sha256()
     with binary_path.open("rb") as hash_stream:
@@ -58,7 +68,8 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
             digest.update(chunk)
     if digest.hexdigest() != manifest.get("geometryFileSha256"):
         raise ValueError("geometry artifact SHA-256 does not match manifest")
-    if file_size != manifest.get("geometryFileBytes"):
+    geometry_file_bytes = manifest.get("geometryFileBytes")
+    if not _is_json_integer(geometry_file_bytes) or file_size != geometry_file_bytes:
         raise ValueError("geometry artifact byte length does not match manifest")
     if manifest.get("boundsEncoding") != "earthng-picodegree-v1":
         raise ValueError("unsupported geometry bounds encoding")
@@ -98,8 +109,11 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
             if not isinstance(row, dict):
                 raise ValueError("geometry manifest contains a malformed record")
             offset, length = row.get("offset"), row.get("length")
-            if not isinstance(offset, int) or not isinstance(length, int):
+            if not _is_json_integer(offset) or not _is_json_integer(length):
                 raise ValueError("manifest contains invalid record range")
+            if (not _is_json_integer(row.get("featureIndex"))
+                    or not _is_json_integer(row.get("ecoId"))):
+                raise ValueError("manifest contains invalid record identity")
             if offset != expected_offset or length < 42 or offset + length > file_size:
                 raise ValueError("manifest record directory is non-contiguous or outside geometry artifact")
             expected_offset += length
@@ -116,18 +130,23 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
             previous_feature_index = feature_index
             if feature_index in records:
                 raise ValueError("geometry manifest contains a duplicate feature index")
-            if decoded["bounds"] != row.get("bounds"):
+            manifest_bounds = row.get("bounds")
+            if (not isinstance(manifest_bounds, list) or len(manifest_bounds) != 4
+                    or any(isinstance(value, bool) or not isinstance(value, (int, float))
+                           or not math.isfinite(value) for value in manifest_bounds)):
+                raise ValueError("manifest contains invalid geometry bounds")
+            if decoded["bounds"] != manifest_bounds:
                 raise ValueError("manifest and binary record bounds mismatch")
-            if not isinstance(row.get("topologyAccepted"), bool):
+            if type(row.get("topologyAccepted")) is not bool:
                 raise ValueError("geometry manifest has no explicit topology decision")
             geometry = shape(decoded["geometry"])
             point_count, antimeridian = _geometry_metrics(geometry)
             source_valid = row.get("sourceValid")
             quantized_topology_valid = row.get("quantizedTopologyValid")
             source_antimeridian = row.get("sourceAntimeridianCrossing")
-            if (not isinstance(source_valid, bool)
-                    or not isinstance(quantized_topology_valid, bool)
-                    or not isinstance(source_antimeridian, bool)):
+            if (type(source_valid) is not bool
+                    or type(quantized_topology_valid) is not bool
+                    or type(source_antimeridian) is not bool):
                 raise ValueError(
                     "geometry manifest has no explicit source/quantized topology decisions"
                 )

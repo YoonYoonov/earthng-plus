@@ -2173,3 +2173,5 @@ Commits:
 - Follow-up hardening: the schema-v2 packager requires `schemaVersion`, `ecoId` and `featureIndex` to be actual JSON integers (not booleans or integral-looking floats), matching the repository's strict source identity policy.
 
 - Geospatial preprocessing prerequisite: before any raster-to-tile aggregation, locate and document the generator's authoritative transform from tile indices and tile size to WGS84 tile footprints. The runtime bridge intentionally does not invent this transform. Do not assume Web Mercator or another projection until confirmed from the generator's source.
+
+- Added `vegetation_context_asset_loader.lua`: opt-in BeamNG VFS adapter for the schema-v2 shard/sidecar. It reads the manifest under a 1 MiB cap, the raw shard under a configurable 256 MiB default / 512 MiB hard cap, checks the requested artifact basename, and invokes the verified dataset loader with the installed SHA-256 module. It retains no file handle. BeamNG VFS and memory behavior remain unverified.

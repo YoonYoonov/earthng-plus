@@ -2277,3 +2277,17 @@ Commits:
 - Removed a duplicated stale tail after `return M` in `vegetation_context_asset_loader.lua`; the active loader now has exactly one module terminator.
 - These are manual source/documentation checks only. No tests, packager invocation, data shard generation, validators, CI, benchmark, or BeamNG run occurred.
 - Ecoregion resolver now captures `candidatesAt`, `feature`, `resolve` and `featureBounds` methods once and validates all required methods plus a lowercase 64-hex source fingerprint at construction. All request-time calls use the captured methods; no dynamic `coarseIndex:` or `exactGeometry:` method lookup remains.
+
+
+## One-shot in-game vegetation context bootstrap (2026-12-17)
+
+- Added `mod/lua/ge/extensions/e2r/vegetation_context_bootstrap.lua` as a single composition point for the existing RESOLVE artifact loader, schema-v2 vegetation artifact loader, exact source-fingerprint binding, bounded per-tile cache and evidence-gated runtime resolver.
+- The bootstrap owns resource lifecycle: failed partial opens close the RESOLVE geometry source; successful bundles expose `resolve(longitude, latitude, tileI, tileJ)` and idempotent `close()`.
+- Added `docs/vegetation/PHASE7_RUNTIME_BOOTSTRAP.md` with the API, failure semantics and explicit remaining integration work.
+- This is not yet automatically called by the level lifecycle and does not alter generator selectors or spawn paths. No production vegetation shard, reviewed source-to-community crosswalk or per-map artifact path configuration currently exists, so connecting it to spawning now would create a false sense of completion.
+- No tests, CI, benchmark, source download, artifact generation or BeamNG run was performed. No runtime generator, density, weights, species pools, assets or diagnostic vegetation state changed.
+
+Commits:
+- Bootstrap module: 588d85bfdc5f189c200349e5337a70fea5bf07a8
+- Bootstrap cleanup: f7ca188a87572765897795ac3eb51228a3be959b
+- Runtime bootstrap documentation: bf4cd8fe7ee810ff0343199369910ac9253c072d

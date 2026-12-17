@@ -1,0 +1,67 @@
+-- Compare the production Lua resolver against a precomputed GEOS reference corpus.
+-- The caller loads/decodes the corpus and supplies a fully constructed resolver.
+local M = {}
+
+local function sameResult(actual, expected)
+  if type(actual) ~= 'table' or type(expected) ~= 'table'
+      or actual.status ~= expected.status then
+    return false, 'status_mismatch'
+  end
+  if expected.status == 'resolved' then
+    if actual.ecoId ~= expected.ecoId then return false, 'eco_id_mismatch' end
+    if actual.featureIndex ~= expected.featureIndex then return false, 'feature_index_mismatch' end
+  elseif expected.status == 'ambiguous' then
+    if actual.reason ~= expected.reason then return false, 'ambiguity_reason_mismatch' end
+  end
+  return true
+end
+
+function M.run(resolver, corpus, maxMismatches)
+  if type(resolver) ~= 'table' or type(resolver.resolve) ~= 'function'
+      or type(corpus) ~= 'table'
+      or corpus.format ~= 'earthng-ecoregion-geos-query-corpus'
+      or corpus.version ~= 1
+      or type(corpus.cases) ~= 'table'
+      or type(corpus.candidateMisses) ~= 'table' then
+    return nil, 'invalid_geos_oracle_inputs'
+  end
+  maxMismatches = maxMismatches or 100
+  if type(maxMismatches) ~= 'number' or maxMismatches < 0
+      or maxMismatches > 1000 or maxMismatches % 1 ~= 0 then
+    return nil, 'invalid_oracle_mismatch_limit'
+  end
+
+  local report = {
+    total = #corpus.cases,
+    passed = 0,
+    failed = 0,
+    candidateMisses = #corpus.candidateMisses,
+    mismatches = {},
+    sourceSha256 = corpus.sourceSha256,
+    seed = corpus.seed,
+  }
+  for index, case in ipairs(corpus.cases) do
+    local actual = resolver:resolve(case.longitude, case.latitude)
+    local matches, reason = sameResult(actual, case.expected)
+    if matches then
+      report.passed = report.passed + 1
+    else
+      report.failed = report.failed + 1
+      if #report.mismatches < maxMismatches then
+        report.mismatches[#report.mismatches + 1] = {
+          caseIndex = index,
+          label = case.label,
+          longitude = case.longitude,
+          latitude = case.latitude,
+          expected = case.expected,
+          actual = actual,
+          reason = reason,
+        }
+      end
+    end
+  end
+  report.ok = report.failed == 0 and report.candidateMisses == 0
+  return report
+end
+
+return M

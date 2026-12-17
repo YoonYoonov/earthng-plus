@@ -284,3 +284,6 @@ The old `p.australia` branch ran before climate-group selection. Because the geo
 The climate selector's `west` flag is defined as longitude west of 30°W, which includes all of South America. It was being used as if it meant western North America, allowing California-specific `oakWest`, `pineWest` and `chaparralWest` proxy sets to be selected in Chile. The generator now derives a narrower `westernNorthAmerica = west and not south` condition for those proxy choices. Southern South America falls through to the generic Mediterranean/steppe selectors rather than borrowing a California-specific set. This remains a coarse structural fallback, not a Chilean species palette.
 
 The Flora world-zone desert gate also now excludes southern-hemisphere deserts from the Sonoran saguaro profile. Those areas retain the conservative generator fallback until a defensible regional desert palette is available; no South American or southern African saguaro assignment is implied.
+
+
+The same hemisphere distinction now applies to open-steppe shrub density: the higher sagebrush-style western dry-steppe share is restricted to western North America. Southern South American steppe retains the conservative lower-density fallback. This does not claim that the fallback accurately models Patagonian or Chilean steppe communities.

@@ -215,7 +215,9 @@ The build report now measures:
 - WGS84 bounds and exact GeoJSON byte size;
 - SHA-256 and source metadata.
 
-A dedicated GitHub Actions workflow, `.github/workflows/resolve-source-audit.yml`, runs this source extraction independently of the long unit-test suite. This avoids turning a live network download into a normal unit test. The first live extraction has not yet completed; no geometry quality or file-size result is claimed until its job finishes.
+A dedicated GitHub Actions workflow, `.github/workflows/resolve-source-audit.yml`, runs this source extraction independently of the long unit-test suite. This avoids turning a live network download into a normal unit test.
+
+The first live extraction (run `49963749101`) failed while reading a large ArcGIS response: the server closed the connection after 25,165,824 bytes while another 55,433,634 bytes were expected. This was an HTTP body truncation (`http.client.IncompleteRead`), not a geometry/schema validation failure. The builder now retries truncated bodies with a short bounded delay and, if retries are exhausted, recursively splits the affected object-ID batch until smaller responses succeed or a single feature still fails. The default batch size is reduced from 25 to 5. Offline tests cover both retry and adaptive split behavior. A fresh live extraction is required before claiming source metrics.
 
 Official service schema and count references:
 - https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Resolve_Ecoregions/FeatureServer/0

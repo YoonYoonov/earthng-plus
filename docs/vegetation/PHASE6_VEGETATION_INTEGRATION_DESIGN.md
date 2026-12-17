@@ -2,13 +2,13 @@
 
 Date: 2026-12-17  
 Branch: `feature/earthng-1.3-radar`  
-Scope: engineering design only. No runtime implementation or asset/selector changes are authorized by this document.
+Scope: approved engineering design and staged implementation reference. Phase 7 implementation is authorized; the current runtime integration remains partial.
 
 ## 1. Decision boundary and current baseline
 
 This proposal translates the Phase 4 spawn-path audit and Phase 5 regional community matrix into a future implementation contract. It does not approve any new species-to-mesh assignment.
 
-Preserve the currently working three-group diagnostic mix (Douglas fir, western aspen, black cottonwood) exactly as it exists on this branch. It is a temporary diagnostic baseline, not the target ecology. Do not remove it, alter its weights, or change branch history during Phase 6 review.
+The former global three-group diagnostic mix (Douglas fir, western aspen, black cottonwood) has been retired. The main generator's regional/climate selectors are restored. This is not a species-accurate global palette and does not imply every regional asset has been validated.
 
 Hard constraints:
 
@@ -17,7 +17,7 @@ Hard constraints:
 - Preserve the existing VFS availability checks and fallback flow.
 - `generator.lua`'s large `build()` function is close to LuaJIT's 60-upvalue ceiling. Any future state must be stored on an existing module table or a dedicated context table, not captured as another standalone local in `build()`.
 - Do not treat archive inventory, a parseable DAE, a forest definition reference, or a filename as proof of botanical identity or in-game visual suitability.
-- Phase 7 starts only after the user explicitly approves this proposal.
+- The user approved proceeding with Phase 7 implementation on 2026-12-17. Do not treat the design-only restriction in older notes as active.
 
 ## 2. Existing implementation surfaces confirmed on the branch
 
@@ -218,37 +218,37 @@ Never fallback across incompatible roles (tree to shrub, fan palm to date palm, 
 9. Validate materials and alpha cutouts for all representations. Tree cards, forest billboards, 3D grass and groundcover materials have different rendering constraints.
 10. Performance budgets must be measured by role and renderer. Do not solve ecological coverage by increasing every lattice density.
 
-## 9. Proposed Phase 7 file-by-file change plan (not authorized yet)
+## 9. Phase 7 file-by-file implementation status
 
-This is a forecast, not a list of edits being made now. Exact registry filenames and helper ownership must be confirmed against the complete Phase 3 registry implementation before coding.
+This is the implementation map. Status reflects the current branch; it must be updated as code lands.
 
 | File / area | Expected Phase 7 change | Risk / guard |
 |---|---|---|
 | `mod/lua/ge/extensions/e2r/biome.lua` | Extend place context with stable ecoregion/community/habitat keys and provenance, while retaining existing climate API compatibility. | Avoid extra sampling cost; cache by existing geographic/climate bin; unknown values must be safe. |
-| New small resolver module (proposed `vegetation_context.lua` or equivalent) | Resolve region/community/habitat and role profiles from data tables; own compatibility/fallback rules. | Confirm module naming and load order; keep pure functions testable. |
-| Registry data module/file (exact current Phase 3 path TBD by source audit) | Add community, layer, asset, evidence and fallback records; keep taxon identity separate from proxy. | Do not duplicate source of truth or encode unverified species claims. |
-| `mod/lua/ge/extensions/e2r/flora.lua` | Adapt world-zone and stand selection to consume resolved community profiles; preserve Ukraine regional rules and stock fallback. | Do not bypass manifest validation or availability checks; avoid breaking Flora Pack absence. |
+| `mod/lua/ge/extensions/e2r/vegetation_context.lua` | Normalizes explicit context and resolves exact community+habitat+land-use matches; fails closed on conflicts. | Implemented as an isolated module; no runtime caller yet. |
+| `mod/lua/ge/extensions/e2r/vegetation_registry.lua` | 11 Phase 5 community profiles with realm/biome/ecoregion constraints and role-policy placeholders. | Implemented, but no species, mesh, density or weights; not yet consumed by runtime. |
+| `mod/lua/ge/extensions/e2r/flora.lua` | Retains Ukraine-specific stands, climate world zones, optional Flora Pack models and stock fallback. Global diagnostic substitution branches have been removed. | Existing climate/world-zone selection is active; explicit community registry is not yet connected. |
 | `mod/lua/ge/extensions/e2r/generator.lua` | Route each existing wild/managed/OSM/understory spawn path to role-specific profile sets before placement; keep `VEG.have/use/warm` compatibility. | Highest regression risk; no `static()` rewrite; no new captured locals in large `build()`; small staged changes. |
 | `mod/lua/ge/extensions/e2r/turf.lua` | Map community/habitat ground layers to compatible GroundCover sets. | Preserve material loading, layer IDs, TerrainBlock lifecycle and turf availability fallback. |
 | `mod/lua/ge/extensions/e2r/detail.lua` | Consume matching ground-layer profile for streamed near/mid/far detail-cell scatter. | Preserve cell determinism, streaming ownership and performance budget. |
 | `mod/lua/ge/extensions/e2r/world.lua` | Only if required, carry stable profile/asset identity through Forest and far-item bookkeeping; ideally renderer changes are unnecessary. | Do not alter ForestItemData/Forest batching unless tests prove it is necessary. |
-| Python tests under `earthng/` | Add schema validation, resolver tests, coordinate/context matrix, availability and fallback tests, stable-hash tests. | Mock VFS/manifest; include boundary and unknown-context cases. |
+| `earthng/` documentation and existing regression coverage | Historical resolver/registry/codec tests are retained. | Do not run test suites during the current implementation phase; user will perform the final BeamNG launch. |
 | Lua test harness under existing test files | Test module contracts and LuaJIT compile/upvalue safety. | Keep test mocks isolated from runtime files; preserve existing `vec3`/player mocks. |
 | Docs | Update registry evidence, worklog and runtime validation guide. | Evidence status must be traceable to exact path and report row. |
 
 Do not split the resolver into many modules without measuring Lua module load overhead and reviewing the current `build()` upvalue pressure. A small data-driven module and a single context table are preferred.
 
-## 10. Migration sequence
+## 10. Migration sequence and current status
 
-1. Freeze the diagnostic baseline and record exact branch HEAD before implementation.
-2. Finalize the Phase 3 registry join: exact VFS paths, archive, static validator status, managed-item/forest references, material files and candidate role.
-3. Complete the highest-priority visual reviews; promote only approved structural proxies. Species assignments require provenance evidence.
-4. Add the resolver as a side-by-side pure module with unit tests; do not route runtime spawns yet.
-5. Add context generation behind a disabled feature gate and compare its output with the current selectors at all 12 reference points plus habitat-specific points.
-6. Integrate one role/path at a time: start with wild canopy in one test region, then shrubs, then ground layer, then wetland/deadwood, then managed/OSM paths.
-7. Keep the existing selector as fallback until each new path passes unit, static, VFS and in-game validation.
-8. Remove the global diagnostic only after all relevant paths have a verified regional mapping and the user approves that removal.
-9. Expand regional coverage gradually. Do not claim global ecological realism from the 12 reference points alone.
+1. [x] Retire the global PNW diagnostic and restore existing regional/climate selectors.
+2. [x] Complete the static inventory, Phase 2 validator implementation and Phase 5 regional research. Exact visual/runtime approval remains incomplete.
+3. [ ] Review and promote only exact-path asset candidates with defensible role/proxy evidence; do not label proxies as native species.
+4. [x] Add the isolated context resolver and 11-profile registry. [ ] Connect them only after a real habitat/community source exists.
+5. [ ] Implement a bounded, offline runtime context source. The RESOLVE candidate index is not exact geometry and the picodegree codec has not been validated against the full source; do not wire it into runtime yet.
+6. [ ] Integrate role paths incrementally once habitat and asset evidence are available: wild canopy, shrubs, ground layer, wetland/deadwood, then managed/OSM.
+7. [x] Existing climate/regional selectors remain the active fallback. User-side BeamNG validation is deferred until implementation hand-off.
+8. [x] Global diagnostic override retired by user-authorized implementation; no claim of complete species-accurate global coverage.
+9. [ ] Expand regional community and habitat coverage without extrapolating the 12 anchor points to the entire planet.
 
 ## 11. Test and validation plan
 
@@ -322,3 +322,13 @@ On 2026-12-17 the user explicitly approved continuing from this Phase 6 proposal
 
 The first implementation slice is an isolated, data-source-agnostic resolver contract in `mod/lua/ge/extensions/e2r/vegetation_context.lua`, with focused LuaJIT-backed tests in `earthng/test_vegetation_context.py`. It is not yet wired into runtime generation. The resolver refuses to infer a community from climate or ecoregion alone and requires an explicit community+habitat pair. This keeps all existing selectors and the diagnostic mix active while the context contract is validated.
 
+
+
+## 12. Implementation checkpoint (2026-12-17)
+
+- Phase 7 is authorized and active.
+- The global PNW/Douglas-fir diagnostic is retired. `generator.lua` uses the pre-existing climate/regional selector path; `flora.lua` no longer contains dormant global diagnostic model-loading or species-redirection branches.
+- The 11-profile community registry and explicit context resolver remain isolated because the runtime has no defensible global habitat classifier or production-ready exact ecoregion geometry payload.
+- Do not infer native species or habitat from climate, longitude, a city anchor, or RESOLVE ecoregion name alone.
+- No runtime network access and no parsing of the 555 MB source at runtime.
+- The user's implementation policy is no test runs during this phase. Final validation is the user's BeamNG launch; fixes will be driven by observed runtime errors/logs.

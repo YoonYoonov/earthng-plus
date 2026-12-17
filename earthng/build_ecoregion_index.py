@@ -54,10 +54,12 @@ def _tile_key(x: int, y: int) -> str:
 
 def build_index(collection, tile_degrees: float = 5.0,
                 max_tiles_per_feature: int = 4096) -> dict:
-    if not math.isfinite(tile_degrees) or not 0.25 <= tile_degrees <= 30:
-        raise ValueError("tile_degrees must be between 0.25 and 30")
-    if max_tiles_per_feature < 1:
-        raise ValueError("max_tiles_per_feature must be positive")
+    if (isinstance(tile_degrees, bool) or not isinstance(tile_degrees, (int, float))
+            or not math.isfinite(tile_degrees) or not 0.25 <= tile_degrees <= 30):
+        raise ValueError("tile_degrees must be a finite number between 0.25 and 30")
+    if (isinstance(max_tiles_per_feature, bool)
+            or not isinstance(max_tiles_per_feature, int) or max_tiles_per_feature < 1):
+        raise ValueError("max_tiles_per_feature must be a positive integer")
     if isinstance(collection, dict):
         if collection.get("type") != "FeatureCollection" or not isinstance(collection.get("features"), list):
             raise ValueError("source must be a GeoJSON FeatureCollection")

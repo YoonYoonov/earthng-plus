@@ -284,6 +284,9 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
             output_stream.flush()
             os.fsync(output_stream.fileno())
 
+        if source_sha256(source) != source_digest:
+            raise ValueError('source GeoJSON changed while the artifact was being built')
+
         artifact_digest = hashlib.sha256()
         with geometry_tmp.open("rb") as stream:
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):

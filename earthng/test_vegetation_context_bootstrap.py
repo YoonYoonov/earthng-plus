@@ -101,22 +101,22 @@ class BootstrapTests(unittest.TestCase):
         )
         self.assertIsNotNone(bundle)
         self.assertEqual(
-            self.lua.globals().__mock_state.vegetationOptions.expectedEcoregionSourceSha256,
+            self.lua.globals()["__mock_state"].vegetationOptions.expectedEcoregionSourceSha256,
             "a" * 64,
         )
-        self.assertEqual(self.lua.globals().__mock_state.vegetationOptions.expectedTileSizeM, 500)
+        self.assertEqual(self.lua.globals()["__mock_state"].vegetationOptions.expectedTileSizeM, 500)
         self.assertEqual(bundle.cache.limit, 37)
 
         result = bundle.resolve(bundle, 4.5, 51.2, -3, 8)
         self.assertEqual(result.status, "resolved")
-        args = self.lua.globals().__mock_state.runtimeArgs
+        args = self.lua.globals()["__mock_state"].runtimeArgs
         self.assertEqual([args[i] for i in range(1, 6)], [4.5, 51.2, -3, 8, 500])
 
     def test_close_is_idempotent_and_invalidates_cache_once(self):
         bundle = self.bootstrap.open(self.config, self.decoder)
         self.assertTrue(bundle.close(bundle))
         self.assertTrue(bundle.close(bundle))
-        state = self.lua.globals().__mock_state
+        state = self.lua.globals()["__mock_state"]
         self.assertEqual(state.cacheClear, 1)
         self.assertEqual(state.ecoregionClose, 1)
         self.assertTrue(bundle.closed)
@@ -124,18 +124,18 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(result.reason, "vegetation_runtime_closed")
 
     def test_failed_dataset_open_closes_ecoregion_resources(self):
-        self.lua.globals().__mock_state.vegetationFailure = True
+        self.lua.globals()["__mock_state"].vegetationFailure = True
         bundle, error = self.bootstrap.open(self.config, self.decoder)
         self.assertIsNone(bundle)
         self.assertEqual(error, "mock_vegetation_open_failed")
-        self.assertEqual(self.lua.globals().__mock_state.ecoregionClose, 1)
+        self.assertEqual(self.lua.globals()["__mock_state"].ecoregionClose, 1)
 
     def test_failed_runtime_creation_closes_ecoregion_resources(self):
-        self.lua.globals().__mock_state.runtimeFailure = True
+        self.lua.globals()["__mock_state"].runtimeFailure = True
         bundle, error = self.bootstrap.open(self.config, self.decoder)
         self.assertIsNone(bundle)
         self.assertEqual(error, "mock_runtime_create_failed")
-        self.assertEqual(self.lua.globals().__mock_state.ecoregionClose, 1)
+        self.assertEqual(self.lua.globals()["__mock_state"].ecoregionClose, 1)
 
     def test_rejects_missing_artifact_paths_before_loading(self):
         bundle, error = self.bootstrap.open(
@@ -144,7 +144,7 @@ class BootstrapTests(unittest.TestCase):
         )
         self.assertIsNone(bundle)
         self.assertEqual(error, "invalid_vegetation_bootstrap_config")
-        self.assertEqual(self.lua.globals().__mock_state.ecoregionClose, 0)
+        self.assertEqual(self.lua.globals()["__mock_state"].ecoregionClose, 0)
 
 
 if __name__ == "__main__":

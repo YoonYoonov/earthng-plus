@@ -257,24 +257,14 @@ local function load()
   local pack = M.manifest and M.manifest.species or {}
   for name in pairs(M.SPECIES) do
     local list = {}
-    local forceNorthwestTrees = M.DEBUG_ALL_TREES_NORTHWEST and not M.SPECIES[name].shrub
-      and not M.SPECIES[name].herb and not M.SPECIES[name].dead
-    if forceNorthwestTrees then
-      -- The diagnostic bypasses optional flora-pack models, but only for canopy trees.
-      -- The same checked stock Douglas fir, western aspen and black cottonwood list serves every biome.
-      for _, model in ipairs(M.DEBUG_NORTHWEST_TREE_MODELS or {}) do
+    for _, model in ipairs(type(pack[name]) == 'table' and pack[name].models or {}) do
+      if type(model.shape) == 'string' and tonumber(model.height) and have(model.shape) then
+        list[#list + 1] = {shape = model.shape, height = tonumber(model.height), materials = model.materials, own = true}
+      end
+    end
+    if #list == 0 then
+      for _, model in ipairs(STOCK[name] or {}) do
         if have(model.shape) then list[#list + 1] = model end
-      end
-    else
-      for _, model in ipairs(type(pack[name]) == 'table' and pack[name].models or {}) do
-        if type(model.shape) == 'string' and tonumber(model.height) and have(model.shape) then
-          list[#list + 1] = {shape = model.shape, height = tonumber(model.height), materials = model.materials, own = true}
-        end
-      end
-      if #list == 0 then
-        for _, model in ipairs(STOCK[name] or {}) do
-          if have(model.shape) then list[#list + 1] = model end
-        end
       end
     end
     models[name] = list
@@ -296,14 +286,8 @@ end
 -- A plant of `species` about `height` m tall: shape, scale, the shape's material file (nil for a
 -- stock shape) and the model's own height; nil when the species has no model here. h: the
 -- plant's own hash (models of much the same fit are told apart by it).
--- Global PNW canopy override retired; use the requested species and regional rules.
-M.DEBUG_NORTHWEST_TREE_MODELS = {}
-M.DEBUG_ALL_TREES_NORTHWEST = false
+-- Resolve the requested species without a global diagnostic substitution.
 function M.plant(species, height, h)
-  if M.DEBUG_ALL_TREES_NORTHWEST and M.SPECIES[species] and not M.SPECIES[species].shrub
-      and not M.SPECIES[species].herb and not M.SPECIES[species].dead then
-    species = 'spruce'
-  end
   local list = M.models(species)
   local n = #list
   if n == 0 then return nil end
@@ -821,7 +805,7 @@ end
 -- Is the Ukraine-specific flora in force at a place. Other regions use world-zone rules
 -- only when the generator confirms that the required models are available.
 function M.on(lon, lat)
-  return M.enabled and lon ~= nil and (M.DEBUG_ALL_TREES_NORTHWEST or M.covers(lon, lat))
+  return M.enabled and lon ~= nil and M.covers(lon, lat)
 end
 
 -- The zones by name, for the lab's knob: {id, uk, en}, Ukraine's own first.

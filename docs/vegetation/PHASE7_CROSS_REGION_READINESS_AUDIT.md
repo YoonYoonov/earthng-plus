@@ -31,8 +31,11 @@ The registry currently contains **11 regional community profiles** covering the 
 - `vegetation_context.resolve()` requires explicit `communityKey` and `habitatKey`; it does not infer either from longitude, climate, ecoregion, biome or city.
 - Profiles require `wild` land use. Missing land-use context fails closed; mapped/managed placement origins do not silently become wild.
 - Realm, biome and ecoregion constraints reject mismatches when those context fields are supplied. They are not inferred by the resolver.
-- `vegetation_context.palette()` rejects `withheld` and `candidate_review_required`. The only currently accepted palette status is `partial_existing_flora_zone`, and that link is still constrained by its declared habitat scope.
-- `vegetation_context.layer()` exposes only explicitly declared roles and does not cross-fallback between roles.
+- `vegetation_context.palette()` rejects `withheld` and `candidate_review_required`. The only currently accepted palette status is `partial_existing_flora_zone`; it now requires a non-empty source module, source zone and dense, unique, non-empty habitat scope, and returns a detached copy.
+- `vegetation_context.layer()` exposes only explicitly declared roles, returns a detached copy, and does not cross-fallback between roles.
+- Context normalization rejects supplied ECO_ID values unless they are finite terrestrial uint16 integers. Nested provenance is deep-copied to prevent post-validation mutation through shared table references.
+- The provider requires evidence for all supplied dimensions; required habitat-specific dimensions include hydrology for wet/floodplain/riparian/wadi/vernal-pool, substrate for soil/geology/salinity-bound habitats, and elevation for montane/coastal-mountain/Andean transitions.
+- The per-tile cache stores only structurally valid resolved/unresolved results; context dataset cache keys use length-prefixed components to prevent delimiter collisions.
 - Registry layer entries are policy-only metadata, not asset assignments or density/weight instructions.
 
 ### 2. Candidate metadata is not executable model mapping

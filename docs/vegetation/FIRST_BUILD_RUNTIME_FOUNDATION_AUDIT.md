@@ -90,3 +90,16 @@ The active path is already present. Proceed to a focused package/load-path audit
 ## Verification policy
 
 No repository tests, validators, CI, benchmarks, source downloads, production artifacts or BeamNG launch were performed for this audit. Findings are based on source inspection only.
+
+
+## Focused package/load-path audit
+
+Inspected `install.py`, `earthng/build_mod.py`, `Rebuild.bat` and `docs/NATIVE_MODS.md`.
+
+- The supported player package is the existing `earthng_planet.zip`; the native release runtime is not installed as an unpacked Python application.
+- `install.py` first attempts the full source build. If the private planet art assets are absent, it overlays every file under this checkout's `mod/` tree and generated level files onto the user's already-installed `earthng_planet.zip`.
+- The overlay checks the source archive, checks the output ZIP CRC, verifies required runtime entries, backs up the previous installed ZIP and verifies the installed ZIP after replacement.
+- Optional RESOLVE query artifacts are copied as a separate unpacked package only if all expected files exist. They are not required for the existing generator/Flora baseline; in their absence the installer reports that they were not installed and leaves any existing package untouched.
+- The script requires the user's local BeamNG user folder and installed baseline planet ZIP. This remote repository session cannot access that local ZIP or create a faithful player package from it. The full rebuild also requires private developer assets absent from the repository. No build/install was attempted and no GitHub workflow was triggered.
+
+**Handoff implication:** the first build can use the existing supported `python install.py --game-dir <BeamNG user folder>` path on the user's machine once the audit is complete. It will overlay this branch's `mod/` runtime onto the installed planet ZIP, then the user restarts BeamNG. Do not install the optional RESOLVE artifacts for this first baseline test.

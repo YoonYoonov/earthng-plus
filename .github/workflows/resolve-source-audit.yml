@@ -30,3 +30,18 @@ jobs:
           ls -lh "$RUNNER_TEMP/resolve_2017.geojson"
           echo "----- metadata manifest -----"
           cat "$RUNNER_TEMP/resolve_2017.geojson.metadata.json"
+      - name: Audit Phase 4 anchor points and invalid polygon diagnostics
+        run: |
+          python earthng/audit_ecoregion_source.py "$RUNNER_TEMP/resolve_2017.geojson" --output "$RUNNER_TEMP/resolve_anchor_audit.json"
+          cat "$RUNNER_TEMP/resolve_anchor_audit.json"
+      - name: Preserve source dataset and audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: resolve-ecoregions-source-and-audit
+          path: |
+            ${{ runner.temp }}/resolve_2017.geojson
+            ${{ runner.temp }}/resolve_2017.geojson.metadata.json
+            ${{ runner.temp }}/resolve_anchor_audit.json
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14

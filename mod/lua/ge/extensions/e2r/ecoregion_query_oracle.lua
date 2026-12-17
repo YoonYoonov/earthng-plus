@@ -30,11 +30,17 @@ local function validCorpusCases(corpus)
         or type(case.expected) ~= 'table' then
       return false
     end
-    for _, featureIndex in ipairs(case.candidateFeatureIndices) do
-      if not finite(featureIndex) or featureIndex < 0 or featureIndex % 1 ~= 0 then
+    local candidateCount, candidateSeen = 0, {}
+    for key, featureIndex in pairs(case.candidateFeatureIndices) do
+      if type(key) ~= 'number' or key < 1 or key % 1 ~= 0
+          or not finite(featureIndex) or featureIndex < 0 or featureIndex % 1 ~= 0
+          or candidateSeen[featureIndex] then
         return false
       end
+      candidateSeen[featureIndex] = true
+      candidateCount = candidateCount + 1
     end
+    if candidateCount ~= #case.candidateFeatureIndices then return false end
     local expected = case.expected
     if expected.status == 'resolved' then
       if not finite(expected.ecoId) or expected.ecoId < 1 or expected.ecoId > 65535

@@ -2027,3 +2027,11 @@ Commits:
 
 
 - Changed GEOS oracle artifact verification to stream the binary SHA-256 and seek/read one EGR1 record at a time instead of materializing the full binary artifact in a Python bytes object. The decoded Shapely feature set remains resident for full-dataset reference evaluation, so this is a controlled build-environment operation, not a low-memory runtime task.
+
+## GEOS oracle input-integrity hardening (2026-12-17)
+
+- Hardened earthng/ecoregion_query_oracle.py to independently validate the EGR1 header (magic, version, record count, embedded source digest) against the manifest after streaming artifact-hash verification.
+- The exporter now rejects malformed record rows, duplicate feature indices, missing explicit topology decisions, antimeridian metadata disagreement, and antimeridian records incorrectly marked topology-accepted.
+- Hardened ecoregion_query_oracle.lua before execution: validates dense case arrays/counts, finite WGS84 coordinates, dense unique candidate-index lists, supported expected-result schemas, and valid anchor ECO_IDs.
+- This closes input-integrity and malformed-corpus handling gaps only. It does not claim Lua/GEOS parity or runtime compatibility.
+- No tests, corpus generation, CI workflows, benchmarks, artifact builds, or BeamNG runs were executed, per the implementation policy.

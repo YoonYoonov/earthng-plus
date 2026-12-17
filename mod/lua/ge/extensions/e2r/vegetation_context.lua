@@ -32,10 +32,9 @@ end
 function M.normalize(input)
   if type(input) ~= 'table' then return nil, 'invalid_context' end
   local authored = type(input.authored) == 'table' and input.authored or nil
-  local ecoregionId = nil
-  if input.ecoregionId ~= nil then
-    ecoregionId = tonumber(input.ecoregionId)
-    if not ecoregionId or ecoregionId ~= ecoregionId
+  local ecoregionId = input.ecoregionId
+  if ecoregionId ~= nil then
+    if type(ecoregionId) ~= 'number' or ecoregionId ~= ecoregionId
         or ecoregionId == math.huge or ecoregionId == -math.huge
         or ecoregionId % 1 ~= 0 or ecoregionId < 1 or ecoregionId > 65535 then
       return nil, 'invalid_ecoregion_id'
@@ -138,9 +137,7 @@ function M.palette(resolution)
   if not key(palette.sourceModule) or not key(palette.sourceZone) then
     return nil, 'palette_source_missing'
   end
-  if type(palette.scope) ~= 'table' or #palette.scope == 0 then
-    return nil, 'palette_scope_missing'
-  end
+  if type(palette.scope) ~= 'table' then return nil, 'palette_scope_missing' end
   local inScope, scopeCount, maxScopeIndex, scopeSeen = false, 0, 0, {}
   for index, habitat in pairs(palette.scope) do
     if type(index) ~= 'number' or index < 1 or index % 1 ~= 0
@@ -156,6 +153,7 @@ function M.palette(resolution)
     if index > maxScopeIndex then maxScopeIndex = index end
     if habitat == resolution.habitatKey then inScope = true end
   end
+  if scopeCount == 0 then return nil, 'palette_scope_missing' end
   if scopeCount ~= maxScopeIndex then return nil, 'invalid_palette_scope' end
   if not inScope then return nil, 'habitat_outside_palette_scope' end
   return copy(palette)

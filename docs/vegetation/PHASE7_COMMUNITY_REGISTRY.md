@@ -72,3 +72,15 @@ The existing climate/world-zone path now has several conservative anti-misassign
 - Southern-hemisphere Mediterranean and temperate climates do not receive the Old World / northern-temperate Flora Pack species pools.
 
 These guards reduce known false regional assignments. They do not create new community classification, species-accurate palettes, or habitat resolution. The generic generator climate fallback remains active where a Flora Pack world zone is withheld.
+
+
+## Installed asset-role catalog (2026-12-17)
+
+`flora.lua` now exposes two read-only catalog helpers:
+
+- `M.roleOf(species)` classifies a declared flora species by placement form: `canopy`, `canopy_conifer`, `shrub`, `herb`, `grass`, `reed`, `aquatic`, `vine`, or `deadwood`.
+- `M.availableByRole()` groups only species whose models are actually available through the current installed VFS / Flora Pack manifest. It uses the same model resolver as spawning, so a species declared in metadata but lacking an installed model is omitted. Results are sorted and cached against the current model table; `M.setManifest()` invalidates the cache.
+
+This is deliberately an asset-role inventory, not an ecological assignment. A shrub model being available does not make that shrub native to every shrubland; a reed model does not imply a wetland; and a conifer model does not establish a local conifer community. The 11 registry profiles therefore remain policy-only until habitat-specific species evidence is added.
+
+The generator's existing spawn paths already distinguish forest undergrowth, ground herbs, deadwood and shoreline bank plants. This catalog provides the missing common vocabulary for later connecting those paths to validated habitat roles without inventing model availability or crossing roles.

@@ -20,7 +20,9 @@ def load():
         vegetationOptions = nil,
         runtimeArgs = nil,
         vegetationFailure = false,
+        vegetationThrow = false,
         runtimeFailure = false,
+        runtimeThrow = false,
       }
       __mock_modules = {
         ['ge/extensions/e2r/ecoregion_asset_loader'] = {
@@ -39,6 +41,7 @@ def load():
         ['ge/extensions/e2r/vegetation_context_asset_loader'] = {
           open = function(paths, decoder, options)
             __mock_state.vegetationOptions = options
+            if __mock_state.vegetationThrow then error('mock loader exception') end
             if __mock_state.vegetationFailure then
               return nil, 'mock_vegetation_open_failed'
             end
@@ -57,6 +60,7 @@ def load():
         },
         ['ge/extensions/e2r/vegetation_context_runtime'] = {
           new = function(resolver, dataset, cache)
+            if __mock_state.runtimeThrow then error('mock runtime exception') end
             if __mock_state.runtimeFailure then
               return nil, 'mock_runtime_create_failed'
             end
@@ -135,6 +139,21 @@ class BootstrapTests(unittest.TestCase):
         bundle, error = self.bootstrap.open(self.config, self.decoder)
         self.assertIsNone(bundle)
         self.assertEqual(error, "mock_runtime_create_failed")
+        self.assertEqual(self.lua.globals()["__mock_state"].ecoregionClose, 1)
+
+
+    def test_thrown_dataset_loader_error_closes_ecoregion_resources(self):
+        self.lua.globals()["__mock_state"].vegetationThrow = True
+        bundle, error = self.bootstrap.open(self.config, self.decoder)
+        self.assertIsNone(bundle)
+        self.assertEqual(error, "vegetation_context_loader_error")
+        self.assertEqual(self.lua.globals()["__mock_state"].ecoregionClose, 1)
+
+    def test_thrown_runtime_constructor_error_closes_ecoregion_resources(self):
+        self.lua.globals()["__mock_state"].runtimeThrow = True
+        bundle, error = self.bootstrap.open(self.config, self.decoder)
+        self.assertIsNone(bundle)
+        self.assertEqual(error, "vegetation_runtime_construction_error")
         self.assertEqual(self.lua.globals()["__mock_state"].ecoregionClose, 1)
 
     def test_rejects_missing_artifact_paths_before_loading(self):

@@ -375,3 +375,11 @@ The geometry manifest now requires topologyPolicy=source-valid-non-antimeridian-
 
 
 The GEOS corpus exporter hashes the binary in 1 MiB chunks and seeks to individual EGR1 records instead of loading the complete binary artifact as one bytes object. It still retains the decoded Shapely geometries for the full feature set while evaluating the corpus, so run it in a controlled build environment with sufficient memory; it is not intended as an in-game or low-memory client operation.
+
+### Oracle input-integrity hardening
+
+The GEOS corpus exporter now validates the EGR1 header independently of the artifact hash: magic, format version, record count, and embedded source SHA-256 must agree with the geometry manifest. It also rejects malformed directory rows, duplicate feature indices, missing topology decisions, antimeridian-flag disagreement, and any record marked topology-accepted despite containing an antimeridian edge.
+
+The Lua incremental runner validates the corpus shape before starting: declared case count and dense case array must agree; each query coordinate must be finite and within WGS84; candidate lists must be dense, unique, and contain nonnegative integer feature indices; expected result records must match the supported status schema; anchor ECO_IDs must be valid positive uint16 values. This prevents malformed corpus data from producing runtime exceptions or being counted as meaningful comparisons.
+
+These are structural and artifact-consistency guards only. They do not establish GEOS parity. No corpus generation, tests, CI, benchmarks, artifact builds, or BeamNG execution were performed.

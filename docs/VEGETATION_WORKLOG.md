@@ -1659,3 +1659,5 @@ No tests, CI, validators or benchmarks were run.
 Small API-hardening follow-up: `M.availableByRole()` now returns defensive copies of its cached role lists. A caller can sort, filter or annotate its result without mutating the module's internal cache for later callers. Commit: `0a590e7678e073f967e62780e42e104a008968fd`. No tests or CI were run.
 
 The asset-role taxonomy was refined during manual review: heather is a dwarf shrub, not a grass, so it now falls through to the existing shrub metadata classification. Commit: `c8765db72788151a4208387904cf8efc5181506b`. No tests were run.
+
+The Phase 7 registry note now crosswalks the catalog roles to the generator's actual spawn paths: stand canopy, forest undergrowth, small plants, shoreline bank plants, deadwood and the currently unwired vine category. It also records that there is no distinct subcanopy model role in the current species metadata; young growth is currently represented through shrub/undergrowth. This avoids pretending the registry can populate a layer the runtime does not separately implement. Documentation commit: `13990704e8704dd0da4ea34834ebf5e2380a83ee`. No tests or CI were run.

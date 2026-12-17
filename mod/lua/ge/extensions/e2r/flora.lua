@@ -703,9 +703,10 @@ function M.worldZone(place)
   local zone = pnw and 'pacific_northwest' or (place and M.WORLD[place.group])
   if not zone then return nil end
   if place.australia then return nil end
-  -- The Mediterranean Flora Pack zone is an Old World olive/stone-pine/cypress palette.
-  -- Cape fynbos and Chilean matorral share a climate label, not that species pool.
-  if place.south and place.group == 'mediterranean' then return nil end
+  -- These climate zones are Old World / northern-hemisphere species pools, not global
+  -- taxonomic ranges. Cape fynbos and Chilean matorral share a Mediterranean climate label,
+  -- while southern temperate forests (Patagonia, Tasmania, New Zealand) are not European woods.
+  if place.south and (place.group == 'mediterranean' or place.group == 'temperate') then return nil end
   -- These profiles contain region-specific taxa, not universal climate analogues:
   -- tropical rainforest lists include Indo-Pacific crops/trees, and the savanna list is
   -- currently an African-leaning acacia/date-palm proxy. Keep them out of the Americas

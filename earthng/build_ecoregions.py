@@ -156,15 +156,20 @@ def validate_feature_collection(collection: dict) -> dict:
         props = feature.get("properties")
         if not isinstance(props, dict):
             raise ValueError(f"feature {index} has no properties")
-        for field in ("ECO_ID", "ECO_NAME", "BIOME_NAME", "REALM", "LICENSE"):
+        for field in ("ECO_ID", "ECO_NAME", "BIOME_NAME", "LICENSE"):
             if props.get(field) in (None, ""):
                 raise ValueError(f"feature {index} is missing {field}")
         try:
             eco_id = int(float(props["ECO_ID"]))
         except (TypeError, ValueError, OverflowError) as exc:
             raise ValueError(f"feature {index} has invalid ECO_ID") from exc
-        if eco_id <= 0:
-            raise ValueError(f"feature {index} has non-positive ECO_ID")
+        # RESOLVE reserves ECO_ID 0 for the unclassified Rock and Ice polygon.
+        # It is not one of the 846 terrestrial ecoregions and may have no realm.
+        rock_ice = eco_id == 0 and props.get("ECO_NAME") == "Rock and Ice" and props.get("BIOME_NAME") == "N/A"
+        if eco_id < 0 or (eco_id == 0 and not rock_ice):
+            raise ValueError(f"feature {index} has invalid reserved ECO_ID {eco_id}")
+        if props.get("REALM") in (None, "") and not rock_ice:
+            raise ValueError(f"feature {index} is missing REALM")
         eco_ids.add(eco_id)
 
         geometry = feature.get("geometry")

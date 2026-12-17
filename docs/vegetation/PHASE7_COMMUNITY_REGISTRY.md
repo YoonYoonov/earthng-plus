@@ -191,3 +191,17 @@ The Arabian profile now records a review-only candidate queue, not an ecological
 - `palette.status = candidate_review_required`; `vegetation_context.palette()` rejects it. No density, species weights, model assignments or runtime spawn behavior were added.
 
 This keeps open gravel/rock desert, drainage-fed wadi vegetation, psammophilous dune communities, montane systems and managed oasis planting distinct. Climate class BWh alone cannot select among them.
+
+
+
+## Cape Floristic Region candidate review queue (2026-12-17)
+
+The Cape profile now records a restricted visual-review queue, not a regional species palette:
+
+- Generic bush and dry-grass families may be inspected as broad structural forms within fynbos heath, renosterveld and strandveld. They do not establish Proteaceae/proteoid, Erica/ericoid, restioid, renosterbos, native Cape grass or geophyte identity.
+- The generic eucalyptus family is explicitly excluded as a Cape native proxy.
+- No reviewed stock model confirms Protea, Erica, restio, renosterbos, Cape geophyte, strandveld succulent or Aizoaceae-rich succulent Karoo identity.
+- Succulent Karoo transition and indigenous forest pockets receive no candidate authorization in this queue.
+- `palette.status = candidate_review_required`; `vegetation_context.palette()` rejects it. No density, species weights, model assignments or runtime spawn behavior were added.
+
+Fynbos, renosterveld, strandveld, succulent Karoo and sheltered indigenous forest remain distinct. In particular, generic Mediterranean shrubs cannot stand in for the Cape's proteoid/ericoid/restioid structure, and the registry does not infer habitat from climate alone.

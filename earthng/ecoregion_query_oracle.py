@@ -126,10 +126,24 @@ def _feature_points(feature_index: int, geometry, vertex_limit: int) -> list[tup
             _add_point(points, f"{prefix}-hole-{hole_index}-interior", hole_polygon.representative_point())
             hole_coords = list(interior.coords)
             if len(hole_coords) >= 2:
-                a, b = hole_coords[0], hole_coords[1]
-                _add_point(points, f"{prefix}-hole-{hole_index}-boundary", Point(a))
-                _add_point(points, f"{prefix}-hole-{hole_index}-edge-midpoint",
-                           Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))
+                hole_stride = max(1, (len(hole_coords) - 1 + vertex_limit - 1) // vertex_limit)
+                for hole_vertex_index in range(0, len(hole_coords) - 1, hole_stride):
+                    a = hole_coords[hole_vertex_index]
+                    b = hole_coords[(hole_vertex_index + 1) % (len(hole_coords) - 1)]
+                    _add_point(points, f"{prefix}-hole-{hole_index}-vertex-{hole_vertex_index}", Point(a))
+                    midpoint = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                    _add_point(points, f"{prefix}-hole-{hole_index}-edge-{hole_vertex_index}", midpoint)
+                    dx, dy = b[0] - a[0], b[1] - a[1]
+                    length = (dx * dx + dy * dy) ** 0.5
+                    if length:
+                        nx, ny = -dy / length, dx / length
+                        for side, sign in (("normal-a", 1), ("normal-b", -1)):
+                            _add_point(
+                                points,
+                                f"{prefix}-hole-{hole_index}-offset-{hole_vertex_index}-{side}",
+                                Point(midpoint.x + sign * nx * 1e-9,
+                                      midpoint.y + sign * ny * 1e-9),
+                            )
     return points
 
 

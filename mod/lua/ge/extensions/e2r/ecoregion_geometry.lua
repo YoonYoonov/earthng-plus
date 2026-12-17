@@ -259,8 +259,17 @@ function M.new(source, manifest, sha256, cacheOptions)
         or row.featureIndex < 0 or row.featureIndex > 4294967295 or row.featureIndex % 1 ~= 0
         or not finiteNumber(row.ecoId) or row.ecoId <= 0 or row.ecoId > 65535 or row.ecoId % 1 ~= 0
         or not finiteNumber(row.offset) or not finiteNumber(row.length)
-        or type(row.bounds) ~= 'table' or #row.bounds ~= 4 then
+        or type(row.bounds) ~= 'table' or #row.bounds ~= 4
+        or type(row.sourceValid) ~= 'boolean'
+        or type(row.quantizedTopologyValid) ~= 'boolean'
+        or type(row.antimeridianCrossing) ~= 'boolean'
+        or type(row.topologyAccepted) ~= 'boolean' then
       return nil, 'invalid_geometry_directory_entry'
+    end
+    local expectedTopologyAcceptance = row.sourceValid
+        and row.quantizedTopologyValid and not row.antimeridianCrossing
+    if row.topologyAccepted ~= expectedTopologyAcceptance then
+      return nil, 'geometry_topology_metadata_mismatch'
     end
     for i = 1, 4 do
       if not finiteNumber(row.bounds[i]) then return nil, 'invalid_geometry_directory_bounds' end

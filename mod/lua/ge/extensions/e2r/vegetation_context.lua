@@ -40,6 +40,7 @@ function M.normalize(input)
     climateClass = key(input.climateClass),
     elevationBand = key(input.elevationBand),
     wetnessClass = key(input.wetnessClass),
+    hydrologyKey = key(input.hydrologyKey),
     substrateKey = key(input.substrateKey),
     disturbanceKey = key(input.disturbanceKey),
     source = key(input.source),

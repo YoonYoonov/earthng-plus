@@ -89,7 +89,7 @@ class ResolveWorldCoverZonalAggregator:
             raise ValueError("WorldCover v200 zonal sampling is fixed to 10 m")
         self.resolution = sample_resolution_m
         self.width = 500 // sample_resolution_m
-        if not self.rasters:
+        if not rasters:
             raise ValueError("at least one local WorldCover GeoTIFF is required")
         self.rasters = sorted({Path(p).resolve() for p in rasters},
                               key=lambda p: (p.name.casefold(), p.name))

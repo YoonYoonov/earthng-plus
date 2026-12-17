@@ -2529,3 +2529,17 @@ Follow-up investigation of the user's report that tree cards stayed at the lowes
 - No tests, validators, CI, benchmarks or BeamNG runs were performed. The user must verify in-game at 180 km/h and report whether near trees now replace the flat cards promptly. The speed-based $pref::TS::detailAdjust policy was intentionally left unchanged: raising it would increase mesh detail at distance and could reduce rendering performance, contrary to the request.
 
 Runtime commit: ff60a16dadd27ffbd20cedd73ed14452eda51ff0
+
+
+## Temporary tree-streaming rollback for same-location comparison (2026-12-17)
+
+At the user's request, reverted the two experimental runtime changes made after the first in-game baseline so the same road/forest location can be compared against the original streaming behavior:
+
+- Restored deferred forest fill to its prior threshold of 13.9 m/s (50 km/h) and 120 placements per pass. The later 55.6 m/s (200 km/h) threshold and 60-placement cap are removed.
+- Removed the first-use `M.forestWarmKind` keeper creation and restored the prior `forestQueue(key)` path for near-scene Forest crowns.
+
+Retained the deadwood-only 10 m mapped-road exclusion in `generator.lua` for both Flora Pack and stock fallback branches. Regional species selection, tree density/weights, grass/understory, far-tile cards, the existing far-to-near replacement queue, and the automatic distance/speed LOD policy were not changed by this rollback.
+
+This is an A/B diagnostic build, not a claim that the flat-card symptom is fixed. It restores the earlier streaming behavior to determine whether either experimental change contributed to the reported late/low-detail trees. No tests, validators, CI, benchmarks or BeamNG runs were performed.
+
+Runtime rollback commit: d5d14cdb8f65178f456be3c7e2eb9a6e1cb3183a

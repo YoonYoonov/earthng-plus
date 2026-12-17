@@ -45,3 +45,10 @@ The registry is not imported by the game runtime and is not connected to any spa
 ## Next gate
 
 Run the new LuaJIT-backed tests and CI. Then review registry keys and habitat naming before introducing a disabled-by-default caller seam. Do not integrate generator or assign assets until exact-path Phase 2 evidence and visual review are available.
+
+
+## Compatibility hardening
+
+The resolver now rejects an explicitly supplied realm or broad biome when it conflicts with the selected profile (`realm_mismatch`, `biome_mismatch`). Missing realm/biome values remain unknown rather than being inferred. The registry uses the canonical RESOLVE realm vocabulary; the Central Amazon profile is `Neotropic`, not `Neotropical`.
+
+Regression tests cover both mismatch paths and enforce the canonical realm set. These checks are still isolated from runtime spawn paths.

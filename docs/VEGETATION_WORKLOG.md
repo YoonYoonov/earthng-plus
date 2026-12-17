@@ -1978,3 +1978,11 @@ Commits:
 - Clarified that when build artifacts are absent, the installer leaves any previously installed unpacked package untouched; it does not silently delete user data.
 - Updated the exact-query roadmap: next validation step is a targeted in-game smoke check of VFS path resolution, binary seek/read, and SHA-256 against a known digest. This remains blocked on the user's eventual BeamNG run and does not authorize generator integration.
 - No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.
+
+
+## RESOLVE geometry precision and decode-budget hardening (2026-12-17)
+
+- Added `quantized_geometry_bounds()` to the shared offline geometry codec. It derives bounds from the exact picodegree integer coordinates used by EGR1.
+- Updated both the coarse index builder and EGR1 manifest builder to use those quantized bounds. This removes a source-vs-encoded bbox mismatch that could otherwise reject an edge point before exact point-in-polygon evaluation. Existing artifacts must be rebuilt because the index/manifest bounds semantics changed.
+- Added pre-allocation Lua gates: maximum 2,000,000 decoded coordinate entries per feature and maximum 128 MiB record read by default (hard configurable ceilings 2,000,000 points / 256 MiB). Oversized features return unresolved before coordinate-table allocation.
+- Documented that actual source maximum feature size must be checked against the decode cap before runtime enablement. No tests, artifact builds, benchmarks, CI workflows or BeamNG runs were executed.

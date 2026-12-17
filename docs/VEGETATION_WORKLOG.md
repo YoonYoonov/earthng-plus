@@ -1096,3 +1096,16 @@ Added `docs/vegetation/PHASE5_GREAT_BASIN_MOJAVE_ARABIAN_COMMUNITIES.md`.
 - Recorded the Reno neighbourhood mix as a boundary/context issue requiring more points and terrain/elevation evidence.
 - This is documentation/research only. No registry taxonomy/ecology, Lua, generator, selectors, spawn weights, assets, runtime behavior, diagnostic mix or branch history changed. Phase 6 integration design and explicit approval remain prerequisites before Phase 7.
 
+
+
+## Phase 5 Southwest Australia, Cape Floristic Region and Chilean Matorral (2026-12-17)
+
+Added `docs/vegetation/PHASE5_SOUTHWEST_AUSTRALIA_CAPE_CHILE_COMMUNITIES.md`.
+
+- Combined the Phase 4 RESOLVE/selector context with EKG1 neighbourhoods: Perth Csa 25/25, Cape Town Csb 25/25, and Santiago BSk 18 / Csa 7.
+- Separated Southwest Australia into jarrah-marri forest/woodland, kwongan heath, mallee woodland/shrubland and saline woodland transitions. Recorded that the current eucalyptus canopy branch does not resolve shrub/groundcover composition or mallee growth form.
+- Separated Cape fynbos, renosterveld, strandveld, succulent Karoo transitions and fire-protected indigenous forest pockets. Documented soil and structural differences; generic Mediterranean chaparral is not an ecological substitute.
+- Separated Chilean sclerophyllous woodland, matorral scrub, espinal thorn savanna and higher-elevation transitions. Kept Santiago's exact runtime climate class unresolved pending sampling of the generated climate binary at generator cache-centre coordinates.
+- Cross-checked the reviewed asset shortlist conservatively: eucalyptus, radiata pine, generic bush, grasses, oak/beech and palms remain structural/managed candidates only; no native species identity was promoted.
+- This is documentation/research only. No registry ecology, Lua, generator, selectors, spawn weights, assets, runtime behavior or diagnostic mix changed. Phase 6 integration design and explicit approval remain prerequisites before Phase 7.
+

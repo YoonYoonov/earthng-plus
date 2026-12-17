@@ -46,13 +46,13 @@ class GeometryCodecTests(unittest.TestCase):
         decoded = decode_geometry(encode_geometry(self.multi))
         self.assertEqual(decoded["coordinates"][1][0][1], [-179.0, 10.0])
 
-    def test_microdegree_quantization_rounds_deterministically(self):
+    def test_nanodegree_quantization_preserves_sub_microdegree_edges(self):
         source = {"type": "Polygon", "coordinates": [
             [[1.0000004, 2.0000004], [1.1, 2.0], [1.1, 2.1],
              [1.0000004, 2.0000004]]
         ]}
         decoded = decode_geometry(encode_geometry(source))
-        self.assertEqual(decoded["coordinates"][0][0], [1.0, 2.0])
+        self.assertEqual(decoded["coordinates"][0][0], [1.0000004, 2.0000004])
 
     def test_feature_record_round_trip(self):
         decoded = decode_feature_record(encode_feature_record(17, 364, self.multi))
@@ -77,7 +77,7 @@ class GeometryCodecTests(unittest.TestCase):
 
     def test_rejects_quantization_that_collapses_an_edge(self):
         source = {"type": "Polygon", "coordinates": [
-            [[0, 0], [0.0000001, 0], [1, 1], [0, 1], [0, 0]]
+            [[0, 0], [0.0000000000001, 0], [1, 1], [0, 1], [0, 0]]
         ]}
         with self.assertRaisesRegex(ValueError, "collapses"):
             encode_geometry(source)
@@ -100,7 +100,7 @@ class GeometryCodecTests(unittest.TestCase):
     def test_rejects_feature_record_length_mismatch(self):
         record = bytearray(encode_feature_record(1, 2, self.polygon))
         record[-1] ^= 0x01
-        record[22:26] = (999).to_bytes(4, "big")
+        record[38:42] = (999).to_bytes(4, "big")
         with self.assertRaisesRegex(ValueError, "length mismatch"):
             decode_feature_record(bytes(record))
 

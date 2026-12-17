@@ -147,6 +147,10 @@ function M.palette(resolution)
         or not key(habitat) or scopeSeen[habitat] then
       return nil, 'invalid_palette_scope'
     end
+    if type(resolution.profile.habitats) ~= 'table'
+        or resolution.profile.habitats[habitat] ~= true then
+      return nil, 'palette_scope_unknown_habitat'
+    end
     scopeSeen[habitat] = true
     scopeCount = scopeCount + 1
     if index > maxScopeIndex then maxScopeIndex = index end

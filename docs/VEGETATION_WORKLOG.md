@@ -2051,3 +2051,12 @@ Commits:
 - The antimeridian manifest flag is mandatory and must match the geometry decoded from EGR1.
 - Crucially, every topology-accepted decoded/quantized geometry must itself pass Shapely/GEOS validity. This catches topology changes introduced by coordinate quantization even when the original source geometry was valid.
 - The exporter rejects an artifact containing a falsely accepted quantized geometry rather than silently treating it as queryable. No artifact build, corpus generation, tests, CI, benchmarks or BeamNG run was performed.
+## Quantization-invalid geometry quarantine (2026-12-17)
+
+- Added opt-in `allow_quantized_degeneracy` to the geometry codec. Default encoding remains strict; artifact construction can preserve repeated quantized vertices and collapsed rings/areas in the EGR1 record for audit.
+- Geometry builder now decodes each newly encoded record and validates the actual quantized geometry with Shapely/GEOS. Manifest rows record `quantizedTopologyValid` and `quantizedTopologyReason`.
+- `topologyAccepted` now requires source validity, quantized non-empty validity, and no antimeridian crossing. Non-queryable records remain present in the binary and manifest rather than aborting the whole build.
+- Added separate `quantizedTopologyInvalidCount` and `quantizationTopologyRegressionCount` statistics. The latter counts source-valid geometry made invalid by quantization.
+- Updated topology-policy marker to `source-valid-quantized-non-antimeridian-v1`; Lua reader and GEOS oracle enforce the new metadata and reject stale/contradictory artifacts. Rebuild index and geometry artifacts together.
+- Structurally unrepresentable source geometry still fails explicitly; the quarantine applies to representable geometry that fails topology after quantization.
+- No tests, corpus generation, CI, benchmarks, artifact builds, or BeamNG runs were executed.

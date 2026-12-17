@@ -26977,7 +26977,7 @@ local function build(cells, i, j, options)
         scatter('dead', {forest = D.step}, {forest = deadwoodChance}, dead, D.cap, 0, .8, 1.25, .8, {forest = treeline},
           function(c, x, y, z) return bio.herb('deadwood', 'dead', c, x, y, z) end)
       elseif dead ~= VEG.have('forest') then
-        scatter('dead', {forest = D.step}, {forest = D.chance}, dead, D.cap, 0, .8, 1.25, .8, {forest = treeline})
+        scatter('dead', {forest = D.step}, {forest = deadwoodChance}, dead, D.cap, 0, .8, 1.25, .8, {forest = treeline})
       end
     else
       scatter('bush', {forest = 14, park = 18},

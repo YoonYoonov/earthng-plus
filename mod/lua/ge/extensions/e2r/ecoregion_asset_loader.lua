@@ -188,6 +188,7 @@ function M.open(paths, jsonDecode, cacheOptions)
   function bundle:close()
     if self.closed then return true end
     self.closed = true
+    self.geometry:clearCache()
     return self.source:close()
   end
   return bundle

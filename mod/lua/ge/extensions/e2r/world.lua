@@ -940,23 +940,43 @@ end
 -- The kinds this profile has met (LIMIT.forestWarm.file, the most often met first) get their keeper
 -- crown (M.commitKind) in the hover, where a long frame is not a stutter: forestWarm.ms of them a
 -- frame while the tiles come, and the touch-down waits up to forestWarm.wait s for the rest.
-LIMIT.forestWarm = {file = '/e2r_world/forest_kinds.json', max = 240, ms = 30, waitMs = 120, wait = 8, saveEvery = 60}
+LIMIT.forestWarm = {file = '/e2r_world/forest_kinds.json', max = 240, regionMax = 16, ms = 30, waitMs = 120, wait = 8, saveEvery = 60}
 function M.forestWarmLoad()
   local W = {list = {}, k = 1, done = 0, counts = {}}
   S.warm = W
   local ok, t = pcall(function()
     return FS:fileExists(LIMIT.forestWarm.file) and jsonReadFile(LIMIT.forestWarm.file) or nil
   end)
-  if not ok or type(t) ~= 'table' or type(t.kinds) ~= 'table' then return W end
-  for name, n in pairs(t.kinds) do
-    if type(name) == 'string' and tonumber(n) then W.list[#W.list + 1], W.counts[name] = name, tonumber(n) end
+  if ok and type(t) == 'table' and type(t.kinds) == 'table' then
+    for name, n in pairs(t.kinds) do
+      if type(name) == 'string' and tonumber(n) then W.list[#W.list + 1], W.counts[name] = name, tonumber(n) end
+    end
   end
   table.sort(W.list, function(a, b)
     if W.counts[a] ~= W.counts[b] then return W.counts[a] > W.counts[b] end
     return a < b
   end)
+
+  -- Warm this landing's regional Flora Pack ForestItemData before the first drive.
+  -- The landing manifest already lists the exact flora shapes selected for this zone.
+  -- Keep the list small and use the existing bounded warm-up budget; no live crowns,
+  -- species selection, density or spawn positions are changed.
+  local known, region = {}, {}
+  for _, name in ipairs(W.list) do known[name] = true end
+  for _, shape in ipairs(S.landing and S.landing.warmShapes or {}) do
+    if #region < LIMIT.forestWarm.regionMax and type(shape) == 'string'
+        and shape:find('/earthng/flora/', 1, true) and not known[shape] then
+      known[shape] = true
+      region[#region + 1] = shape
+    end
+  end
+  table.sort(region)
+  for i = #W.list, 1, -1 do W.list[i + #region] = W.list[i] end
+  for i, shape in ipairs(region) do W.list[i] = shape end
+
   for k = #W.list, LIMIT.forestWarm.max + 1, -1 do W.list[k] = nil end
   result.forestWarmList = #W.list
+  result.forestWarmRegionList = math.min(#region, LIMIT.forestWarm.max)
   return W
 end
 -- warm the list's next kinds for up to ms; true while some are left

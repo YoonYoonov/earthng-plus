@@ -25829,12 +25829,15 @@ local function build(cells, i, j, options)
     -- Species of a crown or shrub at a place: (set, scale), or nil for the temperate choice.
     function bio.species(p, candidate, e, needle, settled, u, h)
       local g, kind, treeline = p.group, candidate.kind, bio.treeline(p)
+      -- "west" is a hemisphere-scale longitude flag, not a North American range.
+      -- Keep the California-specific proxy sets out of southern South America.
+      local westernNorthAmerica = westernNorthAmerica and not p.south
       local scrubby = candidate.shrub or kind == 'scrub' or kind == 'heath'
       if scrubby then
         if e > treeline - 100 or g == 'tundra' then return 'tundraShrub', .45 + u * .4 end
         if g == 'desert' or g == 'steppe' then return p.hot and 'desertShrubHot' or 'desertShrub', .7 + u * .5 end
         if g == 'mediterranean' then
-          if p.west then return 'chaparralWest', .35 + u * .35 end
+          if westernNorthAmerica then return 'chaparralWest', .35 + u * .35 end
           return 'chaparral', .5 + u * .4
         end
         if g == 'savanna' or g == 'rainforest' then return 'tropicalBush', .45 + u * .4 end
@@ -25856,16 +25859,16 @@ local function build(cells, i, j, options)
         return 'eucalyptus', (settled and .5 or .65) + u * .4
       end
       if g == 'desert' or g == 'steppe' then
-        if settled then return p.west and 'oakWest' or 'med', .6 + u * .4 end
+        if settled then return westernNorthAmerica and 'oakWest' or 'med', .6 + u * .4 end
         local pine = (e - (treeline - 800)) / 600
-        if keyHash(81, candidate.key) % 1000 / 1000 < pine then return p.west and 'pineWest' or 'pine', .6 + u * .4 end
+        if keyHash(81, candidate.key) % 1000 / 1000 < pine then return westernNorthAmerica and 'pineWest' or 'pine', .6 + u * .4 end
         return 'juniper', .75 + u * .45
       elseif g == 'mediterranean' then
         if needle or e > 1000 + (h % 400) then
           if e > 1700 then return 'fir', .65 + u * .45 end
-          return p.west and 'pineWest' or 'medPine', .7 + u * .45
+          return westernNorthAmerica and 'pineWest' or 'medPine', .7 + u * .45
         end
-        if p.west then
+        if westernNorthAmerica then
           if settled and h % 100 < 20 then return 'eucalyptus', .55 + u * .35 end
           return 'oakWest', (settled and .6 or .8) + u * .4
         end

@@ -1133,3 +1133,23 @@ Added `docs/vegetation/PHASE5_CROSS_REGION_COMMUNITY_MATRIX.md`.
 - Consolidated the reviewed asset coverage gaps and introduced explicit evidence vocabulary: inventory candidate, static verified, metadata resolved, material-binding audited, visual proxy candidate/approved proxy, species verified and runtime verified.
 - Recorded future-system design rules for habitat-first selection, separate wild/managed paths, independent vegetation layers, density/structure, conservative fallbacks, near/far consistency and optional Flora Pack behavior.
 - Phase 5 synthesis is complete for the current 12-point research set, but asset visual review, tropical candidate audit, habitat layers and exact runtime climate/cache-centre validation remain open. This is documentation only; no registry ecology, Lua, generator, selectors, spawn weights, assets, runtime behavior or diagnostic mix changed. Phase 6 proposal and explicit approval remain prerequisites before Phase 7.
+
+
+## Phase 6 integration design submitted (2026-12-17)
+
+Created `docs/vegetation/PHASE6_VEGETATION_INTEGRATION_DESIGN.md`.
+
+- Design commit: `c934f47c93c0db97030d0f9aba2cd096d93f6fc9`.
+- Scope: documentation/design only. No runtime source, registry metadata, assets, archives, diagnostic mix or generation behavior changed.
+- The design is grounded in the current branch implementations of `biome.lua`, `flora.lua`, `generator.lua`, `turf.lua`, `detail.lua` and `world.lua`, plus the Phase 4 spawn-path and selector audits and Phase 5 cross-region community matrix.
+- Defines a two-stage place-context/community resolver, habitat and land-use dimensions, separate ecological identity vs visual proxy records, and layer-specific selection.
+- Maps existing natural forest, Flora stand, climate sets, shrub/dry plants, wetland/riparian, town, park, garden/orchard, OSM point/row, roadside, turf, detail-cell, far/LOD and editor-authored paths.
+- Lists exact stock VFS candidate paths currently referenced by the runtime source, with conservative evidence labels. It does not claim that every candidate is visually approved or species-verified; exact-path joins to the latest Phase 2 validator report remain required.
+- Defines Flora Pack present/absent behavior and a role-safe fallback ladder.
+- Specifies near/far/LOD and GroundCover/detail-cell consistency, deterministic placement identity, staged Phase 7 file plan, migration, automated/in-game tests and rollback.
+- Records unresolved habitat-data, taxonomic, asset-coverage, registry-source-of-truth and far-representation questions.
+
+### Phase 6 approval status
+
+**Submitted for user review; Phase 7 is not authorized.** The current three-group diagnostic mix remains intact. Do not edit `generator.lua`, `flora.lua`, `biome.lua`, `turf.lua`, `detail.lua`, `world.lua`, runtime registry data or assets until the user explicitly approves the Phase 6 design.
+

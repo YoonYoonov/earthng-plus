@@ -164,3 +164,17 @@ The Great Basin profile now records a narrow visual-review queue, not an ecologi
 - `palette.status = candidate_review_required`; `vegetation_context.palette()` rejects it. No density, species weights, model assignments or runtime spawn behavior were added.
 
 This preserves the ecological distinction between open shrub-steppe, saline basin shrubland and upland pinyon-juniper woodland. A generic juniper silhouette is not a license to paint the entire Great Basin with conifers.
+
+
+
+## Mojave candidate review queue (2026-12-17)
+
+The Mojave profile now records a narrow visual-review queue, not an ecological palette:
+
+- Generic bush and dry-grass model families may be inspected as open low-scrub structural forms within `creosote_bursage_scrub`. They are not identified as creosote bush (*Larrea tridentata*) or white bursage (*Ambrosia dumosa*).
+- The path-derived juniper family is review-only for `montane_transition`; it is not a Joshua-tree, Mojave yucca or low-desert canopy substitute.
+- `saline_basin` and `joshua_tree_woodland` receive no candidate assets from this record. No reviewed stock model confirms halophyte/saltbush, Joshua tree, Mojave yucca, or cactus identity.
+- Sonoran saguaro assignments are explicitly excluded from the Mojave profile.
+- `palette.status = candidate_review_required`; `vegetation_context.palette()` rejects it. No density, species weights, model assignments or runtime spawn behavior were added.
+
+This keeps low-elevation creosote-bursage scrub, saline basin vegetation, Joshua-tree woodland and montane transitions distinct. A generic shrub silhouette is not botanical evidence.

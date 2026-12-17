@@ -417,3 +417,7 @@ The Lua EGR1 reader and GEOS oracle now enforce the same directory sequence cont
 ### Source-versus-encoded antimeridian flags
 
 The artifact builder now records `sourceAntimeridianCrossing` from the original source geometry separately from `antimeridianCrossing`, which is recomputed from the exact decoded EGR1 geometry. Both flags must be false for a feature to be queryable. This distinction matters at the 180-degree threshold: picodegree rounding can change whether an individual edge's longitude delta compares above 180 degrees. The GEOS oracle verifies the encoded flag against the decoded record and uses both flags when checking the topology decision; the Lua reader requires both flags and applies the same acceptance rule. The combined antimeridian statistic counts each affected feature once.
+
+### Coarse tile coverage at the boundary tolerance
+
+The coarse index expands each quantized feature bounding box by the same `1e-12` degree epsilon used by the Lua exact reader and GEOS oracle before assigning candidate tiles. This is necessary because the exact reader accepts points just outside the stored bbox when they remain within the declared epsilon; without tile expansion, a point on the adjacent tile side could be accepted by the exact predicate but omitted from that tile's candidate list. The expansion is clipped by the existing WGS84 tile-axis boundary handling and does not change the stored exact feature bounds.

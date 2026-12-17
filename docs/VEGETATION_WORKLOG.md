@@ -1913,3 +1913,12 @@ Commits:
 - Candidate lists are mandatory, keeping the query bounded by the existing coarse index. Antimeridian-crossing rings explicitly return unresolved rather than risking a false planar assignment.
 - Updated `docs/vegetation/PHASE7_EXACT_QUERY_GEOMETRY_CODEC_DESIGN.md` with the reader API and constraints.
 - Not integrated with context provider or generator. A supported BeamNG SHA-256 provider, file-loading adapter, antimeridian/polar semantics, bounded decoded-feature cache and GEOS parity remain open. No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.
+
+
+## Lua coarse index + exact RESOLVE query composition (2026-12-17)
+
+- Added `mod/lua/ge/extensions/e2r/ecoregion_index.lua`: validates schema-v1 coarse index metadata, feature rows, WGS84 bounds, grid dimensions, tile keys and zero-based candidate indices; reproduces the Python tile convention including the upper world edges; merges global fallback candidates and returns a stable sorted unique list.
+- Added `mod/lua/ge/extensions/e2r/ecoregion_resolver.lua`: composes candidate lookup with the EGR1 exact geometry reader and verifies the returned ECO_ID against the corresponding coarse feature row before returning resolved.
+- Updated `docs/vegetation/PHASE7_EXACT_QUERY_GEOMETRY_CODEC_DESIGN.md` with the combined API and remaining integration gates.
+- This remains a caller-fed module layer: no filesystem loader, JSON parser, SHA-256 implementation, artifact packaging or generator/context-provider connection has been added. No runtime classifications/spawn behavior changed.
+- No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.

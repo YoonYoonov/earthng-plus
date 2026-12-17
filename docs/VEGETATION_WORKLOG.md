@@ -2093,3 +2093,4 @@ Commits:
 - Optional values supplied by the tile (hydrology, substrate, elevation, wetness) also require exact matching evidence. Missing data remains unresolved; no climate/ecoregion shortcut is introduced.
 - Deep-copy nested provenance during context normalization so validated evidence cannot be mutated through aliases after resolution.
 - Cross-region readiness counts remain unchanged: 1 partial existing PNW link, 10 candidate-review profiles, 0 fully approved new regional palettes. No production context dataset has been authored or connected.
+- Coarse-index boundary coverage: tile assignment now expands each quantized feature bbox by the exact resolver epsilon (`1e-12` degrees), so a near-boundary query in an adjacent tile remains a candidate whenever the exact bbox filter would still consider it.

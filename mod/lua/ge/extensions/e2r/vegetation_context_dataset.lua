@@ -68,22 +68,27 @@ function M.new(dataset, expectedTileSizeM)
   end
   if type(dataset.tiles) ~= 'table' then return nil, 'missing_tile_index' end
 
+  local datasetId = dataset.dataset.id
+  local datasetVersion = dataset.dataset.version
+  local provider = {id = dataset.provider.id, version = dataset.provider.version}
+  local tileSizeM = dataset.tileSizeM
+  local tiles = dataset.tiles
   local self = {
-    datasetId = dataset.dataset.id,
-    datasetVersion = dataset.dataset.version,
-    provider = {id = dataset.provider.id, version = dataset.provider.version},
-    tileSizeM = dataset.tileSizeM,
-    tiles = dataset.tiles,
+    datasetId = datasetId,
+    datasetVersion = datasetVersion,
+    tileSizeM = tileSizeM,
+    providerId = provider.id,
+    providerVersion = provider.version,
   }
 
-  function self:resolveTile(i, j, tileSizeM)
-    if tileSizeM ~= nil and (not finitePositive(tileSizeM)
-        or tileSizeM ~= self.tileSizeM) then
+  function self:resolveTile(i, j, requestedTileSizeM)
+    if requestedTileSizeM ~= nil and (not finitePositive(requestedTileSizeM)
+        or requestedTileSizeM ~= tileSizeM) then
       return {status = 'unresolved', reason = 'tile_size_mismatch'}
     end
     local key = tileKey(i, j)
     if not key then return {status = 'unresolved', reason = 'invalid_tile_coordinates'} end
-    local record = self.tiles[key]
+    local record = tiles[key]
     if type(record) ~= 'table' then
       return {status = 'unresolved', reason = 'tile_data_missing', tileKey = key}
     end
@@ -91,22 +96,22 @@ function M.new(dataset, expectedTileSizeM)
       return {status = 'unresolved', reason = 'tile_record_incomplete', tileKey = key}
     end
     local result = providerModule.resolve({
-      provider = self.provider,
+      provider = provider,
       values = record.values,
       evidence = record.evidence,
     })
     if result.status ~= 'resolved' then
       result.tileKey = key
-      result.dataset = {id = self.datasetId, version = self.datasetVersion}
+      result.dataset = {id = datasetId, version = datasetVersion}
       return result
     end
-    result.dataset = {id = self.datasetId, version = self.datasetVersion}
+    result.dataset = {id = datasetId, version = datasetVersion}
     result.tileKey = key
     result.context.provenance.tileIndex = {
-      datasetId = self.datasetId,
-      datasetVersion = self.datasetVersion,
+      datasetId = datasetId,
+      datasetVersion = datasetVersion,
       tileKey = key,
-      tileSizeM = self.tileSizeM,
+      tileSizeM = tileSizeM,
     }
     return result
   end
@@ -115,11 +120,11 @@ function M.new(dataset, expectedTileSizeM)
     local key = tileKey(i, j)
     if not key then return nil end
     return table.concat({
-      cacheKeyPart(self.datasetId),
-      cacheKeyPart(self.datasetVersion),
-      cacheKeyPart(self.provider.id),
-      cacheKeyPart(self.provider.version),
-      cacheKeyPart(self.tileSizeM),
+      cacheKeyPart(datasetId),
+      cacheKeyPart(datasetVersion),
+      cacheKeyPart(provider.id),
+      cacheKeyPart(provider.version),
+      cacheKeyPart(tileSizeM),
       cacheKeyPart(key),
     }, '|')
   end

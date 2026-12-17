@@ -1213,3 +1213,10 @@ Safety:
 - No automatic habitat classifier or disabled runtime seam has been added.
 
 Next: inspect CI results, correct any test failures, then review the registry vocabulary and prepare a disabled-by-default caller seam only after the registry contract is stable. Preserve the existing selector fallback and do not assign stock models without exact-path evidence and visual review.
+
+
+## Phase 7 dev-module manifest correction (2026-12-17)
+
+GitHub Actions exposed one existing repository invariant after adding the two isolated Lua modules: every file under `mod/lua/ge/extensions/e2r` must be classified in `earthng/dev/modules.py` for the developer reload loop. The full suite completed 2476 tests with exactly one failure in `test_dev_modules.ManifestTests.test_every_file_has_an_entry_and_every_entry_a_file`; the assertion listed `vegetation_context` and `vegetation_registry` as missing manifest entries. The resolver and registry-specific tests did not report failures.
+
+Fixed in commit `882ed64fd89f71272669100877995299b7b7b1a0`: `vegetation_context` is classified as a normal module-table reload (`A`); `vegetation_registry` is classified as data-only (`DATA`). No runtime imports, spawn routing, generator, selector, assets or diagnostic mix changed. The commit triggers a fresh CI run; do not claim the correction is verified until that run completes successfully.

@@ -136,8 +136,12 @@ end
 local function pointOnSegment(x, y, a, b)
   local dx, dy = b[1] - a[1], b[2] - a[2]
   local cross = (x - a[1]) * dy - (y - a[2]) * dx
-  local scale = math.max(1, math.abs(dx), math.abs(dy))
-  if math.abs(cross) > BOUNDARY_EPSILON * scale then return false end
+  local segmentLength = math.sqrt(dx * dx + dy * dy)
+  if segmentLength == 0 then
+    return math.abs(x - a[1]) <= BOUNDARY_EPSILON
+        and math.abs(y - a[2]) <= BOUNDARY_EPSILON
+  end
+  if math.abs(cross) / segmentLength > BOUNDARY_EPSILON then return false end
   return x >= math.min(a[1], b[1]) - BOUNDARY_EPSILON
       and x <= math.max(a[1], b[1]) + BOUNDARY_EPSILON
       and y >= math.min(a[2], b[2]) - BOUNDARY_EPSILON

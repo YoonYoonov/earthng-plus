@@ -1544,3 +1544,19 @@ Commits:
 - Research matrix: `5e60d1d41985dd0428e6e09907353dcf2e56cc98`.
 
 No tests, CI jobs, validators or benchmarks were run.
+
+
+### Phase 7 continuation — constrain the Australian eucalyptus proxy (2026-12-17)
+
+A focused source review found that `bio.species()` returned eucalyptus immediately whenever the coarse `p.australia` rectangle was true. That rectangle spans southern temperate areas as well as tropical north and arid interior, so the override bypassed the climate branches and could place eucalyptus in desert, steppe, savanna and rainforest canopy candidates.
+
+- Moved the Australia proxy behind a climate/elevation guard: non-needle candidates only, in temperate climates or lowland Mediterranean climates below the same elevation threshold already used by the Mediterranean conifer branch.
+- Desert/steppe and tropical groups now continue through their existing climate-specific selection paths.
+- The change does not claim species identity (jarrah/marri/karri/mallee), soil suitability or local habitat classification.
+- Updated `docs/vegetation/PHASE5_SOUTHWEST_AUSTRALIA_CAPE_CHILE_COMMUNITIES.md` with the corrected behavior and its limits.
+
+Commits:
+- Runtime selector: `2c63946c023983fb131bec62ec85c07e2ccc7977`.
+- Regional research note: `1aa4689c002506c280ab1f3684e42c6e6830820f`.
+
+No tests, CI jobs, validators or benchmarks were run.

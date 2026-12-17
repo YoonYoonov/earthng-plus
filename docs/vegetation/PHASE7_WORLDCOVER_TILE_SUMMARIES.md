@@ -86,3 +86,23 @@ The packager requires exact region ID, CRS, origin and tile-size agreement, iden
 **Critical spatial limitation:** WorldCover class fractions remain whole-tile observations. They are stored beside the tile's RESOLVE intersection list, never copied or apportioned into each ECO_ID record. A tile crossing two ecoregions does not tell us which side contains the tree cover. That requires a separate raster zonal-statistics stage clipped to each actual tile/RESOLVE intersection geometry. Until that exists, the bundle assigns no habitat, community, land-use, confidence or species palette and is not consumable as the runtime schema-v2 habitat shard.
 
 Contract tests are authored in `earthng/test_vegetation_tile_evidence_bundle.py`; they have not been run under the active no-test-run policy.
+
+
+## Per-intersection WorldCover zonal statistics
+
+The RESOLVE tile join now retains each clipped intersection polygon in the region's UTM CRS. This is required input for `earthng/build_vegetation_resolve_zonal_stats.py`, which samples the local WorldCover GeoTIFF mosaic separately inside every tile/RESOLVE intersection:
+
+```powershell
+py -3 earthng/build_vegetation_resolve_zonal_stats.py path\to\region\region.json `
+  --resolve-join out\vegetation\resolve-tile-join.json `
+  --worldcover data\WorldCover_2021_v200.tif `
+  --output out\vegetation\resolve-worldcover-zonal.json
+```
+
+The sampler uses the same 10 m, region-aligned UTM grid and deterministic first-valid-source mosaic precedence as the whole-tile WorldCover aggregator. A pixel contributes only when its centre lies inside the clipped intersection polygon (`all_touched=False`). Per-intersection output includes sample count, recognized coverage, class pixel counts/fractions, unrecognized nonzero pixels, source contributions, ECO_ID and original RESOLVE feature index.
+
+The builder verifies region ID/CRS/origin/tile size, UTM intersection CRS, polygon validity and agreement between serialized geometry area and recorded intersection area. It records source fingerprints and checks that raster/join inputs remain unchanged during processing. It does not repair invalid polygons, distribute tile-wide fractions, infer habitat/community labels, or create a runtime shard.
+
+Sampling fractions are fractions of pixel centres, not exact continuous polygon-area fractions. Small/sliver intersections may contain zero sample centres; those records remain present with zero sampled coverage rather than borrowing pixels from outside the polygon. This is a measurement-resolution limitation, not a reason to fabricate values.
+
+Contract tests are authored in `earthng/test_vegetation_resolve_zonal_stats.py`; they have not been run under the active no-test-run policy.

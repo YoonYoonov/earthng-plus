@@ -2487,3 +2487,10 @@ Completed the source/package handoff preparation without changing vegetation run
 **User action remaining:** run `py install.py --lang en --skip-ecoregion-artifacts` from the repository root with BeamNG closed, after confirming the official baseline `earthng_planet.zip` is installed. The command can auto-detect the standard BeamNG user folder; pass `--game-dir` if needed.
 
 The first game launch is now the only meaningful validation left for this baseline. Runtime vegetation selectors and placement code remain unchanged.
+
+
+### Rollback backup hardening
+
+Updated `install.py` so every installation preserves the currently installed `earthng_planet.zip`. If the standard `.zip.backup` already exists, the installer creates a timestamped backup instead of silently reusing an older snapshot. This makes rollback correspond to the package immediately preceding the current install. Updated the handoff document accordingly.
+
+No build or install was run.

@@ -1720,3 +1720,4 @@ No tests, CI, validators or benchmarks were run.
 - Central Valley review keys: oak, poplar, willow, alder and aspen. Oak/valley oak identity and poplar/Fremont cottonwood identity remain unverified; grassland and seasonal wetland flora remain uncovered.
 - Both candidate statuses are rejected by the existing palette accessor, so neither can be consumed as a spawn-ready palette. Runtime generation remains unchanged.
 - No tests, validators, benchmarks, CI or game runs were performed.
+- Tightened `vegetation_context.palette()` to return the explicit `palette_candidate_review_required` reason for review-only candidates; they remain unavailable to consumers.

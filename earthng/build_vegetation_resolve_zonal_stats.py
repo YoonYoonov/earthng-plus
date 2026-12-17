@@ -58,6 +58,8 @@ class ResolveWorldCoverZonalAggregator:
                  rasters: list[Path], sample_resolution_m: int = 10):
         self.region = self._read_json(region_manifest, "region manifest")
         self.join = self._read_json(resolve_join_path, "RESOLVE tile join")
+        self.resolve_join_path = resolve_join_path
+        self.resolve_join_sha256 = _sha256(resolve_join_path)
         if not isinstance(self.join.get("provider"), dict) or self.join["provider"].get("id") != "earthng-resolve-tile-intersection-join":
             raise ValueError("unsupported RESOLVE tile join provider")
         if self.join.get("schemaVersion") != 1:
@@ -268,10 +270,6 @@ class ResolveWorldCoverZonalAggregator:
             "tiles": output,
         }
 
-    def set_join_source(self, path: Path):
-        self.resolve_join_path = path
-        self.resolve_join_sha256 = _sha256(path)
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -283,7 +281,6 @@ def main() -> int:
     aggregator = None
     try:
         aggregator = ResolveWorldCoverZonalAggregator(args.region_manifest, args.resolve_join, args.worldcover)
-        aggregator.set_join_source(args.resolve_join)
         result = aggregator.build()
         if _sha256(args.resolve_join) != result["resolveJoin"]["sha256"]:
             raise ValueError("RESOLVE join changed during zonal aggregation")

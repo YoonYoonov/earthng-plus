@@ -198,13 +198,11 @@ local frameTimer = hptimer()
 local LIMIT = {pairsDriving = 3, pairsCatch = 6, pairsLanding = 24, plantBatch = 128, sceneLag = 3,
   forestStep = 0.12, forestKind = 1.5, forestMax = 2500, propMax = 600,
   -- A wood's fill (generator.lua VEG.layers.fill; M.fillStep): the trees a tile's cap left out
-  -- wait in cells of fillCell m and are planted within fillRadius m of the place a car that has
-  -- been under fillSlow m/s (50 km/h, as turf.lua STILL.slow; a walking pace before 21.11) for
-  -- fillAfter s will be in fillLead s, the farthest from the car first, fillRate of them a pass
-  -- every fillEvery s.
-  -- (1.12, the user: the trees are drawn again all the time. A moving car's fill is planted from
-  -- fillNear m out, where the trunks already standing hide it, to fillRadius; a standing car's
-  -- (under fillStand m/s) right up to it.)
+  -- wait in cells of fillCell m and are planted within fillRadius m of the predicted car position
+  -- once it has stayed below fillSlow m/s (200 km/h) for fillAfter s. fillLead predicts the path;
+  -- fillRate caps placements per pass, every fillEvery s.
+  -- A moving car's fill is planted from fillNear m out, where the trunks already standing hide it,
+  -- to fillRadius; a standing car (under fillStand m/s) can fill right up to itself.
   fillCell = 32, fillRadius = 160, fillSlow = 55.6, fillAfter = 1.2, fillLead = 3, fillRate = 60, fillEvery = .2,
   fillNear = 75, fillStand = .7,
   -- Trees of one shape split into forestVariants^2 kinds by cells of forestCell m (0: off), and a

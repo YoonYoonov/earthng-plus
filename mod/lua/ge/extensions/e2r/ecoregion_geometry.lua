@@ -250,16 +250,19 @@ function M.new(binary, manifest, sha256)
     sourceSha256 = manifest.source.sha256:lower()}
 
   local function decodeRecord(row)
-    local offset, length = row.offset + 1, row.length
-    local finish = offset + length - 1
-    if readU32(binary, offset) ~= row.featureIndex
-        or readU16(binary, offset + 4) ~= row.ecoId then return nil, 'geometry_record_identity_mismatch' end
+    local length = row.length
+    local record = readAt(row.offset, length)
+    if type(record) ~= 'string' or #record ~= length then
+      return nil, 'geometry_record_read_failed'
+    end
+    if readU32(record, 1) ~= row.featureIndex
+        or readU16(record, 5) ~= row.ecoId then return nil, 'geometry_record_identity_mismatch' end
     local bounds = {}
     for i = 1, 4 do
-      bounds[i] = readF64(binary, offset + 6 + (i - 1) * 8)
+      bounds[i] = readF64(record, 7 + (i - 1) * 8)
       if bounds[i] == nil then return nil, 'invalid_geometry_record_bounds' end
     end
-    local payloadLength = readU32(binary, offset + 38)
+    local payloadLength = readU32(record, 39)
     if not payloadLength or payloadLength ~= length - RECORD_HEADER_BYTES then
       return nil, 'geometry_record_payload_length_mismatch'
     end
@@ -268,7 +271,7 @@ function M.new(binary, manifest, sha256)
         return nil, 'geometry_record_bounds_mismatch'
       end
     end
-    return decodeGeometry(binary, offset + RECORD_HEADER_BYTES, finish)
+    return decodeGeometry(record, RECORD_HEADER_BYTES + 1, length)
   end
 
   function self:resolve(longitude, latitude, candidateFeatureIndices)

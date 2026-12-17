@@ -178,18 +178,19 @@ function M.open(paths, jsonDecode, cacheOptions)
     return fail(resolverError)
   end
 
+  -- Do not expose the mutable random-access source handle. The geometry
+  -- reader owns its read closure; this bundle owns only its close lifecycle.
   local bundle = {
     index = indexReader,
     geometry = geometryReader,
     resolver = resolver,
-    source = geometrySource,
     closed = false,
   }
   function bundle:close()
     if self.closed then return true end
     self.closed = true
     self.geometry:clearCache()
-    return self.source:close()
+    return geometrySource:close()
   end
   return bundle
 end

@@ -173,7 +173,14 @@ return {
     'Central Amazon forest mosaic', 'Neotropic', 'tropical_moist_broadleaf_forest',
     {473}, {'terra_firme', 'white_water_varzea', 'black_water_igapo', 'white_sand_campina'},
     {'canopy', 'subcanopy', 'shrub', 'herb', 'grass', 'vine', 'deadwood'},
-    'Flood-water type and white-sand substrate must not be inferred from rainforest climate.'
+    'Flood-water type and white-sand substrate must not be inferred from rainforest climate; Manaus contains urban, secondary, riparian and upland habitats.',
+    {
+      status = 'candidate_review_required', sourceModule = 'flora',
+      candidateModelKeys = {'tree_fern', 'bamboo', 'liana_hang', 'liana_trunk', 'fern', 'reed', 'sedge'},
+      scope = {'terra_firme', 'white_water_varzea', 'black_water_igapo'},
+      excludes = {'central_amazon_canopy_species_identity', 'fabaceae_lecythidaceae_sapotaceae_burseraceae_or_moraceae_taxonomic_identity', 'strangler_fig_and_epiphyte_identity', 'várzea_flood_adapted_tree_identity', 'igapo_flood_adapted_tree_identity', 'campinarana_white_sand_specialist_identity', 'coconut_palm_as_generic_rainforest_canopy', 'mango_rubber_tree_breadfruit_banana_and_papaya_as_wild_native_defaults', 'water_lily_as_floodplain_forest_proxy', 'approved_spawn_weights'},
+      note = 'Tree fern, bamboo, liana forms and fern are broad structural visual-review candidates only. Reed and sedge require independently established wetland or margin context and are not forest-understory defaults. No reviewed asset confirms terra-firme, várzea, igapó or campinarana canopy taxa. White-sand campina/campinarana receives no candidate authorization. Coconut palm is not a generic Amazon canopy proxy; cultivated tropical species remain managed-only. Flood regime, river-water type and substrate must be resolved independently before any habitat-specific palette can be considered.',
+    }
   ),
 }
 

@@ -2459,3 +2459,16 @@ Decision: do not modify generator/flora/biome, density, weights, species pools o
 No tests, validators, CI, benchmarks, source downloads, production artifacts or BeamNG runs were performed. Documentation only; no runtime behavior changed.
 
 Commit: 3f9c8ac2211cd02e71e71790162e7b98f472bd92
+
+
+### First-build package path inspection (2026-12-17)
+
+Extended the foundation audit to `install.py`, `earthng/build_mod.py`, `Rebuild.bat` and `docs/NATIVE_MODS.md`.
+
+- The existing supported first-build path is `python install.py --game-dir <BeamNG user folder>`.
+- The installer overlays the checkout's complete `mod/` tree and generated level files onto the user's installed `earthng_planet.zip` when private developer assets are unavailable; it verifies source/output/install ZIP integrity and keeps a backup.
+- The full source rebuild requires private planet art assets not present in the repository. This remote session cannot access the user's installed baseline ZIP, so no faithful player ZIP can be produced here.
+- Optional RESOLVE artifacts are separate and not needed for the current generator/Flora baseline. They should not be installed for the first baseline test.
+- No build, installation, test, workflow or BeamNG run was attempted.
+
+The audit document now records both the active vegetation call path and this local packaging constraint. Runtime code remains unchanged.

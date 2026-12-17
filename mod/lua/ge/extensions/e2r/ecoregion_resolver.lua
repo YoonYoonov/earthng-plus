@@ -1,0 +1,45 @@
+-- Bounded coarse-index + exact-geometry RESOLVE query facade.
+-- Inputs are already-loaded and independently validated by their reader modules.
+local M = {}
+
+function M.new(coarseIndex, exactGeometry)
+  if type(coarseIndex) ~= 'table' or type(coarseIndex.candidatesAt) ~= 'function'
+      or type(exactGeometry) ~= 'table' or type(exactGeometry.resolve) ~= 'function' then
+    return nil, 'invalid_ecoregion_resolver_dependencies'
+  end
+
+  local self = {}
+
+  function self:resolve(longitude, latitude)
+    local candidates, candidateError = coarseIndex:candidatesAt(longitude, latitude)
+    if not candidates then
+      return {status = 'unresolved', reason = candidateError or 'coarse_index_query_failed'}
+    end
+    local result = exactGeometry:resolve(longitude, latitude, candidates)
+    if type(result) ~= 'table' then
+      return {status = 'unresolved', reason = 'exact_geometry_invalid_result'}
+    end
+    if result.status == 'resolved' then
+      local feature = coarseIndex:feature(result.featureIndex)
+      if not feature or feature.eco ~= result.ecoId then
+        return {status = 'unresolved', reason = 'coarse_exact_feature_mismatch'}
+      end
+      return {
+        status = 'resolved',
+        ecoId = result.ecoId,
+        featureIndex = result.featureIndex,
+        featureBounds = {
+          minLongitude = feature.b[1],
+          minLatitude = feature.b[2],
+          maxLongitude = feature.b[3],
+          maxLatitude = feature.b[4],
+        },
+      }
+    end
+    return result
+  end
+
+  return self
+end
+
+return M

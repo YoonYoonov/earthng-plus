@@ -79,6 +79,7 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
         raise ValueError("geometry manifest records must be an array")
 
     records: dict[int, dict[str, Any]] = {}
+    expected_offset = 42
     with binary_path.open("rb") as stream:
         header = stream.read(42)
         if len(header) != 42 or header[:4] != b"EGR1":
@@ -98,8 +99,9 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
             offset, length = row.get("offset"), row.get("length")
             if not isinstance(offset, int) or not isinstance(length, int):
                 raise ValueError("manifest contains invalid record range")
-            if offset < 42 or length < 42 or offset + length > file_size:
-                raise ValueError("manifest record range is outside geometry artifact")
+            if offset != expected_offset or length < 42 or offset + length > file_size:
+                raise ValueError("manifest record directory is non-contiguous or outside geometry artifact")
+            expected_offset += length
             stream.seek(offset)
             record_bytes = stream.read(length)
             if len(record_bytes) != length:
@@ -130,6 +132,8 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
                 "pointCount": point_count,
                 "antimeridian": antimeridian,
             }
+        if expected_offset != file_size:
+            raise ValueError("geometry artifact has unreferenced trailing bytes")
     return records
 
 
@@ -305,10 +309,16 @@ def build_corpus(index: dict[str, Any], records: dict[int, dict[str, Any]],
             | set(candidate_boundaries)
         full_hit_ids = {feature_index for feature_index, _ in full_matches} | set(full_boundaries)
         missing_hits = sorted(full_hit_ids - candidate_hit_ids)
-        if missing_hits:
+        # A coarse-index omission can also hide a fail-closed condition (for
+        # example, an oversized record whose bbox covers the query) without
+        # producing a geometric hit. Compare the complete expected outcomes.
+        candidate_divergence = expected != full_expected
+        if missing_hits or candidate_divergence:
             candidate_misses.append({
                 "label": label, "longitude": longitude, "latitude": latitude,
                 "missingFeatureIndices": missing_hits,
+                "candidateExpected": expected,
+                "fullGeosExpected": full_expected,
             })
         case = {
             "label": label,

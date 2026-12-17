@@ -1384,3 +1384,8 @@ Commits: `fda6003ed2997ee61498d2af6b87f19ad3a59f93`, `da3e6a817c261b7704dc088d37
 ## Phase 7 — runtime performance contract (2026-12-17)
 
 Added `docs/vegetation/PHASE7_PERFORMANCE_CONTRACT.md` (commit `97d0641a9e7498e01bb2df0da3ee715418b7dedf`). This formalizes the performance release gate: no 555 MB source parsing at runtime, no network access, no per-plant/per-vertex ecoregion lookup, one reusable tile/build-context result, bounded caches, default-off integration until A/B benchmarks pass. It requires in-game baseline comparisons for startup, tile-build median/p95, vegetation generation and memory; proposed acceptance ceiling is 2% regression for warm tile median/p95 and time-to-usable-world. These are thresholds, not measured claims. No runtime or generator code changed.
+
+
+## Phase 7 — offline spatial index study (2026-12-17)
+
+Added `docs/vegetation/PHASE7_ECOREGION_INDEX_STUDY.md` to compare tiled categorical raster, packed/simplified vector index, and hybrid raster-plus-boundary refinement. No representation is selected before inspecting the preserved source audit report and benchmarking identical source checksums. Required measurements include build time/memory, package size, decoded runtime memory, cold/warm LuaJIT lookup latency, boundary/anchor accuracy, antimeridian/island handling and deterministic rebuilds. No runtime changes.

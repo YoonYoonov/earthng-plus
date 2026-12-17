@@ -1683,3 +1683,15 @@ Commits:
 No tests, CI, validators or benchmarks were run.
 
 A further taxonomy pass separated the mossy-boulder model from woody dead material. It remains in the existing `deadwood` scatter placement list, but its asset role is now `ground_debris`; explicit species role overrides are evaluated before generic dead-material metadata. This keeps placement-path identity separate from physical asset form. Runtime commit: `bfce704ba9426bdac02adb554782cce0cbd81e15`; registry note: `deeb558d8aac8a0b1ffa8b33a7218557ee721a6f`. No tests or CI were run.
+
+### Phase 7 continuation — young-tree subcanopy role (2026-12-17)
+
+A manual review of the registry's declared roles found that it already includes `subcanopy`, but the flora asset-role catalog had no way to report young-tree forms under that role. Updated `M.roleOf()`: species metadata with an explicit `of` parent (the `*_young` variants) is now classified as `subcanopy` before the broad shrub flag. This is a role-catalog change only; it does not reroute placement, add a new spawn path, or alter weights.
+
+The registry documentation now lists the role and explains the distinction between an asset classification and an actual generator placement path.
+
+Commits:
+- `71c1ef4b951764988b45306c18bada60e0089267` — classify parent-linked young-tree assets as subcanopy.
+- `bf2308154b57f216da22e0165dc024a51966847f` — document the role.
+
+No tests, CI, validators or benchmarks were run.

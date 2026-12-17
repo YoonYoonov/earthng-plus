@@ -2543,3 +2543,24 @@ Retained the deadwood-only 10 m mapped-road exclusion in `generator.lua` for bot
 This is an A/B diagnostic build, not a claim that the flat-card symptom is fixed. It restores the earlier streaming behavior to determine whether either experimental change contributed to the reported late/low-detail trees. No tests, validators, CI, benchmarks or BeamNG runs were performed.
 
 Runtime rollback commit: d5d14cdb8f65178f456be3c7e2eb9a6e1cb3183a
+
+
+## Deterministic high-speed near-forest starvation fix (2026-12-17)
+
+The user reproduced the same low-detail tree-card stretch on three drives at the same point west of Ashford, Washington. The source audit found a global native-stream scheduler defect rather than an Ashford-specific generator result:
+
+- A late near-scene had priority `1.5e6 - ETA`, while far tiles start at priority `1e6`; therefore far decorative tiles could outrank near scenes whose full tree crowns were needed next.
+- When the parked near-scene set filled and another near road was urgent, the overflow selector chose the *smallest* ETA among late scenes. That discarded the nearest scene, i.e. the exact tile the car was about to reach. Repeated road arrivals could reproduce the same low-detail strip at the same place.
+- At high speed, the scheduler also increased the far worker share to five, paused remote near workers after the road from 45 m/s, shortened the near-scene look-ahead from 24 to 14 seconds, and stopped scheduling late scenes entirely from 55 m/s (about 198 km/h).
+
+Applied a global scheduling correction in `native.lua`:
+
+- Late near scenes now rank at `900000 + ETA`, ahead of far decoration (whose priorities begin at `1e6`), while normal on-time near-scene and urgent-road ordering remain unchanged.
+- When the parked set overflows, the farthest late scene is now the one discarded; the nearest late scene is preserved instead of being repeatedly thrown away.
+- The high-speed far-worker share is reduced from five to two, reserving more worker capacity for near scenes.
+- Remote workers continue from the early road into the near scene until 80 m/s (288 km/h), instead of parking after the road at 45 m/s.
+- The near-scene look-ahead tapers to 20 seconds rather than 14, and the hard late-scene cutoff moves from 55 m/s (198 km/h) to 110 m/s (396 km/h). The speed-based model LOD, generator density, species pools, and tree-card mesh/materials are unchanged.
+
+This is a global scheduler fix; it does not special-case Ashford. The same logic applies to every streamed tile and road. It directly corrects the queue-priority inversion and the wrong overflow victim, but an in-game confirmation is still required. No tests, validators, CI, benchmarks or BeamNG runs were performed.
+
+Runtime commit: 98c6ed8371a208ed03a45b991ad8ac14b50e7305

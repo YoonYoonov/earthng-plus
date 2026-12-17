@@ -2,13 +2,13 @@
 
 Date: 2026-12-17  
 Branch: `feature/earthng-1.3-radar`  
-Scope: read-only audit of data already available to the Lua tile builder. No runtime changes.
+Scope: audit of data already available to the Lua tile builder, followed by implementation of the evidence-gated adapter and offline dataset contract. No generator or spawn-path integration.
 
 ## Finding
 
 The generator already receives several useful *local habitat clues*, but it does not currently have a trustworthy global community classifier.
 
-The correct next step is a provider that combines independently sourced evidence and can return `unresolved`. It must not turn a climate group, longitude band, city anchor or generic OSM polygon into a species/community claim.
+The evidence-gated provider adapter and compact offline tile reader now exist as standalone modules. They validate provenance and can return `unresolved`, but they do not source or classify geography. They must not turn a climate group, longitude band, city anchor or generic OSM polygon into a species/community claim.
 
 In particular, the current 11-profile registry constrains profiles by RESOLVE ECO_ID, but the runtime has no global RESOLVE/ecoregion polygon or raster lookup. The Phase 4 reference-point results are research evidence, not a spatial runtime dataset. Therefore a globally correct `communityKey` cannot yet be produced for arbitrary tiles.
 
@@ -127,13 +127,14 @@ This preserves the resolver's fail-closed wild-only registry scope.
 
 ## Implementation boundary
 
-The next safe slice should be a pure, testable provider module with injected data adapters. It may:
-- normalize the existing area/tag/terrain/climate evidence into a stable context record;
-- classify only habitat cases whose evidence is explicit and sufficient;
-- emit unresolved for everything else;
-- expose provenance for diagnostics and future in-game validation.
+The implemented provider adapter is a pure validation layer over an injected, preprocessed tile record. It validates provider identity, exact value-to-evidence binding, source identity/version, confidence and source resolution; habitat-specific gates require hydrology, substrate or elevation evidence where applicable. The tile dataset reader resolves one exact integer tile key and the per-tile cache keeps only structurally valid results. These modules do not inspect coordinates, classify raw OSM/WorldCover/DEM data or create missing evidence.
 
-It must not yet:
+The implementation may:
+- validate already-derived values and provenance;
+- return unresolved when required or supplied optional evidence is missing or contradictory;
+- expose provenance for diagnostics and later runtime validation.
+
+It must not:
 - import into `generator.lua` or alter any spawn path;
 - derive community from longitude, climate group, city anchor or a single OSM `forest` label;
 - classify all OSM forest as wild;
@@ -143,7 +144,7 @@ It must not yet:
 
 ## Next work item
 
-Before writing the provider, establish the missing spatial community source. Evaluate a distributable, versioned ecoregion polygon/raster dataset that can be transformed into a compact runtime lookup, and document licensing, resolution, edge behaviour, storage size and update/version provenance. The provider can then use that source for community selection while the existing OSM/WorldCover/DEM/hydrology evidence refines local habitat.
+Next, establish the missing production data path: select licensed, versioned sources for regional community, local habitat/land cover, land use, terrain, substrate and hydrology; define deterministic source-to-vocabulary mapping, stable feature IDs, confidence calibration, temporal validity and no-data/boundary semantics; then produce a compact offline shard. RESOLVE 2017 is implemented as a regional boundary candidate layer, not a local habitat classifier. The provider adapter can validate the resulting tile records but cannot produce those classifications itself.
 
 No generator/runtime changes are made by this audit.
 
@@ -168,19 +169,13 @@ The ArcGIS FeatureServer is the more practical extraction candidate for a reprod
 
 ### Runtime packaging recommendation
 
-Do not ship the raw global polygons unchanged into the Lua runtime, and do not use a third-party simplified copy as the canonical source. Build a derived, versioned offline index from the official source:
+Do not ship raw global polygons as JSON in the Lua runtime, and do not use a third-party simplified copy as the canonical source. The implemented candidate pipeline keeps source polygons intact as feature records (apart from explicitly recorded 2D picodegree coordinate quantization), retains the original feature indices, writes an EGR1 random-access geometry file, and builds a coarse geographic tile-to-feature candidate index from quantized bounds. It deliberately does not clip or simplify polygons, does not repair invalid topology, and marks source-invalid, quantization-invalid and antimeridian-crossing records non-queryable. Runtime must never query the online FeatureServer.
 
-1. Fetch and archive the original source response plus its metadata, licence and citation.
-2. Normalize multipart/split features by `ECO_ID`; preserve all source IDs and attributes.
-3. Build a spatial index in geographic tiles (for example 1° tiles), clipping polygons to tile bounds while retaining seam-safe shared edges and duplicate feature references where needed.
-4. Apply controlled, topology-preserving simplification in a suitable metric projection, with a documented maximum boundary displacement. Preserve small islands and narrow polygons; do not simplify away a region merely to meet a size target.
-5. Encode the derived polygons in a compact runtime-friendly format and load only the tile(s) needed for the current world location. The game must never query the online FeatureServer.
-6. Validate all 12 Phase 4 anchor coordinates against the original source and the derived index, including Seattle/Vancouver shared ECO_ID, coastal points, small islands and boundary-adjacent samples.
-7. Record source version, extraction date, simplification tolerance, generator version, licence and attribution alongside the generated index.
+The production source pipeline must still archive the original source response, metadata, licence and citation; record source and derived hashes; validate all 12 Phase 4 anchors and boundary-adjacent samples against the original source; and keep per-feature identity aligned between the coarse index and EGR1. The GEOS oracle now contains cross-artifact checks and deterministic corpus generation code, but neither artifact generation nor corpus validation has been run in this implementation phase.
 
-A global raster is not the first choice: even a 0.05° uint16 ID grid is about 52 MB uncompressed (7,200 × 3,600 cells), while 0.01° is about 1.3 GB uncompressed. Coarser grids reduce size but introduce multi-kilometre boundary quantization. A tiled vector index preserves actual polygon boundaries and allows storage/performance to be measured before choosing a tolerance.
+A raster may still be useful as an independent local land-cover evidence layer, but it is not substituted for the regional polygon boundary source. The current EGR1 vector geometry is not clipped per tile; the coarse grid only narrows feature candidates. Its artifact size, decoded memory and lookup latency remain unmeasured.
 
-A third-party 4%-vertex simplified derivative is useful as a prototype comparison, but its simplification tolerance and boundary displacement must be independently measured before it can be accepted for production.
+Any third-party simplified derivative is comparison-only. It is not accepted as canonical geometry, and no simplification tolerance is currently applied to EGR1.
 
 ### Decision
 

@@ -421,3 +421,6 @@ The artifact builder now records `sourceAntimeridianCrossing` from the original 
 ### Coarse tile coverage at the boundary tolerance
 
 The coarse index expands each quantized feature bounding box by the same `1e-12` degree epsilon used by the Lua exact reader and GEOS oracle before assigning candidate tiles. This is necessary because the exact reader accepts points just outside the stored bbox when they remain within the declared epsilon; without tile expansion, a point on the adjacent tile side could be accepted by the exact predicate but omitted from that tile's candidate list. The expansion is clipped by the existing WGS84 tile-axis boundary handling and does not change the stored exact feature bounds.
+
+
+Both streaming builders now reject malformed ECO_ID values instead of coercing them through `int()` and silently truncating fractions. The source property must be a non-boolean numeric finite integer in the uint16 range; zero remains the sentinel excluded from geometry records and candidate buckets. This keeps coarse-index feature metadata and EGR1 record identities grounded in the same source identifier semantics.

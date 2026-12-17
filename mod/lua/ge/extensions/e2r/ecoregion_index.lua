@@ -19,7 +19,7 @@ local function denseArrayLength(values)
   return count
 end
 
-local function validIndexList(values, featureCount, allowEmpty)
+local function validIndexList(values, featureCount, allowEmpty, featureByIndex)
   local count = denseArrayLength(values)
   if count == nil or (not allowEmpty and count == 0) then return false end
   local previous = -1
@@ -27,6 +27,9 @@ local function validIndexList(values, featureCount, allowEmpty)
     local value = values[index]
     if not finite(value) or value % 1 ~= 0 or value < 0
         or value >= featureCount or value <= previous then
+      return false
+    end
+    if featureByIndex and (not featureByIndex[value] or featureByIndex[value].eco == 0) then
       return false
     end
     previous = value
@@ -110,18 +113,134 @@ function M.new(index, rawJson, manifest, sha256)
   for featureIndex = 0, featureCount - 1 do
     if not featureByIndex[featureIndex] then return nil, 'non_contiguous_ecoregion_feature_indices' end
   end
-  if not validIndexList(index.global_candidates, featureCount, true) then
+  if not validIndexList(index.global_candidates, featureCount, true, featureByIndex) then
     return nil, 'invalid_ecoregion_global_candidates'
   end
 
   local tiles = {}
   for key, candidates in pairs(index.tiles) do
     if type(key) ~= 'string' then return nil, 'invalid_ecoregion_tile_key' end
-    local xText, yText = key:match('^(%d+),(%d+)$')
+    local xText, yText = key:match('^(%d+),(%d+)        or x >= expectedColumns or y >= expectedRows
+        or not validIndexList(candidates, featureCount, true, featureByIndex) then
+      return nil, 'invalid_ecoregion_tile_candidates'
+    end
+    tiles[key] = candidates
+  end
+
+  local self = {
+    tileDegrees = index.tile_degrees,
+    sourceSha256 = index.source.sha256:lower(),
+    columns = expectedColumns,
+    rows = expectedRows,
+    featureCount = featureCount,
+    featureByIndex = featureByIndex,
+    tiles = tiles,
+    globalCandidates = index.global_candidates,
+  }
+
+  function self:candidatesAt(longitude, latitude)
+    longitude, latitude = tonumber(longitude), tonumber(latitude)
+    if not finite(longitude) or not finite(latitude)
+        or longitude < -180 or longitude > 180 or latitude < -90 or latitude > 90 then
+      return nil, 'invalid_query_coordinate'
+    end
+    -- Match Python's upper-edge clamp without relying on nextafter in LuaJIT.
+    local x = math.min(self.columns - 1, math.max(0,
+      math.floor((longitude + 180) / self.tileDegrees)))
+    local y = math.min(self.rows - 1, math.max(0,
+      math.floor((latitude + 90) / self.tileDegrees)))
+    local localCandidates = self.tiles[tileKey(x, y)] or {}
+    local merged, seen = {}, {}
+    for _, featureIndex in ipairs(self.globalCandidates) do
+      if not seen[featureIndex] then
+        seen[featureIndex] = true
+        merged[#merged + 1] = featureIndex
+      end
+    end
+    for _, featureIndex in ipairs(localCandidates) do
+      if not seen[featureIndex] then
+        seen[featureIndex] = true
+        merged[#merged + 1] = featureIndex
+      end
+    end
+    table.sort(merged)
+    return merged
+  end
+
+  function self:feature(featureIndex)
+    if not finite(featureIndex) or featureIndex % 1 ~= 0 then return nil end
+    return self.featureByIndex[featureIndex]
+  end
+
+  return self
+end
+
+return M
+)
     local x, y = tonumber(xText), tonumber(yText)
     if not x or not y or x < 0 or y < 0
         or x >= expectedColumns or y >= expectedRows
         or not validIndexList(candidates, featureCount, true) then
+      return nil, 'invalid_ecoregion_tile_candidates'
+    end
+    tiles[key] = candidates
+  end
+
+  local self = {
+    tileDegrees = index.tile_degrees,
+    sourceSha256 = index.source.sha256:lower(),
+    columns = expectedColumns,
+    rows = expectedRows,
+    featureCount = featureCount,
+    featureByIndex = featureByIndex,
+    tiles = tiles,
+    globalCandidates = index.global_candidates,
+  }
+
+  function self:candidatesAt(longitude, latitude)
+    longitude, latitude = tonumber(longitude), tonumber(latitude)
+    if not finite(longitude) or not finite(latitude)
+        or longitude < -180 or longitude > 180 or latitude < -90 or latitude > 90 then
+      return nil, 'invalid_query_coordinate'
+    end
+    -- Match Python's upper-edge clamp without relying on nextafter in LuaJIT.
+    local x = math.min(self.columns - 1, math.max(0,
+      math.floor((longitude + 180) / self.tileDegrees)))
+    local y = math.min(self.rows - 1, math.max(0,
+      math.floor((latitude + 90) / self.tileDegrees)))
+    local localCandidates = self.tiles[tileKey(x, y)] or {}
+    local merged, seen = {}, {}
+    for _, featureIndex in ipairs(self.globalCandidates) do
+      if not seen[featureIndex] then
+        seen[featureIndex] = true
+        merged[#merged + 1] = featureIndex
+      end
+    end
+    for _, featureIndex in ipairs(localCandidates) do
+      if not seen[featureIndex] then
+        seen[featureIndex] = true
+        merged[#merged + 1] = featureIndex
+      end
+    end
+    table.sort(merged)
+    return merged
+  end
+
+  function self:feature(featureIndex)
+    if not finite(featureIndex) or featureIndex % 1 ~= 0 then return nil end
+    return self.featureByIndex[featureIndex]
+  end
+
+  return self
+end
+
+return M
+)
+    local x, y = tonumber(xText), tonumber(yText)
+    if not x or not y or tostring(x) ~= xText or tostring(y) ~= yText
+        or x < 0 or y < 0
+        or x >= expectedColumns or y >= expectedRows
+        or not validIndexList(candidates, featureCount, true, featureByIndex) then
       return nil, 'invalid_ecoregion_tile_candidates'
     end
     tiles[key] = candidates

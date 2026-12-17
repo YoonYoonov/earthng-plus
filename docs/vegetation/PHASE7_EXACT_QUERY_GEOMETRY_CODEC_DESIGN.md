@@ -104,9 +104,9 @@ The first command is an authoring-time source fetch. It must not be called by th
 - `build_ecoregion_geometry.py --output-dir` streams the FeatureCollection one feature at a time and writes `resolve_2017.geometry.bin` plus a JSON manifest.
 - Binary header: `EGR1`, big-endian uint16 format version, big-endian uint32 terrestrial record count, and the 32-byte SHA-256 digest of the exact source GeoJSON (42 bytes total).
 - The existing integer-delta feature codec is used without simplification, coordinate repair or ring rewriting.
-- Each manifest record stores original FeatureCollection index, ECO_ID, source metadata, byte offset/length, bounds, original validity and a `queryable` flag.
+- Each manifest record stores original FeatureCollection index, ECO_ID, source metadata, byte offset/length, bounds, original validity and a `topologyAccepted` flag. This flag only means the source geometry passes the source-topology gate; it does not certify Lua/runtime query correctness.
 - ECO_ID 0 / Rock and Ice is excluded from the geometry records.
-- Invalid terrestrial source geometries are preserved in the binary for audit/provenance, but are marked `queryable: false`. A future exact resolver must never run point-in-polygon against these records. This intentionally creates no guessed coverage for invalid source topology.
+- Invalid terrestrial source geometries are preserved in the binary for audit/provenance, but are marked `topologyAccepted: false`. A future exact resolver must never run point-in-polygon against these records. This intentionally creates no guessed coverage for invalid source topology.
 - The builder records Shapely version, coordinate scale, source hash, artifact hash, attribution and license. It re-hashes the source after streaming and aborts if the input changed during the build.
 - Temporary files are used and final artifacts are replaced only after the stream and manifest have been completed. Runtime must require both files and verify their hashes/header before use.
 

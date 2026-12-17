@@ -1,5 +1,17 @@
 # EarthNG vegetation replacement: work log and roadmap
 
+## Current working policy (2026-12-17)
+
+**This policy supersedes every older forward-looking test/verification instruction in this file.**
+
+- Do not run repository-wide tests, CI suites, long validators, benchmarks or other test jobs during implementation.
+- Do not trigger GitHub Actions merely to verify code changes.
+- The only permitted check is a genuinely targeted check expected to finish in at most 60 seconds; skip it if its runtime is uncertain.
+- Continue implementation, code review and documentation without test runs. The user will launch BeamNG at the end; fix issues from the actual in-game result/log.
+- Historical test results and past test-run notes below are retained as history only. They are not instructions to repeat those runs.
+- Final hand-off is based on the implemented code and a clear list of known limitations, not on another CI/test cycle.
+
+
 > This file is the hand-off note for future work on vegetation in EarthNG. Read it before
 > changing tree generation. It records the current working state, the failed approach that
 > must not be repeated, and the agreed next steps.
@@ -1482,6 +1494,6 @@ The user explicitly authorized proceeding with implementation through the remain
 - The generic `static()` scene creation path remains untouched.
 - The standalone context registry and RESOLVE geometry prototype remain disconnected from runtime. They are not sufficiently complete to make them mandatory dependencies.
 - Separately optimized `earthng/ecoregion_geometry_codec.py` so feature bounds are calculated by streaming over coordinates rather than allocating a second full coordinate list.
-- No BeamNG in-game result is claimed. The next verification checkpoint is the consolidated GitHub Actions run after implementation changes, followed by user-side game validation of world load, regional tree selection, materials and streaming.
+- No BeamNG in-game result is claimed. Do not schedule another consolidated GitHub Actions run. Continue implementation without test runs; final runtime validation will be performed by the user in BeamNG, with fixes based on observed errors/logs.
 
 This is a return from the temporary visual diagnostic to the existing regional/climate selection logic, not a claim that every global ecoregion has a species-accurate palette. Regions without supported species/model coverage continue to use the generator's existing stock fallback sets.

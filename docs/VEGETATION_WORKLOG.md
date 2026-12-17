@@ -1695,3 +1695,13 @@ Commits:
 - `bf2308154b57f216da22e0165dc024a51966847f` — document the role.
 
 No tests, CI, validators or benchmarks were run.
+
+
+## 2026-12-17 — Phase 7 palette crosswalk
+
+- Updated `vegetation_registry.lua` to schema version 2 and added optional profile palette metadata.
+- Linked only `puget_maritime_forest` to the existing `flora.lua:pacific_northwest` zone, marked `partial_existing_flora_zone`. The reference deliberately avoids duplicating weights or pretending the zone is a complete native coastal palette.
+- Scope excludes inferred wetland classification and complete coastal hemlock/cedar/fir representation. Other ten regional profiles remain unassigned because Phase 5 documents major asset/taxonomy gaps.
+- Runtime remains unchanged: registry is not imported by the generator; no spawn path, density, weight or species pool was activated.
+- No tests, validators, benchmarks, CI or game runs were performed, per current working policy.
+

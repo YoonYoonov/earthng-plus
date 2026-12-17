@@ -2102,3 +2102,5 @@ Commits:
 
 - Dense-array hardening extended to geometry and index manifests: EGR1 records, feature/record bounds and candidate arrays must contain only dense numeric indices. Lua no longer relies on undefined sparse-table `#` behavior for manifest directories or bbox tuples; coarse tile keys are restricted to canonical nonnegative grid coordinates.
 - Evidence `confidence` and `resolutionM` fields must now be actual finite Lua numbers; numeric strings are no longer coerced with `tonumber()`. This keeps the provider contract's types explicit and prevents loosely typed payloads from entering provenance.
+- Palette metadata validation now also requires every declared habitat-scope entry to exist in the community profile's supported habitat map; unknown scope entries invalidate the palette link.
+- Dataset reader now requires actual numeric tile indices and tile-size values; it no longer coerces numeric strings. The dataset remains a lazy reader over immutable caller-loaded shard data.

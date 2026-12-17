@@ -287,3 +287,10 @@ The Flora world-zone desert gate also now excludes southern-hemisphere deserts f
 
 
 The same hemisphere distinction now applies to open-steppe shrub density: the higher sagebrush-style western dry-steppe share is restricted to western North America. Southern South American steppe retains the conservative lower-density fallback. This does not claim that the fallback accurately models Patagonian or Chilean steppe communities.
+
+
+## Southern Mediterranean Flora Pack guard (2026-12-17)
+
+The climate group `mediterranean` previously enabled the Flora Pack's world Mediterranean zone regardless of hemisphere. That zone is explicitly an Old World olive / stone-pine / cypress palette, and is not an appropriate regional species pool for Cape fynbos or Chilean matorral merely because they share a Mediterranean-type climate.
+
+`flora.lua` now withholds that Old World zone for southern-hemisphere Mediterranean climates. Those locations retain the generator's conservative generic climate fallback until evidence-backed Cape and Chile communities are implemented. This does not claim the fallback is botanically accurate; it prevents a known Old World species palette from being presented as a global Mediterranean one.

@@ -133,3 +133,8 @@ The other ten regional profiles remain without a palette link. Their Phase 5 evi
 
 
 All profiles now expose a palette status. The ten profiles without an evidence-backed regional link default explicitly to `status = withheld` with reason `no_region_specific_species_and_asset_evidence`; absence is no longer an ambiguous nil field. Only Puget has the partial existing-zone reference described above. This metadata does not change resolver acceptance or runtime placement.
+
+
+## Palette metadata resolver API
+
+`vegetation_context.lua` now exposes `M.palette(resolution)` alongside `M.layer()`. It returns a palette link only for a resolved context, rejects missing/withheld palettes, checks the exact habitat against a partial palette's declared scope, and rejects unknown palette statuses. Current accepted status is only `partial_existing_flora_zone`; it returns a reference to the existing Flora zone, not species weights or a spawn-ready pool. Callers must still validate model availability and preserve the existing selector fallback. This API does not activate the registry in runtime generation.

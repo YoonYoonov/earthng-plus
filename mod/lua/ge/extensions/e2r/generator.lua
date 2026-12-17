@@ -25841,8 +25841,12 @@ local function build(cells, i, j, options)
         return nil
       end
       local hot = g == 'rainforest' or g == 'savanna'
-      -- palms: the beaches of the tropics, a share of every street and yard where they grow
-      if kind == 'beach' then return hot and 'palmCoco' or 'palmFan', .7 + u * .4 end
+      -- Palms on beaches and in settlements are climate-gated; a cold-coast beach is not
+      -- a reason to plant fan palms. The place's climate table owns the palms eligibility.
+      if kind == 'beach' then
+        if p.palms then return hot and 'palmCoco' or 'palmFan', .7 + u * .4 end
+        return nil
+      end
       if settled and p.palms and h % 100 < (hot and 55 or 35) then return hot and 'palmCoco' or 'palmFan', .7 + u * .4 end
       -- The coarse Australia bounds include tropical savanna/rainforest and arid interior.
       -- Eucalyptus is the southern temperate / lowland Mediterranean canopy proxy only;

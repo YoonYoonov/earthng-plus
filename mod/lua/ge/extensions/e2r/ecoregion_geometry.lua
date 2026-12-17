@@ -369,8 +369,9 @@ function M.new(source, manifest, sha256, cacheOptions)
     return nil, 'invalid_geometry_cache_limits'
   end
   local cache, cacheClock, cachedPoints, cachedEntries = {}, 0, 0, 0
-  local self = {source = source, manifest = manifest, directory = directory,
-    sourceSha256 = manifest.source.sha256:lower()}
+  -- Keep the validated source, manifest and directory private to this reader.
+  -- Public methods close over these values so callers cannot mutate the query index.
+  local self = {sourceSha256 = manifest.source.sha256:lower()}
 
   local function cacheGet(featureIndex)
     local entry = cache[featureIndex]
@@ -463,7 +464,7 @@ function M.new(source, manifest, sha256, cacheOptions)
         return fail('coarse_candidates_not_sorted_unique')
       end
       previousFeatureIndex = featureIndex
-      local row = self.directory[featureIndex]
+      local row = directory[featureIndex]
       if not row then return fail('coarse_candidate_missing_geometry_record') end
       if row.topologyAccepted == true then
         local b = row.bounds
@@ -495,7 +496,7 @@ function M.new(source, manifest, sha256, cacheOptions)
   end
 
   function self:featureBounds(featureIndex)
-    local row = self.directory[featureIndex]
+    local row = directory[featureIndex]
     if not row then return nil end
     return {row.bounds[1], row.bounds[2], row.bounds[3], row.bounds[4]}
   end

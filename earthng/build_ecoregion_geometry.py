@@ -9,6 +9,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import struct
 from collections import Counter
 from json import JSONDecodeError, JSONDecoder
 from pathlib import Path
@@ -205,20 +207,179 @@ def audit_source(path: Path, chunk_size: int = 1024 * 1024) -> dict:
     return report
 
 
+_ARTIFACT_HEADER = struct.Struct(">4sHI32s")
+_ARTIFACT_MAGIC = b"EGR1"
+_ARTIFACT_VERSION = 1
+
+
+def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024) -> dict:
+    """Write a versioned stream of original terrestrial geometry records.
+
+    Invalid source geometries are retained byte-for-byte in the derived coordinate
+    representation but explicitly marked non-queryable. No repair or simplification
+    is performed. A runtime resolver must ignore non-queryable records.
+    """
+    if chunk_size < 1:
+        raise ValueError("chunk_size must be positive")
+    source_digest = source_sha256(source)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    geometry_path = output_dir / "resolve_2017.geometry.bin"
+    manifest_path = output_dir / "resolve_2017.geometry.json"
+    geometry_tmp = geometry_path.with_name(geometry_path.name + ".tmp")
+    manifest_tmp = manifest_path.with_name(manifest_path.name + ".tmp")
+    records = []
+    invalid_count = 0
+    sentinel_count = 0
+    feature_count = 0
+    record_count = 0
+    try:
+        with source.open("rb") as input_stream, geometry_tmp.open("wb") as output_stream:
+            output_stream.write(_ARTIFACT_HEADER.pack(
+                _ARTIFACT_MAGIC, _ARTIFACT_VERSION, 0, bytes.fromhex(source_digest)
+            ))
+            for index, feature in enumerate(iter_feature_collection(input_stream, chunk_size)):
+                feature_count += 1
+                properties = feature.get("properties") or {}
+                try:
+                    eco_id = int(properties["ECO_ID"])
+                except (KeyError, TypeError, ValueError, OverflowError) as exc:
+                    raise ValueError(f"feature {index} has invalid ECO_ID") from exc
+                if eco_id == 0:
+                    sentinel_count += 1
+                    continue
+                if eco_id < 0 or eco_id > 0xFFFF:
+                    raise ValueError(f"feature {index} ECO_ID outside uint16 range")
+                geometry_data = feature.get("geometry")
+                if not isinstance(geometry_data, dict):
+                    raise ValueError(f"feature {index} has no geometry object")
+                geom = shape(geometry_data)
+                if geom.is_empty:
+                    raise ValueError(f"feature {index} has empty geometry")
+                valid = bool(geom.is_valid)
+                reason = None
+                if not valid:
+                    invalid_count += 1
+                    reason = explain_validity(geom)
+                record = encode_feature_record(index, eco_id, geometry_data)
+                offset = output_stream.tell()
+                output_stream.write(record)
+                records.append({
+                    "featureIndex": index,
+                    "ecoId": eco_id,
+                    "ecoName": properties.get("ECO_NAME"),
+                    "biomeName": properties.get("BIOME_NAME"),
+                    "realm": properties.get("REALM"),
+                    "offset": offset,
+                    "length": len(record),
+                    "bounds": [float(value) for value in geom.bounds],
+                    "sourceValid": valid,
+                    "queryable": valid,
+                    "invalidityReason": reason,
+                })
+                record_count += 1
+            output_stream.seek(0)
+            output_stream.write(_ARTIFACT_HEADER.pack(
+                _ARTIFACT_MAGIC, _ARTIFACT_VERSION, record_count, bytes.fromhex(source_digest)
+            ))
+            output_stream.flush()
+            os.fsync(output_stream.fileno())
+
+        artifact_digest = hashlib.sha256()
+        with geometry_tmp.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                artifact_digest.update(chunk)
+        artifact_size = geometry_tmp.stat().st_size
+        try:
+            import shapely
+            geometry_engine_version = getattr(shapely, "__version__", "unknown")
+        except Exception:
+            geometry_engine_version = "unknown"
+        manifest = {
+            "format": "earthng-resolve-exact-geometry",
+            "formatVersion": _ARTIFACT_VERSION,
+            "geometryFile": geometry_path.name,
+            "geometryFileBytes": artifact_size,
+            "geometryFileSha256": artifact_digest.hexdigest(),
+            "recordHeader": {
+                "magic": _ARTIFACT_MAGIC.decode("ascii"),
+                "version": _ARTIFACT_VERSION,
+                "byteOrder": "big",
+                "headerBytes": _ARTIFACT_HEADER.size,
+                "fields": ["magic:4s", "version:uint16", "recordCount:uint32", "sourceSha256:bytes32"],
+            },
+            "recordEncoding": "earthng-ecoregion-feature-record-v1",
+            "source": {
+                "name": "RESOLVE Ecoregions 2017",
+                "version": "2017",
+                "sha256": source_digest,
+                "license": "CC BY 4.0",
+                "attribution": "RESOLVE Ecoregions 2017 (c) RESOLVE; Dinerstein et al. (2017). CC BY 4.0.",
+                "citation": "Dinerstein, E. et al. (2017). An Ecoregion-Based Approach to Protecting Half the Terrestrial Realm. BioScience 67(6), 534-545. doi:10.1093/biosci/bix014.",
+                "crs": "EPSG:4326",
+                "geometryModified": False,
+            },
+            "builder": {
+                "name": "earthng/build_ecoregion_geometry.py",
+                "version": 1,
+                "geometryEngine": "Shapely",
+                "geometryEngineVersion": geometry_engine_version,
+                "coordinateScale": 1000000000000,
+                "topologyPolicy": "preserve-original; invalid source features are retained but non-queryable",
+            },
+            "stats": {
+                "sourceFeatureCount": feature_count,
+                "terrestrialRecordCount": record_count,
+                "sentinelFeatureCountExcluded": sentinel_count,
+                "invalidSourceGeometryCount": invalid_count,
+                "queryableRecordCount": record_count - invalid_count,
+                "nonQueryableRecordCount": invalid_count,
+            },
+            "records": records,
+        }
+        manifest_tmp.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        os.replace(geometry_tmp, geometry_path)
+        os.replace(manifest_tmp, manifest_path)
+    except Exception:
+        for temporary in (geometry_tmp, manifest_tmp):
+            try:
+                temporary.unlink()
+            except FileNotFoundError:
+                pass
+        raise
+    return {
+        "geometry_file": str(geometry_path),
+        "manifest_file": str(manifest_path),
+        "geometry_file_bytes": artifact_size,
+        "geometry_file_sha256": artifact_digest.hexdigest(),
+        **manifest["stats"],
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="RESOLVE FeatureCollection GeoJSON")
-    parser.add_argument("--report", type=Path, help="optional JSON report output")
+    parser.add_argument("--report", type=Path, help="optional JSON audit report output")
+    parser.add_argument("--output-dir", type=Path,
+                        help="optional directory for versioned geometry binary and manifest")
     parser.add_argument("--chunk-size", type=int, default=1024 * 1024)
     args = parser.parse_args()
     if args.chunk_size < 1:
         parser.error("--chunk-size must be positive")
-    report = audit_source(args.source, args.chunk_size)
-    rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
-    if args.report:
-        args.report.write_text(rendered, encoding="utf-8")
-    print(rendered, end="")
-    return 0 if report["encoding_failures"] == 0 else 2
+    try:
+        if args.output_dir:
+            result = build_artifact(args.source, args.output_dir, args.chunk_size)
+            rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
+            print(rendered, end="")
+            return 0
+        report = audit_source(args.source, args.chunk_size)
+        rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
+        if args.report:
+            args.report.write_text(rendered, encoding="utf-8")
+        print(rendered, end="")
+        return 0 if report["encoding_failures"] == 0 else 2
+    except (OSError, ValueError, TypeError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

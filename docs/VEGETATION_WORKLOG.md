@@ -2314,3 +2314,18 @@ Commits:
 - Bootstrap contract tests: c63bd31a17cdfb64d86a706b281e8011c91a443e
 - Test state-access hardening: 95612caef6a193451b55dd6efc5dfa5aa30d5495
 - Bootstrap test-scope documentation: e80310cb1678278952724183ae75e9795dd956da
+
+
+
+## Bootstrap exception-safe cleanup hardening (2026-12-17)
+
+- The API audit exposed one lifecycle gap: expected loader failures returned cleanly, but an unexpected Lua exception from the vegetation loader or runtime/cache constructor could bypass the bootstrap's normal cleanup path and leave the already-open RESOLVE geometry source alive.
+- Wrapped the vegetation-loader and runtime/cache construction stages in protected calls. On either a returned failure or thrown exception, the bootstrap now closes the RESOLVE bundle before returning a stable error reason. Cleanup itself is protected so a secondary close exception does not mask the original failure.
+- Added mocked contract cases for thrown vegetation-loader and runtime-constructor errors; retained cases for normal returned failures and idempotent close.
+- The ecoregion loader is also called through a protected boundary. Its own internal partial-construction cleanup remains the loader's responsibility if it throws before returning a bundle.
+- Tests remain authored but not executed. No BeamNG/VFS runtime, generator integration, data artifact, CI, benchmark or in-game behavior was exercised.
+
+Commits:
+- Exception-safe bootstrap: b69b797cb4658431eccc3f0b32e06c0ecc580a7e
+- Thrown-failure contract cases: 066a6d6068e95fba538b424c85f42092d132764e
+- Lifecycle documentation: 3bad3bd1401bf06f577cfb80ce2f606e210b8288

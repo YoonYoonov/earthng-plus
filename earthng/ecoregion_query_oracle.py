@@ -124,15 +124,21 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
             point_count, antimeridian = _geometry_metrics(geometry)
             source_valid = row.get("sourceValid")
             quantized_topology_valid = row.get("quantizedTopologyValid")
-            if not isinstance(source_valid, bool) or not isinstance(quantized_topology_valid, bool):
-                raise ValueError("geometry manifest has no explicit source/quantized topology decisions")
+            source_antimeridian = row.get("sourceAntimeridianCrossing")
+            if (not isinstance(source_valid, bool)
+                    or not isinstance(quantized_topology_valid, bool)
+                    or not isinstance(source_antimeridian, bool)):
+                raise ValueError(
+                    "geometry manifest has no explicit source/quantized topology decisions"
+                )
             actual_quantized_valid = bool(not geometry.is_empty and geometry.is_valid)
             if quantized_topology_valid is not actual_quantized_valid:
                 raise ValueError("manifest quantized-topology flag does not match decoded geometry")
             if row.get("antimeridianCrossing") is not antimeridian:
                 raise ValueError("manifest antimeridian flag does not match encoded geometry")
             expected_topology_acceptance = (
-                source_valid and quantized_topology_valid and not antimeridian
+                source_valid and quantized_topology_valid
+                and not source_antimeridian and not antimeridian
             )
             if row["topologyAccepted"] is not expected_topology_acceptance:
                 raise ValueError(
@@ -152,7 +158,7 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
                 if not isinstance(source_reason, str) or not source_reason:
                     raise ValueError("source-invalid geometry has no validity reason")
                 expected_topology_reason = source_reason
-            elif antimeridian:
+            elif source_antimeridian or antimeridian:
                 expected_topology_reason = "antimeridian_unwrap_required"
             elif not actual_quantized_valid:
                 expected_topology_reason = "quantization_topology_invalid"

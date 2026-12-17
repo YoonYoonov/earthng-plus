@@ -19,8 +19,7 @@ local function finiteInteger(value, minimum, maximum)
 end
 
 local function basename(path)
-  return path:match('([^/]+)
-  return normalized:match('([^/]+)$')
+  return path:match('([^/]+)$') or path
 end
 
 local function resolveRealPath(fs, virtualPath)

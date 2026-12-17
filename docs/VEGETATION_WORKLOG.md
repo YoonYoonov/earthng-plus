@@ -1827,3 +1827,18 @@ Commits:
 Commits:
 - `30af1e47c3afcc3981de946c1549f5420ad7e1ee` — add Central Amazon candidate review queue.
 - `4747218602c9b15c61b863b7ce7bf300232e6bd5` — document Central Amazon candidate review limits.
+
+
+
+## 2026-12-17 — Phase 7 cross-region readiness audit
+
+- Reviewed all 11 registry profiles against the context resolver, palette gate and Flora metadata boundaries.
+- Recorded current status: one partial existing PNW zone link, ten candidate-review profiles, zero fully approved new regional palettes and zero registry-backed spawn-weight sets.
+- Documented that candidateModelKeys/candidateFamilies are non-executable review metadata; Flora role inventory is not native-range or habitat evidence; no validated habitat-context provider is connected.
+- Captured integration blockers for local habitat evidence, visual asset review, density/cover policy and near/far/OSM/turf/detail representation consistency.
+- Clarified that the old Phase 5 recommendation to defer Phase 7 is historical and superseded by explicit Phase 7 approval. The Phase 5 ecological matrix remains valid as research baseline.
+- No code/runtime behavior changed. No tests, validators, benchmarks, CI or game runs were performed.
+
+Commits:
+- `4a4aeb00b4edad6fc14b80900ca57a1ca9a2c674` — add Phase 7 cross-region readiness audit.
+- `43aac0bf2a3c26005c9457147ded901d961cb7e1` — clarify current status in Phase 5 matrix.

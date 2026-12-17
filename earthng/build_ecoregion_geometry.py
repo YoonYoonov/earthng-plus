@@ -164,6 +164,7 @@ def audit_source(path: Path, chunk_size: int = 1024 * 1024) -> dict:
         "geometry_types": Counter(),
         "invalidity_reasons": Counter(),
         "quantized_topology_invalid_count": 0,
+        "quantization_topology_regression_count": 0,
         "quantized_invalidity_reasons": Counter(),
         "failures": [],
     }
@@ -211,6 +212,8 @@ def audit_source(path: Path, chunk_size: int = 1024 * 1024) -> dict:
                 quantized_valid = bool(not quantized_geometry.is_empty and quantized_geometry.is_valid)
                 if not quantized_valid:
                     report["quantized_topology_invalid_count"] += 1
+                    if geom.is_valid:
+                        report["quantization_topology_regression_count"] += 1
                     quantized_reason = explain_validity(quantized_geometry)
                     report["quantized_invalidity_reasons"][quantized_reason.split("[", 1)[0]] += 1
             except Exception as exc:
@@ -258,6 +261,7 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
     invalid_count = 0
     antimeridian_count = 0
     quantized_topology_invalid_count = 0
+    quantization_topology_regression_count = 0
     topology_rejected_count = 0
     sentinel_count = 0
     feature_count = 0
@@ -304,6 +308,8 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                 quantized_reason = None
                 if not quantized_valid:
                     quantized_topology_invalid_count += 1
+                    if valid:
+                        quantization_topology_regression_count += 1
                     quantized_reason = explain_validity(quantized_geometry)
                 topology_accepted = valid and not crosses_antimeridian and quantized_valid
                 if not topology_accepted:
@@ -393,6 +399,7 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                 "sentinelFeatureCountExcluded": sentinel_count,
                 "invalidSourceGeometryCount": invalid_count,
                 "quantizedTopologyInvalidCount": quantized_topology_invalid_count,
+                "quantizationTopologyRegressionCount": quantization_topology_regression_count,
                 "topologyAcceptedRecordCount": record_count - topology_rejected_count,
                 "topologyRejectedRecordCount": topology_rejected_count,
                 "antimeridianGeometryCount": antimeridian_count,

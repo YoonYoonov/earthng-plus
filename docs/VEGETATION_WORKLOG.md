@@ -1357,3 +1357,10 @@ The first workflow did not upload its output, so the 555 MB source existed only 
 One full Unit Tests run (`49965274129`) failed in the newly added batch-splitting test. The implementation correctly makes one retry of the original request, then splits the batch; therefore the expected sleep list is `[5.0]`, not `[5.0, 5.0]`. Corrected the assertion in commit `e97ec18d5f0f1a7f906df4f9217a9ee1f0b46bc4`. Fresh CI is required to verify the correction and new source-audit workflow.
 
 No runtime Lua, generator, spawn path, asset mapping or diagnostic mixture changed.
+
+
+Follow-up hardening:
+- The source audit builds STRtree over original source geometries and applies `make_valid` only to invalid candidates returned for the 12 anchor-point queries. This avoids repairing all 281 invalid geometries when only point membership is needed.
+- Added an offline regression test for source invalidity reporting and anchor membership.
+- Expanded the source-audit workflow path filter to rerun when the audit script or its test changes.
+- Commits: `085ba488ec0b0f6b60e6627573332fa430e9d1c9`, `996b5c7b7a54fcaf0313f24668910134bd9bfab7`, `52e742191b0aaa09dbab4c3b0f5d79bb179ca955`.

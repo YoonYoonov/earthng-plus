@@ -1379,3 +1379,8 @@ Follow-up hardening:
 A review of the isolated context resolver and 11-profile registry found that profile realm/biome metadata was recorded but not checked when callers supplied those fields. The resolver now fails closed on explicit realm or biome conflicts. The Central Amazon registry realm label was normalized from `Neotropical` to the canonical RESOLVE value `Neotropic`. Added regression tests for realm mismatch, biome mismatch and canonical realm vocabulary.
 
 Commits: `fda6003ed2997ee61498d2af6b87f19ad3a59f93`, `da3e6a817c261b7704dc088d3706c4160e30e8e3`, `6c04ea8ad6d582f3c15c6017abce854c081d0556`, `c7695cc9a2bff79192b6fe24306cdcba31a9903a`, `d8a4025f075e7eec28a1c2c59612b3325f229964`.
+
+
+## Phase 7 — runtime performance contract (2026-12-17)
+
+Added `docs/vegetation/PHASE7_PERFORMANCE_CONTRACT.md` (commit `97d0641a9e7498e01bb2df0da3ee715418b7dedf`). This formalizes the performance release gate: no 555 MB source parsing at runtime, no network access, no per-plant/per-vertex ecoregion lookup, one reusable tile/build-context result, bounded caches, default-off integration until A/B benchmarks pass. It requires in-game baseline comparisons for startup, tile-build median/p95, vegetation generation and memory; proposed acceptance ceiling is 2% regression for warm tile median/p95 and time-to-usable-world. These are thresholds, not measured claims. No runtime or generator code changed.

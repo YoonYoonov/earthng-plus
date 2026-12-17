@@ -79,6 +79,17 @@ class RegistryIntegrityTests(unittest.TestCase):
         )
         self.assertEqual(result.reason, "missing_community")
 
+    def test_missing_land_use_does_not_default_to_wild(self):
+        result = self.context.resolve(
+            self.lua.eval(
+                "{communityKey='arabian_desert_mosaic', habitatKey='wadi_corridor', "
+                "ecoregionId=809}"
+            ),
+            self.registry,
+        )
+        self.assertEqual(result.status, "unresolved")
+        self.assertEqual(result.reason, "missing_land_use")
+
     def test_managed_planting_is_not_enabled_by_wild_profiles(self):
         result = self.context.resolve(
             self.lua.eval(

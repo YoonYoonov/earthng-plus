@@ -2184,3 +2184,33 @@ Commits:
 - Provider now fails closed on unknown value/evidence fields, unknown evidence dimensions and evidence records with missing or additional fields.
 - Runtime bridge validates tile size before cache lookup, captures its RESOLVE source fingerprint and snapshots the small registry table at construction, preventing wrong-size cache poisoning and post-construction configuration mutation.
 - No dataset packager run, generated shard, test/validator, benchmark, CI job or BeamNG run was performed.
+
+
+## Phase 7 — authoritative game-tile georeferencing and footprint exporter (2026-12-17)
+
+Inspected the active branch's native runtime and authoring pipeline. The previously open tile-index-to-WGS84 prerequisite is resolved:
+
+- native.lua validates a 500 m tile size and uses the exact local rectangle [i*500, j*500, (i+1)*500, (j+1)*500].
+- generator.lua builds the same rectangle from i, j and options.tileSize.
+- Current schema-v2 region manifests contain frame.crs and frame.origin. build_country.py writes these from fast_sources.Frame.spec(). The frame is UTM projected metres minus a region-specific origin; the inverse mapping adds the origin and transforms to EPSG:4326.
+- native.lua delegates to coordinates.lua's UTM frame transform. fast_sources.Frame.geographic() is the matching authoring-side transform.
+- Legacy manifests without frame use the runtime's eight-value geo affine; this is approximate and is supported only as a legacy compatibility path.
+
+Implemented:
+- earthng/vegetation_tile_grid.py: strict region-manifest reader and explicit tile-footprint exporter. It accepts known integer tile indices, uses the exact UTM frame where available, preserves the legacy affine fallback, densifies tile edges and emits WGS84 GeoJSON with frame/tile provenance.
+- earthng/test_vegetation_tile_grid.py: contract coverage for UTM frame equivalence, legacy affine behavior, invalid frame/tile inputs and the fixed 500 m native grid.
+- docs/vegetation/PHASE7_GAME_TILE_GEOREFERENCING.md: runtime coordinate contract, source references, exporter usage and next aggregation requirements.
+- Updated docs/vegetation/PHASE7_HABITAT_SOURCE_STACK.md to replace the unresolved georeferencing prerequisite with the confirmed transform.
+
+Important limits:
+- The exporter requires explicit tile indices known to exist in the region. It does not infer a tile list from coarse geographic coverage.
+- No WorldCover/DEM/HydroSHEDS/SoilGrids source was downloaded or aggregated.
+- No tile-to-ECO_ID or habitat/community classification was produced. A tile may cross an ecoregion boundary and must retain multiple region intersections.
+- No Lua runtime, generator, spawn path, density, weights, species pool, assets or diagnostic vegetation state changed.
+- Tests were authored but not executed. No CI, benchmark, artifact build or BeamNG run was triggered, in accordance with the active working policy.
+
+Commits:
+- Tile footprint exporter: 171c4229de1d8732a6f8e818f1b6b2d6a363d40a
+- Contract tests: e2f1a52bf9608c45d768b786f5a491f391c316bc
+- Georeferencing design note: 568085502e86a6e82ffc2f9fa48da3817e1490f1
+- Source-stack update: 1d379184b22ebf82fa7bee197482a12fc65f3d6f

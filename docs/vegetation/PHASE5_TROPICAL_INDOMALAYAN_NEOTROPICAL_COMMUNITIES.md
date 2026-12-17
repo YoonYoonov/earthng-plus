@@ -230,3 +230,62 @@ Representative archive paths include:
 - Vine candidates include `.../vines_tropical/vines_test.dae`; wall-painting monstera assets remain special-placement forms, not ordinary free-standing plants.
 
 All 69 records still have `visual_status = unreviewed` and `ecological_status = unreviewed`; material dependencies remain unresolved in the registry. Phase 2 `verified` means static model validation only. These path hints identify a useful already-inventoried candidate pool, but not taxon identity, native range, installed VFS availability, or rendering quality. The next crosswalk must use exact VFS paths and separate free-standing instance assets from walls, groups, LODs and deadwood.
+
+
+## Phase 7 read-only Amazon/Bali asset-to-habitat crosswalk (2026-12-17)
+
+This pass converts the existing 69-record tropical candidate subset into a conservative role/habitat crosswalk. It does not repeat the broad asset inventory and does not approve any species identity. Exact paths below are archive paths from the existing registry snapshot; they are not proof of installed VFS availability or rendered quality.
+
+### Evidence dimensions kept separate
+
+| Evidence dimension | Current result |
+|---|---|
+| Archive inventory | Candidate path exists in the existing BeamNG asset registry snapshot. |
+| Static geometry validation | The representative free-standing candidates below are Phase 2 verified; two tropical bush exceptions remain warnings. |
+| Material dependencies | Not resolved in the registry; material/texture closure is not established by the DAE geometry pass. |
+| Installed VFS / Flora Pack availability | Not established by the offline asset registry. Tropical pack entries require the installed manifest and VFS checks at runtime. |
+| Visual review | Unreviewed; no silhouette, scale, ground-contact or material appearance approval is claimed. |
+| Taxonomic identity | Unknown unless the Flora Pack manifest explicitly names a cultivated/broad horticultural taxon; generic stock meshes remain unnamed morphotypes. |
+| Habitat suitability | Structural candidate only; no named Amazon/Bali native-species assignment is approved. |
+| Generator path | Existing canopy, shrub/undergrowth, ground-layer and deadwood paths exist. Tropical vine species metadata exists, but no general free-standing vine spawn path is wired by the current crosswalk. |
+
+### Exact stock candidate groups
+
+| Structural role | Representative exact archive paths | Conservative interpretation |
+|---|---|---|
+| Tall tropical canopy morphotypes | assets: levels/jungle_rock_island/art/shapes/trees/trees_tropical_1/tro_tree_1_huge.dae; levels/jungle_rock_island/art/shapes/trees/trees_tropical_2/tro_tree_2_large.dae; tro_tree_2_medium.dae; tro_tree_2_tall.dae; levels/jungle_rock_island/art/shapes/trees/tropical_wide_leaves/tropical_plant_01_a.dae | Generic broadleaf/canopy silhouettes for visual review. Not confirmed Amazonian or Java-Bali taxa. |
+| Tropical shrub / lower woody layer | levels/jungle_rock_island/art/shapes/trees/bush_tropical_1/tro_bush_huge.dae; tro_bush_small.dae; levels/jungle_rock_island/art/shapes/trees/bush_tropical_2/tro_bush_2_tiny.dae; levels/jungle_rock_island/art/shapes/trees/trees_tropical_2/tro_tree_2_bush_huge.dae | Understory/edge structural candidates. tro_bush_2_small.dae is warning-status and tro_bush_2_wall.dae is special-placement; neither is promoted as a normal free-standing candidate. |
+| Fern / broad-leaf ground layer | levels/east_coast_usa/art/shapes/groundcover/lush_ferns_01_a.dae; lush_ferns_02_a.dae; levels/snowy_mountain/art/shapes/groundcover/s_gc_fern_dry_01.dae | Fern forms can be reviewed for moist forest floor; the Snowy Mountain dry fern is a separate dry-form candidate, not an Amazon wet-forest default. |
+| Palm forms | levels/jungle_rock_island/art/shapes/trees/trees_palm/palm_tall.dae; palm_medium.dae; palm_bend.dae | Separate specialized role. Do not use palm presence as a proxy for igapó, várzea or generic rainforest; do not make palms the default Amazon canopy. |
+| Vines | levels/jungle_rock_island/art/shapes/trees/vines_tropical/vines_test.dae; free-standing generic vine forms under levels/jungle_rock_island/art/shapes/trees/vines/ | Candidate geometry only. Wall-painted monstera assets and roof/wall-attached vines are not free-standing ground plants. A general vine placement path remains an implementation gap. |
+| Deadwood | levels/jungle_rock_island/art/shapes/trees/trees_tropical_1/tro_tree_1_fallen.dae; levels/jungle_rock_island/art/shapes/trees/trees_tropical_2/deadbranch_01.dae | Forest-floor structural candidates; use existing deadwood scatter role, not canopy or living-species palette. |
+
+Sibling variants within the same inventoried family are intentionally grouped; abbreviated names above are not independent model approvals.
+
+### Habitat crosswalk
+
+| Habitat profile | Candidate roles worth visual review | Explicit exclusions / unresolved evidence |
+|---|---|---|
+| AMA-TF — terra-firme upland rainforest | Tall canopy morphotypes; mixed broadleaf silhouettes; shrub/undergrowth; moist-forest fern/ground layer; lianas only where a valid attachment/placement mechanism exists; deadwood | No Amazon taxon identity. No approved family/species weights. Do not use cultivated fruit trees or generic palms as default canopy. |
+| AMA-VAR — white-water várzea | Canopy, shrub, ground layer and deadwood roles may eventually be selected from a distinct flood-adapted palette | No flood timing/depth/duration or sediment-rich water classification currently authorizes a distinct palette. River adjacency alone is insufficient. |
+| AMA-IGA — black-water igapó | Canopy, shrub, ground layer and optional locally appropriate palm/epiphyte structural forms | No black-water chemistry/inundation evidence or species split. Palm assets are not an igapó classifier. |
+| AMA-CAMP — white-sand campina/campinarana | Open shrub, low-tree, grass/groundcover roles; potentially a different density/structure policy | No soil/substrate evidence or campina-specific asset palette. Do not spread this open structure across the wider Manaus region. |
+| BALI-DEC — seasonal moist-deciduous lowland | Broadleaf canopy morphotypes, seasonally open understory, shrub and ground-layer candidates | No verified Java-Bali taxon. Seasonal leaf phenology is not represented by the candidate list alone. |
+| BALI-SEMI — semi-evergreen lowland rainforest | Mixed broadleaf canopy, understory, fern/ground layer, liana candidates | Do not merge with Amazon/Neotropical pool merely because both are rainforest. No verified Bali/Java native species palette. |
+| BALI-LIME / BALI-MONT | Only generic structural candidates pending substrate/elevation review | No limestone- or elevation-specific palette; no coordinate-only assignment. |
+
+### Existing placement-path boundary
+
+- Canopy candidates belong to the existing forest stand/tree selection path.
+- Shrub candidates belong to the existing undergrowth/shrub role; they must not be silently promoted to canopy.
+- Fern/ground-cover candidates can only use an existing compatible flora layer when the model is actually available.
+- Deadwood stays in the existing deadwood scatter role.
+- Vines remain metadata/candidate assets until a suitable general placement mechanism exists. Wall/roof-attached and painted forms are excluded from ordinary ground scatter.
+- The current flora.lua rainforest world-zone guard remains correct and unchanged. It prevents the generic Indo-Pacific/cultivated tropical set from being applied to the Neotropical Amazon or unrelated rainforest regions.
+- Existing shoreline bank reeds/aquatic plants are not a floodplain forest classifier and do not distinguish várzea from igapó.
+
+### Decision
+
+The previous research already identified the right regional distinctions and the existing registry already contains a useful tropical stock candidate pool. The actual gap is not another species search: it is visual/material review, verified installed availability, local habitat evidence and role-specific palette approval. Keep the 69-record candidate subset as the source pool; do not expand it by broad filename matching, and do not activate any candidate in generator weights or selectors from this document alone.
+
+Next bounded implementation work should prioritize a reviewable visual shortlist for AMA-TF and BALI-DEC/BALI-SEMI, while keeping AMA-VAR, AMA-IGA and AMA-CAMP blocked on habitat evidence. No new hydrology builder is justified by this crosswalk. No runtime, selector, registry assignment, density or spawn-weight changes were made.

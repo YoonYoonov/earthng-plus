@@ -222,3 +222,10 @@ The first live extraction (run `49963749101`) failed while reading a large ArcGI
 Official service schema and count references:
 - https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Resolve_Ecoregions/FeatureServer/0
 - https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Resolve_Ecoregions/FeatureServer/getEstimates
+
+
+## Adapter contract hardening update
+
+The provider adapter now rejects non-numeric confidence and resolution values rather than coercing numeric strings. Habitat-specific evidence gates cover hydrology for wetland/floodplain/riparian/wadi/vernal-pool, substrate for soil/geology/salinity-bound communities (including fynbos, renosterveld, strandveld, kwongan and selected Mediterranean scrub/woodland), and elevation for montane, subalpine, coastal-mountain and Andean transitions. Any optional dimension supplied by a tile must have matching provenance; evidence without its corresponding value is also rejected.
+
+This reduces malformed and under-specified payloads but does not solve the audit's main finding: no validated global source-to-vocabulary mapping or production tile shard exists. The adapter remains unconnected to the generator and cannot manufacture classifications from available runtime layers.

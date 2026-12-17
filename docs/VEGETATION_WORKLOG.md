@@ -2061,3 +2061,10 @@ Commits:
 - Structurally unrepresentable source geometry still fails explicitly; the quarantine applies to representable geometry that fails topology after quantization.
 - No tests, corpus generation, CI, benchmarks, artifact builds, or BeamNG runs were executed.
 - Follow-up: quantization-to-empty cases receive the explicit `quantization_collapsed_to_empty_geometry` reason instead of GEOS's generic empty-geometry validity wording.
+
+## Hole-boundary epsilon parity review (2026-12-17)
+
+- Found a Lua/GEOS semantic gap: Lua only checked a hole ring when the query was already inside its exterior ring, while the GEOS oracle measures distance to the complete geometry boundary.
+- Updated `geometryRelation()` to check every hole boundary for epsilon proximity regardless of the exterior-ring relation, and to finish checking all holes before deciding component containment.
+- The containment rule remains independent per MultiPolygon part: points in a hole are excluded from that part, while a distinct polygon component inside that hole can still resolve as an interior.
+- No tests, parity corpus, artifact builds, CI, benchmarks, or BeamNG runtime checks were run.

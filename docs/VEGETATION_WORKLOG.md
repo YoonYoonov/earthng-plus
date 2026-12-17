@@ -1991,3 +1991,6 @@ Commits:
 - Added explicit `earthng-picodegree-v1` bounds-encoding compatibility markers to the coarse index payload/sidecar and geometry manifest. Lua readers reject artifacts that lack the marker, preventing old source-bounds artifacts from being mixed with quantized-bounds artifacts sharing the same source hash.
 - Tightened EGR1 record-header/manifest bounds validation from a 1e-9-degree tolerance to exact binary64 equality; both are emitted from the same quantized bounds helper and JSON serialization is round-trip safe.
 - All generated index and geometry artifacts must be rebuilt together before use.
+
+
+- Added a final resolver-level cross-artifact guard: for a resolved feature, ECO_ID and all four bounds must agree exactly between the coarse index and EGR1 directory. A disagreement returns unresolved.

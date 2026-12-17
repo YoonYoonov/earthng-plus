@@ -27,6 +27,7 @@ if type(band) ~= 'function' or type(bxor) ~= 'function'
 end
 
 local MOD = 4294967296
+local HEX = '0123456789abcdef'
 local K = {
   0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
   0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
@@ -123,7 +124,15 @@ function M.new()
       processBlock(state, tail:sub(offset, offset + 63))
     end
     local out = {}
-    for i = 1, 8 do out[i] = string.format('%08x', state[i]) end
+    for i = 1, 8 do
+      local value, digits = state[i], {}
+      for digit = 8, 1, -1 do
+        local nibble = value % 16
+        digits[digit] = HEX:sub(nibble + 1, nibble + 1)
+        value = math.floor(value / 16)
+      end
+      out[i] = table.concat(digits)
+    end
     return table.concat(out)
   end
 

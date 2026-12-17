@@ -2472,3 +2472,18 @@ Extended the foundation audit to `install.py`, `earthng/build_mod.py`, `Rebuild.
 - No build, installation, test, workflow or BeamNG run was attempted.
 
 The audit document now records both the active vegetation call path and this local packaging constraint. Runtime code remains unchanged.
+
+
+## First baseline build handoff prepared (2026-12-17)
+
+Completed the source/package handoff preparation without changing vegetation runtime behavior.
+
+- Added `--skip-ecoregion-artifacts` to `install.py`. This lets the user explicitly keep optional RESOLVE query artifacts out of the first baseline installation; existing default installer behavior remains unchanged when the flag is not supplied.
+- Confirmed by repository tree inspection that all directly required native runtime Lua modules are present under `mod/lua/ge/extensions/e2r/`, including world/native/generator/biome/flora and the native runtime's required collaborators. The repository tree contains no tracked `out/` directory, so no generated RESOLVE package is part of this branch snapshot.
+- Confirmed the source install path requires the user's local installed `earthng_planet.zip`. Full rebuild depends on private planet assets absent from the repository. This remote session cannot access the user's local BeamNG folder or baseline archive, so it cannot produce/install a faithful player ZIP.
+- Added `docs/vegetation/FIRST_BUILD_HANDOFF.md` with the PowerShell install command, baseline prerequisites, first-launch checklist, log location and rollback notes.
+- Installer's existing atomic replacement and ZIP integrity checks remain in place. No tests, validators, CI, benchmarks, build, install or BeamNG run were executed.
+
+**User action remaining:** run `py install.py --lang en --skip-ecoregion-artifacts` from the repository root with BeamNG closed, after confirming the official baseline `earthng_planet.zip` is installed. The command can auto-detect the standard BeamNG user folder; pass `--game-dir` if needed.
+
+The first game launch is now the only meaningful validation left for this baseline. Runtime vegetation selectors and placement code remain unchanged.

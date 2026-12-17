@@ -9,6 +9,12 @@ local function nonEmpty(value)
   return type(value) == 'string' and value ~= '' and not value:match('^%s*$')
 end
 
+local function closeEcoregions(bundle)
+  if type(bundle) == 'table' and type(bundle.close) == 'function' then
+    pcall(bundle.close, bundle)
+  end
+end
+
 function M.open(config, jsonDecode, options)
   options = type(options) == 'table' and options or {}
   if type(config) ~= 'table' or type(config.ecoregionPaths) ~= 'table'
@@ -27,11 +33,13 @@ function M.open(config, jsonDecode, options)
   local cacheModule = require('ge/extensions/e2r/vegetation_context_cache')
   local runtimeModule = require('ge/extensions/e2r/vegetation_context_runtime')
 
-  local ecoregions, ecoregionError =
-    ecoregionLoader.open(config.ecoregionPaths, jsonDecode, options.ecoregionCache)
+  local ecoregionCallOk, ecoregions, ecoregionError =
+    pcall(ecoregionLoader.open, config.ecoregionPaths, jsonDecode, options.ecoregionCache)
+  if not ecoregionCallOk then return nil, 'ecoregion_asset_loader_error' end
   if not ecoregions then return nil, ecoregionError end
 
-  local dataset, datasetError = vegetationLoader.open(
+  local vegetationCallOk, dataset, datasetError = pcall(
+    vegetationLoader.open,
     config.vegetationPaths,
     jsonDecode,
     {
@@ -40,15 +48,28 @@ function M.open(config, jsonDecode, options)
       maxShardBytes = options.maxShardBytes,
     }
   )
+  if not vegetationCallOk then
+    closeEcoregions(ecoregions)
+    return nil, 'vegetation_context_loader_error'
+  end
   if not dataset then
-    ecoregions:close()
+    closeEcoregions(ecoregions)
     return nil, datasetError
   end
 
-  local cache = cacheModule.new(options.maxCacheEntries)
-  local runtime, runtimeError = runtimeModule.new(ecoregions.resolver, dataset, cache)
+  local constructionOk, cache, runtime, runtimeError = pcall(function()
+    local createdCache = cacheModule.new(options.maxCacheEntries)
+    local createdRuntime, createError =
+      runtimeModule.new(ecoregions.resolver, dataset, createdCache)
+    if not createdRuntime then return nil, nil, createError end
+    return createdCache, createdRuntime
+  end)
+  if not constructionOk then
+    closeEcoregions(ecoregions)
+    return nil, 'vegetation_runtime_construction_error'
+  end
   if not runtime then
-    ecoregions:close()
+    closeEcoregions(ecoregions)
     return nil, runtimeError
   end
 

@@ -1153,3 +1153,26 @@ Created `docs/vegetation/PHASE6_VEGETATION_INTEGRATION_DESIGN.md`.
 
 **Submitted for user review; Phase 7 is not authorized.** The current three-group diagnostic mix remains intact. Do not edit `generator.lua`, `flora.lua`, `biome.lua`, `turf.lua`, `detail.lua`, `world.lua`, runtime registry data or assets until the user explicitly approves the Phase 6 design.
 
+
+
+## Phase 6 approved; Phase 7 first isolated resolver slice (2026-12-17)
+
+The user explicitly approved continuing with the Phase 6 integration proposal. Phase 7 is authorized in staged increments; this does not authorize an all-at-once generator rewrite.
+
+Added:
+- `mod/lua/ge/extensions/e2r/vegetation_context.lua` — isolated, data-source-agnostic context normalization and exact community/habitat resolver contract.
+- `earthng/test_vegetation_context.py` — LuaJIT-backed contract tests for unknown context, missing habitat, exact match, ecoregion mismatch, wild/managed/OSM separation, authored overrides and no cross-role fallback.
+
+Commits:
+- Resolver: `81faeadb04d88f574be918cfab670a67e9df4ea8`.
+- Tests: `077aecb3bc538850ef3f54b8a774cc67e8688f4e`.
+
+Safety / implementation status:
+- Resolver is not loaded by runtime modules and does not change any current spawn path.
+- It deliberately does not infer a community from climate class, ecoregion ID or city/reference point alone. It requires explicit community and habitat keys, and checks optional ecoregion and land-use constraints.
+- Layer lookup returns only an explicitly defined role; no tree/shrub/palm cross-role fallback.
+- No edits to `generator.lua`, `flora.lua`, `biome.lua`, `turf.lua`, `detail.lua`, `world.lua`, runtime registry data or assets.
+- The current three-group diagnostic mix remains untouched.
+- GitHub Actions Tests workflows were observed starting for the resolver and test commits; results were still in progress at the time of this worklog entry. Do not claim a passing test run until the run for the final commit reports success.
+
+Next: validate the new contract tests in CI, then add a conservative data registry with explicit evidence and resolver unit coverage. Only after that should a disabled-by-default context-generation seam be considered. Runtime spawn routing remains staged and must preserve the existing selector fallback.

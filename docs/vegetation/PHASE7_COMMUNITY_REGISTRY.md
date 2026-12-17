@@ -148,3 +148,5 @@ Two additional profiles now record concrete existing Flora model keys for future
 - **Central Valley:** `oak`, `poplar`, `willow`, `alder`, `aspen`; scope is oak savanna, foothill oak woodland and riparian woodland. The stock oak is not confirmed valley/blue oak, and poplar is not confirmed Fremont cottonwood. Grassland and vernal-pool/seasonal-wetland flora remain unsupported.
 
 Both use `palette.status = candidate_review_required`. `vegetation_context.palette()` deliberately rejects this status: it is a review queue, not a spawn-ready palette. The other eight unsupported profiles remain `withheld`; Puget remains the only partial existing-zone reference. No registry palette is connected to runtime generation.
+
+The palette accessor also reports the distinct fail-closed reason `palette_candidate_review_required` for these two review queues, rather than collapsing them into the generic unsupported-status result.

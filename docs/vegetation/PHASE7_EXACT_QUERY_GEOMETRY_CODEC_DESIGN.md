@@ -119,3 +119,38 @@ The first command is an authoring-time source fetch. It must not be called by th
 This is a build artifact prototype, not a runtime provider. The binary format has not been decoded in Lua, exact point-in-polygon semantics are not implemented in the game, and no dataset has been built or packaged by this change. Invalid geometries remain unavailable until individually reviewed and assigned an explicit topology policy. Anchor/boundary regression, decoder parity, file integrity, memory/latency and offline BeamNG gates remain outstanding.
 
 No tests, benchmarks, source downloads, CI workflows or BeamNG runs were executed for this implementation.
+
+
+## Standalone LuaJIT reader prototype (2026-12-17)
+
+Added `mod/lua/ge/extensions/e2r/ecoregion_geometry.lua`. It accepts an already-loaded binary string, the decoded JSON manifest table, and a caller-provided SHA-256 function:
+
+```lua
+local geometry = require('ge/extensions/e2r/ecoregion_geometry')
+local reader, err = geometry.new(binaryBytes, manifestTable, sha256Function)
+if not reader then
+  -- Keep the existing vegetation path unchanged.
+  return nil, err
+end
+
+-- candidatesAt() is the coarse index lookup for this tile/point.
+local result = reader:resolve(longitude, latitude, candidatesAt(longitude, latitude))
+```
+
+The SHA-256 callback is mandatory. The module checks the complete artifact digest against `manifest.geometryFileSha256`, file size, EGR1 magic/version, source fingerprint in the binary header, directory count, per-record identity, offsets, payload lengths and record bounds before trusting a candidate record. This keeps cryptographic hashing outside the module until a supported BeamNG hashing API or a vetted pure-Lua implementation is selected.
+
+The reader decodes only candidate feature payloads. It validates varints, zig-zag deltas, exact-integer bounds, WGS84 coordinate ranges, ring closure and trailing bytes. Point-in-polygon uses outer rings and holes, with a boundary epsilon of 1e-12 degrees. Results are:
+- `resolved` with ECO_ID and source feature index for exactly one interior match;
+- `no_match` when no accepted candidate contains the point;
+- `ambiguous` for a boundary point or multiple matching features;
+- `unresolved` for corrupt/missing/incompatible data or unsupported geometry semantics.
+
+Only manifest rows explicitly marked `topologyAccepted: true` are considered. A candidate list is mandatory; the reader will not silently scan every polygon. Antimeridian-crossing rings currently return unresolved rather than being evaluated with incorrect planar longitude semantics. The coarse index's global fallback still supplies candidates, but does not make those geometries queryable.
+
+### Deliberate limitations and integration gates
+
+- This module does not load files, parse JSON, build the coarse index, or obtain a digest implementation. The caller must provide bounded local bytes, a trusted manifest and a working SHA-256 callback.
+- It does not implement antimeridian unwrapping, polar spherical topology, a persistent decoded-geometry cache, or a formally robust exact-predicate kernel. The boundary epsilon is a conservative prototype policy, not a proof of GEOS-equivalent topology.
+- The 1e-12-degree integer codec and floating point ray crossing still require independent GEOS parity checks, especially near boundaries and tiny features.
+- The EGR1 reader is not connected to the habitat context provider or generator. No runtime file-loading API, hashing API or startup budget has been established.
+- No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.

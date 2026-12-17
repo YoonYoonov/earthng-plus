@@ -437,3 +437,6 @@ The GEOS oracle now validates the coarse index schema and its sidecar (including
 ### Coordinate transformation provenance
 
 The EGR1 coordinate codec rounds source longitude/latitude coordinates to integer picodegrees (1e-12 degrees) before delta/varint encoding. The artifact manifest therefore records `geometryModified: true` and names that coordinate transformation explicitly, while also stating `geometrySimplified: false` and `geometryRepaired: false`. Source geometry is not byte-for-byte preserved: original topology is neither repaired nor simplified, but the encoded coordinate values are quantized and then independently checked for topology validity.
+
+
+The geometry reader and GEOS oracle now require the provenance block to state that coordinates were rounded to `1e-12` degrees, with `geometryModified=true`, `geometrySimplified=false`, and `geometryRepaired=false` under EPSG:4326. Old manifests with ambiguous or contradictory transformation metadata are rejected. This records the actual coordinate transformation without implying that topology was repaired or simplified.

@@ -46,7 +46,7 @@ class GeometryCodecTests(unittest.TestCase):
         decoded = decode_geometry(encode_geometry(self.multi))
         self.assertEqual(decoded["coordinates"][1][0][1], [-179.0, 10.0])
 
-    def test_nanodegree_quantization_preserves_sub_microdegree_edges(self):
+    def test_picodegree_quantization_preserves_sub_microdegree_edges(self):
         source = {"type": "Polygon", "coordinates": [
             [[1.0000004, 2.0000004], [1.1, 2.0], [1.1, 2.1],
              [1.0000004, 2.0000004]]

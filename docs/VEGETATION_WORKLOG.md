@@ -2004,3 +2004,8 @@ Commits:
 - Added `mod/lua/ge/extensions/e2r/ecoregion_query_oracle.lua`, a bounded in-game runner that compares the actual Lua resolver result against a precomputed corpus and returns pass/fail counts plus up to 100 mismatch samples.
 - Documented exact artifact identity requirements, corpus-generation command, Lua invocation, and the next validation gate.
 - No tests, corpus generation, artifact builds, benchmarks, CI workflows or BeamNG runs were executed. The oracle and comparator are implementation only; no parity result is claimed.
+
+
+- Added all 12 established Phase 4 coordinate anchors and expected ECO_IDs to the GEOS corpus; export reports anchor mismatches, and the Lua runner independently checks anchor IDs.
+- Exposed verified resolver artifact identity and made the Lua runner reject a corpus whose source SHA-256 or bounds encoding differs from the loaded bundle.
+- Lua parity report now counts anchor mismatches and unresolved-reason mismatches explicitly.

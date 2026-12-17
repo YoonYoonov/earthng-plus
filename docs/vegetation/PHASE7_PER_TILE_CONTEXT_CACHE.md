@@ -32,7 +32,7 @@ Keys must be non-empty strings. The caller must include every input that can cha
 - Invalid keys and resolver arguments fail closed with an unresolved result.
 - Resolver exceptions, non-table results, unknown statuses and malformed resolved/unresolved result shapes are not cached; the caller receives an unresolved result.
 - A re-entrant request for the same key while it is being loaded fails closed instead of recursing.
-- Both resolved and unresolved table results are cached. This avoids repeatedly querying a known-missing tile source during the same cache lifetime. Invalidate or clear after source data changes.
+- Structurally valid `resolved` and `unresolved` results are cached. Malformed results and unknown statuses are not cached. This avoids repeatedly querying a known-missing tile source during the same cache lifetime. Invalidate or clear after source data changes.
 - Returned values are deep-copied, including nested provenance, so callers cannot mutate the cached record through a returned reference. Resolved context/profile/palette/layer APIs also return detached registry copies.
 - Eviction is least-recently-used among ready entries. The loading sentinel is never evicted.
 

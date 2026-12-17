@@ -60,6 +60,17 @@ class NormalizeTests(unittest.TestCase):
         self.assertEqual(result.landUseKey, "wild")
         self.assertEqual(self.context.layer(result, "canopy").role, "canopy")
 
+    def test_scoped_profile_requires_explicit_land_use(self):
+        registry = self.lua.eval(
+            "{pnw={habitats={closed_forest=true}, landUses={wild=true}}}"
+        )
+        result = self.context.resolve(
+            self.lua.eval("{communityKey='pnw', habitatKey='closed_forest'}"),
+            registry,
+        )
+        self.assertEqual(result.status, "unresolved")
+        self.assertEqual(result.reason, "missing_land_use")
+
     def test_ecoregion_mismatch_is_rejected(self):
         registry = self.lua.eval(
             "{pnw={ecoregions={[364]=true}, habitats={closed_forest=true}}}"

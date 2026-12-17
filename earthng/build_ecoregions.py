@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import hashlib
+import http.client
 import json
 import math
 from pathlib import Path
@@ -40,6 +41,7 @@ USER_AGENT = "EarthNG-Plus-ecoregion-builder/1.0"
 DEFAULT_OUTPUT = ROOT / "out/ecoregions/resolve_2017.geojson"
 MAX_RETRIES = 5
 RETRY_BASE_SECONDS = 65.0
+INCOMPLETE_READ_RETRY_SECONDS = 5.0
 
 
 def _retry_delay(headers, attempt: int) -> float:
@@ -52,9 +54,13 @@ def _retry_delay(headers, attempt: int) -> float:
     return RETRY_BASE_SECONDS * (2 ** (attempt - 1))
 
 
+class IncompleteResponseError(RuntimeError):
+    """The remote server closed a response before its declared body was received."""
+
+
 def request_json(params: dict, timeout: float = 60.0, max_retries: int = MAX_RETRIES,
                  opener=None, sleep=None) -> dict:
-    """Issue one ArcGIS query with bounded retry for HTTP- or payload-level 429."""
+    """Issue one ArcGIS query with bounded retries for throttling and truncated bodies."""
     opener = opener or urllib.request.urlopen
     sleep = sleep or time.sleep
     url = SERVICE + "?" + urllib.parse.urlencode(params)
@@ -70,6 +76,14 @@ def request_json(params: dict, timeout: float = 60.0, max_retries: int = MAX_RET
                 sleep(_retry_delay(exc.headers, attempt + 1))
                 continue
             raise RuntimeError(f"RESOLVE HTTP error {exc.code}: {exc.reason}") from exc
+        except http.client.IncompleteRead as exc:
+            if attempt < max_retries:
+                sleep(INCOMPLETE_READ_RETRY_SECONDS * (attempt + 1))
+                continue
+            raise IncompleteResponseError(
+                f"RESOLVE response body was truncated after {len(exc.partial)} bytes "
+                f"({exc.expected} additional bytes expected); retry budget exhausted"
+            ) from exc
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
             raise RuntimeError(f"RESOLVE request failed: {exc}") from exc
 
@@ -123,9 +137,10 @@ def _normalize_feature(feature: dict) -> dict:
 
 
 def _fetch_batch(ids: list[int], timeout: float, max_retries: int, opener, sleep) -> list[dict]:
-    payload = request_json(
-        {
-            "objectIds": ",".join(str(value) for value in ids),
+    try:
+        payload = request_json(
+            {
+                "objectIds": ",".join(str(value) for value in ids),
             "outFields": FIELDS,
             "returnGeometry": "true",
             "outSR": "4326",
@@ -133,8 +148,16 @@ def _fetch_batch(ids: list[int], timeout: float, max_retries: int, opener, sleep
             "returnM": "false",
             "f": "geojson",
         },
-        timeout, max_retries, opener, sleep,
-    )
+            timeout, max_retries, opener, sleep,
+        )
+    except IncompleteResponseError:
+        if len(ids) == 1:
+            raise
+        middle = len(ids) // 2
+        return (
+            _fetch_batch(ids[:middle], timeout, max_retries, opener, sleep)
+            + _fetch_batch(ids[middle:], timeout, max_retries, opener, sleep)
+        )
     features = payload.get("features")
     if not isinstance(features, list):
         raise RuntimeError("RESOLVE GeoJSON response has no feature list")
@@ -299,7 +322,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--timeout", type=float, default=60.0)
     parser.add_argument("--max-retries", type=int, default=MAX_RETRIES)
-    parser.add_argument("--batch-size", type=int, default=25)
+    parser.add_argument("--batch-size", type=int, default=5)
     args = parser.parse_args()
     try:
         collection = fetch_dataset(args.timeout, args.max_retries, args.batch_size)

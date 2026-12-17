@@ -52,9 +52,15 @@ def _tile_key(record: dict, label: str) -> tuple[int, int]:
             _integer(tile.get("j"), f"{label}.tile.j"))
 
 
+def _schema_one(doc: dict, provider_id: str, label: str):
+    version = doc.get("schemaVersion")
+    provider = doc.get("provider")
+    if isinstance(version, bool) or version != 1 or not isinstance(provider, dict) or provider.get("id") != provider_id:
+        raise ValueError(f"unsupported {label} schema/provider")
+
+
 def _validate_worldcover(doc: dict) -> dict[tuple[int, int], dict]:
-    if doc.get("schemaVersion") != 1 or doc.get("provider", {}).get("id") != "esa-worldcover-tile-summary":
-        raise ValueError("unsupported WorldCover tile summary schema/provider")
+    _schema_one(doc, "esa-worldcover-tile-summary", "WorldCover tile summary")
     source = doc.get("source")
     if not isinstance(source, dict) or source.get("id") != "esa-worldcover-2021-v200":
         raise ValueError("WorldCover source identity must be ESA WorldCover 2021 v200")
@@ -99,8 +105,7 @@ def _validate_worldcover(doc: dict) -> dict[tuple[int, int], dict]:
 
 
 def _validate_resolve_join(doc: dict) -> dict[tuple[int, int], dict]:
-    if doc.get("schemaVersion") != 1 or doc.get("provider", {}).get("id") != "earthng-resolve-tile-intersection-join":
-        raise ValueError("unsupported RESOLVE tile join schema/provider")
+    _schema_one(doc, "earthng-resolve-tile-intersection-join", "RESOLVE tile join")
     source = doc.get("sources", {}).get("resolveGeoJSON")
     digest = source.get("sha256") if isinstance(source, dict) else None
     if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):

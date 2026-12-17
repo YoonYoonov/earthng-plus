@@ -1787,3 +1787,17 @@ Commits:
 Commits:
 - `4023c85360400e69eb822981ba9ce0fb95d180fb` — add Southwest Australia candidate review queue.
 - `3287ac3a1de1022d5196bf5e835080127117d24a` — document Southwest Australia candidate review limits.
+
+
+
+## 2026-12-17 — Chilean Matorral candidate review queue
+
+- Added a restricted visual-review queue to `chilean_matorral_mosaic`: generic bush and dry-grass for open matorral and espinal structure only.
+- Withheld Chilean sclerophyllous canopy taxa, espino (*Vachellia caven*), native grasses, cacti/bromeliads and Andean Nothofagus identity. Sclerophyllous woodland and coastal/Andean transitions receive no candidate authorization.
+- Explicitly rejected generic oak, beech and eucalyptus as native Chilean canopy substitutes; radiata pine remains managed/introduced.
+- The profile is `candidate_review_required`, rejected by the current palette accessor. No generator or spawn behavior changed.
+- No tests, validators, benchmarks, CI or game runs were performed.
+
+Commits:
+- `bb40ee85d5bc4c006ff21640fda047d37bd969ed` — add Chilean Matorral candidate review queue.
+- `ebc55369f6eaaa0ccc39029e5509dfee38edb5ee` — document Chilean Matorral candidate review limits.

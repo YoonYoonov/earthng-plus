@@ -31,18 +31,33 @@ end
 
 local function requiredDimensions(habitatKey)
   local required = {'community', 'habitat', 'landUse'}
+
+  -- Floodplain, riparian and seasonally inundated communities require an
+  -- independently classified water regime; biome labels are not a substitute.
   if habitatKey == 'white_water_varzea' or habitatKey == 'black_water_igapo'
       or habitatKey == 'wetland' or habitatKey == 'seasonal_wetland'
       or habitatKey == 'riparian' or habitatKey == 'riparian_woodland'
-      or habitatKey == 'wadi_corridor' then
+      or habitatKey == 'wadi_corridor' or habitatKey == 'vernal_pool' then
     required[#required + 1] = 'hydrology'
   end
+
+  -- These communities are strongly constrained by soil, geology, salinity
+  -- or dune/rock substrate and must not be assigned from vegetation appearance alone.
   if habitatKey == 'white_sand_campina' or habitatKey == 'limestone_forest'
-      or habitatKey == 'salt_desert_shrub' or habitatKey == 'gravel_rock_desert' then
+      or habitatKey == 'salt_desert_shrub' or habitatKey == 'gravel_rock_desert'
+      or habitatKey == 'sand_desert' or habitatKey == 'saline_basin'
+      or habitatKey == 'fynbos_heath' or habitatKey == 'renosterveld'
+      or habitatKey == 'strandveld' or habitatKey == 'succulent_karoo_transition'
+      or habitatKey == 'kwongan_heath' or habitatKey == 'saline_woodland_transition'
+      or habitatKey == 'sclerophyllous_woodland' or habitatKey == 'matorral_scrub' then
     required[#required + 1] = 'substrate'
   end
+
+  -- Elevation is a required independent dimension for montane and subalpine transitions.
   if habitatKey == 'montane_transition' or habitatKey == 'southwest_montane_transition'
-      or habitatKey == 'montane_volcanic_transition' or habitatKey == 'subalpine_conifer_forest' then
+      or habitatKey == 'montane_volcanic_transition' or habitatKey == 'subalpine_conifer_forest'
+      or habitatKey == 'montane_shrub_woodland' or habitatKey == 'coastal_mountain_transition'
+      or habitatKey == 'andean_transition' then
     required[#required + 1] = 'elevation'
   end
   return required

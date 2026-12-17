@@ -2011,3 +2011,5 @@ Commits:
 - Lua parity report now counts anchor mismatches and unresolved-reason mismatches explicitly.
 
 - Hardened the corpus exporter to verify the raw coarse-index bytes against `index.json.manifest.json` (SHA-256 and byte length), require the explicit bounds-encoding marker in both manifests, and require source fingerprints to match across index payload, index sidecar and geometry manifest.
+
+- Extended boundary coverage to sampled hole-ring vertices, edge midpoints and points offset to both sides of hole edges. The corpus now verifies both exterior and interior ring boundary behavior, in addition to one interior point per MultiPolygon part.

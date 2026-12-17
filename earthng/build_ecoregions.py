@@ -51,8 +51,10 @@ def _retry_delay(headers, attempt: int) -> float:
 
 
 def request_json(params: dict, timeout: float = 60.0, max_retries: int = MAX_RETRIES,
-                 opener=urllib.request.urlopen, sleep=time.sleep) -> dict:
+                 opener=None, sleep=None) -> dict:
     """Issue one ArcGIS query with bounded retry for HTTP- or payload-level 429."""
+    opener = opener or urllib.request.urlopen
+    sleep = sleep or time.sleep
     url = SERVICE + "?" + urllib.parse.urlencode(params)
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     for attempt in range(max_retries + 1):
@@ -181,7 +183,9 @@ def validate_feature_collection(collection: dict) -> dict:
 
 
 def fetch_dataset(timeout: float = 60.0, max_retries: int = MAX_RETRIES,
-                  batch_size: int = 25, opener=urllib.request.urlopen, sleep=time.sleep) -> dict:
+                  batch_size: int = 25, opener=None, sleep=None) -> dict:
+    opener = opener or urllib.request.urlopen
+    sleep = sleep or time.sleep
     if timeout <= 0:
         raise ValueError("timeout must be positive")
     if max_retries < 0:

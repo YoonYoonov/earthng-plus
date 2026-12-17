@@ -53,6 +53,12 @@ A 500 m game tile can cross an ecoregion boundary. Schema v1's single record per
 
 The tile record still represents one reviewed habitat context for that tile-region intersection. If multiple incompatible habitats occur inside the same intersection, the preprocessing stage must mark it unresolved. Finer sub-tile segmentation requires a future explicit schema revision.
 
+
+
+### BeamNG local asset adapter
+
+`vegetation_context_asset_loader.open({shard = ..., manifest = ...}, jsonDecode, options)` is a separate opt-in VFS adapter. It resolves both local virtual paths to real paths, reads the sidecar under a 1 MiB cap and the shard under a configurable default 256 MiB cap (hard maximum 512 MiB), checks the sidecar's artifact filename against the requested shard path, then delegates byte hashing and schema/evidence validation to `loadVerified()`. It retains no file handle and exposes only the verified dataset reader. Actual VFS path resolution, `io.open`, file seek/read and memory behavior must still be confirmed in BeamNG; the generator does not invoke this module.
+
 ## API
 
 ```lua

@@ -111,6 +111,25 @@ function M.resolve(input, registry)
   }
 end
 
+-- Return an explicitly approved palette link for this exact habitat, if one exists.
+-- A withheld palette and a partial palette outside its declared scope are both fail-closed.
+-- This is metadata only: callers must still resolve the referenced source zone and model VFS.
+function M.palette(resolution)
+  if type(resolution) ~= 'table' or resolution.status ~= 'resolved' then return nil, 'unresolved_context' end
+  local palette = resolution.profile and resolution.profile.palette
+  if type(palette) ~= 'table' then return nil, 'palette_unavailable' end
+  if palette.status == 'withheld' then return nil, 'palette_withheld' end
+  if type(palette.scope) == 'table' and palette.scope[resolution.habitatKey] ~= true then
+    local inScope = false
+    for _, habitat in ipairs(palette.scope) do
+      if habitat == resolution.habitatKey then inScope = true; break end
+    end
+    if not inScope then return nil, 'habitat_outside_palette_scope' end
+  end
+  if palette.status ~= 'partial_existing_flora_zone' then return nil, 'unsupported_palette_status' end
+  return palette
+end
+
 -- Return a role policy only when the profile explicitly defines that role.
 -- No cross-role fallback is allowed (tree -> shrub, palm -> generic canopy, etc.).
 function M.layer(resolution, role)

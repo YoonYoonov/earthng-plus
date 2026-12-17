@@ -1858,3 +1858,11 @@ Commits:
 - `22e570d465d73262e1c4b0517d7aa5bad93365ab` — bind evidence to selected values.
 - `21c82d3b002fb4529ab41425a3de813979a0a864` — provider contract.
 - `22e60e759b8c8a2207910d73545fba2fd88edd21` — Phase 7 registry notes.
+
+
+
+### Provider adapter follow-up
+
+- Bound each evidence record's `value` to the exact selected community, habitat, land-use, hydrology, substrate or elevation value; mismatches now fail closed.
+- Preserved the validated `hydrologyKey` through the provider output and normalized context contract so downstream context consumers do not lose the water-regime distinction.
+- Follow-up commits: `c25f7df9939fda0c3140da2ba16663dd497adc1f` (context normalization), `a0e34dc079dd255e223394a4e09d6896337d550f` (provider output).

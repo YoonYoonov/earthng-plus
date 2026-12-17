@@ -134,6 +134,30 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
                 raise ValueError(
                     "manifest topology decision contradicts source validity, quantization, or antimeridian status"
                 )
+
+            quantized_reason = row.get("quantizedTopologyReason")
+            if actual_quantized_valid:
+                if quantized_reason is not None:
+                    raise ValueError("valid quantized geometry has a spurious rejection reason")
+            elif not isinstance(quantized_reason, str) or not quantized_reason:
+                raise ValueError("invalid quantized geometry has no explicit rejection reason")
+
+            source_reason = row.get("invalidityReason")
+            topology_reason = row.get("topologyReason")
+            if not source_valid:
+                if not isinstance(source_reason, str) or not source_reason:
+                    raise ValueError("source-invalid geometry has no validity reason")
+                expected_topology_reason = source_reason
+            elif antimeridian:
+                expected_topology_reason = "antimeridian_unwrap_required"
+            elif not actual_quantized_valid:
+                expected_topology_reason = "quantization_topology_invalid"
+            else:
+                expected_topology_reason = None
+            if topology_reason != expected_topology_reason:
+                raise ValueError("manifest topology rejection reason is inconsistent")
+            if source_valid and source_reason is not None:
+                raise ValueError("source-valid geometry has a spurious source-invalidity reason")
             if row["topologyAccepted"] and not actual_quantized_valid:
                 raise ValueError("quantized geometry is topologically invalid despite being marked accepted")
             records[feature_index] = {

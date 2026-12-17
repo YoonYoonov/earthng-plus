@@ -30,10 +30,13 @@ BOUNDARY_EPSILON = 1e-12
 def _parse_eco_id(value, feature_index: int) -> int:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"feature {feature_index} ECO_ID must be a numeric integer")
-    number = float(value)
-    if not math.isfinite(number) or not number.is_integer():
+    if isinstance(value, int):
+        if not 0 <= value <= 0xFFFF:
+            raise ValueError(f"feature {feature_index} ECO_ID outside uint16 range")
+        return value
+    if not math.isfinite(value) or not value.is_integer():
         raise ValueError(f"feature {feature_index} ECO_ID must be a finite integer")
-    eco_id = int(number)
+    eco_id = int(value)
     if not 0 <= eco_id <= 0xFFFF:
         raise ValueError(f"feature {feature_index} ECO_ID outside uint16 range")
     return eco_id

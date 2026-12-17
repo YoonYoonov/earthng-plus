@@ -1931,3 +1931,12 @@ Commits:
 - The exact geometry reader now exposes its verified source digest. `ecoregion_resolver.lua` refuses to compose the coarse and exact readers if they were built from different source snapshots.
 - Updated the exact-query design doc with the new manifest and API.
 - No loader, JSON parser, SHA-256 implementation, artifact package or generator integration was added. No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.
+
+
+## Random-access EGR1 geometry source (2026-12-17)
+
+- Extended `ecoregion_geometry.lua` to accept a source object exposing `size` and zero-based `readAt(offset, length)`, in addition to the earlier in-memory string path.
+- Header validation reads only the 42-byte header. Exact candidate lookup reads only each candidate record. The SHA-256 callback receives the source object so an adapter can hash incrementally rather than copying the full geometry artifact into a LuaJIT string.
+- Documented the immutable-source requirement: artifact bytes must not change between full-file digest verification and later candidate reads.
+- Updated the exact-query design doc with the preferred random-access adapter contract. No BeamNG filesystem/hash adapter was invented because the supported API and semantics have not yet been confirmed.
+- No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.

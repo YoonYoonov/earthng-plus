@@ -24,7 +24,7 @@ local function profile(name, realm, biome, ecoregions, habitats, roles, note)
   }
 end
 
-local M = {
+return {
   schemaVersion = 1,
 
   -- Seattle and Vancouver share ECO_ID 364; climate does not select habitat.
@@ -106,4 +106,3 @@ local M = {
   ),
 }
 
-return M

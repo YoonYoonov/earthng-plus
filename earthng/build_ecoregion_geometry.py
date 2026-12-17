@@ -173,16 +173,17 @@ def audit_source(path: Path, chunk_size: int = 1024 * 1024) -> dict:
         for index, feature in enumerate(iter_feature_collection(stream, chunk_size)):
             report["features"] += 1
             properties = feature.get("properties") or {}
-            eco_id = properties.get("ECO_ID")
-            if eco_id is None:
+            try:
+                eco_id = _parse_eco_id(properties.get("ECO_ID"), index)
+            except (ValueError, TypeError, OverflowError) as exc:
                 report["failures"].append({
                     "feature_index": index,
-                    "eco_id": None,
-                    "error": "missing ECO_ID",
+                    "eco_id": properties.get("ECO_ID"),
+                    "error": str(exc),
                 })
                 report["encoding_failures"] += 1
                 continue
-            if int(eco_id) == 0:
+            if eco_id == 0:
                 report["sentinel_features_excluded"] += 1
                 continue
             report["terrestrial_features"] += 1
@@ -190,7 +191,7 @@ def audit_source(path: Path, chunk_size: int = 1024 * 1024) -> dict:
             if not isinstance(geometry_data, dict):
                 report["failures"].append({
                     "feature_index": index,
-                    "eco_id": int(eco_id),
+                    "eco_id": eco_id,
                     "error": "missing or invalid geometry object",
                 })
                 report["encoding_failures"] += 1
@@ -206,7 +207,7 @@ def audit_source(path: Path, chunk_size: int = 1024 * 1024) -> dict:
                     reason = explain_validity(geom).split("[", 1)[0]
                     report["invalidity_reasons"][reason] += 1
                 record = encode_feature_record(
-                    index, int(eco_id), geometry_data,
+                    index, eco_id, geometry_data,
                     allow_quantized_degeneracy=True,
                 )
                 quantized_geometry = shape(decode_feature_record(record)["geometry"])

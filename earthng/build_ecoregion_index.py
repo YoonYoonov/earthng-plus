@@ -27,6 +27,18 @@ from ecoregion_geometry_codec import quantized_geometry_bounds
 BOUNDARY_EPSILON = 1e-12
 
 
+def _parse_eco_id(value, feature_index: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"feature {feature_index} ECO_ID must be a numeric integer")
+    number = float(value)
+    if not math.isfinite(number) or not number.is_integer():
+        raise ValueError(f"feature {feature_index} ECO_ID must be a finite integer")
+    eco_id = int(number)
+    if not 0 <= eco_id <= 0xFFFF:
+        raise ValueError(f"feature {feature_index} ECO_ID outside uint16 range")
+    return eco_id
+
+
 def _tile_axis(value: float, size: float, low: float, high: float) -> int:
     # Keep the upper world edge inside the final tile.
     value = min(math.nextafter(high, low), max(low, value))
@@ -76,7 +88,9 @@ def build_index(collection, tile_degrees: float = 5.0,
         if min_lon < -180.001 or max_lon > 180.001 or min_lat < -90.001 or max_lat > 90.001:
             raise ValueError(f"feature {index} bounds outside WGS84")
 
-        eco_id = int(float(props["ECO_ID"]))
+        if "ECO_ID" not in props:
+            raise ValueError(f"feature {index} has no ECO_ID")
+        eco_id = _parse_eco_id(props["ECO_ID"], index)
         feature_rows.append({
             "i": index,
             "eco": eco_id,

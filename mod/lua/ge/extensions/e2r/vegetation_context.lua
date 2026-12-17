@@ -119,6 +119,7 @@ function M.palette(resolution)
   local palette = resolution.profile and resolution.profile.palette
   if type(palette) ~= 'table' then return nil, 'palette_unavailable' end
   if palette.status == 'withheld' then return nil, 'palette_withheld' end
+  if palette.status == 'candidate_review_required' then return nil, 'palette_candidate_review_required' end
   if type(palette.scope) == 'table' then
     local inScope = false
     for _, habitat in ipairs(palette.scope) do

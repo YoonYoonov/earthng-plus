@@ -1866,3 +1866,14 @@ Commits:
 - Bound each evidence record's `value` to the exact selected community, habitat, land-use, hydrology, substrate or elevation value; mismatches now fail closed.
 - Preserved the validated `hydrologyKey` through the provider output and normalized context contract so downstream context consumers do not lose the water-regime distinction.
 - Follow-up commits: `c25f7df9939fda0c3140da2ba16663dd497adc1f` (context normalization), `a0e34dc079dd255e223394a4e09d6896337d550f` (provider output).
+
+
+## Per-tile habitat context cache (2026-12-17)
+
+- Added `mod/lua/ge/extensions/e2r/vegetation_context_cache.lua`.
+- The cache is bounded (default 256, hard cap 4096), uses LRU eviction, caches explicit resolved and unresolved table results, guards re-entrant loads, and returns defensive deep copies.
+- Resolver exceptions and malformed results fail closed and are not cached. Callers can invalidate one tile or clear the cache after a provider/data revision.
+- Added `docs/vegetation/PHASE7_PER_TILE_CONTEXT_CACHE.md` with API, cache-key requirements, failure semantics and integration gates.
+- Deliberately not connected to `generator.lua`: the build API exposes tile indices/size but the repository still has no production offline habitat dataset/provider or validated tile-context source. Wiring it now would cache ungrounded classifications.
+- No vegetation selector, palette, species assignment, spawn weight or runtime behavior changed.
+- No tests, validators, CI workflows or BeamNG runs were executed, per the current working policy.

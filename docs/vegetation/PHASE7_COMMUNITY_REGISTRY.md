@@ -150,3 +150,17 @@ Two additional profiles now record concrete existing Flora model keys for future
 Both use `palette.status = candidate_review_required`. `vegetation_context.palette()` deliberately rejects this status: it is a review queue, not a spawn-ready palette. The other eight unsupported profiles remain `withheld`; Puget remains the only partial existing-zone reference. No registry palette is connected to runtime generation.
 
 The palette accessor also reports the distinct fail-closed reason `palette_candidate_review_required` for these two review queues, rather than collapsing them into the generic unsupported-status result.
+
+
+
+## Great Basin candidate review queue (2026-12-17)
+
+The Great Basin profile now records a narrow visual-review queue, not an ecological palette:
+
+- Candidate asset families: path-derived Utah juniper, generic bush and dry-grass forms.
+- Scope is restricted to the explicitly supplied `pinyon_juniper_woodland` habitat. No candidate is authorized for sagebrush-steppe, salt-desert shrub or montane shrubland.
+- The Utah juniper family is not taxonomically verified as *Juniperus osteosperma*. It must not be used as basin-floor canopy or as a substitute for sagebrush.
+- Sagebrush, bitterbrush, shadscale, greasewood and singleleaf pinyon still have no confirmed matching stock asset in the reviewed evidence.
+- `palette.status = candidate_review_required`; `vegetation_context.palette()` rejects it. No density, species weights, model assignments or runtime spawn behavior were added.
+
+This preserves the ecological distinction between open shrub-steppe, saline basin shrubland and upland pinyon-juniper woodland. A generic juniper silhouette is not a license to paint the entire Great Basin with conifers.

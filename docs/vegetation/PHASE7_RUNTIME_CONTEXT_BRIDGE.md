@@ -28,6 +28,8 @@ The caller must load and validate the RESOLVE bundle, then use `vegetation_conte
 
 ## Resolution rules
 
+The bridge rejects a mismatched tile size before invoking the context cache, so an invalid-size unresolved result cannot poison a future valid cache entry. It captures the RESOLVE source fingerprint and a private copy of the registry at construction; caller mutation of the original registry or resolver's exposed hash field does not silently change the bridge's pinned identity.
+
 - RESOLVE must return one exact terrestrial ECO_ID. no_match, ambiguous, invalid and unavailable results remain unresolved.
 - The habitat dataset must return an evidence-validated context for the exact tile. Missing or malformed tile data remains unresolved.
 - The cache key combines the dataset/provider revision from dataset:cacheKey() with the exact ECO_ID and source feature index. A tile may cross an ecoregion boundary; omitting the exact feature from the key could reuse a context cached for the other side.

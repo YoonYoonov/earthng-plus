@@ -85,3 +85,37 @@ A failed feature build must not leave a partially valid artifact that runtime co
 ## Immediate next implementation step
 
 Build a standalone streaming codec prototype and Python reference decoder first. Keep the Lua runtime out of scope until the binary layout, exact topology semantics and cross-checks against GEOS are stable. Benchmark raw integer delta encoding against a per-feature/sharded representation; choose based on measured size, build memory and the eventual LuaJIT access pattern, not on compression ratio alone.
+
+
+## Streaming artifact builder implementation (2026-12-17)
+
+The build-time prototype now has a concrete artifact-writing path:
+
+```bash
+python earthng/build_ecoregions.py --output out/ecoregions/resolve_2017.geojson
+python earthng/build_ecoregion_geometry.py out/ecoregions/resolve_2017.geojson --output-dir out/ecoregions/geometry
+python earthng/build_ecoregion_index.py out/ecoregions/resolve_2017.geojson --output out/ecoregions/index.json --tile-degrees 1
+```
+
+The first command is an authoring-time source fetch. It must not be called by the game. The latter two commands consume the preserved source offline.
+
+### Geometry artifact
+
+- `build_ecoregion_geometry.py --output-dir` streams the FeatureCollection one feature at a time and writes `resolve_2017.geometry.bin` plus a JSON manifest.
+- Binary header: `EGR1`, big-endian uint16 format version, big-endian uint32 terrestrial record count, and the 32-byte SHA-256 digest of the exact source GeoJSON (42 bytes total).
+- The existing integer-delta feature codec is used without simplification, coordinate repair or ring rewriting.
+- Each manifest record stores original FeatureCollection index, ECO_ID, source metadata, byte offset/length, bounds, original validity and a `queryable` flag.
+- ECO_ID 0 / Rock and Ice is excluded from the geometry records.
+- Invalid terrestrial source geometries are preserved in the binary for audit/provenance, but are marked `queryable: false`. A future exact resolver must never run point-in-polygon against these records. This intentionally creates no guessed coverage for invalid source topology.
+- The builder records Shapely version, coordinate scale, source hash, artifact hash, attribution and license. It re-hashes the source after streaming and aborts if the input changed during the build.
+- Temporary files are used and final artifacts are replaced only after the stream and manifest have been completed. Runtime must require both files and verify their hashes/header before use.
+
+### Coarse candidate index
+
+`build_ecoregion_index.py` now accepts a feature iterable as well as the existing in-memory FeatureCollection API. Its CLI uses the shared streaming GeoJSON reader, retaining only feature metadata and the bounded candidate buckets rather than materializing the full 555 MB source as a multi-gigabyte Python object. ECO_ID 0 remains in the feature metadata for source-index alignment but is never added to vegetation candidate buckets.
+
+### Remaining gates
+
+This is a build artifact prototype, not a runtime provider. The binary format has not been decoded in Lua, exact point-in-polygon semantics are not implemented in the game, and no dataset has been built or packaged by this change. Invalid geometries remain unavailable until individually reviewed and assigned an explicit topology policy. Anchor/boundary regression, decoder parity, file integrity, memory/latency and offline BeamNG gates remain outstanding.
+
+No tests, benchmarks, source downloads, CI workflows or BeamNG runs were executed for this implementation.

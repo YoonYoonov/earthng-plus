@@ -129,7 +129,9 @@ end
 -- This is metadata only: callers must still resolve the referenced source zone and model VFS.
 function M.palette(resolution)
   if type(resolution) ~= 'table' or resolution.status ~= 'resolved' then return nil, 'unresolved_context' end
-  local palette = resolution.profile and resolution.profile.palette
+  local profile = resolution.profile
+  if type(profile) ~= 'table' then return nil, 'invalid_context_profile' end
+  local palette = profile.palette
   if type(palette) ~= 'table' then return nil, 'palette_unavailable' end
   if palette.status == 'withheld' then return nil, 'palette_withheld' end
   if palette.status == 'candidate_review_required' then return nil, 'palette_candidate_review_required' end
@@ -144,8 +146,7 @@ function M.palette(resolution)
         or not key(habitat) or scopeSeen[habitat] then
       return nil, 'invalid_palette_scope'
     end
-    if type(resolution.profile.habitats) ~= 'table'
-        or resolution.profile.habitats[habitat] ~= true then
+    if type(profile.habitats) ~= 'table' or profile.habitats[habitat] ~= true then
       return nil, 'palette_scope_unknown_habitat'
     end
     scopeSeen[habitat] = true
@@ -164,7 +165,9 @@ end
 function M.layer(resolution, role)
   if type(resolution) ~= 'table' or resolution.status ~= 'resolved' then return nil end
   if type(role) ~= 'string' or role == '' then return nil end
-  local layers = resolution.profile and resolution.profile.layers
+  local profile = resolution.profile
+  if type(profile) ~= 'table' then return nil end
+  local layers = profile.layers
   if type(layers) ~= 'table' then return nil end
   local layer = layers[role]
   if type(layer) ~= 'table' then return nil end

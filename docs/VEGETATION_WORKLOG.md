@@ -1176,3 +1176,40 @@ Safety / implementation status:
 - GitHub Actions Tests workflows were observed starting for the resolver and test commits; results were still in progress at the time of this worklog entry. Do not claim a passing test run until the run for the final commit reports success.
 
 Next: validate the new contract tests in CI, then add a conservative data registry with explicit evidence and resolver unit coverage. Only after that should a disabled-by-default context-generation seam be considered. Runtime spawn routing remains staged and must preserve the existing selector fallback.
+
+
+
+## Phase 7 conservative community registry (2026-12-17)
+
+Added the first static registry layer and its integrity tests.
+
+Files:
+- `mod/lua/ge/extensions/e2r/vegetation_registry.lua`
+- `earthng/test_vegetation_registry.py`
+- `docs/vegetation/PHASE7_COMMUNITY_REGISTRY.md`
+
+Commits:
+- Registry: `bd3a3d6002a276b4afc6d5281f342ca0ad24bb0b`.
+- Tests: `8a9e73769dc1db5119dc806ae56b749b7c7003b3`.
+- Phase 7 registry note: `8bb0b09a647ca9f23de1e22d97d2e0b0eabb4fd0`.
+
+Registry contract:
+- 11 distinct regional community profiles cover the 12 Phase 4 reference points; Seattle and Vancouver share Puget ECO_ID 364 while retaining explicit habitat and climate as separate inputs.
+- Each profile has a realm, broad biome key, reference ecoregion constraint, explicit habitat allow-list and wild-only land-use scope.
+- Layer records are policy-only role placeholders. No density, spawn weights, species, asset paths, visual proxy or taxon-to-mesh assignment is supplied.
+- Managed planting is not routed through wild profiles. Towns, parks, gardens, orchards, roadsides and OSM-mapped vegetation remain separate origins.
+- The registry is not imported by runtime modules and does not change any spawn path.
+
+Tests cover profile count and metadata, wild-only scope, policy-only layer records, exact community/habitat resolution, ecoregion mismatch, no inference from climate/ecoregion alone and managed-origin rejection.
+
+CI:
+- GitHub Actions run `49955460309` for the registry test commit was observed in `in_progress`.
+- Earlier resolver/test runs `49955034590` and `49955030090` also remained `in_progress` at the last status check.
+- No passing CI claim is made. Wait for the final branch commit's workflow result before treating the slice as verified.
+
+Safety:
+- No edits to `generator.lua`, `flora.lua`, `biome.lua`, `turf.lua`, `detail.lua`, `world.lua`, existing runtime registry data, assets or archives.
+- The current three-group diagnostic mix remains untouched.
+- No automatic habitat classifier or disabled runtime seam has been added.
+
+Next: inspect CI results, correct any test failures, then review the registry vocabulary and prepare a disabled-by-default caller seam only after the registry contract is stable. Preserve the existing selector fallback and do not assign stock models without exact-path evidence and visual review.

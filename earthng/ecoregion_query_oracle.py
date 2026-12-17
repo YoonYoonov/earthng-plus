@@ -51,39 +51,44 @@ def _geometry_metrics(geometry) -> tuple[int, bool]:
 
 
 def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict[str, Any]]:
-    raw = binary_path.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != manifest.get("geometryFileSha256"):
+    file_size = binary_path.stat().st_size
+    if hashlib.sha256(binary_path.read_bytes()).hexdigest() != manifest.get("geometryFileSha256"):
         raise ValueError("geometry artifact SHA-256 does not match manifest")
-    if len(raw) != manifest.get("geometryFileBytes"):
+    if file_size != manifest.get("geometryFileBytes"):
         raise ValueError("geometry artifact byte length does not match manifest")
     if manifest.get("boundsEncoding") != "earthng-picodegree-v1":
         raise ValueError("unsupported geometry bounds encoding")
     if manifest.get("topologyPolicy") != "source-valid-non-antimeridian-v1":
         raise ValueError("unsupported geometry topology policy")
     records: dict[int, dict[str, Any]] = {}
-    for row in manifest.get("records", []):
-        offset, length = row.get("offset"), row.get("length")
-        if not isinstance(offset, int) or not isinstance(length, int):
-            raise ValueError("manifest contains invalid record range")
-        if offset < 42 or length < 42 or offset + length > len(raw):
-            raise ValueError("manifest record range is outside geometry artifact")
-        decoded = decode_feature_record(raw[offset:offset + length])
-        feature_index = decoded["feature_index"]
-        if feature_index != row.get("featureIndex") or decoded["eco_id"] != row.get("ecoId"):
-            raise ValueError("manifest and binary record identity mismatch")
-        if decoded["bounds"] != row.get("bounds"):
-            raise ValueError("manifest and binary record bounds mismatch")
-        geometry = shape(decoded["geometry"])
-        point_count, antimeridian = _geometry_metrics(geometry)
-        records[feature_index] = {
-            "ecoId": decoded["eco_id"],
-            "geometry": geometry,
-            "topologyAccepted": row.get("topologyAccepted") is True,
-            "bounds": decoded["bounds"],
-            "recordBytes": length,
-            "pointCount": point_count,
-            "antimeridian": antimeridian,
-        }
+    with binary_path.open("rb") as stream:
+        for row in manifest.get("records", []):
+            offset, length = row.get("offset"), row.get("length")
+            if not isinstance(offset, int) or not isinstance(length, int):
+                raise ValueError("manifest contains invalid record range")
+            if offset < 42 or length < 42 or offset + length > file_size:
+                raise ValueError("manifest record range is outside geometry artifact")
+            stream.seek(offset)
+            record_bytes = stream.read(length)
+            if len(record_bytes) != length:
+                raise ValueError("truncated geometry record")
+            decoded = decode_feature_record(record_bytes)
+            feature_index = decoded["feature_index"]
+            if feature_index != row.get("featureIndex") or decoded["eco_id"] != row.get("ecoId"):
+                raise ValueError("manifest and binary record identity mismatch")
+            if decoded["bounds"] != row.get("bounds"):
+                raise ValueError("manifest and binary record bounds mismatch")
+            geometry = shape(decoded["geometry"])
+            point_count, antimeridian = _geometry_metrics(geometry)
+            records[feature_index] = {
+                "ecoId": decoded["eco_id"],
+                "geometry": geometry,
+                "topologyAccepted": row.get("topologyAccepted") is True,
+                "bounds": decoded["bounds"],
+                "recordBytes": length,
+                "pointCount": point_count,
+                "antimeridian": antimeridian,
+            }
     return records
 
 

@@ -24,7 +24,7 @@ local runtime, err = runtimeModule.new(
 local result = runtime:resolve(longitude, latitude, tileI, tileJ, tileSizeM)
 ```
 
-The caller must load and validate the RESOLVE bundle, read the habitat shard bytes and sidecar, then call `vegetation_context_dataset.loadVerified(rawBytes, jsonDecode, manifest, sha256, tileSizeM, ecoregionBundle.resolver.sourceSha256)`. This checks the raw shard digest, schema-v2 metadata, exact RESOLVE source fingerprint, tile/region counts, canonical keys, repeated region identity and every record's provider evidence contract before creating the dataset reader. The caller then creates the bounded cache and bridge. The caller supplies the same deterministic game-tile indices and tile size used by the build pipeline.
+The caller must load and validate the RESOLVE bundle, then use `vegetation_context_asset_loader.open({shard = ..., manifest = ...}, jsonDecode, {expectedTileSizeM = ..., expectedEcoregionSourceSha256 = ecoregionBundle.resolver.sourceSha256})` to read the bounded local shard and sidecar through BeamNG VFS path resolution. The loader calls `vegetation_context_dataset.loadVerified()`, which checks the raw shard digest, schema-v2 metadata, exact RESOLVE source fingerprint, tile/region counts, canonical keys, repeated region identity and every record's provider evidence contract before creating the dataset reader. The caller then creates the bounded cache and bridge. The caller supplies the same deterministic game-tile indices and tile size used by the build pipeline.
 
 ## Resolution rules
 

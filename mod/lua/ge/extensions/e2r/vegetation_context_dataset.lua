@@ -150,6 +150,10 @@ function M.new(dataset, expectedTileSizeM)
     return validSha256(sourceSha256) and sourceSha256 == ecoregionSourceSha256
   end
 
+  function self:matchesTileSize(requestedTileSizeM)
+    return finitePositive(requestedTileSizeM) and requestedTileSizeM == tileSizeM
+  end
+
   function self:resolveTile(i, j, requestedTileSizeM, ecoId, featureIndex)
     if requestedTileSizeM ~= nil and (not finitePositive(requestedTileSizeM)
         or requestedTileSizeM ~= tileSizeM) then

@@ -26,8 +26,9 @@ A successful adapter result is not proof that the provider's classification is e
     habitatKey = 'white_water_varzea',
     landUseKey = 'wild',
     hydrologyKey = 'white_water_floodplain',
-    -- substrateKey is required for substrate-specific habitats.
-    -- elevationBand is required for montane habitats.
+    -- substrateKey is required for soil/geology/salinity-bound habitats.
+    -- elevationBand is required for montane and mountain-transition habitats.
+    -- wetnessClass is optional, but requires matching evidence when supplied.
   },
   evidence = {
     community = {
@@ -42,6 +43,7 @@ A successful adapter result is not proof that the provider's classification is e
     habitat = { ...same fields, value = 'white_water_varzea' },
     landUse = { ...same fields, value = 'wild' },
     hydrology = { ...same fields, value = 'white_water_floodplain' },
+    -- substrate/elevation/wetness evidence appears when its matching value is supplied.
   },
 }
 ```
@@ -60,17 +62,17 @@ In addition to community, habitat and land-use evidence:
 
 | Habitat keys | Required evidence dimension | Required selected value |
 |---|---|---|
-| `white_water_varzea`, `black_water_igapo`, `wetland`, `seasonal_wetland`, `riparian`, `riparian_woodland`, `wadi_corridor` | `hydrology` | `values.hydrologyKey` |
-| `white_sand_campina`, `limestone_forest`, `salt_desert_shrub`, `gravel_rock_desert` | `substrate` | `values.substrateKey` |
-| `montane_transition`, `southwest_montane_transition`, `montane_volcanic_transition`, `subalpine_conifer_forest` | `elevation` | `values.elevationBand` |
+| `white_water_varzea`, `black_water_igapo`, `wetland`, `seasonal_wetland`, `riparian`, `riparian_woodland`, `wadi_corridor`, `vernal_pool` | `hydrology` | `values.hydrologyKey` |
+| `white_sand_campina`, `limestone_forest`, `salt_desert_shrub`, `gravel_rock_desert`, `sand_desert`, `saline_basin`, `fynbos_heath`, `renosterveld`, `strandveld`, `succulent_karoo_transition`, `kwongan_heath`, `saline_woodland_transition`, `sclerophyllous_woodland`, `matorral_scrub` | `substrate` | `values.substrateKey` |
+| `montane_transition`, `southwest_montane_transition`, `montane_volcanic_transition`, `subalpine_conifer_forest`, `montane_shrub_woodland`, `coastal_mountain_transition`, `andean_transition` | `elevation` | `values.elevationBand` |
 
-These are minimum gates, not a complete habitat ontology. A production provider may require additional evidence dimensions for fire regime, disturbance, soil chemistry, canopy cover, salinity, slope/aspect or seasonal inundation. It must not weaken these checks.
+These are required gates in the current adapter, not a complete habitat ontology. In addition, **every optional context value supplied by a tile** (`hydrologyKey`, `substrateKey`, `elevationBand` or `wetnessClass`) must have a matching evidence record even when the habitat does not require that dimension. Supplying evidence without its corresponding value is also rejected. A production provider may require additional dimensions for fire regime, disturbance, soil chemistry, canopy cover, salinity, slope/aspect or seasonal inundation; it must not weaken these checks.
 
 ## Output and fail-closed behavior
 
 - Success: `{status = 'resolved', context = ..., provenance = ...}`.
 - Failure: `{status = 'unresolved', reason = ...}`; callers must not pass a partial or guessed context to the registry resolver.
-- The context uses `source = 'habitat_context_provider'` and carries the provider identity and required evidence records in `provenance`. Validated `hydrologyKey`, `substrateKey` and `elevationBand` values are preserved in the normalized context.
+- The context uses `source = 'habitat_context_provider'` and carries the provider identity and every validated evidence record in `provenance`. Validated `hydrologyKey`, `substrateKey`, `elevationBand` and `wetnessClass` values are preserved in the normalized context.
 - The adapter does not invent `communityKey`, `habitatKey`, `landUseKey` or habitat dimensions.
 - Optional climate, realm and ecoregion fields are not copied from the provider payload by this first contract revision. They must not be used as substitute evidence for habitat classification.
 

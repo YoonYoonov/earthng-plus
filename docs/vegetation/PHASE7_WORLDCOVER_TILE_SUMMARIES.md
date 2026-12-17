@@ -29,7 +29,7 @@ Repeat `--worldcover` for adjacent COG/GeoTIFF source tiles and repeat `--tile` 
 
 - Samples the native 500 m game tile on a 10 m target grid in the region's UTM CRS: 50 x 50 samples per tile.
 - Source pixels are reprojected to this bounded target grid with nearest-neighbour sampling. No bilinear interpolation is used on categorical class codes.
-- Source rasters are processed in ascending resolved-path order. The first recognized WorldCover class wins at overlaps; this is recorded as the mosaic policy and per-source assigned-pixel counts are retained.
+- Source rasters are processed in ascending case-folded filename order; source filenames must be unique. The first recognized WorldCover class wins at overlaps; this is recorded as the mosaic policy and per-source assigned-pixel counts are retained.
 - Recognized WorldCover codes are 10, 20, 30, 40, 50, 60, 70, 80, 90, 95 and 100.
 - Per-class output includes both fraction of the full tile sample grid and fraction of recognized/valid samples.
 - Coverage not represented by a recognized class remains uncovered/NoData; unrecognized nonzero values are counted separately.

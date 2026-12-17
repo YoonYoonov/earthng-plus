@@ -110,6 +110,7 @@ function M.resolve(input)
     landUseKey = values.landUseKey,
     elevationBand = values.elevationBand,
     wetnessClass = values.wetnessClass,
+    hydrologyKey = values.hydrologyKey,
     substrateKey = values.substrateKey,
     source = 'habitat_context_provider',
     confidence = 'evidence_gated',

@@ -87,7 +87,10 @@ function M.resolve(input, registry)
       return {status = 'unresolved', reason = 'ecoregion_mismatch', context = context}
     end
   end
-  if type(profile.landUses) == 'table' and context.landUseKey then
+  if type(profile.landUses) == 'table' then
+    if not context.landUseKey then
+      return {status = 'unresolved', reason = 'missing_land_use', context = context}
+    end
     if profile.landUses[context.landUseKey] ~= true then
       return {status = 'unresolved', reason = 'land_use_mismatch', context = context}
     end

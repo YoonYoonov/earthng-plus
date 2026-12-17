@@ -79,3 +79,15 @@ The next source-summary builder should:
 - No source raster was downloaded or aggregated.
 - No RESOLVE spatial query was run from these footprints.
 - No production context shard, Lua runtime integration, spawn rule, asset assignment or BeamNG behavior changed.
+
+
+## Existing WorldCover authoring path
+
+A follow-up source inspection found that the repository already has an optional WorldCover authoring reader in earthng/landcover.py:
+
+- It opens local ESA WorldCover GeoTIFFs, records file SHA-256, CRS, bounds, pixel size and attribution.
+- It uses the same country Frame object to warp source classes with nearest-neighbour sampling onto a bounded 25 m region-aligned grid for each 1 km source cell.
+- earthng/nature.py maps selected WorldCover codes to broad ordinary area kinds. OSM footprints take precedence; built-up/unknown classes do not become natural cover.
+- This is a geometry fallback for the existing country compiler, not a 500 m tile statistics product. It does not emit per-class tile fractions, valid/nodata coverage metrics or habitat/community labels.
+
+The next implementation should reuse its pinned source/provenance conventions where appropriate, but must not mistake the existing 25 m area export for the missing evidence-summary dataset or reinterpret its broad area kinds as ecological communities.

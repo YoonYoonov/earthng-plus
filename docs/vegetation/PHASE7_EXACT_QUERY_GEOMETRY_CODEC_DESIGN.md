@@ -227,3 +227,21 @@ local geometry = assert(geometryReader.new(geometrySource, geometryManifest, sha
 For a source object, the SHA-256 callback receives that object and must hash the complete file incrementally; it must not materialize the full geometry artifact in a Lua string. Exact queries then call `readAt` only for the candidate feature records. The adapter must guarantee stable file contents between integrity verification and later reads (for example, immutable packaged assets or a held read-only file handle). If the artifact can change after hashing, this interface alone cannot prevent a time-of-check/time-of-use mismatch.
 
 This is the preferred integration shape because the geometry artifact can be very large. It avoids requiring the full binary payload to occupy one LuaJIT string, but actual BeamNG seek/read and hashing APIs remain to be identified and verified.
+
+
+### Coordinate-bounded decoded-geometry LRU cache
+
+The EGR1 reader now keeps a small LRU of successfully decoded, topology-accepted candidate geometries. The default limits are 64 features and 250,000 coordinate entries; hard configuration ceilings are 128 features and 500,000 coordinates. Both limits can be reduced or disabled by passing a fourth constructor argument:
+
+```lua
+local geometry = assert(geometryReader.new(source, manifest, sha256Function, {
+  maxEntries = 32,
+  maxPoints = 100000,
+}))
+local stats = geometry:cacheStats()
+geometry:clearCache()
+```
+
+The cache is weighted by decoded coordinate count, not just feature count. A single geometry larger than the configured coordinate budget is evaluated for the current query but is not retained. LRU eviction removes the least recently used cached feature until both budgets are satisfied. Only successful decodes are cached; malformed records and antimeridian-unsupported geometries fail closed and are not retained. The cache is per-reader and can be cleared explicitly.
+
+This bounds retained decoded geometry, not peak memory during one large feature decode. A very large candidate feature can still allocate a substantial temporary Lua table; shard/stream decoding or a lower-level point-in-polygon implementation may be needed if measured LuaJIT memory is unacceptable. The default limits are conservative engineering caps, not benchmark-derived optimal values.

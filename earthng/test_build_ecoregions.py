@@ -6,7 +6,7 @@ import unittest
 from urllib.error import HTTPError
 from unittest.mock import patch
 
-from build_ecoregions import fetch_dataset, validate_feature_collection, write_dataset
+from build_ecoregions import fetch_dataset, validate_feature_collection, write_dataset, _normalize_feature
 
 
 def feature(fid, eco_id):
@@ -72,6 +72,21 @@ class EcoregionBuildTests(unittest.TestCase):
         self.assertEqual(result["objectIds"], [1])
         self.assertEqual(delays, [3.0])
         self.assertEqual(urlopen.call_count, 2)
+
+    def test_normalizes_arcgis_lowercase_field_names(self):
+        item = feature(1, 364)
+        item["properties"] = {
+            "eco_id": 364,
+            "eco_name": "Puget lowland forests",
+            "biome_name": "Temperate Conifer Forests",
+            "realm": "Nearctic",
+            "license": "CC BY 4.0",
+        }
+        normalized = _normalize_feature(item)
+        self.assertEqual(normalized["properties"]["ECO_ID"], 364)
+        self.assertEqual(normalized["properties"]["ECO_NAME"], "Puget lowland forests")
+        self.assertEqual(normalized["properties"]["BIOME_NAME"], "Temperate Conifer Forests")
+        self.assertEqual(normalized["properties"]["REALM"], "Nearctic")
 
     def test_accepts_the_reserved_rock_and_ice_sentinel(self):
         item = feature(1, 0)

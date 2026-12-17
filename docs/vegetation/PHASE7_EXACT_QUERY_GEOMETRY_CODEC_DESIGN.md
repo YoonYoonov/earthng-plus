@@ -424,3 +424,6 @@ The coarse index expands each quantized feature bounding box by the same `1e-12`
 
 
 Both streaming builders now reject malformed ECO_ID values instead of coercing them through `int()` and silently truncating fractions. The source property must be a non-boolean numeric finite integer in the uint16 range; zero remains the sentinel excluded from geometry records and candidate buckets. This keeps coarse-index feature metadata and EGR1 record identities grounded in the same source identifier semantics.
+
+
+The Lua EGR1 reader also requires the manifest record array and every four-value bounds array to be dense numeric arrays with no extra keys. It does not rely on Lua's undefined `#` result for sparse tables. The coarse-index reader applies the same dense-array check to feature rows, feature bounds and candidate lists; tile keys are canonical nonnegative `x,y` grid coordinates.

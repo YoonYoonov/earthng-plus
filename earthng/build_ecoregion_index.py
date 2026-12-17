@@ -30,14 +30,21 @@ def _tile_key(x: int, y: int) -> str:
     return f"{x},{y}"
 
 
-def build_index(collection: dict, tile_degrees: float = 5.0,
+def build_index(collection, tile_degrees: float = 5.0,
                 max_tiles_per_feature: int = 4096) -> dict:
     if not math.isfinite(tile_degrees) or not 0.25 <= tile_degrees <= 30:
         raise ValueError("tile_degrees must be between 0.25 and 30")
     if max_tiles_per_feature < 1:
         raise ValueError("max_tiles_per_feature must be positive")
-    if collection.get("type") != "FeatureCollection" or not isinstance(collection.get("features"), list):
-        raise ValueError("source must be a GeoJSON FeatureCollection")
+    if isinstance(collection, dict):
+        if collection.get("type") != "FeatureCollection" or not isinstance(collection.get("features"), list):
+            raise ValueError("source must be a GeoJSON FeatureCollection")
+        features = iter(collection["features"])
+    else:
+        try:
+            features = iter(collection)
+        except TypeError as exc:
+            raise ValueError("source must be a FeatureCollection or feature iterable") from exc
 
     nx = math.ceil(360.0 / tile_degrees)
     ny = math.ceil(180.0 / tile_degrees)
@@ -46,7 +53,7 @@ def build_index(collection: dict, tile_degrees: float = 5.0,
     feature_rows = []
     invalid = []
 
-    for index, feature in enumerate(collection["features"]):
+    for index, feature in enumerate(features):
         props = feature.get("properties") or {}
         geometry_data = feature.get("geometry")
         if not geometry_data:
@@ -62,11 +69,15 @@ def build_index(collection: dict, tile_degrees: float = 5.0,
         if min_lon < -180.001 or max_lon > 180.001 or min_lat < -90.001 or max_lat > 90.001:
             raise ValueError(f"feature {index} bounds outside WGS84")
 
+        eco_id = int(float(props["ECO_ID"]))
         feature_rows.append({
             "i": index,
-            "eco": int(float(props["ECO_ID"])),
+            "eco": eco_id,
             "b": [round(min_lon, 6), round(min_lat, 6), round(max_lon, 6), round(max_lat, 6)],
         })
+        # Rock and Ice is an unclassified sentinel, never a vegetation candidate.
+        if eco_id == 0:
+            continue
 
         # A polygon whose ordinary bbox spans most of the world is commonly
         # an antimeridian representation. Put it in a conservative global
@@ -135,10 +146,15 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--tile-degrees", type=float, default=5.0)
     parser.add_argument("--max-tiles-per-feature", type=int, default=4096)
+    parser.add_argument("--chunk-size", type=int, default=1024 * 1024)
     args = parser.parse_args()
     try:
-        source = json.loads(args.source.read_text(encoding="utf-8"))
-        index = build_index(source, args.tile_degrees, args.max_tiles_per_feature)
+        if args.chunk_size < 1:
+            parser.error("--chunk-size must be positive")
+        from build_ecoregion_geometry import iter_feature_collection
+        with args.source.open("rb") as stream:
+            index = build_index(iter_feature_collection(stream, args.chunk_size),
+                                args.tile_degrees, args.max_tiles_per_feature)
         digest = write_index(index, args.output)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

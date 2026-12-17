@@ -294,3 +294,10 @@ The same hemisphere distinction now applies to open-steppe shrub density: the hi
 The climate group `mediterranean` previously enabled the Flora Pack's world Mediterranean zone regardless of hemisphere. That zone is explicitly an Old World olive / stone-pine / cypress palette, and is not an appropriate regional species pool for Cape fynbos or Chilean matorral merely because they share a Mediterranean-type climate.
 
 `flora.lua` now withholds that Old World zone for southern-hemisphere Mediterranean climates. Those locations retain the generator's conservative generic climate fallback until evidence-backed Cape and Chile communities are implemented. This does not claim the fallback is botanically accurate; it prevents a known Old World species palette from being presented as a global Mediterranean one.
+
+
+## Southern-hemisphere temperate Flora Pack guard (2026-12-17)
+
+The same issue also affected the generic `temperate` Flora Pack world zone, whose weighted species list is primarily European / northern-temperate (oak, beech, maple, ash, linden, hornbeam, etc.). A southern-temperate climate label does not establish that species pool for Patagonia, Tasmania, New Zealand or southern African uplands.
+
+`flora.lua` now withholds both `temperate` and `mediterranean` world Flora Pack zones in the Southern Hemisphere. Australia was already excluded by its separate coarse region flag. Until region-specific southern community profiles are available, these locations retain the generator's generic climate structural fallback. This is a conservative anti-misassignment guard, not a complete southern flora solution.

@@ -1083,3 +1083,16 @@ The user's local full-game archive search found material definitions that the fi
 - Added unit-test cases for keyed catalog objects, normalized identifiers, exact-match priority, repeated suffixes and repeated identical definitions.
 - The user must pull the branch and rerun the audit to obtain corrected counts. Test execution has not yet been confirmed in this environment.
 - Runtime VFS resolution and rendered appearance remain unverified. No generator, Lua, selector, spawn weights, registry, assets or diagnostic mix changed.
+
+
+## Phase 5 Great Basin, Mojave and Arabian arid communities (2026-12-17)
+
+Added `docs/vegetation/PHASE5_GREAT_BASIN_MOJAVE_ARABIAN_COMMUNITIES.md`.
+
+- Combined the Phase 4 Reno, Las Vegas and Riyadh evidence: RESOLVE ECO_IDs 430, 433 and 809; EKG1 neighbourhoods BSk/Csa mixed for Reno, BWh uniform for Las Vegas and Riyadh.
+- Designed separate candidate structures for Great Basin sagebrush steppe / salt-desert shrub / pinyon-juniper woodland; Mojave creosote-bursage scrub / Joshua-tree woodland / montane transitions; and Arabian gravel desert / wadis / sand desert.
+- Explicitly separated wild vegetation from oasis, irrigated and urban date-palm planting. The current generic palm eligibility rule is not a native-range or species identity check.
+- Cross-checked the existing registry evidence conservatively: Utah juniper, generic bush, dry-grass and palm forms remain visual/structural candidates only; key native arid forms such as sagebrush, pinyon, creosote, bursage, Joshua tree, acacia, tamarisk, saltbush and desert grasses remain unverified coverage gaps.
+- Recorded the Reno neighbourhood mix as a boundary/context issue requiring more points and terrain/elevation evidence.
+- This is documentation/research only. No registry taxonomy/ecology, Lua, generator, selectors, spawn weights, assets, runtime behavior, diagnostic mix or branch history changed. Phase 6 integration design and explicit approval remain prerequisites before Phase 7.
+

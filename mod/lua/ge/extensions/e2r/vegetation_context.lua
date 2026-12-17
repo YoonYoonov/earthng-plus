@@ -10,10 +10,14 @@ local function key(value)
   return value
 end
 
-local function copy(source)
+local function copy(source, seen)
+  if type(source) ~= 'table' then return source end
+  seen = seen or {}
+  if seen[source] then return seen[source] end
   local out = {}
-  if type(source) == 'table' then
-    for k, v in pairs(source) do out[k] = v end
+  seen[source] = out
+  for k, v in pairs(source) do
+    out[copy(k, seen)] = copy(v, seen)
   end
   return out
 end

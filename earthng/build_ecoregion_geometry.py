@@ -127,6 +127,19 @@ def iter_feature_collection(stream: BinaryIO, chunk_size: int = 1024 * 1024) -> 
         raise ValueError("trailing data after FeatureCollection")
 
 
+def has_antimeridian_edge(geometry) -> bool:
+    """Return whether any encoded ring uses a longitude jump over 180 degrees."""
+    polygons = list(geometry.geoms) if geometry.geom_type == "MultiPolygon" else [geometry]
+    for polygon in polygons:
+        rings = [polygon.exterior, *polygon.interiors]
+        for ring in rings:
+            coordinates = list(ring.coords)
+            if any(abs(coordinates[i][0] - coordinates[i - 1][0]) > 180.0
+                   for i in range(1, len(coordinates))):
+                return True
+    return False
+
+
 def source_sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -229,6 +242,7 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
     manifest_tmp = manifest_path.with_name(manifest_path.name + ".tmp")
     records = []
     invalid_count = 0
+    antimeridian_count = 0
     sentinel_count = 0
     feature_count = 0
     record_count = 0
@@ -260,6 +274,13 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                 if not valid:
                     invalid_count += 1
                     reason = explain_validity(geom)
+                crosses_antimeridian = has_antimeridian_edge(geom)
+                if crosses_antimeridian:
+                    antimeridian_count += 1
+                topology_accepted = valid and not crosses_antimeridian
+                topology_reason = reason
+                if valid and crosses_antimeridian:
+                    topology_reason = "antimeridian_unwrap_required"
                 record = encode_feature_record(index, eco_id, geometry_data)
                 offset = output_stream.tell()
                 output_stream.write(record)
@@ -273,7 +294,9 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                     "length": len(record),
                     "bounds": list(quantized_geometry_bounds(geometry_data)),
                     "sourceValid": valid,
-                    "topologyAccepted": valid,
+                    "antimeridianCrossing": crosses_antimeridian,
+                    "topologyAccepted": topology_accepted,
+                    "topologyReason": topology_reason,
                     "invalidityReason": reason,
                 })
                 record_count += 1
@@ -312,6 +335,7 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
             },
             "recordEncoding": "earthng-ecoregion-feature-record-v1",
             "boundsEncoding": "earthng-picodegree-v1",
+            "topologyPolicy": "source-valid-non-antimeridian-v1",
             "source": {
                 "name": "RESOLVE Ecoregions 2017",
                 "version": "2017",
@@ -335,8 +359,9 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                 "terrestrialRecordCount": record_count,
                 "sentinelFeatureCountExcluded": sentinel_count,
                 "invalidSourceGeometryCount": invalid_count,
-                "topologyAcceptedRecordCount": record_count - invalid_count,
-                "topologyRejectedRecordCount": invalid_count,
+                "topologyAcceptedRecordCount": record_count - invalid_count - antimeridian_count,
+                "topologyRejectedRecordCount": invalid_count + antimeridian_count,
+                "antimeridianGeometryCount": antimeridian_count,
             },
             "records": records,
         }

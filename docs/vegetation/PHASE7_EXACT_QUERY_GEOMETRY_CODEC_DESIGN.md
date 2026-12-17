@@ -453,3 +453,5 @@ The resolver facade validates the exact-reader result status against the explici
 
 
 The resolver facade captures the coarse index's `candidatesAt`/`feature` methods and the exact geometry reader's `resolve`/`featureBounds` methods at construction. It requires all four methods and a lowercase 64-character source SHA-256 matching across both readers. Subsequent resolver calls use only the captured functions, not mutable method fields on the caller-owned reader tables.
+
+The asset bundle also captures its geometry-cache clear and file-close methods privately. `bundle:close()` remains idempotent and does not perform dynamic method lookup on the publicly exposed geometry reader table.

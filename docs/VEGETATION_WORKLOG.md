@@ -1344,3 +1344,16 @@ CI status at the time of this entry:
 - The failed source extraction must be rerun against the recovery commit. No source geometry metrics, extracted file or runtime index are claimed yet.
 
 No runtime Lua, generator, vegetation spawn path, asset mapping or diagnostic mix changed. The downloader remains build-time-only.
+
+
+### Phase 7 RESOLVE source extraction completed; artifact and anchor audit added (2026-12-17)
+
+Live source audit run `49965252330` completed successfully. It extracted 847 source features (846 terrestrial ecoregions plus Rock and Ice sentinel), 847 unique ECO_ID values, 15,149,590 coordinate vertices and a 555 MB GeoJSON. Shapely reports 281 invalid polygon geometries and zero empty geometries. These are source-topology findings, not downloader failures; the original geometry is preserved unchanged.
+
+The first workflow did not upload its output, so the 555 MB source existed only on the ephemeral runner. Added:
+- `earthng/audit_ecoregion_source.py`: diagnoses invalidity reasons and checks the 12 Phase 4 anchor points against an STRtree. Invalid polygons are repaired in memory with `make_valid` for diagnostics only; source geometry is never rewritten.
+- Updated `.github/workflows/resolve-source-audit.yml` to publish the original GeoJSON, metadata manifest and anchor report as a 14-day Actions artifact.
+
+One full Unit Tests run (`49965274129`) failed in the newly added batch-splitting test. The implementation correctly makes one retry of the original request, then splits the batch; therefore the expected sleep list is `[5.0]`, not `[5.0, 5.0]`. Corrected the assertion in commit `e97ec18d5f0f1a7f906df4f9217a9ee1f0b46bc4`. Fresh CI is required to verify the correction and new source-audit workflow.
+
+No runtime Lua, generator, spawn path, asset mapping or diagnostic mixture changed.

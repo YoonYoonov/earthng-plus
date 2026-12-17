@@ -56,7 +56,30 @@ end
 
 local function parseTileKey(value)
   if type(value) ~= 'string' then return nil end
-  local iText, jText = value:match('^(-?%d+)_(-?%d+)-- exact RESOLVE ECO_ID + source feature index. A tile crossing an ecoregion border
+  local iText, jText = value:match('^(-?%d+)_(-?%d+)$')
+  if not iText or not jText then return nil end
+  local i, j = tonumber(iText), tonumber(jText)
+  if not finiteInteger(i, -MAX_SAFE_INTEGER, MAX_SAFE_INTEGER)
+      or not finiteInteger(j, -MAX_SAFE_INTEGER, MAX_SAFE_INTEGER)
+      or integerText(i) ~= iText or integerText(j) ~= jText then return nil end
+  return i, j
+end
+
+local function parseRegionKey(value)
+  if type(value) ~= 'string' then return nil end
+  local ecoText, featureText = value:match('^(%d+)_(%d+)$')
+  if not ecoText or not featureText then return nil end
+  local ecoId, featureIndex = tonumber(ecoText), tonumber(featureText)
+  if not finiteInteger(ecoId, 1, 65535)
+      or not finiteInteger(featureIndex, 0, 4294967295)
+      or integerText(ecoId) ~= ecoText or integerText(featureIndex) ~= featureText then
+    return nil
+  end
+  return ecoId, featureIndex
+end
+
+-- Schema v2: each game tile contains independently evidenced records keyed by the
+-- exact RESOLVE ECO_ID + source feature index. A tile crossing an ecoregion border
 -- must never collapse both sides into one ecological context.
 function M.new(dataset, expectedTileSizeM)
   if type(dataset) ~= 'table' then return nil, 'invalid_dataset' end

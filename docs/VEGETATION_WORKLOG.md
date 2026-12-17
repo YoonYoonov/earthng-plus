@@ -1151,7 +1151,7 @@ Created `docs/vegetation/PHASE6_VEGETATION_INTEGRATION_DESIGN.md`.
 
 ### Phase 6 approval status
 
-**Submitted for user review; Phase 7 is not authorized.** The current three-group diagnostic mix remains intact. Do not edit `generator.lua`, `flora.lua`, `biome.lua`, `turf.lua`, `detail.lua`, `world.lua`, runtime registry data or assets until the user explicitly approves the Phase 6 design.
+**Superseded by the approval record below.** The user explicitly approved the Phase 6 design on 2026-12-17 and authorized staged Phase 7 work. The current three-group diagnostic mix remains intact; runtime integration remains gated by the staged plan.
 
 
 

@@ -1,0 +1,287 @@
+-- Offline RESOLVE EGR1 geometry reader and exact point-query prototype.
+-- The caller supplies already-loaded binary bytes, manifest metadata and coarse candidates.
+-- No filesystem, network, JSON, compression or generator dependency lives here.
+local M = {}
+
+local HEADER_BYTES = 42
+local RECORD_HEADER_BYTES = 42
+local FORMAT_VERSION = 1
+local COORDINATE_SCALE = 1000000000000
+local BOUNDARY_EPSILON = 1e-12
+local MAX_SAFE_INTEGER = 9007199254740991
+
+local function fail(reason)
+  return {status = 'unresolved', reason = reason}
+end
+
+local function hexBytes(value)
+  if type(value) ~= 'string' or #value ~= 64 or value:find('[^%x]') then return nil end
+  local out = {}
+  for i = 1, 64, 2 do out[#out + 1] = string.char(tonumber(value:sub(i, i + 1), 16)) end
+  return table.concat(out)
+end
+
+local function readU16(data, offset)
+  local a, b = data:byte(offset, offset + 1)
+  if not b then return nil end
+  return a * 256 + b
+end
+
+local function readU32(data, offset)
+  local a, b, c, d = data:byte(offset, offset + 3)
+  if not d then return nil end
+  return ((a * 256 + b) * 256 + c) * 256 + d
+end
+
+-- Decode an IEEE-754 binary64 value using arithmetic only, avoiding string.unpack.
+local function readF64(data, offset)
+  local bytes = {data:byte(offset, offset + 7)}
+  if #bytes ~= 8 then return nil end
+  local sign = bytes[1] >= 128 and -1 or 1
+  local exponent = (bytes[1] % 128) * 16 + math.floor(bytes[2] / 16)
+  local fraction = (bytes[2] % 16) * 2 ^ 48
+  for i = 3, 8 do fraction = fraction + bytes[i] * 2 ^ ((8 - i) * 8) end
+  if exponent == 2047 then return nil end
+  if exponent == 0 then
+    if fraction == 0 then return sign * 0 end
+    return sign * (fraction / 2 ^ 52) * 2 ^ -1022
+  end
+  return sign * (1 + fraction / 2 ^ 52) * 2 ^ (exponent - 1023)
+end
+
+local function readVaruint(data, offset, limit)
+  local value, multiplier = 0, 1
+  while offset <= limit do
+    local byte = data:byte(offset)
+    offset = offset + 1
+    local part = byte % 128
+    if part > 0 and multiplier > MAX_SAFE_INTEGER / part then return nil end
+    value = value + part * multiplier
+    if value > MAX_SAFE_INTEGER then return nil end
+    if byte < 128 then return value, offset end
+    multiplier = multiplier * 128
+    if multiplier > MAX_SAFE_INTEGER then return nil end
+  end
+  return nil
+end
+
+local function readZigzag(data, offset, limit)
+  local value, nextOffset = readVaruint(data, offset, limit)
+  if not value then return nil end
+  if value % 2 == 0 then return value / 2, nextOffset end
+  return -(value + 1) / 2, nextOffset
+end
+
+local function decodeGeometry(data, first, last)
+  local kindCode = data:byte(first)
+  if kindCode ~= 1 and kindCode ~= 2 then return nil, 'unknown_geometry_type' end
+  local offset = first + 1
+  local polygonCount
+  polygonCount, offset = readVaruint(data, offset, last)
+  if not polygonCount or polygonCount < 1 or polygonCount > 100000 then
+    return nil, 'invalid_polygon_count'
+  end
+  local polygons = {}
+  for p = 1, polygonCount do
+    local ringCount
+    ringCount, offset = readVaruint(data, offset, last)
+    if not ringCount or ringCount < 1 or ringCount > 100000 then
+      return nil, 'invalid_ring_count'
+    end
+    local rings = {}
+    for r = 1, ringCount do
+      local pointCount
+      pointCount, offset = readVaruint(data, offset, last)
+      if not pointCount or pointCount < 4 or pointCount > 10000000 then
+        return nil, 'invalid_point_count'
+      end
+      local points, x, y = {}, 0, 0
+      for i = 1, pointCount do
+        local dx, dy
+        dx, offset = readZigzag(data, offset, last)
+        if dx == nil then return nil, 'invalid_longitude_delta' end
+        dy, offset = readZigzag(data, offset, last)
+        if dy == nil then return nil, 'invalid_latitude_delta' end
+        x, y = x + dx, y + dy
+        if math.abs(x) > MAX_SAFE_INTEGER or math.abs(y) > MAX_SAFE_INTEGER then
+          return nil, 'coordinate_integer_overflow'
+        end
+        local lon, lat = x / COORDINATE_SCALE, y / COORDINATE_SCALE
+        if lon < -180 or lon > 180 or lat < -90 or lat > 90 then
+          return nil, 'coordinate_outside_wgs84'
+        end
+        points[i] = {lon, lat}
+      end
+      local a, b = points[1], points[#points]
+      if a[1] ~= b[1] or a[2] ~= b[2] then return nil, 'ring_not_closed' end
+      rings[r] = points
+    end
+    polygons[p] = rings
+  end
+  if offset ~= last + 1 then return nil, 'geometry_payload_trailing_bytes' end
+  if kindCode == 1 and polygonCount ~= 1 then return nil, 'invalid_polygon_payload' end
+  return polygons
+end
+
+local function pointOnSegment(x, y, a, b)
+  local dx, dy = b[1] - a[1], b[2] - a[2]
+  local cross = (x - a[1]) * dy - (y - a[2]) * dx
+  local scale = math.max(1, math.abs(dx), math.abs(dy))
+  if math.abs(cross) > BOUNDARY_EPSILON * scale then return false end
+  return x >= math.min(a[1], b[1]) - BOUNDARY_EPSILON
+      and x <= math.max(a[1], b[1]) + BOUNDARY_EPSILON
+      and y >= math.min(a[2], b[2]) - BOUNDARY_EPSILON
+      and y <= math.max(a[2], b[2]) + BOUNDARY_EPSILON
+end
+
+local function ringRelation(x, y, ring)
+  local inside = false
+  local previous = ring[#ring]
+  for i = 1, #ring do
+    local current = ring[i]
+    if pointOnSegment(x, y, previous, current) then return 'boundary' end
+    if (current[2] > y) ~= (previous[2] > y) then
+      local crossingX = current[1] + (y - current[2])
+          * (previous[1] - current[1]) / (previous[2] - current[2])
+      if x < crossingX then inside = not inside end
+    end
+    previous = current
+  end
+  return inside and 'inside' or 'outside'
+end
+
+local function geometryRelation(x, y, polygons)
+  local anyInside = false
+  for _, rings in ipairs(polygons) do
+    local outer = ringRelation(x, y, rings[1])
+    if outer == 'boundary' then return 'boundary' end
+    if outer == 'inside' then
+      local inHole = false
+      for i = 2, #rings do
+        local hole = ringRelation(x, y, rings[i])
+        if hole == 'boundary' then return 'boundary' end
+        if hole == 'inside' then inHole = true; break end
+      end
+      if not inHole then anyInside = true end
+    end
+  end
+  return anyInside and 'inside' or 'outside'
+end
+
+function M.new(binary, manifest)
+  if type(binary) ~= 'string' or type(manifest) ~= 'table' then
+    return nil, 'invalid_geometry_inputs'
+  end
+  if manifest.format ~= 'earthng-resolve-exact-geometry'
+      or manifest.formatVersion ~= FORMAT_VERSION
+      or manifest.recordEncoding ~= 'earthng-ecoregion-feature-record-v1' then
+    return nil, 'unsupported_geometry_manifest'
+  end
+  if type(manifest.source) ~= 'table' or type(manifest.source.sha256) ~= 'string' then
+    return nil, 'missing_source_fingerprint'
+  end
+  local expectedSource = hexBytes(manifest.source.sha256)
+  if not expectedSource then return nil, 'invalid_source_fingerprint' end
+  if #binary < HEADER_BYTES or binary:sub(1, 4) ~= 'EGR1' then
+    return nil, 'invalid_geometry_header'
+  end
+  local version, count = readU16(binary, 5), readU32(binary, 7)
+  if version ~= FORMAT_VERSION then return nil, 'unsupported_geometry_version' end
+  if count == nil or binary:sub(11, 42) ~= expectedSource then
+    return nil, 'geometry_source_fingerprint_mismatch'
+  end
+  if type(manifest.records) ~= 'table' or #manifest.records ~= count then
+    return nil, 'geometry_directory_count_mismatch'
+  end
+  if type(manifest.geometryFileBytes) ~= 'number' or manifest.geometryFileBytes ~= #binary then
+    return nil, 'geometry_file_size_mismatch'
+  end
+
+  local directory = {}
+  for _, row in ipairs(manifest.records) do
+    if type(row) ~= 'table' or type(row.featureIndex) ~= 'number'
+        or type(row.ecoId) ~= 'number' or row.ecoId <= 0
+        or type(row.offset) ~= 'number' or type(row.length) ~= 'number'
+        or type(row.bounds) ~= 'table' or #row.bounds ~= 4 then
+      return nil, 'invalid_geometry_directory_entry'
+    end
+    if directory[row.featureIndex] then return nil, 'duplicate_geometry_feature_index' end
+    local offset, length = row.offset, row.length
+    if offset < HEADER_BYTES or offset % 1 ~= 0 or length < RECORD_HEADER_BYTES
+        or length % 1 ~= 0 or offset + length > #binary then
+      return nil, 'geometry_directory_range_invalid'
+    end
+    directory[row.featureIndex] = row
+  end
+
+  local self = {binary = binary, manifest = manifest, directory = directory}
+
+  local function decodeRecord(row)
+    local offset, length = row.offset + 1, row.length
+    local finish = offset + length - 1
+    if readU32(binary, offset) ~= row.featureIndex
+        or readU16(binary, offset + 4) ~= row.ecoId then return nil, 'geometry_record_identity_mismatch' end
+    local bounds = {}
+    for i = 1, 4 do
+      bounds[i] = readF64(binary, offset + 5 + (i - 1) * 8)
+      if bounds[i] == nil then return nil, 'invalid_geometry_record_bounds' end
+    end
+    local payloadLength = readU32(binary, offset + 37)
+    if not payloadLength or payloadLength ~= length - RECORD_HEADER_BYTES then
+      return nil, 'geometry_record_payload_length_mismatch'
+    end
+    for i = 1, 4 do
+      if math.abs(bounds[i] - row.bounds[i]) > 1e-9 then
+        return nil, 'geometry_record_bounds_mismatch'
+      end
+    end
+    return decodeGeometry(binary, offset + RECORD_HEADER_BYTES, finish)
+  end
+
+  function self:resolve(longitude, latitude, candidateFeatureIndices)
+    longitude, latitude = tonumber(longitude), tonumber(latitude)
+    if not longitude or not latitude or longitude ~= longitude or latitude ~= latitude
+        or longitude < -180 or longitude > 180 or latitude < -90 or latitude > 90 then
+      return fail('invalid_query_coordinate')
+    end
+    if type(candidateFeatureIndices) ~= 'table' then
+      return fail('coarse_candidates_required')
+    end
+    local matches, boundary = {}, false
+    local seen = {}
+    for _, featureIndex in ipairs(candidateFeatureIndices) do
+      if type(featureIndex) ~= 'number' or featureIndex % 1 ~= 0 then
+        return fail('invalid_coarse_candidate')
+      end
+      if not seen[featureIndex] then
+        seen[featureIndex] = true
+        local row = self.directory[featureIndex]
+        if row and row.topologyAccepted == true then
+          local b = row.bounds
+          if longitude >= b[1] - BOUNDARY_EPSILON and longitude <= b[3] + BOUNDARY_EPSILON
+              and latitude >= b[2] - BOUNDARY_EPSILON and latitude <= b[4] + BOUNDARY_EPSILON then
+            local polygons, reason = decodeRecord(row)
+            if not polygons then return fail(reason) end
+            local relation = geometryRelation(longitude, latitude, polygons)
+            if relation == 'boundary' then boundary = true
+            elseif relation == 'inside' then
+              matches[#matches + 1] = {ecoId = row.ecoId, featureIndex = row.featureIndex}
+            end
+          end
+        end
+      end
+    end
+    if boundary or #matches > 1 then
+      return {status = 'ambiguous', reason = boundary and 'point_on_ecoregion_boundary' or 'multiple_ecoregion_matches'}
+    end
+    if #matches == 0 then return {status = 'no_match'} end
+    return {status = 'resolved', ecoId = matches[1].ecoId, featureIndex = matches[1].featureIndex}
+  end
+
+  return self
+end
+
+M.FORMAT_VERSION = FORMAT_VERSION
+M.COORDINATE_SCALE = COORDINATE_SCALE
+M.HEADER_BYTES = HEADER_BYTES
+return M

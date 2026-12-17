@@ -83,6 +83,34 @@ class NormalizeTests(unittest.TestCase):
         )
         self.assertEqual(result.reason, "ecoregion_mismatch")
 
+    def test_realm_mismatch_is_rejected_when_realm_is_supplied(self):
+        registry = self.lua.eval(
+            "{pnw={realm='Nearctic', habitats={closed_forest=true}}}"
+        )
+        result = self.context.resolve(
+            self.lua.eval(
+                "{communityKey='pnw', habitatKey='closed_forest', realm='Neotropic'}"
+            ),
+            registry,
+        )
+        self.assertEqual(result.status, "unresolved")
+        self.assertEqual(result.reason, "realm_mismatch")
+
+    def test_biome_mismatch_is_rejected_when_biome_is_supplied(self):
+        registry = self.lua.eval(
+            "{pnw={biomeKey='temperate_conifer_forest', "
+            "habitats={closed_forest=true}}}"
+        )
+        result = self.context.resolve(
+            self.lua.eval(
+                "{communityKey='pnw', habitatKey='closed_forest', "
+                "biomeKey='tropical_moist_broadleaf_forest'}"
+            ),
+            registry,
+        )
+        self.assertEqual(result.status, "unresolved")
+        self.assertEqual(result.reason, "biome_mismatch")
+
     def test_managed_and_osm_origins_are_not_wild(self):
         managed = self.context.normalize(self.lua.eval("{source='park'}"))
         osm = self.context.normalize(self.lua.eval("{source='osm_row'}"))

@@ -2150,3 +2150,13 @@ Commits:
 - Confidence >= 0.80 in the provider remains a software gate, not a calibrated probability. No synthetic confidence values may be assigned to force records through the adapter.
 - Proposed first slice is a bounded pilot producing source summaries only, with unresolved output for unsupported dimensions. No production source-to-vocabulary mapping, habitat classifications, shard, palettes or generator integration were created.
 - No source datasets were downloaded, no data artifacts were built, and no tests, validators, CI workflows, benchmarks or BeamNG runs were executed.
+
+## Region-bound habitat tile schema v2 (2026-12-17)
+
+- Upgraded `vegetation_context_dataset.lua` from one context record per game tile (schema v1) to schema v2 records keyed by exact game tile plus RESOLVE ECO_ID and source feature index.
+- Schema v2 requires the exact 64-character RESOLVE source SHA-256 at dataset level and repeats ECO_ID, feature index and source fingerprint in each region record. The reader rejects mismatched source snapshots and malformed region identities.
+- Updated `vegetation_context_runtime.lua` to require the dataset's RESOLVE fingerprint to match the exact resolver source and to request the matching tile-region record. The cache key now includes dataset/provider versions, tile size, RESOLVE source fingerprint, tile indices and region identity.
+- This closes a correctness gap in schema v1: a single 500 m tile may straddle an ecoregion boundary, so one tile-wide community record cannot safely represent both sides. Missing tile-region records remain unresolved; no neighboring region or tile fallback is allowed.
+- Updated `docs/vegetation/PHASE7_OFFLINE_TILE_DATASET.md` and `docs/vegetation/PHASE7_HABITAT_SOURCE_STACK.md` to specify schema v2.
+- The tile-region record still requires one reviewed habitat context. Mixed incompatible habitats inside the same tile-region intersection remain unresolved; finer segmentation requires a future schema revision.
+- No production shard, source-to-vocabulary mapping, source downloads or data artifacts were created. No tests, validators, CI workflows, benchmarks or BeamNG runs were executed.

@@ -120,7 +120,7 @@ function M.resolve(input, registry)
     communityKey = context.communityKey,
     habitatKey = context.habitatKey,
     landUseKey = context.landUseKey,
-    profile = profile,
+    profile = copy(profile),
     context = context,
   }
 end
@@ -154,7 +154,7 @@ function M.palette(resolution)
   end
   if scopeCount ~= maxScopeIndex then return nil, 'invalid_palette_scope' end
   if not inScope then return nil, 'habitat_outside_palette_scope' end
-  return palette
+  return copy(palette)
 end
 
 -- Return a role policy only when the profile explicitly defines that role.
@@ -166,7 +166,7 @@ function M.layer(resolution, role)
   if type(layers) ~= 'table' then return nil end
   local layer = layers[role]
   if type(layer) ~= 'table' then return nil end
-  return layer
+  return copy(layer)
 end
 
 return M

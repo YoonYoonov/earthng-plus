@@ -2564,3 +2564,23 @@ Applied a global scheduling correction in `native.lua`:
 This is a global scheduler fix; it does not special-case Ashford. The same logic applies to every streamed tile and road. It directly corrects the queue-priority inversion and the wrong overflow victim, but an in-game confirmation is still required. No tests, validators, CI, benchmarks or BeamNG runs were performed.
 
 Runtime commit: 98c6ed8371a208ed03a45b991ad8ac14b50e7305
+
+
+## Near-scene start starvation fix after repeat Ashford report (2026-12-17)
+
+The user reproduced the same four-face far-tree cards after the previous native scheduler priority fix. A second audit traced a separate starvation gate in `world.lua`:
+
+- `startScene` was only considered while the entire global spawn queue had fewer than 300 entries. A sustained queue of road/near-tile jobs could therefore prevent a road-ready near tile's scene from even being started.
+- Even when considered, the scene was started only if its geometric distance was less than the next ready road's distance. A continuous stream of ready roads could keep winning and starve a scene already due on the predicted path.
+- Far-tree cards are explicitly transferred to the near tile and kept until that near scene finishes; consequently a scene that never starts leaves the four-face cards visible.
+
+Changed the scene-start gate globally:
+- Always evaluate the nearest road-ready scene while native scene manifests are wanted.
+- A scene whose predicted arrival is within `LIMIT.roadAhead` (18 seconds) may bypass the ordinary `#S.queue < 300` gate.
+- The same due scene may bypass the comparison against the next ready road, preventing a steady road stream from starving it.
+- The existing grave-backlog protection remains: when the unload backlog is deep, only a scene within `LIMIT.roadUrgent` (8 seconds) bypasses that protection.
+- Only one scene is started per update call, as before. No tree generation, species, density, far-card geometry, LOD, or frame budgets were changed.
+
+This corrects a distinct near-scene *start* starvation path that the earlier native worker-priority patch did not address. The Ashford location is not hardcoded; the rule applies to every streamed road tile. In-game verification is still required. No tests, validators, CI, benchmarks or BeamNG runs were performed.
+
+Runtime commit: d3c74d77e6b4c383d636980a4e09f6cd36da04bd

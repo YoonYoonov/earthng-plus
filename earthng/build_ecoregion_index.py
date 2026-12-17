@@ -20,6 +20,8 @@ import sys
 
 from shapely.geometry import shape
 
+from ecoregion_geometry_codec import quantized_geometry_bounds
+
 
 def _tile_axis(value: float, size: float, low: float, high: float) -> int:
     # Keep the upper world edge inside the final tile.
@@ -64,7 +66,7 @@ def build_index(collection, tile_degrees: float = 5.0,
             raise ValueError(f"feature {index} has empty geometry")
         if not geom.is_valid:
             invalid.append(index)
-        min_lon, min_lat, max_lon, max_lat = geom.bounds
+        min_lon, min_lat, max_lon, max_lat = quantized_geometry_bounds(geometry_data)
         if not all(math.isfinite(v) for v in (min_lon, min_lat, max_lon, max_lat)):
             raise ValueError(f"feature {index} has non-finite bounds")
         if min_lon < -180.001 or max_lon > 180.001 or min_lat < -90.001 or max_lat > 90.001:
@@ -74,9 +76,9 @@ def build_index(collection, tile_degrees: float = 5.0,
         feature_rows.append({
             "i": index,
             "eco": eco_id,
-            # Preserve full binary64 bounds. Rounding inward can make the
-            # coarse candidate filter drop points that lie inside the exact
-            # picodegree geometry near a feature edge.
+            # Bounds are derived from the exact picodegree coordinates stored
+            # in EGR1, so the coarse and exact filters cannot disagree due
+            # to source-vs-quantized coordinate rounding.
             "b": [min_lon, min_lat, max_lon, max_lat],
         })
         # Rock and Ice is an unclassified sentinel, never a vegetation candidate.

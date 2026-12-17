@@ -301,6 +301,34 @@ function M.new(source, manifest, sha256, cacheOptions)
     if row.topologyAccepted ~= expectedTopologyAcceptance then
       return nil, 'geometry_topology_metadata_mismatch'
     end
+
+    if row.quantizedTopologyValid then
+      if row.quantizedTopologyReason ~= nil then
+        return nil, 'spurious_quantized_topology_reason'
+      end
+    elseif type(row.quantizedTopologyReason) ~= 'string'
+        or row.quantizedTopologyReason == '' then
+      return nil, 'missing_quantized_topology_reason'
+    end
+
+    local expectedTopologyReason = nil
+    if not row.sourceValid then
+      if type(row.invalidityReason) ~= 'string' or row.invalidityReason == '' then
+        return nil, 'missing_source_invalidity_reason'
+      end
+      expectedTopologyReason = row.invalidityReason
+    elseif row.sourceAntimeridianCrossing or row.antimeridianCrossing then
+      expectedTopologyReason = 'antimeridian_unwrap_required'
+    elseif not row.quantizedTopologyValid then
+      expectedTopologyReason = 'quantization_topology_invalid'
+    end
+    if row.sourceValid and row.invalidityReason ~= nil then
+      return nil, 'spurious_source_invalidity_reason'
+    end
+    if row.topologyReason ~= expectedTopologyReason then
+      return nil, 'geometry_topology_reason_mismatch'
+    end
+
     for i = 1, 4 do
       if not finiteNumber(row.bounds[i]) then return nil, 'invalid_geometry_directory_bounds' end
     end

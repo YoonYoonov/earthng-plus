@@ -20,7 +20,7 @@ No Lua, generator rule, runtime selector, model, archive, registry record, diagn
 
 | Test point | RESOLVE 2017 ecoregion context | EKG1 5x5 neighbourhood | Current selector crosswalk |
 |---|---|---|---|
-| Perth, Western Australia | Southwest Australia woodlands; Mediterranean Forests, Woodlands & Scrub; Australasia | Csa / Mediterranean, 25 of 25 | Australia rectangle selects an eucalyptus canopy route for non-settled trees, but shrubs and turf remain generic Mediterranean. Settled-tree palm roll occurs before the Australia tree branch. |
+| Perth, Western Australia | Southwest Australia woodlands; Mediterranean Forests, Woodlands & Scrub; Australasia | Csa / Mediterranean, 25 of 25 | The Australia geographic flag selects eucalyptus only for non-needle, lowland Mediterranean or temperate canopy candidates after the 2026-12-17 climate guard. Shrubs and turf remain generic; exact local communities are unresolved. |
 | Cape Town, South Africa | Renosterveld shrubland; Mediterranean Forests, Woodlands & Scrub; Afrotropic | Csb / Mediterranean, 25 of 25 | Generic Mediterranean path when its Flora Pack gate passes; no Cape Floristic Region community key. |
 | Santiago, Chile | Chilean Matorral; Mediterranean Forests, Woodlands & Scrub; Neotropic | BSk / steppe 18 of 25; Csa / Mediterranean 7 of 25 | `west=true`; Csb/Csa would follow western Mediterranean sets while BSk follows western steppe logic. The exact in-game climate binary must be sampled before interpreting this branch. |
 
@@ -83,7 +83,7 @@ Southwest Australia is not a single eucalyptus forest. Rainfall, soil texture an
 ### Southwest Australia design findings
 
 1. Preserve jarrah-marri forest, karri tall forest, kwongan heath, mallee woodland and saline woodland as separate candidate profiles.
-2. The Australia canopy override is directionally useful but incomplete: it does not resolve shrub and groundcover composition, and its generic eucalyptus label is not species-level evidence.
+2. The Australia canopy proxy is directionally useful but incomplete: it is now climate/elevation constrained, but it does not resolve shrub and groundcover composition, and its generic eucalyptus label is not species-level evidence.
 3. Do not use a single tall eucalyptus model to represent mallee, kwongan, jarrah forest and karri forest.
 4. Treat radiata pine as managed/introduced where appropriate, not as a native Southwest Australia canopy default.
 5. Soil fertility and texture are major ecological selectors. A future resolver needs at least broad soil/landform context or conservative habitat proxies, not climate alone.
@@ -272,3 +272,8 @@ Static `verified` means the DAE geometry/index checks passed. It does not establ
 ## Status
 
 Phase 5 documentation and research only. No ecological metadata was written into the registry; no model was visually or in-game approved; no Lua, generator, biome, flora, turf, detail, world, climate data, asset, archive, runtime selector or diagnostic mix was changed. Phase 6 integration design and separate explicit approval remain prerequisites before Phase 7.
+
+
+## Australia selector correction (2026-12-17)
+
+The old `p.australia` branch ran before climate-group selection. Because the geographic bounds include tropical northern Australia and arid interior areas, it could force eucalyptus into desert, steppe, savanna and rainforest canopy candidates. The branch now applies only to non-needle canopy candidates in temperate climates or below the existing conifer/elevation threshold in Mediterranean climates. Desert/steppe and tropical groups continue through their own climate branches. This narrows an obvious geographic-flag overreach; it does not identify jarrah, marri, karri or mallee species, nor does it provide local soil/habitat resolution.

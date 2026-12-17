@@ -1255,3 +1255,21 @@ Read-only audit of `generator.lua`, `biome.lua`, `flora.lua`, `vegetation_contex
 No runtime modules, generator/spawn paths, asset assignments, diagnostic mix or tests were changed.
 
 Next: evaluate a distributable, versioned ecoregion spatial dataset and a compact runtime lookup (licence, resolution, edge behaviour, size and provenance). Only then implement a pure injected-data provider that returns explicit context or `unresolved`. Do not infer community from climate, longitude, city anchors or generic forest tags.
+
+### Phase 7 ecoregion source evaluation (2026-12-17)
+
+Extended `docs/vegetation/PHASE7_CONTEXT_PROVIDER_AUDIT.md` in commit `5ddbc9afa5d5aa04bc3104d3224e396e1ff1a4f5`.
+
+Candidate regional boundary source: RESOLVE Ecoregions 2017:
+- 846 global terrestrial ecoregions, 14 biomes and 8 realms.
+- Required `ECO_ID`, `ECO_NAME`, `BIOME_NAME`, `REALM` attributes.
+- CC BY 4.0, with attribution/citation required.
+- Official ArcGIS FeatureServer provides polygon geometry in EPSG:4326 and GeoJSON/PBF query formats.
+- Source includes some extremely complex polygons; multipart/split geometry and small-island preservation must be handled.
+
+Recommendation: use the official source for a reproducible offline preprocessing pipeline and evaluate a compact tiled vector index rather than a live service dependency or coarse global raster. Preserve ECO_ID and validate all 12 Phase 4 anchors against both source and derived data. No runtime extraction, data asset, generator integration or spawn change has been made yet.
+
+References:
+- https://developers.google.com/earth-engine/datasets/catalog/RESOLVE_ECOREGIONS_2017
+- https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Resolve_Ecoregions/FeatureServer/0
+- Dinerstein et al. (2017), BioScience 67(6), 534–545, DOI: 10.1093/biosci/bix014.

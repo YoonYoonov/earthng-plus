@@ -118,3 +118,16 @@ This pilot is a data-pipeline proof, not an ecological palette approval and not 
 - No assumption that tree cover equals forest, shrubland equals scrub community, or wetland equals floodplain.
 - No automatic conversion of candidate registry profiles into approved palettes.
 - No runtime activation or changes to existing diagnostic vegetation behavior.
+
+
+## Confirmed game-tile georeferencing (2026-12-17)
+
+The previous open prerequisite to identify the native tile-to-WGS84 transform is now resolved by source inspection. See [PHASE7_GAME_TILE_GEOREFERENCING.md](PHASE7_GAME_TILE_GEOREFERENCING.md).
+
+- Native game tiles are 500 m region-local projected rectangles: x0=i*500, y0=j*500, x1=(i+1)*500, y1=(j+1)*500.
+- Current schema-v2 region manifests carry frame.crs and frame.origin. The frame is UTM projected metres minus the region-specific origin; local tile coordinates are translated back by adding origin, then transformed to EPSG:4326.
+- native.lua delegates the current frame path to coordinates.lua. earthng/build_country.py writes the frame from fast_sources.Frame.spec(); fast_sources.Frame.geographic() is the authoring-side equivalent.
+- Legacy manifests without frame use the runtime's eight-value geo affine. It is an approximation and must not be presented as an exact CRS.
+- Added earthng/vegetation_tile_grid.py to export explicit tile footprints as densified WGS84 GeoJSON, and earthng/test_vegetation_tile_grid.py with contract tests. Tests were authored but not run under the active policy.
+- This exporter does not enumerate unknown tiles, fetch/aggregate source rasters, classify habitat or alter runtime generation.
+- The next source aggregation can now operate on actual country-region footprints, but must preserve mixed ecoregion intersections rather than assigning one ECO_ID from a tile centre.

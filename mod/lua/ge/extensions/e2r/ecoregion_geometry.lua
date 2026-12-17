@@ -77,7 +77,7 @@ local function readZigzag(data, offset, limit)
   return -(value + 1) / 2, nextOffset
 end
 
-local function decodeGeometry(data, first, last)
+local function decodeGeometry(data, first, last, maxDecodedPoints)
   local totalPoints = 0
   local kindCode = data:byte(first)
   if kindCode ~= 1 and kindCode ~= 2 then return nil, 'unknown_geometry_type' end
@@ -100,6 +100,9 @@ local function decodeGeometry(data, first, last)
       pointCount, offset = readVaruint(data, offset, last)
       if not pointCount or pointCount < 4 or pointCount > 10000000 then
         return nil, 'invalid_point_count'
+      end
+      if totalPoints + pointCount > maxDecodedPoints then
+        return nil, 'geometry_decoded_point_budget_exceeded'
       end
       totalPoints = totalPoints + pointCount
       local points, x, y = {}, 0, 0
@@ -268,9 +271,15 @@ function M.new(source, manifest, sha256, cacheOptions)
   cacheOptions = type(cacheOptions) == 'table' and cacheOptions or {}
   local maxCacheEntries = cacheOptions.maxEntries or 64
   local maxCachePoints = cacheOptions.maxPoints or 250000
+  local maxDecodedPoints = cacheOptions.maxDecodedPoints or 2000000
+  local maxRecordBytes = cacheOptions.maxRecordBytes or 134217728
   if not finiteNumber(maxCacheEntries) or maxCacheEntries < 0 or maxCacheEntries > 128
       or maxCacheEntries % 1 ~= 0 or not finiteNumber(maxCachePoints)
-      or maxCachePoints < 0 or maxCachePoints > 500000 or maxCachePoints % 1 ~= 0 then
+      or maxCachePoints < 0 or maxCachePoints > 500000 or maxCachePoints % 1 ~= 0
+      or not finiteNumber(maxDecodedPoints) or maxDecodedPoints < 1
+      or maxDecodedPoints > 2000000 or maxDecodedPoints % 1 ~= 0
+      or not finiteNumber(maxRecordBytes) or maxRecordBytes < RECORD_HEADER_BYTES
+      or maxRecordBytes > 268435456 or maxRecordBytes % 1 ~= 0 then
     return nil, 'invalid_geometry_cache_limits'
   end
   local cache, cacheClock, cachedPoints, cachedEntries = {}, 0, 0, 0
@@ -313,6 +322,7 @@ function M.new(source, manifest, sha256, cacheOptions)
 
   local function decodeRecord(row)
     local length = row.length
+    if length > maxRecordBytes then return nil, 'geometry_record_byte_budget_exceeded' end
     local record = readAt(row.offset, length)
     if type(record) ~= 'string' or #record ~= length then
       return nil, 'geometry_record_read_failed'
@@ -333,7 +343,7 @@ function M.new(source, manifest, sha256, cacheOptions)
         return nil, 'geometry_record_bounds_mismatch'
       end
     end
-    return decodeGeometry(record, RECORD_HEADER_BYTES + 1, length)
+    return decodeGeometry(record, RECORD_HEADER_BYTES + 1, length, maxDecodedPoints)
   end
 
   function self:resolve(longitude, latitude, candidateFeatureIndices)
@@ -386,7 +396,8 @@ function M.new(source, manifest, sha256, cacheOptions)
 
   function self:cacheStats()
     return {entries = cachedEntries, points = cachedPoints,
-      maxEntries = maxCacheEntries, maxPoints = maxCachePoints}
+      maxEntries = maxCacheEntries, maxPoints = maxCachePoints,
+      maxDecodedPoints = maxDecodedPoints, maxRecordBytes = maxRecordBytes}
   end
 
   function self:clearCache()

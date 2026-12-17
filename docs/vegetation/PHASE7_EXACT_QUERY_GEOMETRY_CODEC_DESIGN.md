@@ -405,3 +405,9 @@ The topology-policy marker is now `source-valid-quantized-non-antimeridian-v1`; 
 Structurally unrepresentable source data (for example, unsupported geometry types, missing polygon rings, or unclosed source rings) still fails the artifact build instead of being silently dropped. This change only quarantines geometries that can be represented in EGR1 but must not be used for spatial queries. No artifact build, corpus generation, tests, CI, benchmarks or BeamNG run was performed.
 
 Empty geometries produced by quantization receive the explicit reason `quantization_collapsed_to_empty_geometry`; they are not reported as `Valid Geometry` merely because GEOS treats an empty geometry as topologically valid in isolation.
+
+### Boundary tolerance across exterior and interior rings
+
+The Lua relation check now evaluates every ring boundary (the exterior and every hole) for every polygon component before applying containment semantics. This matches the GEOS oracle's `geometry.boundary.distance(point) <= epsilon` contract: hole boundaries are part of the geometry boundary even when a query point lies just outside the exterior ring. Only after all rings have been checked for boundary proximity does the resolver classify a point as inside an exterior and outside all of that component's holes.
+
+This also preserves the intended MultiPolygon behavior: each polygon component is evaluated independently, hole interiors are excluded from their containing component, and a separate component located within a hole can still contribute an interior match. Any exterior or hole boundary within the tolerance remains ambiguous. The correction is a code-review finding; no Lua/GEOS corpus was executed.

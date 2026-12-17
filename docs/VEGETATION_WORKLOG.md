@@ -1220,3 +1220,23 @@ Next: inspect CI results, correct any test failures, then review the registry vo
 GitHub Actions exposed one existing repository invariant after adding the two isolated Lua modules: every file under `mod/lua/ge/extensions/e2r` must be classified in `earthng/dev/modules.py` for the developer reload loop. The full suite completed 2476 tests with exactly one failure in `test_dev_modules.ManifestTests.test_every_file_has_an_entry_and_every_entry_a_file`; the assertion listed `vegetation_context` and `vegetation_registry` as missing manifest entries. The resolver and registry-specific tests did not report failures.
 
 Fixed in commit `882ed64fd89f71272669100877995299b7b7b1a0`: `vegetation_context` is classified as a normal module-table reload (`A`); `vegetation_registry` is classified as data-only (`DATA`). No runtime imports, spawn routing, generator, selector, assets or diagnostic mix changed. The commit triggers a fresh CI run; do not claim the correction is verified until that run completes successfully.
+
+
+
+## Phase 7 resolver hardening: fail-closed land-use scope (2026-12-17)
+
+A focused review found that wild-only registry profiles rejected explicit managed/mapped land use but previously allowed a missing land-use key to pass through. That was too permissive: absence of provenance must not silently mean wild vegetation.
+
+Changed:
+- `vegetation_context.resolve()` now returns `unresolved / missing_land_use` whenever a profile declares a `landUses` scope and the caller supplies no land-use key.
+- Explicit incompatible values still return `land_use_mismatch`; explicit wild origins continue to resolve normally.
+- Added LuaJIT-backed resolver and registry regression tests for missing land-use context.
+- Updated the Phase 7 registry contract documentation to state the fail-closed rule.
+
+Commits:
+- Resolver: `007d461f48c86d38d065e6c84280688caf3baa9f`.
+- Resolver regression test: `b9273cf66ed185b8f7e7fd43fb421aae9decbdac`.
+- Registry regression test: `b1eb125253c0934a75d5dc7748eff3e1b5ce0062`.
+- Registry documentation: `9100c72aa14d3c0e801e39359f3fd81d79098f3d`.
+
+No runtime module imports, generator/spawn paths, asset assignments, diagnostic mix or existing selectors changed. Full local test suite was not run; focused checks are covered by the new tests and CI.

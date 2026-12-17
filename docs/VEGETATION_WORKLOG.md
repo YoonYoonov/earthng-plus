@@ -2009,3 +2009,5 @@ Commits:
 - Added all 12 established Phase 4 coordinate anchors and expected ECO_IDs to the GEOS corpus; export reports anchor mismatches, and the Lua runner independently checks anchor IDs.
 - Exposed verified resolver artifact identity and made the Lua runner reject a corpus whose source SHA-256 or bounds encoding differs from the loaded bundle.
 - Lua parity report now counts anchor mismatches and unresolved-reason mismatches explicitly.
+
+- Hardened the corpus exporter to verify the raw coarse-index bytes against `index.json.manifest.json` (SHA-256 and byte length), require the explicit bounds-encoding marker in both manifests, and require source fingerprints to match across index payload, index sidecar and geometry manifest.

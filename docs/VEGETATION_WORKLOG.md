@@ -2229,3 +2229,34 @@ Follow-up commits:
 - UTM test correction: ef99d98f00cdc9c0d4e26d4a96adc4e72dbbad0f
 - Existing WorldCover path note: 75e21113cd8ee33eefa011b2bb19b5a29f9f4079
 - Source-stack follow-up: 03b1628e845a710ac6f0e8af399434ba90ab52cc
+
+
+## Phase 7 — WorldCover game-tile source-summary builder (2026-12-17)
+
+Implemented the first source-summary producer, without ecological classification or generator integration.
+
+Added:
+- `earthng/build_worldcover_tile_summaries.py`: reads a region-level schema-v2 manifest, requires the authoritative projected UTM frame and native 500 m tile size, and processes explicitly supplied known game tile indices.
+- Each tile is sampled on a bounded 10 m UTM grid (50 x 50 samples) using nearest-neighbour categorical reprojection.
+- Recognized WorldCover 2021 v200 classes are summarized as pixel counts, fraction of full tile, and fraction of recognized/valid pixels.
+- Reports valid coverage, uncovered/NoData coverage, unrecognized nonzero pixels, and per-source assigned-pixel contributions.
+- Source GeoTIFFs are SHA-256 hashed; output preserves release, license, attribution, CRS, bounds, pixel size, dimensions, dtype and NoData metadata.
+- Deterministic mosaic rule: first recognized class wins in ascending resolved source-path order. This is recorded in output.
+- Legacy affine region manifests are rejected for this raster aggregation path because they do not provide an authoritative projected target CRS.
+- `earthng/test_worldcover_tile_summaries.py`: authored contract tests for class fractions, coverage, required projected frame and duplicate tile indices. Not run.
+- `docs/vegetation/PHASE7_WORLDCOVER_TILE_SUMMARIES.md`: documents input contract, invocation, sampling, output semantics and limits.
+
+Important boundaries:
+- No WorldCover source files were downloaded; no production summary artifact was generated.
+- Tile indices must be explicitly supplied from a known region grid; the builder does not guess tile enumeration.
+- Output is source observations only. It assigns no habitat/community labels, ECO_ID, evidence confidence or species palettes.
+- It is not yet the final schema-v2 vegetation context dataset. RESOLVE feature-level intersections and evidence-gated ecological crosswalk remain separate required work.
+- No tests, CI, benchmarks, artifact builds, source downloads or BeamNG runs were performed.
+- No Lua runtime, generator, spawn path, density, weights, species pool, assets or diagnostic vegetation state changed.
+
+Commits:
+- WorldCover summary builder: 17eace526ce9fcbffd328368da51a1831b1a594e
+- Pixel accounting correction: cf8b08b14a5a5a2eba294dd06f486a9feb0f1b9a
+- Contract tests: f9d317c4f15b9d07b88efc7f06c02497617e3405
+- Test fixture correction: 168fc25b0d7fc460e02a2fda0e82158c7340b44e
+- Pipeline documentation: 60968d52cb8fe6f41d1d5eb2e9b928859fd6aa4d

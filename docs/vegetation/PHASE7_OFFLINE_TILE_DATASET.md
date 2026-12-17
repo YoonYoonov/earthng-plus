@@ -4,46 +4,54 @@
 
 `mod/lua/ge/extensions/e2r/vegetation_context_dataset.lua` reads an already-loaded Lua table representing one compact, preprocessed tile-index shard. It does not open files, parse GeoJSON, access the network, inspect coordinates beyond integer tile indices, or infer ecological classes.
 
-The caller is responsible for loading a bounded local artifact once (for example, through the engine's JSON reader), then constructing the dataset reader. The reader validates the decoded shard schema, dataset/provider identity and tile-size contract, and delegates each exact tile record to `vegetation_context_provider.resolve()`. It does not authenticate the file bytes or validate an external manifest; packaging/hash verification belongs to the loader.
+The caller loads and authenticates the shard and its manifest before constructing the reader. The reader validates the decoded schema, dataset/provider identity, exact RESOLVE source fingerprint and tile-size contract, then delegates each exact tile/region record to `vegetation_context_provider.resolve()`.
 
-## Schema version 1
+## Schema version 2
 
-A shard has this shape:
+A shard is keyed by the exact game tile and the exact RESOLVE source feature within that tile:
 
 ```lua
 {
-  schemaVersion = 1,
-  dataset = {id = 'habitat_context_global', version = '2026-12-17.1'},
+  schemaVersion = 2,
+  dataset = {id = 'habitat_context_pilot', version = '2026-12-17.1'},
   provider = {id = 'earthng_offline_habitat', version = '1'},
+  ecoregionSourceSha256 = '<64 lowercase hex chars from the RESOLVE source manifest>',
   tileSizeM = 500,
   tiles = {
     ['12_-8'] = {
-      values = {
-        communityKey = 'central_amazon_mosaic',
-        habitatKey = 'white_water_varzea',
-        landUseKey = 'wild',
-        hydrologyKey = 'white_water_floodplain',
-      },
-      evidence = {
-        community = {
-          value = 'central_amazon_mosaic',
-          sourceId = 'source-id',
-          dataset = 'source-dataset',
-          version = 'source-version',
-          featureId = 'feature-id',
-          confidence = 0.91,
-          resolutionM = 30,
+      regions = {
+        ['364_17'] = {
+          ecoregion = {
+            ecoId = 364,
+            featureIndex = 17,
+            sourceSha256 = '<same RESOLVE source fingerprint>',
+          },
+          values = {
+            communityKey = 'candidate_profile_key',
+            habitatKey = 'candidate_habitat_key',
+            landUseKey = 'wild',
+          },
+          evidence = {
+            community = { ... },
+            habitat = { ... },
+            landUse = { ... },
+          },
         },
-        habitat = { ... },
-        landUse = { ... },
-        hydrology = { ... },
       },
     },
   },
 }
 ```
 
-The example values are illustrative only and do not authorize any actual regional classification. Each tile must contain source-backed evidence records that satisfy the provider contract. Additional evidence dimensions are required for the corresponding specialized habitats.
+All example labels and values are illustrative only, not production assignments.
+
+The ecoregion source fingerprint binds feature indices to the exact source snapshot. A different RESOLVE source snapshot must produce a new shard or an explicit migration. The region record repeats ECO_ID, feature index and source fingerprint so an incorrectly keyed record fails closed.
+
+## Why the region dimension is part of the tile key
+
+A 500 m game tile can cross an ecoregion boundary. Schema v1's single record per tile could not represent two independently constrained regional contexts. Schema v2 stores separate records under `tile.regions[ecoId_featureIndex]`; a missing side remains unresolved. It does not copy the neighboring region's context or guess which region dominates.
+
+The tile record still represents one reviewed habitat context for that tile-region intersection. If multiple incompatible habitats occur inside the same intersection, the preprocessing stage must mark it unresolved. Finer sub-tile segmentation requires a future explicit schema revision.
 
 ## API
 
@@ -51,34 +59,24 @@ The example values are illustrative only and do not authorize any actual regiona
 local datasetModule = require('ge/extensions/e2r/vegetation_context_dataset')
 local dataset, err = datasetModule.new(loadedShard, 500)
 if dataset then
-  local cacheKey = dataset:cacheKey(tileI, tileJ)
-  local result = cache:resolve(cacheKey, function()
-    return dataset:resolveTile(tileI, tileJ, 500)
+  local key = dataset:cacheKey(tileI, tileJ, ecoId, featureIndex)
+  local result = cache:resolve(key, function()
+    return dataset:resolveTile(tileI, tileJ, 500, ecoId, featureIndex)
   end)
 end
 ```
 
-- `new(loadedShard, expectedTileSizeM)`: validates schema version, dataset/provider identity, positive finite tile size and the presence of the tile map. Individual tile records are validated lazily when requested; this constructor does not scan or copy the full shard.
-- `resolveTile(i, j, tileSizeM)`: looks up the exact integer tile key `i_j`, then validates its values and evidence through the provider adapter.
-- `cacheKey(i, j)`: creates a collision-resistant cache key containing length-prefixed dataset ID/version, provider ID/version, tile size and tile indices. This prevents delimiter-containing identifiers from aliasing another dataset/provider tuple, and prevents a cache entry from silently surviving a revision change when the caller uses the returned key.
-- Missing tiles, malformed records, invalid query indices and tile-size mismatches return explicit unresolved results. A malformed record is not silently replaced by a neighbouring tile.
+- `new(loadedShard, expectedTileSizeM)`: validates schema version, dataset/provider identity, SHA-256 source fingerprint, positive finite tile size and tile map.
+- `matchesEcoregionSource(sourceSha256)`: confirms the shard was built against the exact RESOLVE source snapshot.
+- `resolveTile(i, j, tileSizeM, ecoId, featureIndex)`: selects only the exact tile-region record, verifies its repeated identity, then validates evidence through the provider.
+- `cacheKey(i, j, ecoId, featureIndex)`: binds dataset/provider versions, tile size, RESOLVE source fingerprint, tile indices and region identity.
 
+Missing tiles, missing region records, malformed identities, invalid query indices and tile-size/source mismatches return explicit unresolved results. No neighboring tile or region fallback is permitted.
 
-A tile may additionally carry `substrateKey`, `elevationBand` and `wetnessClass`. When any optional dimension is present, its matching evidence table is mandatory and must bind the same value. The provider also enforces habitat-specific minimum requirements; for example, a vernal-pool tile needs hydrology evidence, while a kwongan-heath tile needs substrate evidence. No-data and mixed-class tile boundaries must be represented explicitly as missing/unresolved records rather than copied from an adjacent tile.
+## Evidence and production requirements
 
-The reader does not copy the full shard. Treat the loaded shard as immutable for the lifetime of the reader. Recreate the reader and clear/invalidate the associated context cache when the shard changes.
+Each record must contain separate evidence for community, habitat and land use. Specialized habitats require their corresponding hydrology, substrate or elevation evidence. Evidence must bind the exact emitted value to source IDs, dataset release, feature ID, confidence and native resolution.
 
-## Artifact production requirements
+The repository does not currently contain a production shard or a validated source-to-vocabulary mapping. See `PHASE7_HABITAT_SOURCE_STACK.md` for the candidate sources, licensing notes and classification policy. No sample tile in this document is production data.
 
-The repository does not currently contain a production shard or a validated source-to-vocabulary mapping. A future offline preprocessing pipeline must:
-
-1. Record source dataset licenses, versions, dates, geographic coverage and stable feature identifiers.
-2. Build tile records using the exact game tile grid and declared tile size.
-3. Preserve separate evidence for community, habitat and land use, plus hydrology/substrate/elevation where required. Any optional hydrology, substrate, elevation or wetness value included for a tile must also carry matching provenance evidence.
-4. Define boundary policy explicitly. Mixed or ambiguous tiles must be unresolved or split into smaller, separately indexed units; do not choose a dominant class without a documented, defensible rule.
-5. Define confidence methodology and temporal validity. The adapter's 0.80 floor is a software gate, not a calibrated probability.
-6. Keep the output compact and sharded so the game loads only the relevant local artifact, never a global multi-hundred-megabyte GIS file.
-
-No sample tile in this document is production data. Until a real, versioned shard exists, no runtime integration or ecological classification is enabled.
-
-The dataset reader captures dataset/provider metadata and the tile map in private method state. It does not expose its tile shard or provider table through public fields; the original loaded shard remains caller-owned and must be treated as immutable for the reader lifetime. This keeps the implementation lazy and avoids copying an entire potentially large local shard.
+The reader does not copy the full shard. Treat the caller-owned loaded shard as immutable for the reader lifetime. Recreate the reader and clear/invalidate the associated context cache when the shard changes.

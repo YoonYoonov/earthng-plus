@@ -1109,3 +1109,15 @@ Added `docs/vegetation/PHASE5_SOUTHWEST_AUSTRALIA_CAPE_CHILE_COMMUNITIES.md`.
 - Cross-checked the reviewed asset shortlist conservatively: eucalyptus, radiata pine, generic bush, grasses, oak/beech and palms remain structural/managed candidates only; no native species identity was promoted.
 - This is documentation/research only. No registry ecology, Lua, generator, selectors, spawn weights, assets, runtime behavior or diagnostic mix changed. Phase 6 integration design and explicit approval remain prerequisites before Phase 7.
 
+
+
+## Phase 5 Indomalayan and Neotropical tropical communities (2026-12-17)
+
+Added `docs/vegetation/PHASE5_TROPICAL_INDOMALAYAN_NEOTROPICAL_COMMUNITIES.md`.
+
+- Combined Phase 4 evidence for Denpasar (RESOLVE ECO_ID 230; Indomalayan; EKG1 Am 25/25) and Manaus (ECO_ID 473; Neotropical; EKG1 Af 25/25).
+- Separated eastern Java-Bali seasonal moist-deciduous and semi-evergreen lowland forest, with limestone and montane transitions retained as habitat refinements. Explicitly avoided assuming a generic equatorial dipterocarp-dominated palette.
+- Separated Central Amazon terra-firme upland forest, white-water várzea, black-water igapó and localized white-sand campina/campinarana.
+- Recorded the key selector gaps: broad rainforest climate does not resolve biogeographic realm, Bali dry-season structure, Amazon flood-water type, white-sand soils or urban/managed planting.
+- Kept all botanical names as literature-derived research candidates, not approved BeamNG model identities. Existing generic tropical, broadleaf, palm, shrub and grass assets require exact-path, forest-definition, material and visual checks before any assignment.
+- Documentation/research only. No registry ecology, Lua, generator, selectors, spawn weights, assets, runtime behavior, diagnostic mix or branch history changed. Phase 6 integration design and separate explicit approval remain prerequisites before Phase 7.

@@ -246,7 +246,8 @@ function M.new(binary, manifest, sha256)
     directory[row.featureIndex] = row
   end
 
-  local self = {binary = binary, manifest = manifest, directory = directory}
+  local self = {binary = binary, manifest = manifest, directory = directory,
+    sourceSha256 = manifest.source.sha256:lower()}
 
   local function decodeRecord(row)
     local offset, length = row.offset + 1, row.length

@@ -1457,7 +1457,7 @@ Preliminary direction: 1° candidate buckets are the leading option (under 0.7 M
 ## Phase 7 progress — higher-precision codec prototype (2026-12-17)
 
 - The first integer codec used microdegree coordinates and was found to reject source rings whose short edges collapse at that scale. It was not approved for production.
-- Revised the standalone prototype to nanodegree scaling (1e-12 degree), with varint-encoded integer deltas and IEEE-754 double bounding boxes. Absolute coordinates and worst-case longitude deltas remain below 2^53, the exact integer limit for LuaJIT's double-number representation.
+- Revised the standalone prototype to picodegree scaling (1e-12 degree), with varint-encoded integer deltas and IEEE-754 double bounding boxes. Absolute coordinates and worst-case longitude deltas remain below 2^53, the exact integer limit for LuaJIT's double-number representation.
 - The encoder still fails closed if any edge, ring closure or ring area collapses after quantization. This does not yet prove every source feature is encodable; the full source sweep and byte-size/precision benchmark remain pending.
 - Updated the 14 focused codec tests for sub-microdegree preservation and the new record header. No local execution is claimed in this step; GitHub Actions is the verification gate.
 - No runtime Lua provider or generator integration. Next: verify current CI, then add a streaming source encoder that reports any rejected feature and produces deterministic per-feature records without loading the complete GeoJSON into memory.
@@ -1468,5 +1468,5 @@ Preliminary direction: 1° candidate buckets are the leading option (under 0.7 M
 - Added `earthng/build_ecoregion_geometry.py`, a build-time streaming diagnostic that reads one GeoJSON Feature at a time, computes source SHA256, excludes ECO_ID 0, checks source validity and attempts integer-codec encoding without repairing or writing a runtime payload.
 - Added focused tests for the streaming FeatureCollection reader, including tiny input chunks, top-level member ordering, nested non-feature keys, empty arrays and malformed/trailing data.
 - The harness reports per-feature encoding failures and aggregate encoded byte counts. It intentionally does not publish an artifact: invalid topology policy and exact point-in-polygon semantics are still unresolved.
-- The codec was revised from microdegree to nanodegree (1e-12 degree) scaling; bounding boxes are stored as doubles. This is a more precise prototype, not yet validated across all source geometries or LuaJIT.
+- The codec was revised from microdegree to picodegree (1e-12 degree) scaling; bounding boxes are stored as doubles. This is a more precise prototype, not yet validated across all source geometries or LuaJIT.
 - No local test result is claimed here. GitHub Actions is running the new commits. The data-analysis/Python execution capability is temporarily unavailable in this session, so no full-source benchmark is claimed until it is available again.

@@ -1599,3 +1599,19 @@ This prevents a known North American proxy from leaking across hemispheres; it d
 
 
 Follow-up to the hemisphere-safe selector change: `bio.open()` also used the longitude-only `p.west` flag to apply the American dry-steppe shrub-density bias. It now uses the same `westernNorthAmerica = west and not south` condition, so southern South American steppe no longer inherits the sagebrush-style density rule. Commit: `8c86a2c92d6be7683ac76d188ada4d409b0dc0f1`. No tests or CI were run.
+
+
+### Phase 7 continuation — withhold realm-specific tropical palettes from climate-only global routing (2026-12-17)
+
+The Flora world-zone profiles for rainforest and savanna contain region-specific taxa but were eligible through broad climate groups. The rainforest list includes Indo-Pacific/cultivated species (coconut, breadfruit, mango, etc.) and the savanna list is an African-leaning acacia/date-palm profile. Those are not defensible global palettes for Manaus, the Cerrado or other western-hemisphere tropical communities.
+
+- `flora.lua` now withholds the rainforest world-zone profile globally until realm/community context is available.
+- It withholds the savanna world-zone profile in the western hemisphere.
+- Those locations retain the generator's generic climate structural fallback instead of being assigned a wrong region-specific species list.
+- Updated the Phase 5 Indomalayan/Neotropical community note with the selector status and the remaining habitat/soil/hydrology gaps.
+
+Commit:
+- Runtime guard: `cc156acd0178964e47972a2a03191a1dc185a860`.
+- Research note: `746566161a935e0362183f973af12b091af96a5f`.
+
+No tests, CI jobs, validators or benchmarks were run.

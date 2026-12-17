@@ -1121,3 +1121,15 @@ Added `docs/vegetation/PHASE5_TROPICAL_INDOMALAYAN_NEOTROPICAL_COMMUNITIES.md`.
 - Recorded the key selector gaps: broad rainforest climate does not resolve biogeographic realm, Bali dry-season structure, Amazon flood-water type, white-sand soils or urban/managed planting.
 - Kept all botanical names as literature-derived research candidates, not approved BeamNG model identities. Existing generic tropical, broadleaf, palm, shrub and grass assets require exact-path, forest-definition, material and visual checks before any assignment.
 - Documentation/research only. No registry ecology, Lua, generator, selectors, spawn weights, assets, runtime behavior, diagnostic mix or branch history changed. Phase 6 integration design and separate explicit approval remain prerequisites before Phase 7.
+
+
+## Phase 5 cross-region community matrix and asset coverage synthesis (2026-12-17)
+
+Added `docs/vegetation/PHASE5_CROSS_REGION_COMMUNITY_MATRIX.md`.
+
+- Consolidated all 12 Phase 4 reference points: Seattle, Vancouver, Spokane, Sacramento, Reno, Las Vegas, Cape Town, Perth, Santiago, Riyadh, Denpasar and Manaus.
+- Joined RESOLVE ecoregion/realm, EKG1 5x5 climate evidence, Phase 5 candidate communities and the current selector gaps without treating any one layer as a species-range or habitat map.
+- Added a cross-community structural matrix covering coastal/inland conifers, grassland/savanna, riparian/floodplain, seasonal wetlands, dry shrub-steppe, hot desert, Mediterranean sclerophyll/heath, tropical seasonal/evergreen forest, edaphic specialists and managed plantings.
+- Consolidated the reviewed asset coverage gaps and introduced explicit evidence vocabulary: inventory candidate, static verified, metadata resolved, material-binding audited, visual proxy candidate/approved proxy, species verified and runtime verified.
+- Recorded future-system design rules for habitat-first selection, separate wild/managed paths, independent vegetation layers, density/structure, conservative fallbacks, near/far consistency and optional Flora Pack behavior.
+- Phase 5 synthesis is complete for the current 12-point research set, but asset visual review, tropical candidate audit, habitat layers and exact runtime climate/cache-centre validation remain open. This is documentation only; no registry ecology, Lua, generator, selectors, spawn weights, assets, runtime behavior or diagnostic mix changed. Phase 6 proposal and explicit approval remain prerequisites before Phase 7.

@@ -2097,3 +2097,5 @@ Commits:
 
 - Source identifier integrity: both geometry and coarse-index builders now require ECO_ID to be a numeric, finite, integral, non-boolean value in the uint16 range. Fractional, string, non-finite, negative and oversized identifiers are rejected instead of truncated/coerced; ECO_ID 0 remains the excluded sentinel.
 - Palette scope validation now uses an explicit maximum-index versus entry-count check rather than Lua's `#` operator, whose result is undefined for sparse arrays. `vegetation_context.resolve()`, `palette()`, and `layer()` return detached deep copies of registry profile/policy tables, preventing callers from mutating shared registry state.
+
+- Lua coarse-index input hardening: feature metadata must be a dense array in source order; tile/global candidate lists must be dense, unique, in-range and strictly increasing. This closes the same sparse-array truncation issue fixed in the exact geometry query API.

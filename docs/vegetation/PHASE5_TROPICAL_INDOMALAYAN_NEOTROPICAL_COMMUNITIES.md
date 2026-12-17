@@ -216,3 +216,17 @@ The Phase 5 AMA-TF / AMA-VAR / AMA-IGA / AMA-CAMP distinctions remain valid desi
 ### Next bounded step
 
 Build a read-only candidate crosswalk from the existing 492-record asset registry and installed Flora Pack species metadata to the four Amazon habitat profiles, preserving separate statuses for (1) model exists in archive/manifest, (2) technical validation, (3) visual review, (4) taxonomic identity, (5) habitat suitability and (6) generator placement path. Do not edit weights, world-zone gates, spawn paths or regional selectors until that crosswalk identifies evidence-backed candidates and the user approves a narrowly scoped integration change.
+
+
+### Existing BeamNG tropical-shape candidate subset (registry query)
+
+A targeted query of the existing deduplicated 492-record `VEGETATION_ASSET_REGISTRY.json` found 69 unique records with tropical/palm/fern/vine/broadleaf-growth-form path or family hints. This is a candidate subset, not 69 approved Amazon assets. Role counts are: 16 tree, 14 shrub, 16 groundcover, 12 specialized plant, 3 vine and 8 deadwood records. Family-hint counts are: `trees_palm` 10, `trees_tropical_1` 2, `trees_tropical_2` 10, `bush_tropical_1` 9, `bush_tropical_2` 4, `tropical_wide_leaves` 10, `vines_tropical` 1, `groundcover` 16, `trees_italy` 5 and `vine_wall_painting` 2. Two of these 69 have Phase 2 warnings: `tro_bush_2_small.dae` and the special-placement `tro_bush_2_wall.dae`.
+
+Representative archive paths include:
+- Canopy morphotypes: `levels/jungle_rock_island/art/shapes/trees/trees_tropical_1/tro_tree_1_huge.dae`, `.../trees_tropical_2/tro_tree_2_large.dae`, `.../tropical_wide_leaves/tropical_plant_01_a.dae` through the other numbered variants.
+- Shrubs: `.../bush_tropical_1/tro_bush_huge.dae`, `.../bush_tropical_2/tro_bush_2_tiny.dae`.
+- Palms: `.../trees_palm/palm_tall.dae` and size/bend variants.
+- Ground layer: `levels/east_coast_usa/art/shapes/groundcover/lush_ferns_01_a.dae` and `levels/snowy_mountain/art/shapes/groundcover/s_gc_fern_dry_01.dae` (the latter is a dry-form candidate, not an Amazon suitability claim).
+- Vine candidates include `.../vines_tropical/vines_test.dae`; wall-painting monstera assets remain special-placement forms, not ordinary free-standing plants.
+
+All 69 records still have `visual_status = unreviewed` and `ecological_status = unreviewed`; material dependencies remain unresolved in the registry. Phase 2 `verified` means static model validation only. These path hints identify a useful already-inventoried candidate pool, but not taxon identity, native range, installed VFS availability, or rendering quality. The next crosswalk must use exact VFS paths and separate free-standing instance assets from walls, groups, LODs and deadwood.

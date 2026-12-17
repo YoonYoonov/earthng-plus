@@ -93,7 +93,7 @@ class CopernicusDemZonal:
                 if not ds.crs or ds.count != 1 or ds.width <= 0 or ds.height <= 0:
                     ds.close()
                     raise ValueError(f"{path.name}: expected a non-empty georeferenced single-band DEM")
-                if not np.issubdtype(np.dtype(ds.dtypes[0]), np.number):
+                if np.dtype(ds.dtypes[0]).kind not in "iuf":
                     ds.close()
                     raise ValueError(f"{path.name}: DEM data must be numeric")
                 self.datasets.append(ds)

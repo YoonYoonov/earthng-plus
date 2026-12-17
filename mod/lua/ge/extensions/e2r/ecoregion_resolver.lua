@@ -8,6 +8,12 @@ function M.new(coarseIndex, exactGeometry)
     return nil, 'invalid_ecoregion_resolver_dependencies'
   end
 
+  if type(coarseIndex.sourceSha256) ~= 'string'
+      or type(exactGeometry.sourceSha256) ~= 'string'
+      or coarseIndex.sourceSha256 ~= exactGeometry.sourceSha256 then
+    return nil, 'ecoregion_artifact_source_mismatch'
+  end
+
   local self = {}
 
   function self:resolve(longitude, latitude)

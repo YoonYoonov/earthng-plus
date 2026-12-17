@@ -2643,3 +2643,12 @@ This makes the scheduler prioritize continuous far-ground coverage at high speed
 - No tests, validators, CI, benchmarks, or BeamNG runtime were run.
 - In-game confirmation is still required, especially sustained 170-250 km/h driving and switching away from/back to the game.
 - If the world stalls again, capture a fresh `beamng.log` from that exact session; the current source comparison identifies a strong scheduler regression candidate but does not prove the alt-tab-specific failure mechanism.
+
+## Current-region Flora Forest warm-up
+
+- Compared the current streaming runtime against `master` 1.3: `native.lua`, `workers.lua`, `pace.lua`, `predict.lua`, `tileworker.lua`, `terrain.lua`, `detail.lua`, `turf.lua`, and `far.lua` are byte-identical. The near-road/scene queue gates in `world.lua` also match the 1.3 logic; the remaining world-file differences are unrelated radar/taxi/UI work and comments.
+- Found a specific cost in the vegetation path: Flora Pack shapes deliberately remain one ForestItemData kind per model. The first live commit of a cold kind can trigger a large engine Ticking cost. Existing persistent warm-up only covers kinds saved from earlier sessions, so species selected for a new ecological zone can still be cold during the first drive there.
+- `M.forestWarmLoad` now prepends up to 16 Flora Pack shape paths from the current landing manifest's already-selected `warmShapes` list. They are processed by the existing bounded landing warm-up (`forestWarmStep`, 30 ms target per frame, existing 8 s maximum wait) and registered in the same persistent met-kind list.
+- This changes neither generator selection nor spawn positions, species pools, density, weights, vegetation layers, road clearance, or far/near geometry. It only prewarms up to 16 models already selected for the landing's current flora zone, before the player starts driving.
+- Added a safe path for a missing/empty prior warm-list file: current-region species are still queued for warm-up instead of returning early.
+- Verification: source-level checks only. Confirmed the landing manifest carries `warmShapes`, the generator includes current-zone Flora Pack shapes in that list, and the warm-up consumes the list during the spawning phase. No repository tests, validators, CI, benchmarks, or BeamNG run were started. The change is not yet confirmed in-game.

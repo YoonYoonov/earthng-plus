@@ -2345,3 +2345,19 @@ Implemented `earthng/build_vegetation_resolve_tile_join.py` and contract tests i
 - Tests cover two ecoregions splitting one tile, zero-area boundary contact, sentinel exclusion and preservation of original feature index.
 
 No tests, CI, benchmarks or BeamNG runs were performed. No RESOLVE source file or WorldCover raster was downloaded; no production tile join was generated. This output is a geographic linkage artifact only, not a local habitat classifier and not connected to runtime vegetation selection.
+
+
+## Phase 7 combined tile evidence bundle (2026-12-17)
+
+Implemented `earthng/build_vegetation_tile_evidence_bundle.py` and contract tests in `earthng/test_vegetation_tile_evidence_bundle.py`.
+
+- Combines the source-only ESA WorldCover tile summary and area-based RESOLVE tile-intersection artifact.
+- Requires exact region ID, CRS, origin, 500 m tile size and identical explicit tile-index sets.
+- Validates supported schema/provider identities, source fingerprint shape, coverage fractions, unique tile keys, RESOLVE feature identities and area/fraction consistency.
+- Captures SHA-256 digests of both input artifacts and checks for input mutation during packaging.
+- Retains whole-tile WorldCover fractions beside all RESOLVE intersections without falsely attributing those fractions to individual ECO_IDs.
+- Explicitly marks ecoregion-specific land-cover fractions, habitat/community classification, confidence and species palette as unavailable/unassigned.
+
+This is a provenance-preserving intermediate evidence bundle, not the runtime schema-v2 habitat dataset. The next necessary spatial step is raster zonal statistics clipped to each actual tile/RESOLVE intersection geometry; tile-wide fractions cannot answer which side of an ecoregion boundary contains the observed cover.
+
+Tests were authored but not run. No CI, benchmarks, source downloads, production artifact generation or BeamNG runs were performed.

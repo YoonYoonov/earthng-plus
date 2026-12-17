@@ -167,16 +167,15 @@ def encode_feature_record(feature_index: int, eco_id: int,
     if not 0 <= eco_id <= 0xFFFF:
         raise ValueError("ECO_ID outside uint16 range")
     payload = encode_geometry(geometry)
-    points = []
     kind = geometry["type"]
-    polygons = [geometry["coordinates"]] if kind == "Polygon" else geometry["coordinates"]
-    for polygon in polygons:
-        for ring in polygon:
-            points.extend(ring)
-    min_lon = min(float(p[0]) for p in points)
-    min_lat = min(float(p[1]) for p in points)
-    max_lon = max(float(p[0]) for p in points)
-    max_lat = max(float(p[1]) for p in points)
+    coordinates = geometry["coordinates"]
+    polygons = (coordinates,) if kind == "Polygon" else coordinates
+    # Traverse source coordinates directly. A single RESOLVE feature can contain over
+    # a million vertices; duplicating them in a temporary list needlessly spikes build RSS.
+    min_lon = min(float(pair[0]) for polygon in polygons for ring in polygon for pair in ring)
+    min_lat = min(float(pair[1]) for polygon in polygons for ring in polygon for pair in ring)
+    max_lon = max(float(pair[0]) for polygon in polygons for ring in polygon for pair in ring)
+    max_lat = max(float(pair[1]) for polygon in polygons for ring in polygon for pair in ring)
     # Preserve source bbox precision independently from coordinate quantization.
     bounds = (min_lon, min_lat, max_lon, max_lat)
     return _RECORD_HEADER.pack(feature_index, eco_id, *bounds, len(payload)) + payload

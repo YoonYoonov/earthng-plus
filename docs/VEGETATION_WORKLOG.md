@@ -2133,3 +2133,10 @@ Commits:
 - The bridge is not loaded by `generator.lua` or any current spawn path. No selector, palette, species assignment, density, spawn weight or in-game behavior changed.
 - The repository still has no production habitat-context shard or validated source-to-vocabulary mapping. This bridge is plumbing, not production ecological data.
 - No tests, validators, CI workflows, artifact builds, benchmarks or BeamNG runs were executed, per the current working policy.
+
+## Final static contract review (2026-12-17)
+
+- Removed an obsolete duplicated tail after `return M` in `ecoregion_index.lua`; the active module now contains one implementation and terminates cleanly. The remaining modified Lua modules were also inspected for trailing duplicate fragments; none were found.
+- Checked that the topology policy marker and exact 2D coordinate transformation description match across the geometry builder, GEOS oracle, Lua EGR1 reader and design document.
+- Added resolver-facade validation for the exact reader's result status, numeric identity ranges and matching WGS84 bounds. Only `resolved`, `no_match`, `ambiguous`, and `unresolved` are forwarded in canonical shapes.
+- No test runner, parser, artifact build, corpus generation, benchmark, CI workflow or BeamNG runtime was invoked. This was source inspection and file editing only; Lua syntax, Python behavior and runtime parity remain unverified.

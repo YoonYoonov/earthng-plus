@@ -94,7 +94,13 @@ def _encode_ring(ring: list[list[float]], allow_quantized_degeneracy: bool = Fal
 
 
 def encode_geometry(geometry: dict[str, Any], allow_quantized_degeneracy: bool = False) -> bytes:
-    """Encode a GeoJSON Polygon or MultiPolygon without changing topology."""
+    """Encode polygon/ring hierarchy using picodegree-rounded coordinates.
+
+    This codec does not repair or simplify geometry. Coordinate quantization can
+    still change topology, so callers must validate the decoded encoded geometry
+    before treating it as queryable. The degeneracy opt-in is for audit-preserving
+    artifact builds only; ordinary encoding remains strict by default.
+    """
     kind = geometry.get("type")
     coordinates = geometry.get("coordinates")
     if kind == "Polygon":

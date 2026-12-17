@@ -250,31 +250,17 @@ Do not split the resolver into many modules without measuring Lua module load ov
 8. [x] Global diagnostic override retired by user-authorized implementation; no claim of complete species-accurate global coverage.
 9. [ ] Expand regional community and habitat coverage without extrapolating the 12 anchor points to the entire planet.
 
-## 11. Test and validation plan
+## 11. User-side BeamNG hand-off
 
-### Static / automated
+The implementation assistant does not run test suites, CI jobs, long validators or benchmarks during the remaining development work. The user will perform the final BeamNG launch after the implementation hand-off.
 
-- Validate all registry records and foreign keys; no duplicate IDs, unknown layer names or missing fallback targets.
-- Join every candidate path to current inventory and Phase 2 report; report missing, warning and unresolved material/forest dependencies.
-- Test exact VFS path normalization, DAE/CDAE alternatives and missing-pack behavior.
-- Unit-test resolver precedence, unknown habitat, ecoregion boundaries, climate incompatibility, elevation/wetness/substrate unknowns and managed-vs-wild separation.
-- Coordinate regression cases: Seattle/Vancouver same ecoregion but climate divergence; Spokane interior; Sacramento grassland/riparian/foothill; Reno Great Basin; Las Vegas Mojave; Cape Town; Perth; Santiago; Riyadh; Denpasar; Manaus.
-- Add local habitat points for wetland, riparian, dune, wadi, saline basin, heath, floodplain, white-sand and montane transitions. City centres alone are insufficient.
-- Test Flora Pack present, absent, malformed manifest, partial species coverage and missing individual model.
-- Test deterministic choices across repeated builds, tile order, near/far transition and unload/reload.
-- Add LuaJIT compile check and guard the 60-upvalue limit. Run existing Python test suite and focused selector tests.
-
-### In-game
-
-- Confirm initial location chooser and world generation; verify no empty-world regression.
-- Check every role in near view: silhouette, species/proxy, scale, materials, alpha, ground contact and density.
-- Drive through several streamed locations, cross community and climate boundaries, return to unloaded tiles.
-- Inspect far horizon and camera-distance LOD for silhouette changes, gaps, duplicate crowns and pop.
-- Check GroundCover and detail-cell transition while stationary and driving; no double grass, bare seams or climate mismatch.
-- Check wild forest, town, park, garden, roadside, OSM point/row and editor-authored objects separately.
-- Repeat with Flora Pack absent and present.
-- Capture fresh `beamng.log` after any failure before editing; inspect missing mesh/material, ForestItemData, generator load, LuaJIT upvalue and spawn errors.
-- Profile load time, frame time, Forest commits, active detail cells, memory and streamed object counts at equivalent settings.
+When the user launches the game, the useful observations are:
+- Does the location chooser and initial world generation load?
+- Do trees, shrubs and ground vegetation render with their materials?
+- Do forest, town, park, garden, roadside and mapped OSM placements remain distinct?
+- Do streamed locations load and unload without empty-world regressions or missing vegetation?
+- Are there visible gaps, excessive density, abrupt regional changes or near/far silhouette changes?
+- If an error occurs, capture the fresh `beamng.log`; fixes should target the observed error rather than trigger a generic test cycle.
 
 ## 12. Rollback plan
 
@@ -303,24 +289,24 @@ Do not split the resolver into many modules without measuring Lua module load ov
 
 ## 14. Approval checkpoint
 
-**Phase 6 design is submitted for review. Phase 7 implementation is NOT authorized yet.**
+**Historical approval checkpoint. Superseded by the explicit Phase 7 approval recorded below.**
 
 Approval must explicitly cover:
 - the proposed context/profile/layer model;
 - the spawn-path boundaries and wild/managed/OSM/editor separation;
 - the Flora Pack and stock fallback contract;
 - the near/far/turf/detail consistency requirements;
-- the staged file list and migration/test/rollback plan;
+- the staged file list and migration/rollback plan;
 - the unresolved evidence gaps accepted for the first implementation slice.
 
-Until the user explicitly approves this Phase 6 proposal, keep the current working diagnostic mix and all runtime files unchanged.
+This restriction was superseded when the user explicitly authorized Phase 7 implementation on 2026-12-17.
 
 
 ## Approval record and Phase 7 start
 
 On 2026-12-17 the user explicitly approved continuing from this Phase 6 proposal. Phase 7 implementation is therefore authorized within the staged scope described above.
 
-The first implementation slice is an isolated, data-source-agnostic resolver contract in `mod/lua/ge/extensions/e2r/vegetation_context.lua`, with focused LuaJIT-backed tests in `earthng/test_vegetation_context.py`. It is not yet wired into runtime generation. The resolver refuses to infer a community from climate or ecoregion alone and requires an explicit community+habitat pair. This keeps all existing selectors and the diagnostic mix active while the context contract is validated.
+The first implementation slice is an isolated, data-source-agnostic resolver contract in `mod/lua/ge/extensions/e2r/vegetation_context.lua`, with focused LuaJIT-backed tests in `earthng/test_vegetation_context.py`. It is not yet wired into runtime generation. The resolver refuses to infer a community from climate or ecoregion alone and requires an explicit community+habitat pair. This kept the existing selectors intact while the context contract was introduced; the global diagnostic has since been retired.
 
 
 

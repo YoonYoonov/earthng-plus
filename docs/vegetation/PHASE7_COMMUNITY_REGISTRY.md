@@ -84,3 +84,19 @@ These guards reduce known false regional assignments. They do not create new com
 This is deliberately an asset-role inventory, not an ecological assignment. A shrub model being available does not make that shrub native to every shrubland; a reed model does not imply a wetland; and a conifer model does not establish a local conifer community. The 11 registry profiles therefore remain policy-only until habitat-specific species evidence is added.
 
 The generator's existing spawn paths already distinguish forest undergrowth, ground herbs, deadwood and shoreline bank plants. This catalog provides the missing common vocabulary for later connecting those paths to validated habitat roles without inventing model availability or crossing roles.
+
+
+### Crosswalk to existing generator spawn paths
+
+Manual inspection of the current generator confirms these existing consumers:
+
+| Existing spawn path | Flora asset role(s) | Current limitation |
+|---|---|---|
+| Forest stand trees via `M.stand()` / `M.tree()` / `M.plant()` | `canopy`, `canopy_conifer` | Regional tree lists are climate/region selectors, not habitat-specific range maps. |
+| Forest undergrowth via `M.undergrowth()` | `shrub` | Stock proxy models are available, but not every proxy is native to every registry community. |
+| Small plants via `M.LAYERS` / `M.layer()` | `herb`, `grass` | Optional pack assets only; no model means no flora-pack layer. |
+| Shoreline bank via `M.layer('bank')` | `reed`, `aquatic` | Only used on the existing shoreline/water path; not a general wetland classifier. |
+| Forest dead material via `M.layer('deadwood')` | `deadwood` | Existing scatter path; no regional deadwood composition is authored yet. |
+| Tropical lianas in the species table | `vine` | No separate general vine spawn path is wired by this work. |
+
+The current species metadata does not expose a distinct subcanopy asset role: young tree growth is represented through the shrub/undergrowth path. That distinction must not be fabricated in the registry merely because the registry schema has a `subcanopy` policy label. The asset catalog reports model form and availability; the generator's existing paths remain the authority for what can actually spawn.

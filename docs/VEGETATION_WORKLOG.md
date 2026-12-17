@@ -2085,3 +2085,4 @@ Commits:
 
 - Provider provenance hardening: every optional dimension supplied in context values (`hydrologyKey`, `substrateKey`, `elevationBand`, or `wetnessClass`) must now have a matching valid evidence record. Required habitat dimensions remain mandatory. Evidence supplied without its corresponding value is also rejected; no optional classifier output is passed through unproven.
 - Partial palette links must also identify a non-empty source module and source zone. A habitat scope alone is not enough to authorize a palette without a concrete, traceable existing selector.
+- Context dataset cache keys now encode every component with a length prefix before joining, eliminating delimiter-based collisions between dataset IDs, versions, provider IDs, tile size, and tile coordinates.

@@ -76,7 +76,11 @@ def build_index(collection, tile_degrees: float = 5.0,
     invalid = []
 
     for index, feature in enumerate(features):
-        props = feature.get("properties") or {}
+        if not isinstance(feature, dict) or feature.get("type") != "Feature":
+            raise ValueError(f"feature {index} is not a GeoJSON Feature object")
+        props = feature.get("properties")
+        if not isinstance(props, dict):
+            raise ValueError(f"feature {index} properties must be an object")
         geometry_data = feature.get("geometry")
         if not geometry_data:
             raise ValueError(f"feature {index} has no geometry")

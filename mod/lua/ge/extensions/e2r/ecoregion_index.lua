@@ -28,6 +28,7 @@ function M.new(index, rawJson, manifest, sha256)
     return nil, 'coarse_index_integrity_inputs_required'
   end
   if manifest.format ~= 'earthng-ecoregion-tile-index-manifest' or manifest.version ~= 1 then
+      or manifest.boundsEncoding ~= 'earthng-picodegree-v1' then
     return nil, 'unsupported_coarse_index_manifest'
   end
   if manifest.indexBytes ~= #rawJson or type(manifest.indexSha256) ~= 'string'
@@ -40,7 +41,8 @@ function M.new(index, rawJson, manifest, sha256)
     return nil, 'coarse_index_fingerprint_mismatch'
   end
   if type(index) ~= 'table' or index.format ~= 'earthng-ecoregion-tile-index'
-      or index.version ~= 1 or index.crs ~= 'EPSG:4326' then
+      or index.version ~= 1 or index.crs ~= 'EPSG:4326'
+      or index.bounds_encoding ~= 'earthng-picodegree-v1' then
     return nil, 'unsupported_ecoregion_index'
   end
   if not finite(index.tile_degrees) or index.tile_degrees < 0.25

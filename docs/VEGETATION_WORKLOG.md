@@ -1661,3 +1661,21 @@ Small API-hardening follow-up: `M.availableByRole()` now returns defensive copie
 The asset-role taxonomy was refined during manual review: heather is a dwarf shrub, not a grass, so it now falls through to the existing shrub metadata classification. Commit: `c8765db72788151a4208387904cf8efc5181506b`. No tests were run.
 
 The Phase 7 registry note now crosswalks the catalog roles to the generator's actual spawn paths: stand canopy, forest undergrowth, small plants, shoreline bank plants, deadwood and the currently unwired vine category. It also records that there is no distinct subcanopy model role in the current species metadata; young growth is currently represented through shrub/undergrowth. This avoids pretending the registry can populate a layer the runtime does not separately implement. Documentation commit: `13990704e8704dd0da4ea34834ebf5e2380a83ee`. No tests or CI were run.
+
+
+### Phase 7 continuation — role-to-layer crosswalk and taxonomy fixes (2026-12-17)
+
+Extended the installed asset-role catalog in `flora.lua` with `M.availableLayerEntriesByRole()`. It exposes the actual optional-pack `M.LAYERS` entries grouped by placement role, including source layer name and authored weight, and includes only species for which the current model resolver finds an installed model. Results are sorted, defensively copied and cached against the current model table.
+
+Manual review caught and corrected two taxonomy mistakes in the role API:
+- The generic dead-tree species now has `dead = true` metadata and maps to `deadwood`.
+- Heather maps to `shrub` for asset-role reporting, while its existing `herb` metadata is retained for ground-layer behavior.
+
+No ecological palettes or spawn behavior were changed. The new API is an inventory crosswalk only; regional habitat evidence remains a separate requirement.
+
+Commits:
+- `5cc1745dab620c4820d48fc0748c9b35a190dcda` — correct deadwood and heather roles.
+- `4e08a2a5d448db310f6fc26be0ba8564a4d72176` — expose installed layer entries by role.
+- `b7fef70ed62c424df015beb54b98d086a84ac316` — document crosswalk.
+
+No tests, CI, validators or benchmarks were run.

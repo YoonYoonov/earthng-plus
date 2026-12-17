@@ -2071,3 +2071,5 @@ Commits:
 - Follow-up manifest audit: the GEOS loader now also checks that `quantizedTopologyReason`, `invalidityReason`, and `topologyReason` agree with the recorded source validity, decoded quantized validity, and antimeridian flag. This catches stale or contradictory audit metadata before corpus generation.
 
 - EGR1 reader parity hardening: Lua and the GEOS loader now both require the record directory to be contiguous from byte 42 through EOF and feature indices to increase strictly in source order. Gaps, overlaps, reordered rows, and trailing unreferenced bytes are rejected consistently.
+
+- Antimeridian flag consistency: the builder now stores source-edge and decoded-EGR1 edge checks separately (`sourceAntimeridianCrossing`, `antimeridianCrossing`). Query acceptance requires both to be false. GEOS verifies the encoded flag against the decoded geometry; Lua and GEOS enforce the same combined acceptance rule. This avoids source-versus-quantized threshold disagreement near 180 degrees.

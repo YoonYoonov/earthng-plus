@@ -99,7 +99,7 @@ return {
   ),
 
   central_amazon_mosaic = profile(
-    'Central Amazon forest mosaic', 'Neotropical', 'tropical_moist_broadleaf_forest',
+    'Central Amazon forest mosaic', 'Neotropic', 'tropical_moist_broadleaf_forest',
     {473}, {'terra_firme', 'white_water_varzea', 'black_water_igapo', 'white_sand_campina'},
     {'canopy', 'subcanopy', 'shrub', 'herb', 'grass', 'vine', 'deadwood'},
     'Flood-water type and white-sand substrate must not be inferred from rainforest climate.'

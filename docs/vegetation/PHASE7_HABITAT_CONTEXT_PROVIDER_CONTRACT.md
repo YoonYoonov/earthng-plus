@@ -50,8 +50,8 @@ A successful adapter result is not proof that the provider's classification is e
 
 Every required evidence record must:
 - carry a non-empty source ID, dataset name/version and feature/record ID;
-- include confidence in the inclusive range [0.80, 1.0];
-- declare a finite positive source resolution in metres;
+- include confidence as a finite numeric value in the inclusive range [0.80, 1.0];
+- declare source resolution as a finite positive numeric value in metres;
 - include a `value` exactly equal to the selected context value; mismatched evidence cannot authorize a different selected class.
 
 The 0.80 threshold is a conservative software acceptance floor, not a scientifically calibrated probability. Providers must document how their confidence values are produced. Do not convert categorical confidence labels into numeric probabilities without a defensible method.

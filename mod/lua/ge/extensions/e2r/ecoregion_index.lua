@@ -120,7 +120,11 @@ function M.new(index, rawJson, manifest, sha256)
   local tiles = {}
   for key, candidates in pairs(index.tiles) do
     if type(key) ~= 'string' then return nil, 'invalid_ecoregion_tile_key' end
-    local xText, yText = key:match('^(%d+),(%d+)        or x >= expectedColumns or y >= expectedRows
+    local xText, yText = key:match('^(%d+),(%d+)$')
+    local x, y = tonumber(xText), tonumber(yText)
+    if not x or not y or tostring(x) ~= xText or tostring(y) ~= yText
+        or x < 0 or y < 0
+        or x >= expectedColumns or y >= expectedRows
         or not validIndexList(candidates, featureCount, true, featureByIndex) then
       return nil, 'invalid_ecoregion_tile_candidates'
     end

@@ -65,9 +65,12 @@ function M.new(index, rawJson, manifest, sha256)
   end
 
   local featureCount = #index.features
+  if manifest.featureCount ~= featureCount or manifest.tileDegrees ~= index.tile_degrees then
+    return nil, 'coarse_index_manifest_metadata_mismatch'
+  end
   local featureByIndex = {}
   for _, row in ipairs(index.features) do
-    if type(row) ~= 'table' or not finite(row.i) or row.i < 0
+    if type(row) ~= 'table' or not finite(row.i) or row.i < 0 or row.i >= featureCount
         or row.i % 1 ~= 0 or not finite(row.eco) or row.eco < 0
         or row.eco > 65535 or row.eco % 1 ~= 0
         or type(row.b) ~= 'table' or #row.b ~= 4 then
@@ -82,6 +85,9 @@ function M.new(index, rawJson, manifest, sha256)
       return nil, 'ecoregion_feature_bounds_outside_wgs84'
     end
     featureByIndex[row.i] = row
+  end
+  for featureIndex = 0, featureCount - 1 do
+    if not featureByIndex[featureIndex] then return nil, 'non_contiguous_ecoregion_feature_indices' end
   end
   if not validIndexList(index.global_candidates, featureCount, true) then
     return nil, 'invalid_ecoregion_global_candidates'

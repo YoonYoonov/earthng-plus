@@ -181,3 +181,11 @@ Recommended next action: finish the highest-value asset evidence passes and targ
 ## Selector follow-up (2026-12-17)
 
 The PNW world-zone gate in `flora.lua` previously allowed only temperate/boreal climate groups. That excluded Seattle's Csb cells even though Seattle and Vancouver share RESOLVE ECO_ID 364 and the existing geographic PNW flag. The gate now also permits the Mediterranean climate group within the existing PNW geographic bounds. Steppe-classified inland locations such as Spokane remain outside this PNW flora branch. This corrects the known climate-gate mismatch; it does not add a local habitat classifier or establish a complete native-species palette.
+
+
+
+## Phase 7 registry status supersedes earlier phase-gate wording (2026-12-17)
+
+The Phase 5 evidence matrix above remains the ecological research and inventory baseline. Its historical recommendation to prepare a Phase 6 proposal before Phase 7 implementation is superseded by the subsequent explicit Phase 7 approval and implementation recorded in the current worklog. For current implementation readiness, use `docs/vegetation/PHASE7_CROSS_REGION_READINESS_AUDIT.md` and `docs/vegetation/PHASE7_COMMUNITY_REGISTRY.md`.
+
+Current registry snapshot: 11 regional profiles for 11 unique reference ECO_IDs; one partial link to the existing PNW Flora zone; ten `candidate_review_required` profiles; zero fully approved new regional palettes; zero registry-backed spawn-weight sets. Candidate families/model keys remain human-review metadata only. They are not generator assignments or taxonomic approvals. The resolver still requires explicit community, habitat and wild land-use context, and the palette accessor rejects all candidate-review profiles.

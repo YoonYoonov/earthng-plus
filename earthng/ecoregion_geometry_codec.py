@@ -160,6 +160,37 @@ def decode_geometry(payload: bytes) -> dict[str, Any]:
     return {"type": "MultiPolygon", "coordinates": polygons}
 
 
+def quantized_geometry_bounds(geometry: dict[str, Any]) -> tuple[float, float, float, float]:
+    """Return bounds of the exact integer coordinates that the codec stores."""
+    kind = geometry.get("type")
+    coordinates = geometry.get("coordinates")
+    if kind == "Polygon":
+        polygons = [coordinates]
+    elif kind == "MultiPolygon":
+        polygons = coordinates
+    else:
+        raise ValueError("only Polygon and MultiPolygon geometries are supported")
+    if not isinstance(polygons, list) or not polygons:
+        raise ValueError("geometry must contain at least one polygon")
+    min_x = min_y = MAX_EXACT_INTEGER
+    max_x = max_y = -MAX_EXACT_INTEGER
+    for polygon in polygons:
+        if not isinstance(polygon, list) or not polygon:
+            raise ValueError("polygon must contain an exterior ring")
+        for ring in polygon:
+            if not isinstance(ring, list) or not ring:
+                raise ValueError("ring must contain coordinates")
+            for pair in ring:
+                if not isinstance(pair, (list, tuple)) or len(pair) < 2:
+                    raise ValueError("coordinate must contain longitude and latitude")
+                x = _quantize(pair[0], -180.0, 180.0)
+                y = _quantize(pair[1], -90.0, 90.0)
+                min_x, min_y = min(min_x, x), min(min_y, y)
+                max_x, max_y = max(max_x, x), max(max_y, y)
+    return (min_x / COORDINATE_SCALE, min_y / COORDINATE_SCALE,
+            max_x / COORDINATE_SCALE, max_y / COORDINATE_SCALE)
+
+
 def encode_feature_record(feature_index: int, eco_id: int,
                           geometry: dict[str, Any]) -> bytes:
     if not 0 <= feature_index <= 0xFFFFFFFF:
@@ -167,17 +198,7 @@ def encode_feature_record(feature_index: int, eco_id: int,
     if not 0 <= eco_id <= 0xFFFF:
         raise ValueError("ECO_ID outside uint16 range")
     payload = encode_geometry(geometry)
-    kind = geometry["type"]
-    coordinates = geometry["coordinates"]
-    polygons = (coordinates,) if kind == "Polygon" else coordinates
-    # Traverse source coordinates directly. A single RESOLVE feature can contain over
-    # a million vertices; duplicating them in a temporary list needlessly spikes build RSS.
-    min_lon = min(float(pair[0]) for polygon in polygons for ring in polygon for pair in ring)
-    min_lat = min(float(pair[1]) for polygon in polygons for ring in polygon for pair in ring)
-    max_lon = max(float(pair[0]) for polygon in polygons for ring in polygon for pair in ring)
-    max_lat = max(float(pair[1]) for polygon in polygons for ring in polygon for pair in ring)
-    # Preserve source bbox precision independently from coordinate quantization.
-    bounds = (min_lon, min_lat, max_lon, max_lat)
+    bounds = quantized_geometry_bounds(geometry)
     return _RECORD_HEADER.pack(feature_index, eco_id, *bounds, len(payload)) + payload
 
 

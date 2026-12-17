@@ -62,7 +62,7 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
         raise ValueError("geometry artifact byte length does not match manifest")
     if manifest.get("boundsEncoding") != "earthng-picodegree-v1":
         raise ValueError("unsupported geometry bounds encoding")
-    if manifest.get("topologyPolicy") != "source-valid-non-antimeridian-v1":
+    if manifest.get("topologyPolicy") != "source-valid-quantized-non-antimeridian-v1":
         raise ValueError("unsupported geometry topology policy")
     source_digest = manifest.get("source", {}).get("sha256")
     if not isinstance(source_digest, str) or len(source_digest) != 64:
@@ -119,14 +119,22 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
             geometry = shape(decoded["geometry"])
             point_count, antimeridian = _geometry_metrics(geometry)
             source_valid = row.get("sourceValid")
-            if not isinstance(source_valid, bool):
-                raise ValueError("geometry manifest has no explicit source-validity decision")
+            quantized_topology_valid = row.get("quantizedTopologyValid")
+            if not isinstance(source_valid, bool) or not isinstance(quantized_topology_valid, bool):
+                raise ValueError("geometry manifest has no explicit source/quantized topology decisions")
+            actual_quantized_valid = bool(not geometry.is_empty and geometry.is_valid)
+            if quantized_topology_valid is not actual_quantized_valid:
+                raise ValueError("manifest quantized-topology flag does not match decoded geometry")
             if row.get("antimeridianCrossing") is not antimeridian:
                 raise ValueError("manifest antimeridian flag does not match encoded geometry")
-            expected_topology_acceptance = source_valid and not antimeridian
+            expected_topology_acceptance = (
+                source_valid and quantized_topology_valid and not antimeridian
+            )
             if row["topologyAccepted"] is not expected_topology_acceptance:
-                raise ValueError("manifest topology decision contradicts source validity or antimeridian status")
-            if row["topologyAccepted"] and not geometry.is_valid:
+                raise ValueError(
+                    "manifest topology decision contradicts source validity, quantization, or antimeridian status"
+                )
+            if row["topologyAccepted"] and not actual_quantized_valid:
                 raise ValueError("quantized geometry is topologically invalid despite being marked accepted")
             records[feature_index] = {
                 "ecoId": decoded["eco_id"],

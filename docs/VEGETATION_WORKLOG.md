@@ -2378,3 +2378,18 @@ Implemented `earthng/build_vegetation_resolve_zonal_stats.py` and tests in `eart
 The output remains a source-observation artifact. It does not infer named habitat/community, confidence, species palette or runtime selection. Pixel-centre sampling is a 10 m discrete estimate, not exact continuous polygon-area statistics.
 
 Tests were authored but not run. No CI, benchmarks, raster downloads, production artifact generation or BeamNG runs were performed.
+
+
+## Phase 7 per-intersection Copernicus DEM GLO-30 evidence (2026-12-17)
+
+Implemented `earthng/build_copernicus_dem_resolve_zonal.py` and contract tests in `earthng/test_copernicus_dem_resolve_zonal.py`.
+
+- Consumes the geometry-bearing RESOLVE tile join and local Copernicus DEM GeoTIFFs.
+- Produces per-tile/per-RESOLVE-intersection elevation summaries on a region-aligned nominal 30 m UTM grid.
+- Uses bilinear reprojection and pixel-centre inclusion; the final partial grid cells are explicitly clipped to the 500 m native game tile.
+- Reports valid sample coverage and min/max/mean/median/p10/p90, original ECO_ID/feature identity, source contributions and SHA-256 provenance.
+- Enforces region ID, CRS, origin, tile-size, geometry validity and geometry-area consistency; checks source hashes after processing.
+- Keeps the source semantics explicit: Copernicus GLO-30 is a DSM, not bare-earth DTM. Statistics may include vegetation/buildings and are not slope, drainage, habitat labels or confidence.
+- Small intersections with no 30 m pixel centres remain unresolved; no neighbour borrowing or fabricated statistics.
+
+Tests were authored but not run. No DEM data downloaded, no production artifact generated, no CI/benchmarks and no BeamNG run.

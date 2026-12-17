@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import struct
 from collections import Counter
@@ -245,6 +246,18 @@ _ARTIFACT_MAGIC = b"EGR1"
 _ARTIFACT_VERSION = 1
 
 
+def _parse_eco_id(value, feature_index: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"feature {feature_index} ECO_ID must be a numeric integer")
+    number = float(value)
+    if not math.isfinite(number) or not number.is_integer():
+        raise ValueError(f"feature {feature_index} ECO_ID must be a finite integer")
+    eco_id = int(number)
+    if not 0 <= eco_id <= 0xFFFF:
+        raise ValueError(f"feature {feature_index} ECO_ID outside uint16 range")
+    return eco_id
+
+
 def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024) -> dict:
     """Write a versioned stream of original terrestrial geometry records.
 
@@ -278,10 +291,9 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
             for index, feature in enumerate(iter_feature_collection(input_stream, chunk_size)):
                 feature_count += 1
                 properties = feature.get("properties") or {}
-                try:
-                    eco_id = int(properties["ECO_ID"])
-                except (KeyError, TypeError, ValueError, OverflowError) as exc:
-                    raise ValueError(f"feature {index} has invalid ECO_ID") from exc
+                if "ECO_ID" not in properties:
+                    raise ValueError(f"feature {index} has invalid ECO_ID")
+                eco_id = _parse_eco_id(properties["ECO_ID"], index)
                 if eco_id == 0:
                     sentinel_count += 1
                     continue

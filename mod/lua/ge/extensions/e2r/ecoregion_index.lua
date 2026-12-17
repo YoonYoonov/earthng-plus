@@ -22,7 +22,23 @@ local function tileKey(x, y)
   return tostring(x) .. ',' .. tostring(y)
 end
 
-function M.new(index)
+function M.new(index, rawJson, manifest, sha256)
+  if type(rawJson) ~= 'string' or type(manifest) ~= 'table'
+      or type(sha256) ~= 'function' then
+    return nil, 'coarse_index_integrity_inputs_required'
+  end
+  if manifest.format ~= 'earthng-ecoregion-tile-index-manifest' or manifest.version ~= 1 then
+    return nil, 'unsupported_coarse_index_manifest'
+  end
+  if manifest.indexBytes ~= #rawJson or type(manifest.indexSha256) ~= 'string'
+      or type(manifest.sourceSha256) ~= 'string' then
+    return nil, 'invalid_coarse_index_manifest'
+  end
+  local ok, digest = pcall(sha256, rawJson)
+  if not ok or type(digest) ~= 'string'
+      or digest:lower() ~= manifest.indexSha256:lower() then
+    return nil, 'coarse_index_fingerprint_mismatch'
+  end
   if type(index) ~= 'table' or index.format ~= 'earthng-ecoregion-tile-index'
       or index.version ~= 1 or index.crs ~= 'EPSG:4326' then
     return nil, 'unsupported_ecoregion_index'
@@ -38,6 +54,10 @@ function M.new(index)
   local expectedRows = math.ceil(180 / index.tile_degrees)
   if index.grid.columns ~= expectedColumns or index.grid.rows ~= expectedRows then
     return nil, 'ecoregion_grid_dimension_mismatch'
+  end
+  if type(index.source) ~= 'table' or type(index.source.sha256) ~= 'string'
+      or index.source.sha256:lower() ~= manifest.sourceSha256:lower() then
+    return nil, 'coarse_index_source_fingerprint_mismatch'
   end
   if type(index.features) ~= 'table' or type(index.tiles) ~= 'table'
       or type(index.global_candidates) ~= 'table' then
@@ -82,6 +102,7 @@ function M.new(index)
 
   local self = {
     tileDegrees = index.tile_degrees,
+    sourceSha256 = index.source.sha256:lower(),
     columns = expectedColumns,
     rows = expectedRows,
     featureCount = featureCount,

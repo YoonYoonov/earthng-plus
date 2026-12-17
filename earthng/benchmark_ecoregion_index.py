@@ -11,7 +11,10 @@ import argparse
 import gc
 import json
 import platform
-import resource
+try:
+    import resource
+except ImportError:  # Windows
+    resource = None
 import sys
 import time
 from pathlib import Path
@@ -35,6 +38,8 @@ ANCHORS = (
 
 
 def peak_rss_bytes() -> int | None:
+    if resource is None:
+        return None
     try:
         value = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     except (AttributeError, OSError):

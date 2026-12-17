@@ -95,7 +95,7 @@ Do not populate every record with 0.80 or copy the WorldCover global overall acc
 4. **Apply explicit profile rules** in a separately versioned mapping table. Every rule names its input dimensions, thresholds, excluded cases, applicable ECO_ID constraints and review status.
 5. **Generate evidence records** for each accepted dimension. Evidence must bind the exact emitted value to source IDs and the aggregation/rule version.
 6. **Quarantine ambiguous tiles**: missing mandatory dimension, mixed incompatible classes, insufficient source coverage, boundary conflicts or unsupported profile/habitat combinations become unresolved.
-7. **Emit schema-v1 shards** with deterministic ordering, stable dataset/provider version, tile size, source manifest digest and shard digest. The Lua loader must verify the manifest and hashes before constructing the dataset reader.
+7. **Emit schema-v2 shards** with deterministic ordering, stable dataset/provider version, tile size, exact RESOLVE source fingerprint, per-tile/per-ecoregion records, source manifest digest and shard digest. The Lua loader must verify the manifest and hashes before constructing the dataset reader.
 8. **Audit without activating**: report coverage, unresolved reasons, per-class distribution, source-age gaps, evidence completeness and profile/habitat crosswalk counts. No generator integration follows automatically from a successful build.
 
 ## First implementation slice

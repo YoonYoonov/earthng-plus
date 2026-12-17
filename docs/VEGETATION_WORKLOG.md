@@ -2140,3 +2140,13 @@ Commits:
 - Checked that the topology policy marker and exact 2D coordinate transformation description match across the geometry builder, GEOS oracle, Lua EGR1 reader and design document.
 - Added resolver-facade validation for the exact reader's result status, numeric identity ranges and matching WGS84 bounds. Only `resolved`, `no_match`, `ambiguous`, and `unresolved` are forwarded in canonical shapes.
 - No test runner, parser, artifact build, corpus generation, benchmark, CI workflow or BeamNG runtime was invoked. This was source inspection and file editing only; Lua syntax, Python behavior and runtime parity remain unverified.
+
+## Habitat source-stack selection (2026-12-17)
+
+- Added `docs/vegetation/PHASE7_HABITAT_SOURCE_STACK.md` defining a conservative source stack and data-production policy for the existing provider/dataset/cache/runtime contracts.
+- Candidate sources: existing RESOLVE 2017 ecoregions as broad geographic constraints only; ESA WorldCover 2021 v200 for land-cover fractions; Copernicus DEM GLO-30 for elevation context with explicit DSM semantics; product-specific HydroSHEDS layers for broad hydrology; ISRIC SoilGrids for supported soil properties, subject to stable bulk/OGC access; region-specific geology/geomorphology inventories remain to be selected.
+- WorldCover class fractions are not mapped directly to named plant communities. Tree cover is not automatically wild forest; grassland is not automatically natural grassland; herbaceous wetland is not proof of flood regime.
+- The source policy records known limits: WorldCover 2021 v200 global overall accuracy 76.7% is not per-tile confidence; HydroSHEDS product licenses vary and global layers may be unsuitable for small local catchments; Copernicus GLO-30 is a DSM; SoilGrids REST API is currently paused and its 250 m soil properties do not identify bedrock lithology or landform.
+- Confidence >= 0.80 in the provider remains a software gate, not a calibrated probability. No synthetic confidence values may be assigned to force records through the adapter.
+- Proposed first slice is a bounded pilot producing source summaries only, with unresolved output for unsupported dimensions. No production source-to-vocabulary mapping, habitat classifications, shard, palettes or generator integration were created.
+- No source datasets were downloaded, no data artifacts were built, and no tests, validators, CI workflows, benchmarks or BeamNG runs were executed.

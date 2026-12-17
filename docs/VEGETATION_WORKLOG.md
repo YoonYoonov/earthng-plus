@@ -2291,3 +2291,11 @@ Commits:
 - Bootstrap module: 588d85bfdc5f189c200349e5337a70fea5bf07a8
 - Bootstrap cleanup: f7ca188a87572765897795ac3eb51228a3be959b
 - Runtime bootstrap documentation: bf4cd8fe7ee810ff0343199369910ac9253c072d
+
+## Final module-tail and cleanup ownership pass (2026-12-17)
+
+- Removed repeated stale source after the first complete module terminator in `vegetation_context.lua`, `vegetation_context_asset_loader.lua`, and `ecoregion_resolver.lua`. Each now ends with one top-level `return M` and no appended duplicate implementation tail.
+- Ecoregion resolver validates/captures all index and geometry reader methods (`candidatesAt`, `feature`, `resolve`, `featureBounds`) and no longer performs dynamic method lookup through dependency tables during a query.
+- Ecoregion asset bundle captures both `clearCache` and file `close` methods in private locals; its idempotent close lifecycle does not depend on mutable public method fields.
+- The current `sha256.lua` has multiple exact `return M` lines, but it was not truncated because indentation/control-flow context must be examined before deciding whether those are valid nested early returns or stale module fragments. The hash module remains unchanged in this pass.
+- No parser, compiler, tests, builds, artifacts, CI, benchmark or BeamNG run was performed.

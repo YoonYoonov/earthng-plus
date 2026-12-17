@@ -302,3 +302,45 @@ The quantized-bound convention is now an explicit artifact compatibility field: 
 
 
 The resolver facade now performs one final cross-artifact check on a successful match: the feature's four coarse-index bounds must exactly equal the bounds in the EGR1 directory, in addition to the existing ECO_ID check. A mismatch returns `unresolved` rather than exposing a result from artifacts that happen to share a source hash but disagree about feature metadata.
+
+
+## GEOS query oracle and Lua parity runner (2026-12-17)
+
+Added a two-part offline/in-game comparison path:
+
+- `earthng/ecoregion_query_oracle.py` reads the built EGR1 binary and manifest, verifies the artifact digest and record identities/bounds, decodes the stored (already quantized) geometries, and uses Shapely/GEOS to produce a deterministic JSON corpus.
+- The corpus includes per-part interior points (therefore separate MultiPolygon islands), sampled exterior vertices and edge midpoints, points on hole interiors and boundaries, two points offset to opposite sides of sampled edges, and deterministic random points both globally and inside feature bounds.
+- Every case includes the actual coarse-index candidate list, the GEOS expected resolver status, and a full-dataset GEOS result. The exporter separately reports any geometry hit omitted by the coarse candidate index. Boundary hits and overlaps are classified as `ambiguous`, matching the resolver contract.
+- The oracle models current deliberate fail-closed behavior for antimeridian features and the Lua per-record byte/decoded-point budgets. These are expected `unresolved` results, not false GEOS parity failures.
+- `mod/lua/ge/extensions/e2r/ecoregion_query_oracle.lua` consumes the decoded corpus table and calls the real Lua resolver for every case, returning counts and a bounded mismatch sample. It does not load files or execute automatically.
+
+Example corpus generation (after building the four artifacts together):
+
+```bash
+python earthng/ecoregion_query_oracle.py \
+  --index out/ecoregions/index.json \
+  --geometry out/ecoregions/geometry/resolve_2017.geometry.bin \
+  --geometry-manifest out/ecoregions/geometry/resolve_2017.geometry.json \
+  --output out/ecoregions/geometry/geos_query_corpus.json
+```
+
+Example Lua comparison after the game-side loader and JSON decoder have loaded the same artifact bundle and corpus:
+
+```lua
+local oracle = require('ge/extensions/e2r/ecoregion_query_oracle')
+local report, err = oracle.run(bundle.resolver, corpusTable)
+if not report then
+  log('E', 'EarthNG', tostring(err))
+elseif not report.ok then
+  log('E', 'EarthNG', string.format(
+    'RESOLVE GEOS parity failed: %d/%d; candidate misses: %d',
+    report.failed, report.total, report.candidateMisses))
+else
+  log('I', 'EarthNG', string.format(
+    'RESOLVE GEOS parity passed: %d cases', report.passed))
+end
+```
+
+The generated corpus must use the exact same source SHA-256 and `earthng-picodegree-v1` artifacts as the Lua bundle. Do not compare a corpus generated from one artifact build with a different installed build. The exporter intentionally evaluates the complete feature set; a partial feature subset would not be a valid global resolver oracle.
+
+This creates the comparison machinery but does not claim parity. No corpus has been generated, no tests or Python commands have been run, and the Lua runner has not been executed in BeamNG. The next validation gate is to generate the corpus from the selected RESOLVE source, then run the Lua comparator against the exact same installed artifact snapshot and inspect every mismatch before enabling any generator integration.

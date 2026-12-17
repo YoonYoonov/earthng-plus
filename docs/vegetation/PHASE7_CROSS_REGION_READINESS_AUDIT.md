@@ -70,7 +70,7 @@ The registry lists habitat keys, but a validated source of those local habitat k
 
 ## Integration blockers
 
-1. **No production habitat-context provider.** The resolver contract is ready for explicit context, but no validated geographic/terrain/land-cover/hydrology provider is connected to it.
+1. **No production habitat-context dataset/provider.** Evidence-gated provider validation, a bounded per-tile cache and a schema-v1 compact offline tile-index reader now exist. However, no validated geographic/terrain/land-cover/hydrology source shard or source-to-vocabulary mapping exists, and none of these modules is connected to the spawn path.
 2. **No regional palette is approved for new spawning.** Candidate review is not approval; all ten candidate profiles remain rejected by the palette accessor.
 3. **No full candidate visual review.** Inventory path/family and static file checks do not substitute for model-viewer or in-game review.
 4. **No complete near/far representation crosswalk.** ForestItemData, TSStatic fallback, imposters/LODs, OSM rows/points, GroundCover and detail-cell scatter need explicit consistent treatment before regional mappings are enabled.
@@ -79,7 +79,7 @@ The registry lists habitat keys, but a validated source of those local habitat k
 
 ## Safe next implementation sequence
 
-1. Obtain or author a validated habitat-context provider with provenance, confidence and explicit unknown handling. It must not infer habitat from climate or ecoregion alone.
+1. Obtain or author licensed, versioned source data and an offline preprocessing pipeline that emits the schema-v1 tile shard. Populate it only with provenance-backed classifications, confidence methodology and explicit unknown/boundary handling. It must not infer habitat from climate or ecoregion alone.
 2. Finish targeted visual review of the existing candidate assets and record exact VFS paths, role, evidence status and limitations.
 3. Define cover/density and wetland/floodplain/sparse-desert policies independently from species selection.
 4. Crosswalk each approved role/model through every applicable near/far/OSM/turf/detail spawn representation.

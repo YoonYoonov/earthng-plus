@@ -58,3 +58,20 @@ Important limitations:
 ## Next engineering step
 
 Prototype a separate build-time geometry preparation path that preserves the source and produces a compact, versioned exact-query representation. Compare a streaming/CI build with the current in-memory Python path. Then test exact point-in-polygon results at the 12 anchors and additional boundary/antimeridian/island cases before any runtime provider is connected.
+
+
+## Targeted repair diagnostics for invalid anchor features
+
+A second, streaming read of the preserved source decoded only the five distinct invalid features intersecting the six invalid anchor hits (Seattle and Vancouver share one feature). GEOS `make_valid` produced valid MultiPolygons for all five; no non-polygon remnants were present in these five outputs.
+
+| ECO_ID | Ecoregion | Invalidity | Polygon components after repair | Source vertices | Repaired vertices | Planar area delta (degrees²) |
+|---:|---|---|---:|---:|---:|---:|
+| 230 | Eastern Java-Bali rain forests | Nested shells | 25 | 2,380 | 2,380 | -2.113912 |
+| 473 | Japurá-Solimões-Negro moist forests | Ring self-intersection | 4 | 3,752 | 3,753 | -6.076943 |
+| 364 | Puget lowland forests | Nested shells | 76 | 73,574 | 73,574 | -0.003775 |
+| 90 | Renosterveld shrubland | Ring self-intersection | 492 | 206,354 | 206,357 | -0.268572 |
+| 809 | Arabian desert | Ring self-intersection | 173 | 96,351 | 96,366 | -5.761787 |
+
+The reported area is Shapely's planar area in longitude/latitude coordinate units (degrees²), **not** geodesic surface area. It is a diagnostic comparison only. The changes are not uniformly negligible: the Java-Bali, Amazon and Arabian features show substantial planar-area reductions, while the Puget feature changes very little. Therefore, a blanket assumption that `make_valid` is a harmless cleanup is rejected. This targeted sample does not establish the behavior of all 281 invalid features.
+
+**Policy gate:** do not silently repair source geometries during runtime or overwrite the source artifact. Before producing any runtime geometry, audit all invalid features for output geometry types, polygon component counts, area deltas, vertex changes and validity. Keep non-polygon remnants and discarded components explicitly accounted for. A normalized derivative must carry the source SHA256, GEOS/Shapely version, deterministic build parameters and per-feature diagnostics. Features whose repair materially changes coverage need an explicit accept/reject policy; unresolved features must fail closed rather than receive guessed ecoregions.

@@ -2504,3 +2504,16 @@ Reviewed the committed `beamng.log` (about 1.96 MB). It records the EarthNG worl
 Confirmed the visible layers in source: the generator has separate forest understory, deadwood, flowers, fern, grass and slope-rock scatter paths; shore stones are emitted by the existing `shore.lua` / `WATER.plants` path. Some ground-cover models are stock BeamNG level assets; Flora Pack layers are conditional on installed assets.
 
 Applied a narrow fix for the reported fallen-tree/road overlap: both Flora Pack deadwood and stock fallback deadwood now reject candidate points within 10 m of mapped road edges, using the generator's existing road-segment index (`bio.roadWithin`). This avoids a second road geometry/index and leaves tree, grass, density, weights and species selectors unchanged. It is a conservative deadwood-only exclusion; unmapped paths cannot be guaranteed clear. No tests, validators, CI, benchmarks or BeamNG runs were performed. The user must install and visually verify this focused change in-game.
+
+
+## Highway-speed forest fill and grass-flicker investigation (2026-12-17)
+
+Investigated the report that many trees appear only after slowing down and that ground grass flickers.
+
+- Found an explicit deferred forest-fill policy in `world.lua`: up to twice the tree cap is held as fill candidates and only planted after the car has stayed below 13.9 m/s (50 km/h) for 1.2 s. This directly explains why some forest crowns are absent at highway speed and appear after slowing.
+- Narrow adjustment: allow this existing fill path to operate up to 55.6 m/s (200 km/h), while reducing its per-pass placement cap from 120 to 60 items every 0.2 s. The existing 160 m fill radius, 3 s prediction lead, 75 m near exclusion, Forest queue and generator are unchanged. This is a conservative compromise, not a guarantee of full forest density above 200 km/h.
+- The automatic tree detail scaler also reduces `$pref::TS::detailAdjust` with speed (down to 0.6 at 64 m/s); this is an existing LOD policy, not a species or generator selection change. It was left unchanged in this patch because the missing crowns are already explained by deferred fill and changing global detail could increase rendering cost.
+- Grass is a separate path. `detail.lua` maintains distance hysteresis for grass cells; `turf.lua` uses the engine's GroundCover on a hidden TerrainBlock. Its moving-block path deliberately avoids a full `flushGroundCoverGrids` on every move because measured flushes cost roughly 80-210 ms of Render, and the still definitions (flowers/seeded heads/weeds) regrow on a flush or when newly created. No grass runtime setting was changed in this commit: a blind distance/density increase risks more frame-time spikes and does not establish the cause of the reported flicker.
+- No generator, flora species pools, density, weights, material definitions or model assets were changed. No tests, validators, CI, benchmarks or BeamNG runs were performed. The user must install and test the forest-fill adjustment; grass flicker remains under investigation.
+
+Runtime commit: 05477206d60cc675555f1b6e598154afddf5d802

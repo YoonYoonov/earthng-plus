@@ -2057,7 +2057,7 @@ Commits:
 - Geometry builder now decodes each newly encoded record and validates the actual quantized geometry with Shapely/GEOS. Manifest rows record `quantizedTopologyValid` and `quantizedTopologyReason`.
 - `topologyAccepted` now requires source validity, quantized non-empty validity, and no antimeridian crossing. Non-queryable records remain present in the binary and manifest rather than aborting the whole build.
 - Added separate `quantizedTopologyInvalidCount` and `quantizationTopologyRegressionCount` statistics. The latter counts source-valid geometry made invalid by quantization.
-- Updated topology-policy marker to `source-valid-quantized-non-antimeridian-v1`; Lua reader and GEOS oracle enforce the new metadata and reject stale/contradictory artifacts. Rebuild index and geometry artifacts together.
+- Updated topology-policy marker to `source-and-quantized-valid-non-antimeridian-v1`; Lua reader and GEOS oracle enforce the new metadata and reject stale/contradictory artifacts. Rebuild index and geometry artifacts together.
 - Structurally unrepresentable source geometry still fails explicitly; the quarantine applies to representable geometry that fails topology after quantization.
 - No tests, corpus generation, CI, benchmarks, artifact builds, or BeamNG runs were executed.
 - Follow-up: quantization-to-empty cases receive the explicit `quantization_collapsed_to_empty_geometry` reason instead of GEOS's generic empty-geometry validity wording.

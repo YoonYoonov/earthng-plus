@@ -4,6 +4,7 @@ This module is a build-time prototype. It does not repair or simplify geometry.
 """
 from __future__ import annotations
 
+import math
 import struct
 from typing import Any
 
@@ -49,9 +50,18 @@ def _unzigzag(value: int) -> int:
 
 
 def _quantize(value: Any, low: float, high: float) -> int:
-    number = float(value)
-    if not low <= number <= high:
-        raise ValueError(f"coordinate {number} outside [{low}, {high}]")
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("coordinate must be a finite JSON number")
+    if isinstance(value, int):
+        if not low <= value <= high:
+            raise ValueError(f"coordinate {value} outside [{low}, {high}]")
+        number = float(value)
+    else:
+        if not math.isfinite(value):
+            raise ValueError("coordinate must be finite")
+        number = value
+        if not low <= number <= high:
+            raise ValueError(f"coordinate {number} outside [{low}, {high}]")
     result = int(round(number * COORDINATE_SCALE))
     if not -MAX_EXACT_INTEGER <= result <= MAX_EXACT_INTEGER:
         raise ValueError("quantized coordinate outside exact integer range")

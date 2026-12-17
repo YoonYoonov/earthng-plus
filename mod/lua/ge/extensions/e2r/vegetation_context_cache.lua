@@ -31,32 +31,27 @@ local function limitOf(value)
 end
 
 function M.new(maxEntries)
-  local self = {
-    limit = limitOf(maxEntries),
-    entries = {},
-    count = 0,
-    clock = 0,
-    hits = 0,
-    misses = 0,
-    failures = 0,
-  }
+  local limit = limitOf(maxEntries)
+  local entries, count, clock = {}, 0, 0
+  local hits, misses, failures = 0, 0, 0
+  local self = {}
 
   local function touch(entry)
-    self.clock = self.clock + 1
-    entry.used = self.clock
+    clock = clock + 1
+    entry.used = clock
   end
 
   local function evict()
-    if self.count < self.limit then return end
+    if count < limit then return end
     local oldestKey, oldestUse
-    for key, entry in pairs(self.entries) do
+    for key, entry in pairs(entries) do
       if entry.state == 'ready' and (not oldestUse or entry.used < oldestUse) then
         oldestKey, oldestUse = key, entry.used
       end
     end
     if oldestKey then
-      self.entries[oldestKey] = nil
-      self.count = self.count - 1
+      entries[oldestKey] = nil
+      count = count - 1
     end
   end
 
@@ -68,18 +63,18 @@ function M.new(maxEntries)
       return {status = 'unresolved', reason = 'invalid_context_resolver'}
     end
 
-    local cached = self.entries[tileKey]
+    local cached = entries[tileKey]
     if cached then
       if cached.state == 'loading' then
         return {status = 'unresolved', reason = 'context_cache_reentrant_load'}
       end
-      self.hits = self.hits + 1
+      hits = hits + 1
       touch(cached)
       return clone(cached.value)
     end
 
-    self.misses = self.misses + 1
-    self.entries[tileKey] = {state = 'loading'}
+    misses = misses + 1
+    entries[tileKey] = {state = 'loading'}
     local ok, result = pcall(resolver)
     local validResult = ok and type(result) == 'table'
         and (result.status == 'resolved' or result.status == 'unresolved')
@@ -89,41 +84,41 @@ function M.new(maxEntries)
       validResult = validKey(result.reason)
     end
     if not validResult then
-      self.entries[tileKey] = nil
-      self.failures = self.failures + 1
+      entries[tileKey] = nil
+      failures = failures + 1
       return {status = 'unresolved', reason = ok and 'invalid_context_resolver_result' or 'context_resolver_error'}
     end
 
     evict()
     local entry = {state = 'ready', value = clone(result)}
     touch(entry)
-    self.entries[tileKey] = entry
-    self.count = self.count + 1
+    entries[tileKey] = entry
+    count = count + 1
     return clone(entry.value)
   end
 
   function self:invalidate(tileKey)
     if not validKey(tileKey) then return false end
-    local entry = self.entries[tileKey]
+    local entry = entries[tileKey]
     if not entry or entry.state ~= 'ready' then return false end
-    self.entries[tileKey] = nil
-    self.count = math.max(0, self.count - 1)
+    entries[tileKey] = nil
+    count = math.max(0, count - 1)
     return true
   end
 
   function self:clear()
-    self.entries = {}
-    self.count = 0
-    self.clock = 0
+    entries = {}
+    count = 0
+    clock = 0
   end
 
   function self:stats()
     return {
-      entries = self.count,
-      limit = self.limit,
-      hits = self.hits,
-      misses = self.misses,
-      failures = self.failures,
+      entries = count,
+      limit = limit,
+      hits = hits,
+      misses = misses,
+      failures = failures,
     }
   end
 

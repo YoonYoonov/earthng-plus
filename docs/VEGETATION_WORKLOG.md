@@ -1711,3 +1711,12 @@ No tests, CI, validators or benchmarks were run.
 - Added `vegetation_context.palette(resolution)`: fail-closed access to palette metadata, including exact habitat scope checks and rejection of withheld/unknown statuses. It returns only the partial existing Flora-zone reference; no model pool or runtime spawn integration was added.
 
 - Manual code review follow-up: simplified the palette habitat-scope check to an explicit array scan; no tests or runtime checks were run.
+
+
+## 2026-12-17 — Northern Rockies and Central Valley candidate queues
+
+- Added `candidate_review_required` metadata to the Northern Rockies and Central Valley registry profiles.
+- Northern Rockies review keys: Douglas-fir, pine, spruce, fir, larch, aspen and black cottonwood. These are existing Flora model keys only; local native suitability, elevation/aspect and species-level identity are not asserted.
+- Central Valley review keys: oak, poplar, willow, alder and aspen. Oak/valley oak identity and poplar/Fremont cottonwood identity remain unverified; grassland and seasonal wetland flora remain uncovered.
+- Both candidate statuses are rejected by the existing palette accessor, so neither can be consumed as a spawn-ready palette. Runtime generation remains unchanged.
+- No tests, validators, benchmarks, CI or game runs were performed.

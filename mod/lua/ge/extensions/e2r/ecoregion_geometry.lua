@@ -248,7 +248,7 @@ function M.new(source, manifest, sha256, cacheOptions)
   if manifest.source.crs ~= 'EPSG:4326'
       or manifest.source.geometryModified ~= true
       or manifest.source.geometryTransformation
-        ~= 'coordinates rounded to 1e-12 degrees for deterministic integer encoding'
+        ~= '2D longitude/latitude coordinates rounded to 1e-12 degrees for deterministic integer encoding'
       or manifest.source.geometrySimplified ~= false
       or manifest.source.geometryRepaired ~= false then
     return nil, 'geometry_source_transformation_provenance_invalid'

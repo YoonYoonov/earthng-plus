@@ -344,3 +344,8 @@ end
 The generated corpus must use the exact same source SHA-256 and `earthng-picodegree-v1` artifacts as the Lua bundle. Do not compare a corpus generated from one artifact build with a different installed build. The exporter intentionally evaluates the complete feature set; a partial feature subset would not be a valid global resolver oracle.
 
 This creates the comparison machinery but does not claim parity. No corpus has been generated, no tests or Python commands have been run, and the Lua runner has not been executed in BeamNG. The next validation gate is to generate the corpus from the selected RESOLVE source, then run the Lua comparator against the exact same installed artifact snapshot and inspect every mismatch before enabling any generator integration.
+
+
+The corpus also includes the 12 established Phase 4 anchor coordinates with their expected ECO_IDs (Sacramento 385, Santiago 596, Reno 430, Las Vegas 433, Seattle/Vancouver 364, Spokane 361, Cape Town 90, Perth 206, Riyadh 809, Denpasar 230, Manaus 473). Corpus generation reports an anchor mismatch if GEOS does not resolve the expected ECO_ID. The Lua runner independently checks those anchor IDs against its actual result.
+
+The resolver now exposes its verified source SHA-256 and bounds-encoding identifier. The Lua parity runner refuses to compare a corpus unless both match the loaded resolver, preventing accidental comparison across different artifact builds.

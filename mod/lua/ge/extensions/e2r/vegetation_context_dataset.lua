@@ -14,9 +14,9 @@ local function finitePositive(value)
 end
 
 local function tileKey(i, j)
-  if not finitePositive(math.abs(i or 0)) and i ~= 0 then return nil end
-  if not finitePositive(math.abs(j or 0)) and j ~= 0 then return nil end
   if type(i) ~= 'number' or type(j) ~= 'number'
+      or i ~= i or j ~= j or i == math.huge or i == -math.huge
+      or j == math.huge or j == -math.huge
       or i % 1 ~= 0 or j % 1 ~= 0 then return nil end
   return tostring(i) .. '_' .. tostring(j)
 end

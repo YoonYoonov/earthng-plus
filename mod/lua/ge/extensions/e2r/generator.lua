@@ -26965,9 +26965,16 @@ local function build(cells, i, j, options)
         end)
       VEG.deadwood = VEG.layers.deadwood
       local dead = VEG.have('deadwood')
+      -- Fallen trunks can be much longer than their scatter point. Keep the whole deadwood
+      -- layer clear of mapped road edges, not merely the 3.5 m point clearance used by scatter().
+      -- This uses the generator's existing road-segment index; it adds no second road geometry.
+      local function deadwoodChance(x, y)
+        if bio.roadWithin and bio.roadWithin(x, y, 10) then return 0 end
+        return D.chance
+      end
       if bio.flora.layer and bio.flora.layer('deadwood', 0, 0) then
         -- the flora pack's own logs, stumps, snags and brushwood
-        scatter('dead', {forest = D.step}, {forest = D.chance}, dead, D.cap, 0, .8, 1.25, .8, {forest = treeline},
+        scatter('dead', {forest = D.step}, {forest = deadwoodChance}, dead, D.cap, 0, .8, 1.25, .8, {forest = treeline},
           function(c, x, y, z) return bio.herb('deadwood', 'dead', c, x, y, z) end)
       elseif dead ~= VEG.have('forest') then
         scatter('dead', {forest = D.step}, {forest = D.chance}, dead, D.cap, 0, .8, 1.25, .8, {forest = treeline})

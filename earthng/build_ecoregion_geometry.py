@@ -311,6 +311,7 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                 "fields": ["magic:4s", "version:uint16", "recordCount:uint32", "sourceSha256:bytes32"],
             },
             "recordEncoding": "earthng-ecoregion-feature-record-v1",
+            "boundsEncoding": "earthng-picodegree-v1",
             "source": {
                 "name": "RESOLVE Ecoregions 2017",
                 "version": "2017",

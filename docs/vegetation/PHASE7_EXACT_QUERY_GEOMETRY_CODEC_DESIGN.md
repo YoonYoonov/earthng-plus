@@ -427,3 +427,8 @@ Both streaming builders now reject malformed ECO_ID values instead of coercing t
 
 
 The Lua EGR1 reader also requires the manifest record array and every four-value bounds array to be dense numeric arrays with no extra keys. It does not rely on Lua's undefined `#` result for sparse tables. The coarse-index reader applies the same dense-array check to feature rows, feature bounds and candidate lists; tile keys are canonical nonnegative `x,y` grid coordinates.
+
+
+### Cross-artifact identity audit before GEOS corpus generation
+
+The GEOS oracle now validates the coarse index schema and its sidecar (including dense ordered feature rows, WGS84 bounds, canonical tile keys, sorted unique in-range candidate lists, and exclusion of ECO_ID 0 from all candidate buckets). After loading EGR1, it cross-checks every coarse feature row against the exact geometry directory: every non-sentinel feature must have exactly one geometry record with the same ECO_ID and the same quantized four-value bounds, while the sentinel must have no geometry record. Matching source SHA-256 values alone is not treated as proof that the two derived files form a consistent pair. This validation is implemented but has not been run against generated artifacts or the full query corpus.

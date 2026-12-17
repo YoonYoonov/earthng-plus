@@ -9,15 +9,15 @@ local function nonEmpty(value)
 end
 
 local function finitePositive(value)
-  value = tonumber(value)
-  return value and value == value and value > 0 and value < math.huge
+  return type(value) == 'number' and value == value
+      and value > 0 and value < math.huge
 end
 
 local function tileKey(i, j)
-  i, j = tonumber(i), tonumber(j)
-  if not i or not j or i ~= i or j ~= j or i == math.huge or i == -math.huge
-      or j == math.huge or j == -math.huge then return nil end
-  if i ~= math.floor(i) or j ~= math.floor(j) then return nil end
+  if not finitePositive(math.abs(i or 0)) and i ~= 0 then return nil end
+  if not finitePositive(math.abs(j or 0)) and j ~= 0 then return nil end
+  if type(i) ~= 'number' or type(j) ~= 'number'
+      or i % 1 ~= 0 or j % 1 ~= 0 then return nil end
   return tostring(i) .. '_' .. tostring(j)
 end
 
@@ -56,7 +56,7 @@ function M.new(dataset, expectedTileSizeM)
       or not nonEmpty(dataset.provider.version) then return nil, 'invalid_provider_identity' end
   if not finitePositive(dataset.tileSizeM) then return nil, 'invalid_dataset_tile_size' end
   if expectedTileSizeM ~= nil and (not finitePositive(expectedTileSizeM)
-      or tonumber(expectedTileSizeM) ~= tonumber(dataset.tileSizeM)) then
+      or expectedTileSizeM ~= dataset.tileSizeM) then
     return nil, 'tile_size_mismatch'
   end
   if type(dataset.tiles) ~= 'table' then return nil, 'missing_tile_index' end
@@ -65,13 +65,13 @@ function M.new(dataset, expectedTileSizeM)
     datasetId = dataset.dataset.id,
     datasetVersion = dataset.dataset.version,
     provider = {id = dataset.provider.id, version = dataset.provider.version},
-    tileSizeM = tonumber(dataset.tileSizeM),
+    tileSizeM = dataset.tileSizeM,
     tiles = dataset.tiles,
   }
 
   function self:resolveTile(i, j, tileSizeM)
     if tileSizeM ~= nil and (not finitePositive(tileSizeM)
-        or tonumber(tileSizeM) ~= self.tileSizeM) then
+        or tileSizeM ~= self.tileSizeM) then
       return {status = 'unresolved', reason = 'tile_size_mismatch'}
     end
     local key = tileKey(i, j)

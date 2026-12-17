@@ -2105,3 +2105,7 @@ Commits:
 - Palette metadata validation now also requires every declared habitat-scope entry to exist in the community profile's supported habitat map; unknown scope entries invalidate the palette link.
 - Dataset reader now requires actual numeric tile indices and tile-size values; it no longer coerces numeric strings. The dataset remains a lazy reader over immutable caller-loaded shard data.
 - Context `ecoregionId` and offline dataset tile coordinates/tile sizes now require actual numeric values (not numeric strings). Partial palette scope validation no longer consults Lua `#` for empty/sparse tables; it counts keys and checks the maximum numeric index explicitly.
+
+- GEOS oracle now validates coarse index/sidecar schema, canonical grid keys and candidate-list order/range, and forbids ECO_ID 0 sentinel rows in global/tile candidates. Before corpus generation it cross-checks full feature coverage, ECO_ID and exact quantized bbox between every index row and EGR1 record. Same source SHA alone is not considered sufficient proof of a matched artifact pair.
+- Strict manifest numeric helpers now treat arbitrary Python integers safely without `math.isfinite()` overflow, reject bool-as-int for JSON integer fields, and validate both geometry and index artifact SHA formats/lengths.
+- Lua exact geometry query now requires dense sorted unique candidates and rejects candidate IDs with no corresponding EGR1 geometry row instead of silently turning an index/geometry mismatch into `no_match`.

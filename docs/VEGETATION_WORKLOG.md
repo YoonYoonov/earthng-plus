@@ -2299,3 +2299,18 @@ Commits:
 - Ecoregion asset bundle captures both `clearCache` and file `close` methods in private locals; its idempotent close lifecycle does not depend on mutable public method fields.
 - The current `sha256.lua` has multiple exact `return M` lines, but it was not truncated because indentation/control-flow context must be examined before deciding whether those are valid nested early returns or stale module fragments. The hash module remains unchanged in this pass.
 - No parser, compiler, tests, builds, artifacts, CI, benchmark or BeamNG run was performed.
+
+
+
+## Bootstrap contract coverage and API audit (2026-12-17)
+
+- Re-read the active runtime, cache, dataset, bootstrap and both artifact-loader implementations. Confirmed the bootstrap constructor calls match the actual APIs: `cacheModule.new(maxEntries)`, `runtimeModule.new(ecoregionResolver, dataset, cache)`, and runtime resolution receives longitude, latitude, tile indices and the validated tile size.
+- Confirmed the ecoregion loader returns the idempotently closable bundle expected by bootstrap. The dataset loader returns the validated dataset reader directly and owns no persistent file handle.
+- Added `earthng/test_vegetation_context_bootstrap.py` with mocked LuaJIT contract coverage for exact source-hash propagation, tile-size and cache-limit forwarding, resolver argument forwarding, closed-bundle behavior, idempotent cleanup and failure cleanup after partial initialization.
+- Updated `docs/vegetation/PHASE7_RUNTIME_BOOTSTRAP.md` to define precisely what these mocked tests cover and what they do not prove.
+- Tests were authored but deliberately not run. No BeamNG/VFS runtime, actual artifact bundle, generator, spawn path, density, weights, species pool, assets, CI or benchmark was exercised or changed.
+
+Commits:
+- Bootstrap contract tests: c63bd31a17cdfb64d86a706b281e8011c91a443e
+- Test state-access hardening: 95612caef6a193451b55dd6efc5dfa5aa30d5495
+- Bootstrap test-scope documentation: e80310cb1678278952724183ae75e9795dd956da

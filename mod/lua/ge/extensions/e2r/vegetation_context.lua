@@ -131,6 +131,9 @@ function M.palette(resolution)
   if palette.status == 'withheld' then return nil, 'palette_withheld' end
   if palette.status == 'candidate_review_required' then return nil, 'palette_candidate_review_required' end
   if palette.status ~= 'partial_existing_flora_zone' then return nil, 'unsupported_palette_status' end
+  if not key(palette.sourceModule) or not key(palette.sourceZone) then
+    return nil, 'palette_source_missing'
+  end
   if type(palette.scope) ~= 'table' or #palette.scope == 0 then
     return nil, 'palette_scope_missing'
   end

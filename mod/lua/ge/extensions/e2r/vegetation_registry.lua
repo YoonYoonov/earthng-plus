@@ -159,7 +159,14 @@ return {
     'Eastern Java-Bali tropical forest', 'Indomalayan', 'tropical_moist_broadleaf_forest',
     {230}, {'seasonal_moist_deciduous_forest', 'semi_evergreen_lowland_forest', 'limestone_forest', 'montane_volcanic_transition'},
     {'canopy', 'subcanopy', 'shrub', 'herb', 'grass', 'vine', 'deadwood'},
-    'Monsoon seasonality, substrate and elevation remain independent habitat inputs.'
+    'Monsoon seasonality, substrate and elevation remain independent habitat inputs; the Denpasar point is not a pristine forest plot.',
+    {
+      status = 'candidate_review_required', sourceModule = 'flora',
+      candidateModelKeys = {'tree_fern', 'bamboo', 'pandan', 'liana_hang', 'liana_trunk', 'fern', 'monstera', 'alocasia'},
+      scope = {'semi_evergreen_lowland_forest', 'montane_volcanic_transition'},
+      excludes = {'native_java_bali_canopy_species_identity', 'dipterocarp_identity_or_family_dominance', 'seasonal_deciduous_tree_identity', 'limestone_specialist_identity', 'coconut_palm_as_wild_forest_canopy', 'mango_rubber_tree_breadfruit_and_banana_as_wild_native_defaults', 'managed_plantation_or_garden_species_in_wild_pool', 'approved_spawn_weights'},
+      note = 'Existing Flora keys tree_fern, bamboo, pandan and liana forms are structural visual-review candidates only; fern, monstera and alocasia are understory-form candidates only. Their presence in the species table does not prove a resolved model or native range. No reviewed asset confirms the documented eastern Java-Bali canopy taxa. Coconut palm, mango, rubber tree, breadfruit and banana are excluded from wild native defaults; managed cultivation must be explicit. Seasonal-deciduous, limestone and lowland canopy species remain unassigned.',
+    }
   ),
 
   central_amazon_mosaic = profile(

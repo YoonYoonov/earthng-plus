@@ -204,8 +204,10 @@ def _validate_values_and_evidence(values: Any, evidence: Any, label: str) -> tup
 
 def validate_dataset(dataset: Any) -> dict[str, Any]:
     root = _strict_object(dataset, ROOT_FIELDS, "dataset")
-    if isinstance(root["schemaVersion"], bool) or root["schemaVersion"] != SCHEMA_VERSION:
-        raise ValueError(f"schemaVersion must equal {SCHEMA_VERSION}")
+    if (isinstance(root["schemaVersion"], bool)
+            or not isinstance(root["schemaVersion"], int)
+            or root["schemaVersion"] != SCHEMA_VERSION):
+        raise ValueError(f"schemaVersion must be the integer {SCHEMA_VERSION}")
     identity = _strict_object(root["dataset"], DATASET_IDENTITY_FIELDS, "dataset.dataset")
     provider = _strict_object(root["provider"], DATASET_IDENTITY_FIELDS, "dataset.provider")
     for label, item in (("dataset.dataset", identity), ("dataset.provider", provider)):
@@ -237,10 +239,14 @@ def validate_dataset(dataset: Any) -> dict[str, Any]:
             label = f"tiles[{tile_key!r}].regions[{region_key!r}]"
             region = _strict_object(regions[region_key], REGION_FIELDS, label)
             eco = _strict_object(region["ecoregion"], ECOREGION_FIELDS, f"{label}.ecoregion")
-            if isinstance(eco["ecoId"], bool) or eco["ecoId"] != eco_id:
-                raise ValueError(f"{label}.ecoregion.ecoId does not match region key")
-            if isinstance(eco["featureIndex"], bool) or eco["featureIndex"] != feature_index:
-                raise ValueError(f"{label}.ecoregion.featureIndex does not match region key")
+            if (isinstance(eco["ecoId"], bool) or not isinstance(eco["ecoId"], int)
+                    or eco["ecoId"] != eco_id):
+                raise ValueError(f"{label}.ecoregion.ecoId must be an integer matching region key")
+            if (isinstance(eco["featureIndex"], bool) or not isinstance(eco["featureIndex"], int)
+                    or eco["featureIndex"] != feature_index):
+                raise ValueError(
+                    f"{label}.ecoregion.featureIndex must be an integer matching region key"
+                )
             if eco["sourceSha256"] != eco_source_sha:
                 raise ValueError(f"{label}.ecoregion.sourceSha256 does not match dataset fingerprint")
             values, evidence = _validate_values_and_evidence(

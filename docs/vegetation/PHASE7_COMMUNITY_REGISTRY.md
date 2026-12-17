@@ -130,3 +130,6 @@ This is a pointer to the existing `flora.lua` zone, not a second copy of its spe
 
 The other ten regional profiles remain without a palette link. Their Phase 5 evidence and reviewed asset coverage do not justify inventing species/model assignments. Layer role records remain policy-only, and the registry is still not imported by runtime generation. Schema version is now 2 to identify the optional palette metadata field.
 
+
+
+All profiles now expose a palette status. The ten profiles without an evidence-backed regional link default explicitly to `status = withheld` with reason `no_region_specific_species_and_asset_evidence`; absence is no longer an ambiguous nil field. Only Puget has the partial existing-zone reference described above. This metadata does not change resolver acceptance or runtime placement.

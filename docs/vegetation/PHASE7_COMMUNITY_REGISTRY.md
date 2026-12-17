@@ -247,3 +247,18 @@ The Java-Bali profile now has a restricted, non-executable structural review que
 - `palette.status = candidate_review_required`; the current palette accessor rejects it. No model mapping, weights or runtime spawn behavior were added.
 
 The Denpasar reference point is urban/coastal and cannot identify pristine local forest. Seasonal monsoon forest, semi-evergreen lowland forest, limestone communities and montane volcanic transitions remain distinct; climate class alone does not choose among them.
+
+
+
+## Central Amazon candidate review queue (2026-12-17)
+
+The Central Amazon profile now records a restricted structural review queue. It is not a spawn palette:
+
+- `tree_fern`, `bamboo`, `liana_hang`, `liana_trunk` and `fern` are broad structural visual-review candidates only. None establishes Amazonian species identity, a resolved installed model or suitability for every forest type.
+- `reed` and `sedge` require independently established wetland/margin context. They are not terra-firme understory defaults and do not identify várzea or igapó tree communities.
+- No reviewed asset confirms terra-firme, white-water várzea, black-water igapó or white-sand campinarana canopy taxa. Campina/campinarana receives no candidate authorization.
+- Coconut palm is not a generic Amazon canopy proxy. Mango, rubber tree, breadfruit, banana and papaya remain managed-only, not wild native defaults. Water lily is not a floodplain forest proxy.
+- Flood regime, white-water versus black-water setting, and white-sand substrate require independent evidence. Rainforest climate and river proximity alone do not select a habitat palette.
+- `palette.status = candidate_review_required`; the current accessor rejects it. No model mapping, weights or runtime spawn behavior were added.
+
+Manaus is an urban reference point within a landscape of upland, secondary, riparian and floodplain habitats. The point-level ecoregion label does not classify the local plot or its hydrology.

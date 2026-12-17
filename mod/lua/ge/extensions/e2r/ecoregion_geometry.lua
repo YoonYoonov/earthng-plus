@@ -268,12 +268,14 @@ function M.new(source, manifest, sha256, cacheOptions)
         or type(row.bounds) ~= 'table' or #row.bounds ~= 4
         or type(row.sourceValid) ~= 'boolean'
         or type(row.quantizedTopologyValid) ~= 'boolean'
+        or type(row.sourceAntimeridianCrossing) ~= 'boolean'
         or type(row.antimeridianCrossing) ~= 'boolean'
         or type(row.topologyAccepted) ~= 'boolean' then
       return nil, 'invalid_geometry_directory_entry'
     end
     local expectedTopologyAcceptance = row.sourceValid
-        and row.quantizedTopologyValid and not row.antimeridianCrossing
+        and row.quantizedTopologyValid
+        and not row.sourceAntimeridianCrossing and not row.antimeridianCrossing
     if row.topologyAccepted ~= expectedTopologyAcceptance then
       return nil, 'geometry_topology_metadata_mismatch'
     end

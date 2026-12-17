@@ -2,6 +2,60 @@
 -- synchronous query loop on the BeamNG game thread.
 local M = {}
 
+local function finite(value)
+  return type(value) == 'number' and value == value
+      and value > -math.huge and value < math.huge
+end
+
+local function validCorpusCases(corpus)
+  if not finite(corpus.geometryCases) or corpus.geometryCases < 0
+      or corpus.geometryCases % 1 ~= 0
+      or corpus.geometryCases ~= #corpus.cases then
+    return false
+  end
+  local entries = 0
+  for key in pairs(corpus.cases) do
+    if type(key) ~= 'number' or key < 1 or key > corpus.geometryCases
+        or key % 1 ~= 0 then return false end
+    entries = entries + 1
+  end
+  if entries ~= corpus.geometryCases then return false end
+
+  for index = 1, corpus.geometryCases do
+    local case = corpus.cases[index]
+    if type(case) ~= 'table' or type(case.label) ~= 'string'
+        or not finite(case.longitude) or case.longitude < -180 or case.longitude > 180
+        or not finite(case.latitude) or case.latitude < -90 or case.latitude > 90
+        or type(case.candidateFeatureIndices) ~= 'table'
+        or type(case.expected) ~= 'table' then
+      return false
+    end
+    for _, featureIndex in ipairs(case.candidateFeatureIndices) do
+      if not finite(featureIndex) or featureIndex < 0 or featureIndex % 1 ~= 0 then
+        return false
+      end
+    end
+    local expected = case.expected
+    if expected.status == 'resolved' then
+      if not finite(expected.ecoId) or expected.ecoId < 1 or expected.ecoId > 65535
+          or expected.ecoId % 1 ~= 0 or not finite(expected.featureIndex)
+          or expected.featureIndex < 0 or expected.featureIndex % 1 ~= 0 then
+        return false
+      end
+    elseif expected.status == 'ambiguous' or expected.status == 'unresolved' then
+      if type(expected.reason) ~= 'string' or expected.reason == '' then return false end
+    elseif expected.status ~= 'no_match' then
+      return false
+    end
+    if case.anchorExpectedEcoId ~= nil
+        and (not finite(case.anchorExpectedEcoId) or case.anchorExpectedEcoId < 1
+          or case.anchorExpectedEcoId > 65535 or case.anchorExpectedEcoId % 1 ~= 0) then
+      return false
+    end
+  end
+  return true
+end
+
 local function sameResult(actual, expected)
   if type(actual) ~= 'table' or type(expected) ~= 'table'
       or actual.status ~= expected.status then
@@ -26,6 +80,7 @@ function M.new(resolver, corpus, maxMismatches)
       or type(corpus.cases) ~= 'table'
       or type(corpus.candidateMisses) ~= 'table'
       or type(corpus.anchorMismatches) ~= 'table'
+      or not validCorpusCases(corpus)
       or corpus.boundsEncoding ~= 'earthng-picodegree-v1'
       or type(corpus.sourceSha256) ~= 'string'
       or corpus.sourceSha256 ~= resolver.sourceSha256

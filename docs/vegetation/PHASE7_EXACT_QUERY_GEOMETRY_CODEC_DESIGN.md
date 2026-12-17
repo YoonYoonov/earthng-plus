@@ -145,7 +145,7 @@ The reader decodes only candidate feature payloads. It validates varints, zig-za
 - `ambiguous` for a boundary point or multiple matching features;
 - `unresolved` for corrupt/missing/incompatible data or unsupported geometry semantics.
 
-Only manifest rows explicitly marked `topologyAccepted: true` are considered. A candidate list is mandatory; the reader will not silently scan every polygon. Antimeridian-crossing rings currently return unresolved rather than being evaluated with incorrect planar longitude semantics. The coarse index's global fallback still supplies candidates, but does not make those geometries queryable.
+Only manifest rows explicitly marked `topologyAccepted: true` are considered. A candidate list is mandatory; the reader will not silently scan every polygon. Antimeridian-crossing rings are retained for audit but marked topologyAccepted=false by the builder, so the exact reader skips them. The coarse index's global fallback remains conservative without allowing an unsupported feature to block unrelated queries.
 
 ### Deliberate limitations and integration gates
 

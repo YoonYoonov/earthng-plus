@@ -1801,3 +1801,16 @@ Commits:
 Commits:
 - `bb40ee85d5bc4c006ff21640fda047d37bd969ed` — add Chilean Matorral candidate review queue.
 - `ebc55369f6eaaa0ccc39029e5509dfee38edb5ee` — document Chilean Matorral candidate review limits.
+
+
+
+## 2026-12-17 — Eastern Java-Bali tropical candidate review queue
+
+- Added a restricted review queue to `java_bali_tropical_mosaic` using existing Flora keys: tree fern, bamboo, pandan, liana forms, fern, monstera and alocasia. These are structural candidates only, not verified native taxa or confirmed installed models.
+- Withheld native lowland canopy, seasonal-deciduous tree, limestone specialist and species-level claims. Coconut palm, mango, rubber tree, breadfruit and banana are excluded from wild native defaults; managed planting remains separate.
+- The profile is `candidate_review_required`, rejected by the current palette accessor. No generator or spawn behavior changed.
+- No tests, validators, benchmarks, CI or game runs were performed.
+
+Commits:
+- `a579443b37870f8a293c97ba9ffd7bafd07303fe` — add Java-Bali candidate review queue.
+- `a5f6832e51ce15a47d7c39caabaf0acd5c03904e` — document Java-Bali candidate review limits.

@@ -149,7 +149,7 @@ def install_ecoregion_artifacts(game_dir: Path) -> bool:
     }
     present = [source.is_file() for source in sources.values()]
     if not any(present):
-        say("RESOLVE query artifacts are absent; no unpacked artifact package was installed.")
+        say("RESOLVE query artifacts are absent; no new unpacked package was installed (any existing package is left untouched).")
         return False
     if not all(present):
         missing = [name for name, exists in zip(sources, present) if not exists]

@@ -508,46 +508,8 @@ local TREES = {
 -- game's Snowy Mountain models. Keep the known-good East Coast Douglas fir as the fallback.
 -- Check both loose and compiled assets; some game levels ship only the .cdae copy.
 -- FS is nil in the offline Lua test harness, so normal unit-test fixtures are unchanged.
--- This is applied before selection/scene creation, never by rewriting static() objects.
-local DEBUG_DOUGLAS_FIR_SHAPE = ECA_TREE .. 'trees_douglasfir/tree_douglasfir_large_b.dae'
-local DEBUG_NORTHWEST_TREE_GROUPS = {
-  {SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_a.dae',
-    SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_b.dae',
-    SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_c.dae',
-    SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_d.dae',
-    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_large_a.dae', DEBUG_DOUGLAS_FIR_SHAPE},
-  {SNOWY_TREE .. 'trees_birch/tree_aspen_forest_a.dae',
-    SNOWY_TREE .. 'trees_birch/tree_aspen_forest_b.dae'},
-  {SNOWY_TREE .. 'trees_poplar/s_poplar_large_01.dae',
-    SNOWY_TREE .. 'trees_poplar/s_poplar_large_02.dae',
-    SNOWY_TREE .. 'trees_poplar/s_poplar_large_03.dae'},
-}
-local function debugTreeExists(shape)
-  if not FS then return false end
-  local ok, found = pcall(function()
-    return FS:fileExists(shape) or (shape:match('%.dae$') and FS:fileExists(shape:sub(1, -5) .. '.cdae'))
-  end)
-  return ok and found and true or false
-end
-local DEBUG_NORTHWEST_TREE_SHAPES, debugNorthwestGroups = {}, 0
-if FS then
-  for _, group in ipairs(DEBUG_NORTHWEST_TREE_GROUPS) do
-    local foundGroup = false
-    for _, shape in ipairs(group) do
-      if debugTreeExists(shape) then
-        DEBUG_NORTHWEST_TREE_SHAPES[#DEBUG_NORTHWEST_TREE_SHAPES + 1] = shape
-        foundGroup = true
-      end
-    end
-    if foundGroup then debugNorthwestGroups = debugNorthwestGroups + 1 end
-  end
-end
-local DEBUG_ALL_TREES_NORTHWEST = FS ~= nil and debugNorthwestGroups >= 2
-if not DEBUG_ALL_TREES_NORTHWEST and debugTreeExists(DEBUG_DOUGLAS_FIR_SHAPE) then
-  DEBUG_NORTHWEST_TREE_SHAPES = {DEBUG_DOUGLAS_FIR_SHAPE}
-  DEBUG_ALL_TREES_NORTHWEST = true
-end
-local TREE = DEBUG_ALL_TREES_NORTHWEST and DEBUG_NORTHWEST_TREE_SHAPES[1] or TREES[1]
+-- Regional and climate selectors supply trees; no global diagnostic override is active.
+local TREE = TREES[1]
 local CONIFERS = {'/levels/italy/art/shapes/trees/trees_italy/scots_pine.dae',
   '/levels/italy/art/shapes/trees/trees_italy/scots_pine_filler.dae'}
 local BUSHES = {
@@ -1018,9 +980,6 @@ local FLATS = {apartments = true, residential = true, dormitory = true}
 local HOUSES = {house = true, detached = true, semidetached_house = true, bungalow = true, farm = true}
 local SHOPS = {retail = true, commercial = true, supermarket = true, kiosk = true, mall = true}
 VEG.used = {}
--- Store the diagnostic switch on the existing VEG upvalue. build() is at LuaJIT's
--- 60-upvalue ceiling, so capturing one more standalone local prevents the module loading.
-VEG.debugNorthwest = DEBUG_ALL_TREES_NORTHWEST
 VEG.biomeSets = {juniper = true, desertShrub = true, desertShrubHot = true, desertPlants = true, dryTufts = true, desertRocks = true,
   mountainRocks = true, oakWest = true, pineWest = true, eucalyptus = true, chaparralWest = true, med = true,
   medPine = true, chaparral = true, palmFan = true, palmCoco = true, tropical = true, tropicalBush = true, tundraShrub = true}
@@ -1123,9 +1082,6 @@ end
 -- A set without the shapes this game lacks (FS absent, as outside the game: all of them); an
 -- empty set falls back to the forest's. Checked once per shape.
 VEG.seen = {}
-local DEBUG_TREE_SETS = {forest = true, town = true, park = true, garden = true, poplar = true,
-  pine = true, fir = true, juniper = true, oakWest = true, pineWest = true, eucalyptus = true,
-  med = true, medPine = true, palmFan = true, palmCoco = true, tropical = true}
 function VEG.have(name)
   local set = VEG[name]
   VEG.ok = VEG.ok or {}
@@ -1144,22 +1100,6 @@ function VEG.have(name)
     if found then out[#out + 1] = shape end
   end
   if #out == 0 and name ~= 'forest' then out = VEG.have(VEG.fallback[name] or 'forest') end
-  if DEBUG_ALL_TREES_NORTHWEST and DEBUG_TREE_SETS[name] then
-    local forced = {}
-    for _, shape in ipairs(DEBUG_NORTHWEST_TREE_SHAPES) do
-      forced[#forced + 1] = shape
-    end
-    -- A garden set also carries bushes. Keep those as shrubs; only its tree models change.
-    if name == 'garden' then
-      for _, candidate in ipairs(out) do
-        local lower = candidate:lower()
-        if lower:find('bush', 1, true) or lower:find('shrub', 1, true) then
-          forced[#forced + 1] = candidate
-        end
-      end
-    end
-    if #forced > 0 then out = forced end
-  end
   VEG.ok[name] = out
   return out
 end
@@ -25597,10 +25537,6 @@ local function build(cells, i, j, options)
       local set = VEG.have('town')
       if p and (p.group == 'desert' or p.group == 'savanna' or p.group == 'rainforest') then set = VEG.use('palmFan')
       elseif p and p.group == 'mediterranean' then set = VEG.use('med') end
-      if VEG.debugNorthwest and #set > 1 then
-        local index = math.floor(math.abs(x * 73856093 + y * 19349663)) % #set + 1
-        return set[index]
-      end
       return set[1]
     end
     local tree = (options.maxTrees or 2400) > 0 and {TREE, kind = 'tree', priority = 2, scale = .65,

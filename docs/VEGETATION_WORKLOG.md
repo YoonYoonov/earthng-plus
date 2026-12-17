@@ -1470,3 +1470,18 @@ Preliminary direction: 1° candidate buckets are the leading option (under 0.7 M
 - The harness reports per-feature encoding failures and aggregate encoded byte counts. It intentionally does not publish an artifact: invalid topology policy and exact point-in-polygon semantics are still unresolved.
 - The codec was revised from microdegree to picodegree (1e-12 degree) scaling; bounding boxes are stored as doubles. This is a more precise prototype, not yet validated across all source geometries or LuaJIT.
 - No local test result is claimed here. GitHub Actions is running the new commits. The data-analysis/Python execution capability is temporarily unavailable in this session, so no full-source benchmark is claimed until it is available again.
+
+
+## Phase 7 implementation checkpoint — restore regional selectors (2026-12-17)
+
+The user explicitly authorized proceeding with implementation through the remaining vegetation work and requested one final consolidated verification pass rather than repeated manual test cycles.
+
+- Retired the automatic global Pacific Northwest / Douglas-fir diagnostic override from `generator.lua` and `flora.lua`.
+- The main generator now uses its existing climate and regional model sets; the Flora path no longer rewrites every canopy species to spruce or scans the PNW diagnostic model groups at startup.
+- Removed the diagnostic-only coordinate-hash branch for roadside/OSM selection. Normal set selection is restored.
+- The generic `static()` scene creation path remains untouched.
+- The standalone context registry and RESOLVE geometry prototype remain disconnected from runtime. They are not sufficiently complete to make them mandatory dependencies.
+- Separately optimized `earthng/ecoregion_geometry_codec.py` so feature bounds are calculated by streaming over coordinates rather than allocating a second full coordinate list.
+- No BeamNG in-game result is claimed. The next verification checkpoint is the consolidated GitHub Actions run after implementation changes, followed by user-side game validation of world load, regional tree selection, materials and streaming.
+
+This is a return from the temporary visual diagnostic to the existing regional/climate selection logic, not a claim that every global ecoregion has a species-accurate palette. Regions without supported species/model coverage continue to use the generator's existing stock fallback sets.

@@ -403,3 +403,5 @@ After encoding, the builder decodes the exact EGR1 record and validates that qua
 The topology-policy marker is now `source-valid-quantized-non-antimeridian-v1`; old geometry artifacts must be rebuilt as a matched set with the coarse index. The Lua EGR1 reader validates the new per-record topology flags and rejects inconsistent manifest decisions. The GEOS corpus exporter independently rechecks the decoded geometry validity and metadata before producing cases.
 
 Structurally unrepresentable source data (for example, unsupported geometry types, missing polygon rings, or unclosed source rings) still fails the artifact build instead of being silently dropped. This change only quarantines geometries that can be represented in EGR1 but must not be used for spatial queries. No artifact build, corpus generation, tests, CI, benchmarks or BeamNG run was performed.
+
+Empty geometries produced by quantization receive the explicit reason `quantization_collapsed_to_empty_geometry`; they are not reported as `Valid Geometry` merely because GEOS treats an empty geometry as topologically valid in isolation.

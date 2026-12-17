@@ -203,3 +203,27 @@ All artifacts still need to be loaded and parsed by a caller. The two sidecar fi
 ### Build command output
 
 The index command now emits both the requested index JSON and a sibling `<output>.manifest.json`. The latter binds the raw index bytes to their SHA-256, byte length, tile size, feature count and source GeoJSON SHA-256. The index embeds the same source digest. The Lua reader requires both artifacts and the original JSON bytes, and the resolver facade verifies that the coarse index and EGR1 geometry were built from the same source snapshot.
+
+
+### Random-access geometry source contract
+
+The EGR1 reader now accepts either the earlier in-memory byte string or a random-access source object:
+
+```lua
+local geometrySource = {
+  size = fileSizeBytes,
+  readAt = function(self, zeroBasedOffset, byteCount)
+    -- Return exactly byteCount bytes from the local artifact, or nil on failure.
+  end,
+}
+local function sha256(source)
+  -- Stream the complete source through a vetted hash implementation.
+  -- Return the lowercase 64-character hexadecimal digest.
+end
+
+local geometry = assert(geometryReader.new(geometrySource, geometryManifest, sha256))
+```
+
+For a source object, the SHA-256 callback receives that object and must hash the complete file incrementally; it must not materialize the full geometry artifact in a Lua string. Exact queries then call `readAt` only for the candidate feature records. The adapter must guarantee stable file contents between integrity verification and later reads (for example, immutable packaged assets or a held read-only file handle). If the artifact can change after hashing, this interface alone cannot prevent a time-of-check/time-of-use mismatch.
+
+This is the preferred integration shape because the geometry artifact can be very large. It avoids requiring the full binary payload to occupy one LuaJIT string, but actual BeamNG seek/read and hashing APIs remain to be identified and verified.

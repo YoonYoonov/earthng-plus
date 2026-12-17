@@ -2260,3 +2260,12 @@ Commits:
 - Contract tests: f9d317c4f15b9d07b88efc7f06c02497617e3405
 - Test fixture correction: 168fc25b0d7fc460e02a2fda0e82158c7340b44e
 - Pipeline documentation: 60968d52cb8fe6f41d1d5eb2e9b928859fd6aa4d
+
+
+### WorldCover summary builder hardening (2026-12-17)
+
+- Mosaic precedence now sorts by case-folded source filename, independent of the absolute directory used to supply the files; duplicate filenames are rejected to avoid ambiguous precedence.
+- Source raster bounds and pixel dimensions are checked as finite numeric metadata; non-finite NoData metadata is rejected so output remains strict JSON.
+- Updated the source-summary document to state the exact filename ordering rule.
+- No tests or source processing were run.
+- Commit: e9414be7b7782dc2016290915481a93d5a97c162

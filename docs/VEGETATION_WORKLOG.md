@@ -1842,3 +1842,19 @@ Commits:
 Commits:
 - `4a4aeb00b4edad6fc14b80900ca57a1ca9a2c674` — add Phase 7 cross-region readiness audit.
 - `43aac0bf2a3c26005c9457147ded901d961cb7e1` — clarify current status in Phase 5 matrix.
+
+
+
+## 2026-12-17 — Evidence-gated habitat context provider adapter
+
+- Added `vegetation_context_provider.lua`, a data-source-agnostic validation boundary for explicit community/habitat/land-use values. Requires provider and dataset identity, feature IDs, matching evidence values, confidence >= 0.80 and declared source resolution.
+- Added extra hydrology gates for floodplain/wetland/riparian/wadi habitats, substrate gates for white-sand/limestone/salt/gravel habitats, and elevation gates for montane/subalpine habitats.
+- Adapter returns unresolved on missing/mismatched evidence. It performs no coordinate inference, climate inference, network access or dataset loading. It is not connected to the runtime spawn path; no generator behavior or palette approval changed.
+- Added `docs/vegetation/PHASE7_HABITAT_CONTEXT_PROVIDER_CONTRACT.md` and updated the Phase 7 registry notes.
+- No tests, validators, benchmarks, CI or game runs were performed.
+
+Commits:
+- `7a454a504147f1b7582428f698ba91bdcf5e82af` — initial adapter.
+- `22e570d465d73262e1c4b0517d7aa5bad93365ab` — bind evidence to selected values.
+- `21c82d3b002fb4529ab41425a3de813979a0a864` — provider contract.
+- `22e60e759b8c8a2207910d73545fba2fd88edd21` — Phase 7 registry notes.

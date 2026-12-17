@@ -432,3 +432,8 @@ The Lua EGR1 reader also requires the manifest record array and every four-value
 ### Cross-artifact identity audit before GEOS corpus generation
 
 The GEOS oracle now validates the coarse index schema and its sidecar (including dense ordered feature rows, WGS84 bounds, canonical tile keys, sorted unique in-range candidate lists, and exclusion of ECO_ID 0 from all candidate buckets). After loading EGR1, it cross-checks every coarse feature row against the exact geometry directory: every non-sentinel feature must have exactly one geometry record with the same ECO_ID and the same quantized four-value bounds, while the sentinel must have no geometry record. Matching source SHA-256 values alone is not treated as proof that the two derived files form a consistent pair. This validation is implemented but has not been run against generated artifacts or the full query corpus.
+
+
+### Coordinate transformation provenance
+
+The EGR1 coordinate codec rounds source longitude/latitude coordinates to integer picodegrees (1e-12 degrees) before delta/varint encoding. The artifact manifest therefore records `geometryModified: true` and names that coordinate transformation explicitly, while also stating `geometrySimplified: false` and `geometryRepaired: false`. Source geometry is not byte-for-byte preserved: original topology is neither repaired nor simplified, but the encoded coordinate values are quantized and then independently checked for topology validity.

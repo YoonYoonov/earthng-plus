@@ -2175,3 +2175,12 @@ Commits:
 - Geospatial preprocessing prerequisite: before any raster-to-tile aggregation, locate and document the generator's authoritative transform from tile indices and tile size to WGS84 tile footprints. The runtime bridge intentionally does not invent this transform. Do not assume Web Mercator or another projection until confirmed from the generator's source.
 
 - Added `vegetation_context_asset_loader.lua`: opt-in BeamNG VFS adapter for the schema-v2 shard/sidecar. It reads the manifest under a 1 MiB cap, the raw shard under a configurable 256 MiB default / 512 MiB hard cap, checks the requested artifact basename, and invokes the verified dataset loader with the installed SHA-256 module. It retains no file handle. BeamNG VFS and memory behavior remain unverified.
+
+## Schema-v2 verified habitat shard loading and runtime guard (2026-12-17)
+
+- Added `vegetation_context_dataset.loadVerified()`: injected JSON decoder/SHA-256 callback, exact sidecar schema, byte-length and raw-byte digest validation, optional expected tile-size pin, mandatory expected RESOLVE source fingerprint, schema-v2 dataset/provider metadata matching, canonical tile and region keys, exact tile/region counts, repeated region identity checks, strict known field sets and provider evidence validation for every region record.
+- Added `vegetation_context_asset_loader.lua`: bounded local VFS file reads (1 MiB sidecar cap; 256 MiB shard default with 512 MiB hard cap), requested artifact basename check, and delegation to the verified reader. It retains no file handle. Real BeamNG file/VFS/memory behavior remains unverified.
+- Normalized ecological contexts now retain exact `ecoregionFeatureIndex` and `ecoregionSourceSha256` together with `ecoregionId`; partial or malformed exact-region identity is rejected.
+- Provider now fails closed on unknown value/evidence fields, unknown evidence dimensions and evidence records with missing or additional fields.
+- Runtime bridge validates tile size before cache lookup, captures its RESOLVE source fingerprint and snapshots the small registry table at construction, preventing wrong-size cache poisoning and post-construction configuration mutation.
+- No dataset packager run, generated shard, test/validator, benchmark, CI job or BeamNG run was performed.

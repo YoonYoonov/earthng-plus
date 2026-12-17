@@ -65,8 +65,8 @@ def _encode_ring(ring: list[list[float]], allow_quantized_degeneracy: bool = Fal
         raise ValueError("source linear ring is not closed")
     coords: list[tuple[int, int]] = []
     for pair in ring:
-        if not isinstance(pair, (list, tuple)) or len(pair) < 2:
-            raise ValueError("coordinate must contain longitude and latitude")
+        if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+            raise ValueError("only 2D longitude/latitude coordinates are supported")
         coords.append((
             _quantize(pair[0], -180.0, 180.0),
             _quantize(pair[1], -90.0, 90.0),
@@ -188,8 +188,8 @@ def quantized_geometry_bounds(geometry: dict[str, Any]) -> tuple[float, float, f
             if not isinstance(ring, list) or not ring:
                 raise ValueError("ring must contain coordinates")
             for pair in ring:
-                if not isinstance(pair, (list, tuple)) or len(pair) < 2:
-                    raise ValueError("coordinate must contain longitude and latitude")
+                if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+                    raise ValueError("only 2D longitude/latitude coordinates are supported")
                 x = _quantize(pair[0], -180.0, 180.0)
                 y = _quantize(pair[1], -90.0, 90.0)
                 min_x, min_y = min(min_x, x), min(min_y, y)

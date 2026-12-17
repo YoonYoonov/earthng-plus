@@ -1707,3 +1707,5 @@ No tests, CI, validators or benchmarks were run.
 
 
 - Follow-up: every profile now defaults to an explicit `palette.status = withheld` unless a reviewed existing palette link is supplied. This prevents a missing field from being mistaken for an approved empty or generic palette.
+
+- Added `vegetation_context.palette(resolution)`: fail-closed access to palette metadata, including exact habitat scope checks and rejection of withheld/unknown statuses. It returns only the partial existing Flora-zone reference; no model pool or runtime spawn integration was added.

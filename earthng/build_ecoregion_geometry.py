@@ -248,9 +248,10 @@ _ARTIFACT_VERSION = 1
 def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024) -> dict:
     """Write a versioned stream of original terrestrial geometry records.
 
-    Invalid source geometries are retained byte-for-byte in the derived coordinate
-    representation but explicitly marked non-queryable. No repair or simplification
-    is performed. A runtime resolver must ignore non-queryable records.
+    Source-invalid, quantization-invalid, and antimeridian-crossing geometries
+    are retained in the derived coordinate representation but explicitly marked
+    non-queryable. No repair or simplification is performed. A runtime resolver
+    must ignore non-queryable records.
     """
     if chunk_size < 1:
         raise ValueError("chunk_size must be positive")

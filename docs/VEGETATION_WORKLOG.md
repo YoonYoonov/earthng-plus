@@ -1580,3 +1580,19 @@ The following narrow selector corrections are now committed:
 - Beach palms respect the climate's existing palm eligibility flag.
 
 These are targeted corrections to existing selectors, not a global habitat classifier or a species-accurate world palette. No tests, CI jobs, validators or benchmarks were run.
+
+
+### Phase 7 continuation — hemisphere-safe western proxy selection (2026-12-17)
+
+A source review found that `biome.lua` defines `west` as longitude < -30°, which includes South America. `generator.lua` used that flag to choose California / western North American proxy sets (`oakWest`, `pineWest`, `chaparralWest`) in southern South America as well.
+
+- `bio.species()` now derives `westernNorthAmerica = p.west and not p.south` and uses it for all six western-specific shrub/canopy choices in that function.
+- `flora.lua` now excludes southern-hemisphere deserts from the Sonoran saguaro world zone. They retain the conservative generator fallback instead of receiving a North American desert profile.
+- Regional research documentation now records the scope and limitations of these guards.
+
+Commits:
+- Generator selector: `91655099a5a65bd3ac8aebd71fa95bb42595d7a4` (follow-up initialization correction: `0b008542b578eca7bdf15ea236ca5651ebe97a23`).
+- Flora desert gate: `1c36610dc2b9e62ea4f52886f9e9e1c32fda28f4`.
+- Regional research note: `2748d32a1b00819dbe1342558517e1cfee448e22`.
+
+This prevents a known North American proxy from leaking across hemispheres; it does not supply a Chilean, Atacama, Namib or other southern desert species palette. No tests, CI jobs, validators or benchmarks were run.

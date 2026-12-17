@@ -172,7 +172,7 @@ local indexReader = require('ge/extensions/e2r/ecoregion_index')
 local geometryReader = require('ge/extensions/e2r/ecoregion_geometry')
 local resolverModule = require('ge/extensions/e2r/ecoregion_resolver')
 
-local index = assert(indexReader.new(indexTable))
+local index = assert(indexReader.new(indexTable, rawIndexJson, indexManifestTable, sha256Function))
 local geometry = assert(geometryReader.new(binaryBytes, manifestTable, sha256Function))
 local resolver = assert(resolverModule.new(index, geometry))
 local result = resolver:resolve(longitude, latitude)
@@ -183,3 +183,18 @@ The modules deliberately do not load files, parse JSON or provide SHA-256. Their
 ### Remaining gates
 
 The Lua index/geometry composition has not been executed. It still needs parity checks against Python `candidates_at`, GEOS point-in-polygon comparisons, boundary and antimeridian fixtures, malformed-artifact fixtures, memory/latency measurements and a BeamNG-specific local artifact loader/hash provider. No generator integration or spawn behavior change was made. No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.
+
+
+### Source-snapshot binding for the coarse index
+
+The index builder now writes `index.json` plus `index.json.manifest.json`. The index embeds the SHA-256 of the exact source GeoJSON; its sidecar records the index byte length/hash, source hash, tile size and feature count. The CLI hashes the source before and after the streaming pass and aborts if the input changed during indexing.
+
+The Lua index reader now requires the original JSON bytes, parsed sidecar manifest and SHA-256 callback. It verifies the raw index digest and confirms the embedded source digest matches the sidecar. The exact geometry reader exposes the source digest it already verified; the resolver facade refuses to compose the two readers unless both artifacts identify the same source snapshot. This prevents a stale coarse index from silently filtering candidates for a different geometry build.
+
+Updated index-reader call:
+
+```lua
+local index = assert(indexReader.new(indexTable, rawIndexJson, indexManifestTable, sha256Function))
+```
+
+All artifacts still need to be loaded and parsed by a caller. The two sidecar files are integrity metadata, not signatures: source authenticity and trusted packaging remain external responsibilities.

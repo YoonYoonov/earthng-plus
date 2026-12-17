@@ -1922,3 +1922,12 @@ Commits:
 - Updated `docs/vegetation/PHASE7_EXACT_QUERY_GEOMETRY_CODEC_DESIGN.md` with the combined API and remaining integration gates.
 - This remains a caller-fed module layer: no filesystem loader, JSON parser, SHA-256 implementation, artifact packaging or generator/context-provider connection has been added. No runtime classifications/spawn behavior changed.
 - No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.
+
+
+## Source-snapshot integrity binding for RESOLVE artifacts (2026-12-17)
+
+- Updated `earthng/build_ecoregion_index.py` to hash the source GeoJSON before and after the streaming index pass, embed that source digest in the index, and write a sidecar manifest containing index byte length/hash, source hash, tile size and feature count.
+- Updated `ecoregion_index.lua` to require raw JSON bytes, parsed sidecar manifest and a SHA-256 callback; it verifies the index bytes and source fingerprint before exposing candidates.
+- The exact geometry reader now exposes its verified source digest. `ecoregion_resolver.lua` refuses to compose the coarse and exact readers if they were built from different source snapshots.
+- Updated the exact-query design doc with the new manifest and API.
+- No loader, JSON parser, SHA-256 implementation, artifact package or generator integration was added. No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.

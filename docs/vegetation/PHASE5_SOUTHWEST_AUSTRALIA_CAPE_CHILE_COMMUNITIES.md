@@ -277,3 +277,10 @@ Phase 5 documentation and research only. No ecological metadata was written into
 ## Australia selector correction (2026-12-17)
 
 The old `p.australia` branch ran before climate-group selection. Because the geographic bounds include tropical northern Australia and arid interior areas, it could force eucalyptus into desert, steppe, savanna and rainforest canopy candidates. The branch now applies only to non-needle canopy candidates in temperate climates or below the existing conifer/elevation threshold in Mediterranean climates. Desert/steppe and tropical groups continue through their own climate branches. This narrows an obvious geographic-flag overreach; it does not identify jarrah, marri, karri or mallee species, nor does it provide local soil/habitat resolution.
+
+
+## Southern-hemisphere western-proxy guard (2026-12-17)
+
+The climate selector's `west` flag is defined as longitude west of 30°W, which includes all of South America. It was being used as if it meant western North America, allowing California-specific `oakWest`, `pineWest` and `chaparralWest` proxy sets to be selected in Chile. The generator now derives a narrower `westernNorthAmerica = west and not south` condition for those proxy choices. Southern South America falls through to the generic Mediterranean/steppe selectors rather than borrowing a California-specific set. This remains a coarse structural fallback, not a Chilean species palette.
+
+The Flora world-zone desert gate also now excludes southern-hemisphere deserts from the Sonoran saguaro profile. Those areas retain the conservative generator fallback until a defensible regional desert palette is available; no South American or southern African saguaro assignment is implied.

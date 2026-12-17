@@ -2276,3 +2276,4 @@ Commits:
 - Re-read the current Python `package_vegetation_context_dataset.py` and confirmed it already targets schema v2; no packager migration was needed. Its root, tile and region shapes, `ECO_ID + featureIndex` identity, `ecoregionSourceSha256`, counts, and evidence field/gate sets align with Lua `loadVerified()`.
 - Removed a duplicated stale tail after `return M` in `vegetation_context_asset_loader.lua`; the active loader now has exactly one module terminator.
 - These are manual source/documentation checks only. No tests, packager invocation, data shard generation, validators, CI, benchmark, or BeamNG run occurred.
+- Ecoregion resolver now captures `candidatesAt`, `feature`, `resolve` and `featureBounds` methods once and validates all required methods plus a lowercase 64-hex source fingerprint at construction. All request-time calls use the captured methods; no dynamic `coarseIndex:` or `exactGeometry:` method lookup remains.

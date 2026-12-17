@@ -111,3 +111,5 @@ Manual source review also corrected two role edge cases:
 - Heather is explicitly a shrub for asset-role reporting, even though its `herb` metadata remains useful to the existing ground-layer placement path.
 
 This API creates a factual bridge between installed models, the existing layer catalog and placement roles. It does not activate the experimental community registry, alter spawn weights, or establish that a layer or species is ecologically appropriate at a given location.
+
+The role taxonomy also distinguishes `ground_debris` from `deadwood`: the mossy-boulder entry belongs to the existing deadwood scatter layer for placement purposes, but it is not woody material. Explicit per-species role overrides therefore take precedence over generic dead-material metadata. Runtime commit: `bfce704ba9426bdac02adb554782cce0cbd81e15`.

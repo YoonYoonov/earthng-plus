@@ -283,13 +283,13 @@ end
 local ROLE = {
   reed = 'reed', cattail = 'reed', sedge = 'reed', water_lily = 'aquatic',
   feather_grass = 'grass', dry_grass = 'grass', meadow_grass = 'grass', heather = 'shrub',
-  liana_hang = 'vine', liana_trunk = 'vine',
+  liana_hang = 'vine', liana_trunk = 'vine', mossy_boulder = 'ground_debris',
 }
 function M.roleOf(species)
   local meta = M.SPECIES[species]
   if not meta then return nil end
-  if meta.dead then return 'deadwood' end
   if ROLE[species] then return ROLE[species] end
+  if meta.dead then return 'deadwood' end
   if meta.herb then return 'herb' end
   if meta.shrub then return 'shrub' end
   return meta.conifer and 'canopy_conifer' or 'canopy'

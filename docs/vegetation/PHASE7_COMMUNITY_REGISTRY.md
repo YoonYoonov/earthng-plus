@@ -2,7 +2,7 @@
 
 Date: 2026-12-17  
 Branch: `feature/earthng-1.3-radar`  
-Scope: static ecological context registry and integrity tests. No runtime integration.
+Scope: static ecological context registry. Runtime integration remains intentionally isolated until habitat and exact geographic context are available.
 
 ## Purpose
 
@@ -36,15 +36,15 @@ The registry contains 11 reference community profiles for the 12 Phase 4 anchors
 - Ecoregion IDs are compatibility constraints, not proof that the whole ecoregion has one habitat.
 - No profile contains a species-to-mesh mapping. Botanical and asset evidence gates remain unchanged.
 
-## Verification
+## Verification and runtime status
 
-`earthng/test_vegetation_registry.py` checks profile count, required metadata, wild-only scope, policy-only layer records, exact habitat resolution, ecoregion rejection, no climate/ecoregion inference and managed-origin rejection.
+Historical resolver/registry regression tests are present in `earthng/test_vegetation_registry.py`; they are not to be run during the current implementation phase.
 
-The registry is not imported by the game runtime and is not connected to any spawn path. `generator.lua`, `flora.lua`, `biome.lua`, `turf.lua`, `detail.lua`, `world.lua`, the current three-group diagnostic mix and all assets remain untouched.
+The registry is not imported by the game runtime and is not connected to a spawn path. The former global diagnostic has since been retired and the generator's existing regional/climate selectors restored. This registry remains a conservative reference layer, not a live habitat classifier.
 
-## Next gate
+## Next implementation gate
 
-Run the new LuaJIT-backed tests and CI. Then review registry keys and habitat naming before introducing a disabled-by-default caller seam. Do not integrate generator or assign assets until exact-path Phase 2 evidence and visual review are available.
+A runtime caller must not guess community or habitat from climate, longitude, city anchors or ecoregion names. First provide a compact, offline and exact geographic/habitat context source with a documented policy for invalid source geometry. Then add evidence-backed role/asset assignments. Until those prerequisites exist, retain the current generator selectors as fallback and keep the resolver isolated.
 
 
 ## Compatibility hardening
@@ -52,3 +52,8 @@ Run the new LuaJIT-backed tests and CI. Then review registry keys and habitat na
 The resolver now rejects an explicitly supplied realm or broad biome when it conflicts with the selected profile (`realm_mismatch`, `biome_mismatch`). Missing realm/biome values remain unknown rather than being inferred. The registry uses the canonical RESOLVE realm vocabulary; the Central Amazon profile is `Neotropic`, not `Neotropical`.
 
 Regression tests cover both mismatch paths and enforce the canonical realm set. These checks are still isolated from runtime spawn paths.
+
+
+## Current implementation policy (2026-12-17)
+
+No test suites, CI runs, long validators or benchmarks are to be launched while implementation continues. Historical test files and results remain documentation only. The user will perform the final in-game launch and report runtime issues.

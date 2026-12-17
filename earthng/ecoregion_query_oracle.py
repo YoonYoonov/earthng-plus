@@ -58,6 +58,8 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
         raise ValueError("geometry artifact byte length does not match manifest")
     if manifest.get("boundsEncoding") != "earthng-picodegree-v1":
         raise ValueError("unsupported geometry bounds encoding")
+    if manifest.get("topologyPolicy") != "source-valid-non-antimeridian-v1":
+        raise ValueError("unsupported geometry topology policy")
     records: dict[int, dict[str, Any]] = {}
     for row in manifest.get("records", []):
         offset, length = row.get("offset"), row.get("length")

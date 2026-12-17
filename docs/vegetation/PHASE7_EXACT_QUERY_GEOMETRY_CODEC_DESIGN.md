@@ -31,7 +31,7 @@ The runtime resolver must return one of: exact ECO_ID, no match, or ambiguous. I
 
 Prototype an integer-coordinate binary payload rather than shipping verbose GeoJSON or materializing 15 million coordinate pairs as Lua tables.
 
-- The first prototype used signed integer microdegrees (1e-6 degree), but this was too coarse: a 1e-7-degree source edge could collapse. The codec prototype has therefore been revised to nanodegree scaling (1e-12 degree) using integer deltas represented as varints. Absolute WGS84 coordinates and the largest possible longitude delta remain below 2^53, so they are exactly representable in LuaJIT's double-number model. Quantization error is bounded by 0.5e-12 degree per axis; this is a design estimate, not yet validated against the full source. Feature bounding boxes remain IEEE-754 doubles.
+- The first prototype used signed integer microdegrees (1e-6 degree), but this was too coarse: a 1e-7-degree source edge could collapse. The codec prototype has therefore been revised to picodegree scaling (1e-12 degree) using integer deltas represented as varints. Absolute WGS84 coordinates and the largest possible longitude delta remain below 2^53, so they are exactly representable in LuaJIT's double-number model. Quantization error is bounded by 0.5e-12 degree per axis; this is a design estimate, not yet validated against the full source. Feature bounding boxes remain IEEE-754 doubles.
 - Preserve the original polygon/ring hierarchy: feature → polygon → rings → coordinate sequence. Ring role (outer vs hole) must remain explicit; do not flatten away holes or islands.
 - Encode coordinate deltas with a deterministic signed-integer encoding. Include a small fixed header with magic, format version, coordinate scale, feature count and source fingerprint.
 - Keep a feature directory with byte offsets/lengths and bounding boxes. The coarse tile index points to feature IDs; runtime seeks/reads only candidate feature payloads where the BeamNG filesystem API permits it.
@@ -39,7 +39,7 @@ Prototype an integer-coordinate binary payload rather than shipping verbose GeoJ
 - Use bounded decoded-feature caching. Never keep every decoded ring as nested Lua tables. Cache limits must be explicit and measured.
 - If the BeamNG VFS cannot seek within a binary file, test one-file-per-region or one-file-per-shard packaging against startup and filesystem overhead before choosing.
 
-This is a prototype hypothesis, not a final format. The nanodegree revision reduces the known microdegree collapse risk but does not prove that no source edge collapses. The encoder deliberately rejects collapsed edges/rings. Verify every source feature, decoder compatibility, payload size, peak Lua heap, cold/warm lookup latency and deterministic byte-for-byte builds before selecting it.
+This is a prototype hypothesis, not a final format. The picodegree revision reduces the known microdegree collapse risk but does not prove that no source edge collapses. The encoder deliberately rejects collapsed edges/rings. Verify every source feature, decoder compatibility, payload size, peak Lua heap, cold/warm lookup latency and deterministic byte-for-byte builds before selecting it.
 
 ## Exact point-in-polygon semantics
 

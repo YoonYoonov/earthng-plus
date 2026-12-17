@@ -32,6 +32,7 @@ The registry contains 11 reference community profiles for the 12 Phase 4 anchors
 - Habitat keys are accepted only when explicitly supplied by a caller. The registry does not classify coordinates, climate, terrain, water, soil or land cover.
 - The layer records are structural policy placeholders only (`structural_policy_only`). They define role names, not density values, species, asset paths, visual proxies, or spawn weights.
 - No managed profile is introduced here. Parks, towns, gardens, orchards, roadsides and OSM-mapped vegetation remain separate origins and cannot resolve through these wild-only profiles.
+- Wild-only scope is fail-closed: when a profile declares `landUses`, a caller must provide an explicit compatible `landUseKey`; missing land-use context is unresolved, never assumed to be wild.
 - Ecoregion IDs are compatibility constraints, not proof that the whole ecoregion has one habitat.
 - No profile contains a species-to-mesh mapping. Botanical and asset evidence gates remain unchanged.
 

@@ -62,7 +62,7 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
         raise ValueError("geometry artifact byte length does not match manifest")
     if manifest.get("boundsEncoding") != "earthng-picodegree-v1":
         raise ValueError("unsupported geometry bounds encoding")
-    if manifest.get("topologyPolicy") != "source-valid-quantized-non-antimeridian-v1":
+    if manifest.get("topologyPolicy") != "source-and-quantized-valid-non-antimeridian-v1":
         raise ValueError("unsupported geometry topology policy")
     source_digest = manifest.get("source", {}).get("sha256")
     if not isinstance(source_digest, str) or len(source_digest) != 64:

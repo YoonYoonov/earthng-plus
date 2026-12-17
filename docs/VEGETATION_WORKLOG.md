@@ -1654,3 +1654,6 @@ Commits:
 - `11f255b12d76219410e52c2efb0144646e65ed5e` — document catalog.
 
 No tests, CI, validators or benchmarks were run.
+
+
+Small API-hardening follow-up: `M.availableByRole()` now returns defensive copies of its cached role lists. A caller can sort, filter or annotate its result without mutating the module's internal cache for later callers. Commit: `0a590e7678e073f967e62780e42e104a008968fd`. No tests or CI were run.

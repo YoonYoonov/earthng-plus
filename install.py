@@ -181,6 +181,10 @@ def main() -> int:
         help="BeamNG user folder (the folder containing mods/).",
     )
     parser.add_argument("--lang", choices=("en", "uk"), default="en")
+    parser.add_argument(
+        "--skip-ecoregion-artifacts", action="store_true",
+        help="Do not install optional RESOLVE query artifacts; useful for the first baseline game test.",
+    )
     args = parser.parse_args()
 
     game_dir = args.game_dir.expanduser() if args.game_dir else find_game_dir()
@@ -252,7 +256,10 @@ def main() -> int:
                 raise RuntimeError("Installed ZIP is missing required files: " + ", ".join(missing))
 
         say(f"Installed and verified: {installed_zip}")
-        install_ecoregion_artifacts(game_dir)
+        if args.skip_ecoregion_artifacts:
+            say("Skipping optional RESOLVE query artifacts as requested.")
+        else:
+            install_ecoregion_artifacts(game_dir)
         say("Restart BeamNG.drive to load the updated planet.")
         return 0
     except subprocess.CalledProcessError as exc:

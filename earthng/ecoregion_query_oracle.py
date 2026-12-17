@@ -19,6 +19,22 @@ from build_ecoregion_index import candidates_at
 from ecoregion_geometry_codec import decode_feature_record
 
 
+ANCHOR_POINTS = (
+    ("Sacramento_CA", -121.4944, 38.5816, 385),
+    ("Santiago_CL", -70.6483, -33.4569, 596),
+    ("Reno_NV", -119.8138, 39.5296, 430),
+    ("Las_Vegas_NV", -115.1372, 36.1750, 433),
+    ("Seattle_WA", -122.3321, 47.6062, 364),
+    ("Vancouver_BC", -123.1193, 49.2497, 364),
+    ("Spokane_WA", -117.4291, 47.6597, 361),
+    ("Cape_Town_ZA", 18.4232, -33.9258, 90),
+    ("Perth_AU", 115.8614, -31.9522, 206),
+    ("Riyadh_SA", 46.6753, 24.7136, 809),
+    ("Denpasar_ID", 115.2167, -8.6500, 230),
+    ("Manaus_BR", -60.0200, -3.1200, 473),
+)
+
+
 def _geometry_metrics(geometry) -> tuple[int, bool]:
     polygons = list(geometry.geoms) if geometry.geom_type == "MultiPolygon" else [geometry]
     point_count = 0
@@ -168,11 +184,17 @@ def build_corpus(index: dict[str, Any], records: dict[int, dict[str, Any]],
         raise ValueError("coarse index has no source fingerprint")
     feature_ids = sorted(i for i, row in records.items() if row["topologyAccepted"])
 
-    raw_points: list[tuple[str, float, float]] = []
+    raw_points: list[tuple[str, float, float, int | None]] = [
+        (label, longitude, latitude, expected_eco_id)
+        for label, longitude, latitude, expected_eco_id in ANCHOR_POINTS
+    ]
     for feature_index in feature_ids:
-        raw_points.extend(_feature_points(
-            feature_index, records[feature_index]["geometry"], vertex_limit
-        ))
+        raw_points.extend(
+            (label, longitude, latitude, None)
+            for label, longitude, latitude in _feature_points(
+                feature_index, records[feature_index]["geometry"], vertex_limit
+            )
+        )
 
     rng = random.Random(seed)
     for sample_index in range(random_count):
@@ -181,6 +203,7 @@ def build_corpus(index: dict[str, Any], records: dict[int, dict[str, Any]],
                 f"deterministic-random-world-{sample_index}",
                 rng.uniform(-180.0, 180.0),
                 rng.uniform(-90.0, 90.0),
+                None,
             ))
             continue
         feature_index = feature_ids[(sample_index // 2) % len(feature_ids)]
@@ -192,12 +215,14 @@ def build_corpus(index: dict[str, Any], records: dict[int, dict[str, Any]],
             f"deterministic-random-near-feature-{sample_index}-{feature_index}",
             rng.uniform(min_x, max_x),
             rng.uniform(min_y, max_y),
+            None,
         ))
 
     seen: set[tuple[float, float]] = set()
     cases = []
     candidate_misses = []
-    for label, longitude, latitude in raw_points:
+    anchor_mismatches = []
+    for label, longitude, latitude, anchor_expected_eco_id in raw_points:
         key = (round(longitude, 12), round(latitude, 12))
         if key in seen:
             continue
@@ -218,14 +243,23 @@ def build_corpus(index: dict[str, Any], records: dict[int, dict[str, Any]],
                 "label": label, "longitude": longitude, "latitude": latitude,
                 "missingFeatureIndices": missing_hits,
             })
-        cases.append({
+        case = {
             "label": label,
             "longitude": longitude,
             "latitude": latitude,
             "candidateFeatureIndices": candidate_ids,
             "expected": expected,
             "fullGeosExpected": full_expected,
-        })
+        }
+        if anchor_expected_eco_id is not None:
+            case["anchorExpectedEcoId"] = anchor_expected_eco_id
+            if expected.get("status") != "resolved" or expected.get("ecoId") != anchor_expected_eco_id:
+                anchor_mismatches.append({
+                    "label": label,
+                    "expectedEcoId": anchor_expected_eco_id,
+                    "geosExpected": expected,
+                })
+        cases.append(case)
 
     return {
         "format": "earthng-ecoregion-geos-query-corpus",
@@ -235,6 +269,7 @@ def build_corpus(index: dict[str, Any], records: dict[int, dict[str, Any]],
         "boundsEncoding": "earthng-picodegree-v1",
         "geometryCases": len(cases),
         "candidateMisses": candidate_misses,
+        "anchorMismatches": anchor_mismatches,
         "cases": cases,
     }
 
@@ -265,9 +300,10 @@ def main() -> int:
             "output": str(args.output),
             "cases": corpus["geometryCases"],
             "candidate_misses": len(corpus["candidateMisses"]),
+            "anchor_mismatches": len(corpus["anchorMismatches"]),
             "source_sha256": corpus["sourceSha256"],
         }, indent=2))
-        return 0 if not corpus["candidateMisses"] else 2
+        return 0 if not corpus["candidateMisses"] and not corpus["anchorMismatches"] else 2
     except (OSError, ValueError, TypeError, KeyError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

@@ -48,6 +48,41 @@ local function evidencePresent(evidence)
   return true
 end
 
+local function onlyAllowedKeys(value, allowed)
+  if type(value) ~= 'table' then return false end
+  for key in pairs(value) do
+    if type(key) ~= 'string' or not allowed[key] then return false end
+  end
+  return true
+end
+
+local MANIFEST_FIELDS = {
+  format = true, version = true, artifactFile = true, artifactBytes = true,
+  artifactSha256 = true, sourceSha256 = true, ecoregionSourceSha256 = true,
+  schemaVersion = true, dataset = true, provider = true, tileSizeM = true,
+  tileCount = true, tileRegionCount = true,
+}
+local IDENTITY_FIELDS = {id = true, version = true}
+local DATASET_FIELDS = {
+  schemaVersion = true, dataset = true, provider = true,
+  ecoregionSourceSha256 = true, tileSizeM = true, tiles = true,
+}
+local TILE_FIELDS = {regions = true}
+local REGION_FIELDS = {ecoregion = true, values = true, evidence = true}
+local ECOREGION_FIELDS = {ecoId = true, featureIndex = true, sourceSha256 = true}
+local VALUE_FIELDS = {
+  communityKey = true, habitatKey = true, landUseKey = true,
+  hydrologyKey = true, substrateKey = true, elevationBand = true, wetnessClass = true,
+}
+local EVIDENCE_DIMENSIONS = {
+  community = true, habitat = true, landUse = true,
+  hydrology = true, substrate = true, elevation = true, wetness = true,
+}
+local EVIDENCE_FIELDS = {
+  value = true, sourceId = true, dataset = true, version = true,
+  featureId = true, confidence = true, resolutionM = true,
+}
+
 local function regionKey(ecoId, featureIndex)
   if not finiteInteger(ecoId, 1, 65535)
       or not finiteInteger(featureIndex, 0, 4294967295) then return nil end
@@ -197,7 +232,8 @@ function M.loadVerified(rawJson, jsonDecode, manifest, sha256, expectedTileSizeM
       or type(manifest) ~= 'table' or type(sha256) ~= 'function' then
     return nil, 'invalid_verified_dataset_inputs'
   end
-  if manifest.format ~= 'earthng-vegetation-context-dataset-manifest'
+  if not onlyAllowedKeys(manifest, MANIFEST_FIELDS)
+      or manifest.format ~= 'earthng-vegetation-context-dataset-manifest'
       or not finiteInteger(manifest.version, 1, 1)
       or manifest.schemaVersion ~= M.SCHEMA_VERSION
       or not nonEmpty(manifest.artifactFile)
@@ -206,9 +242,9 @@ function M.loadVerified(rawJson, jsonDecode, manifest, sha256, expectedTileSizeM
       or not validSha256(manifest.artifactSha256)
       or not validSha256(manifest.sourceSha256)
       or not validSha256(manifest.ecoregionSourceSha256)
-      or type(manifest.dataset) ~= 'table'
+      or not onlyAllowedKeys(manifest.dataset, IDENTITY_FIELDS)
       or not nonEmpty(manifest.dataset.id) or not nonEmpty(manifest.dataset.version)
-      or type(manifest.provider) ~= 'table'
+      or not onlyAllowedKeys(manifest.provider, IDENTITY_FIELDS)
       or not nonEmpty(manifest.provider.id) or not nonEmpty(manifest.provider.version)
       or not finitePositive(manifest.tileSizeM)
       or not finiteInteger(manifest.tileCount, 0, MAX_SAFE_INTEGER)
@@ -235,9 +271,10 @@ function M.loadVerified(rawJson, jsonDecode, manifest, sha256, expectedTileSizeM
   if not okDecode or type(dataset) ~= 'table' then
     return nil, 'dataset_json_decode_failed'
   end
-  if dataset.schemaVersion ~= M.SCHEMA_VERSION
-      or type(dataset.dataset) ~= 'table'
-      or type(dataset.provider) ~= 'table'
+  if not onlyAllowedKeys(dataset, DATASET_FIELDS)
+      or dataset.schemaVersion ~= M.SCHEMA_VERSION
+      or not onlyAllowedKeys(dataset.dataset, IDENTITY_FIELDS)
+      or not onlyAllowedKeys(dataset.provider, IDENTITY_FIELDS)
       or dataset.dataset.id ~= manifest.dataset.id
       or dataset.dataset.version ~= manifest.dataset.version
       or dataset.provider.id ~= manifest.provider.id
@@ -251,22 +288,36 @@ function M.loadVerified(rawJson, jsonDecode, manifest, sha256, expectedTileSizeM
   local tileCount, regionCount = 0, 0
   for tileKey, tile in pairs(dataset.tiles) do
     if not parseTileKey(tileKey) then return nil, 'invalid_dataset_tile_key' end
-    if type(tile) ~= 'table' or type(tile.regions) ~= 'table' then
+    if not onlyAllowedKeys(tile, TILE_FIELDS) or type(tile.regions) ~= 'table' then
       return nil, 'invalid_dataset_tile_regions'
     end
     local tileRegionCount = 0
     for key, record in pairs(tile.regions) do
       local ecoId, featureIndex = parseRegionKey(key)
-      if not ecoId or type(record) ~= 'table' then
+      if not ecoId or not onlyAllowedKeys(record, REGION_FIELDS) then
         return nil, 'invalid_dataset_region_key_or_record'
       end
-      if type(record.ecoregion) ~= 'table'
-          or record.ecoregion.ecoId ~= ecoId
-          or record.ecoregion.featureIndex ~= featureIndex
-          or record.ecoregion.sourceSha256 ~= dataset.ecoregionSourceSha256
-          or type(record.values) ~= 'table'
-          or type(record.evidence) ~= 'table' then
+      local ecoregion = record.ecoregion
+      if not onlyAllowedKeys(ecoregion, ECOREGION_FIELDS)
+          or ecoregion.ecoId ~= ecoId
+          or ecoregion.featureIndex ~= featureIndex
+          or ecoregion.sourceSha256 ~= dataset.ecoregionSourceSha256
+          or not onlyAllowedKeys(record.values, VALUE_FIELDS)
+          or not onlyAllowedKeys(record.evidence, EVIDENCE_DIMENSIONS) then
         return nil, 'dataset_region_identity_mismatch'
+      end
+      for _, evidenceRecord in pairs(record.evidence) do
+        if not onlyAllowedKeys(evidenceRecord, EVIDENCE_FIELDS) then
+          return nil, 'dataset_region_evidence_schema_invalid'
+        end
+      end
+      local evidenceResult = providerModule.resolve({
+        provider = dataset.provider,
+        values = record.values,
+        evidence = record.evidence,
+      })
+      if type(evidenceResult) ~= 'table' or evidenceResult.status ~= 'resolved' then
+        return nil, 'dataset_region_evidence_invalid'
       end
       tileRegionCount = tileRegionCount + 1
     end

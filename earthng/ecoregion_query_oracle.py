@@ -95,10 +95,11 @@ def _feature_points(feature_index: int, geometry, vertex_limit: int) -> list[tup
     return points
 
 
-def _expected(records: dict[int, dict[str, Any]], candidates: list[int], point: Point) -> dict[str, Any]:
+def _geos_hits(records: dict[int, dict[str, Any]], feature_ids: list[int],
+               point: Point) -> tuple[list[tuple[int, int]], list[int]]:
     matches: list[tuple[int, int]] = []
-    boundary = False
-    for feature_index in candidates:
+    boundaries: list[int] = []
+    for feature_index in feature_ids:
         row = records.get(feature_index)
         if not row or not row["topologyAccepted"]:
             continue
@@ -107,11 +108,17 @@ def _expected(records: dict[int, dict[str, Any]], candidates: list[int], point: 
                 or not geometry.bounds[1] <= point.y <= geometry.bounds[3]:
             continue
         if geometry.touches(point):
-            boundary = True
+            boundaries.append(feature_index)
         elif geometry.contains(point):
             matches.append((feature_index, row["ecoId"]))
-    if boundary or len(matches) > 1:
-        return {"status": "ambiguous", "reason": "point_on_ecoregion_boundary" if boundary
+    return matches, boundaries
+
+
+def _expected(records: dict[int, dict[str, Any]], candidates: list[int],
+              point: Point) -> dict[str, Any]:
+    matches, boundaries = _geos_hits(records, candidates, point)
+    if boundaries or len(matches) > 1:
+        return {"status": "ambiguous", "reason": "point_on_ecoregion_boundary" if boundaries
                 else "multiple_ecoregion_matches"}
     if not matches:
         return {"status": "no_match"}
@@ -137,15 +144,20 @@ def build_corpus(index: dict[str, Any], records: dict[int, dict[str, Any]],
 
     rng = random.Random(seed)
     for sample_index in range(random_count):
-        feature_index = feature_ids[sample_index % len(feature_ids)] if feature_ids else None
-        if feature_index is None:
-            break
+        if sample_index % 2 == 0 or not feature_ids:
+            raw_points.append((
+                f"deterministic-random-world-{sample_index}",
+                rng.uniform(-180.0, 180.0),
+                rng.uniform(-90.0, 90.0),
+            ))
+            continue
+        feature_index = feature_ids[(sample_index // 2) % len(feature_ids)]
         bounds = records[feature_index]["bounds"]
         min_x, min_y, max_x, max_y = bounds
         if min_x == max_x or min_y == max_y:
             continue
         raw_points.append((
-            f"deterministic-random-{sample_index}-near-feature-{feature_index}",
+            f"deterministic-random-near-feature-{sample_index}-{feature_index}",
             rng.uniform(min_x, max_x),
             rng.uniform(min_y, max_y),
         ))
@@ -161,12 +173,18 @@ def build_corpus(index: dict[str, Any], records: dict[int, dict[str, Any]],
         candidate_ids = candidates_at(index, longitude, latitude)
         expected = _expected(records, candidate_ids, Point(longitude, latitude))
         # Also evaluate the full GEOS set so a missing coarse candidate is visible.
-        full_expected = _expected(records, feature_ids, Point(longitude, latitude))
-        if full_expected.get("status") == "resolved" \
-                and full_expected.get("featureIndex") not in candidate_ids:
+        full_point = Point(longitude, latitude)
+        full_expected = _expected(records, feature_ids, full_point)
+        full_matches, full_boundaries = _geos_hits(records, feature_ids, full_point)
+        candidate_hit_ids = {
+            feature_index for feature_index, _ in _geos_hits(records, candidate_ids, full_point)[0]
+        } | set(_geos_hits(records, candidate_ids, full_point)[1])
+        full_hit_ids = {feature_index for feature_index, _ in full_matches} | set(full_boundaries)
+        missing_hits = sorted(full_hit_ids - candidate_hit_ids)
+        if missing_hits:
             candidate_misses.append({
                 "label": label, "longitude": longitude, "latitude": latitude,
-                "missingFeatureIndex": full_expected["featureIndex"],
+                "missingFeatureIndices": missing_hits,
             })
         cases.append({
             "label": label,

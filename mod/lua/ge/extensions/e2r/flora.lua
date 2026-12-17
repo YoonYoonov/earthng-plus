@@ -307,6 +307,17 @@ local function copyRoles(source)
   end
   return out
 end
+local function copyLayerEntries(source)
+  local out = {}
+  for role, entries in pairs(source or {}) do
+    local list = {}
+    for i, entry in ipairs(entries) do
+      list[i] = {layer = entry.layer, species = entry.species, weight = entry.weight}
+    end
+    out[role] = list
+  end
+  return out
+end
 function M.availableByRole()
   if not models then load() end
   if roleCache and roleCache.models == models then return copyRoles(roleCache.roles) end
@@ -322,6 +333,34 @@ function M.availableByRole()
   for _, list in pairs(roles) do table.sort(list) end
   roleCache = {models = models, roles = roles}
   return copyRoles(roles)
+end
+
+-- Existing optional-pack placement layers, cross-referenced to asset roles. Entries retain
+-- their authored weights; this reports availability and placement, not ecological suitability.
+function M.availableLayerEntriesByRole()
+  if not models then load() end
+  if not roleCache or roleCache.models ~= models then M.availableByRole() end
+  if roleCache.layerEntries then return copyLayerEntries(roleCache.layerEntries) end
+  local entries = {}
+  for layer, speciesList in pairs(M.LAYERS) do
+    for _, item in ipairs(speciesList) do
+      local species, weight = item[1], item[2]
+      local role = M.roleOf(species)
+      if role and #M.models(species) > 0 then
+        local list = entries[role]
+        if not list then list = {}; entries[role] = list end
+        list[#list + 1] = {layer = layer, species = species, weight = weight}
+      end
+    end
+  end
+  for _, list in pairs(entries) do
+    table.sort(list, function(a, b)
+      if a.layer ~= b.layer then return a.layer < b.layer end
+      return a.species < b.species
+    end)
+  end
+  roleCache.layerEntries = entries
+  return copyLayerEntries(entries)
 end
 
 -- Has a species models of its own (the flora pack's), not the stock stand-ins?

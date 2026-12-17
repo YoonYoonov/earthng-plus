@@ -135,17 +135,22 @@ end
 
 local function pointOnSegment(x, y, a, b)
   local dx, dy = b[1] - a[1], b[2] - a[2]
-  local cross = (x - a[1]) * dy - (y - a[2]) * dx
-  local segmentLength = math.sqrt(dx * dx + dy * dy)
-  if segmentLength == 0 then
-    return math.abs(x - a[1]) <= BOUNDARY_EPSILON
-        and math.abs(y - a[2]) <= BOUNDARY_EPSILON
+  local lengthSquared = dx * dx + dy * dy
+  local epsilonSquared = BOUNDARY_EPSILON * BOUNDARY_EPSILON
+  if lengthSquared == 0 then
+    local offsetX, offsetY = x - a[1], y - a[2]
+    return offsetX * offsetX + offsetY * offsetY <= epsilonSquared
   end
-  if math.abs(cross) / segmentLength > BOUNDARY_EPSILON then return false end
-  return x >= math.min(a[1], b[1]) - BOUNDARY_EPSILON
-      and x <= math.max(a[1], b[1]) + BOUNDARY_EPSILON
-      and y >= math.min(a[2], b[2]) - BOUNDARY_EPSILON
-      and y <= math.max(a[2], b[2]) + BOUNDARY_EPSILON
+
+  -- Distance to the finite segment (not its infinite supporting line).
+  -- Clamping the projection makes endpoint behavior match GEOS line distance.
+  local projection = ((x - a[1]) * dx + (y - a[2]) * dy) / lengthSquared
+  if projection < 0 then projection = 0
+  elseif projection > 1 then projection = 1 end
+  local closestX = a[1] + projection * dx
+  local closestY = a[2] + projection * dy
+  local offsetX, offsetY = x - closestX, y - closestY
+  return offsetX * offsetX + offsetY * offsetY <= epsilonSquared
 end
 
 local function ringRelation(x, y, ring)

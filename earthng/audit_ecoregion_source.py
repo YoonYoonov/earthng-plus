@@ -36,7 +36,6 @@ def audit(source: Path) -> dict:
     collection = json.loads(source.read_text(encoding="utf-8"))
     features = collection["features"]
     geometries = []
-    repaired = []
     invalid_reasons = Counter()
     invalid_features = []
 
@@ -53,10 +52,9 @@ def audit(source: Path) -> dict:
                 "eco_name": feature["properties"].get("ECO_NAME"),
                 "reason": reason,
             })
-            geom = make_valid(geom)
-        repaired.append(geom)
-
-    tree = STRtree(repaired)
+    # Index the original source geometries. Repair only a candidate geometry
+    # when one of the 12 points actually intersects its envelope.
+    tree = STRtree(geometries)
     point_results = []
     for name, lon, lat, expected in TEST_POINTS:
         point = Point(lon, lat)
@@ -64,14 +62,17 @@ def audit(source: Path) -> dict:
         matches = []
         for raw_index in candidate_indices:
             index = int(raw_index)
-            geom = repaired[index]
+            geom = geometries[index]
+            source_valid = geom.is_valid
+            if not source_valid:
+                geom = make_valid(geom)
             if geom.covers(point):
                 props = features[index]["properties"]
                 matches.append({
                     "eco_id": int(float(props["ECO_ID"])),
                     "eco_name": props["ECO_NAME"],
                     "feature_index": index,
-                    "source_geometry_valid": geometries[index].is_valid,
+                    "source_geometry_valid": source_valid,
                 })
         matched_ids = sorted({item["eco_id"] for item in matches})
         point_results.append({
@@ -97,7 +98,7 @@ def audit(source: Path) -> dict:
         "anchor_unmatched": [row["site"] for row in point_results if not row["expected_match"]],
         "anchor_ambiguous": [row["site"] for row in point_results if row["ambiguous"]],
         "anchors": point_results,
-        "repair_policy": "GEOS make_valid in memory for diagnostics only; source GeoJSON is unchanged",
+        "repair_policy": "GEOS make_valid is applied only to invalid candidate polygons intersecting anchor-point envelopes; source GeoJSON is unchanged",
     }
 
 

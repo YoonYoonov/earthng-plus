@@ -40,6 +40,17 @@ class RegistryIntegrityTests(unittest.TestCase):
             self.assertTrue(profile.landUses.wild, key)
             self.assertIsNone(profile.landUses.managed, key)
 
+    def test_profiles_use_canonical_realm_vocabulary(self):
+        allowed = {
+            "Nearctic", "Neotropic", "Palearctic",
+            "Afrotropic", "Indomalayan", "Australasia",
+        }
+        for key, profile in self.registry.items():
+            if key == "schemaVersion":
+                continue
+            self.assertIn(profile.realm, allowed, key)
+        self.assertEqual(self.registry.central_amazon_mosaic.realm, "Neotropic")
+
     def test_layer_records_are_policy_only_and_never_assign_assets(self):
         for key, profile in self.registry.items():
             if key == "schemaVersion":

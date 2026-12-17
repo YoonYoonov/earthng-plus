@@ -23,6 +23,10 @@ from shapely.geometry import shape
 from ecoregion_geometry_codec import quantized_geometry_bounds
 
 
+# Match the exact Lua/GEOS boundary and bbox tolerance.
+BOUNDARY_EPSILON = 1e-12
+
+
 def _tile_axis(value: float, size: float, low: float, high: float) -> int:
     # Keep the upper world edge inside the final tile.
     value = min(math.nextafter(high, low), max(low, value))
@@ -92,10 +96,14 @@ def build_index(collection, tile_degrees: float = 5.0,
             global_features.append(index)
             continue
 
-        x0 = _tile_axis(min_lon, tile_degrees, -180.0, 180.0)
-        x1 = _tile_axis(max_lon, tile_degrees, -180.0, 180.0)
-        y0 = _tile_axis(min_lat, tile_degrees, -90.0, 90.0)
-        y1 = _tile_axis(max_lat, tile_degrees, -90.0, 90.0)
+        # Candidate coverage must include points just outside the exact
+        # bbox but still within the resolver's declared boundary epsilon.
+        # Otherwise a query can be accepted by the exact reader's expanded
+        # bounds while its adjacent tile has already omitted the feature.
+        x0 = _tile_axis(min_lon - BOUNDARY_EPSILON, tile_degrees, -180.0, 180.0)
+        x1 = _tile_axis(max_lon + BOUNDARY_EPSILON, tile_degrees, -180.0, 180.0)
+        y0 = _tile_axis(min_lat - BOUNDARY_EPSILON, tile_degrees, -90.0, 90.0)
+        y1 = _tile_axis(max_lat + BOUNDARY_EPSILON, tile_degrees, -90.0, 90.0)
         count = (x1 - x0 + 1) * (y1 - y0 + 1)
         if count > max_tiles_per_feature:
             global_features.append(index)

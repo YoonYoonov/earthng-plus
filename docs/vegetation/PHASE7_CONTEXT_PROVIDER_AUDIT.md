@@ -185,3 +185,19 @@ A third-party 4%-vertex simplified derivative is useful as a prototype compariso
 ### Decision
 
 **Proceed with RESOLVE 2017 as the candidate regional boundary source, subject to extraction and validation.** Do not treat this as approval to map each ecoregion directly to a complete species palette. The existing community registry remains a conservative, partial profile set; unsupported ECO_IDs must remain unresolved until their profiles and local habitat rules are researched.
+
+## Offline source fetcher slice
+
+Added:
+- `earthng/build_ecoregions.py`: build-time-only ArcGIS downloader. It obtains the source object IDs, fetches original GeoJSON geometry in bounded batches, retries HTTP/payload 429 responses, validates polygon geometry and source fields, and writes a source file plus a metadata manifest containing attribution, citation, CRS, source version, feature/ID counts and SHA-256.
+- `earthng/test_build_ecoregions.py`: offline tests for batching, split features sharing an ECO_ID, 429 retry, metadata/geometry validation, atomic output and the Rock and Ice sentinel.
+
+The script intentionally preserves source geometry without simplification. It does not create a runtime index, import into Lua or alter generation. The game must never call the online service.
+
+### Rock and Ice sentinel
+
+The official dataset's 846 terrestrial ecoregions are accompanied by a separate unclassified Rock and Ice polygon. Its source record uses `ECO_ID = 0`, `ECO_NAME = Rock and Ice`, `BIOME_NAME = N/A`, and may have no realm. This must not be mistaken for a normal ecological community or a registry profile. The source validator therefore permits ID 0 only for that exact sentinel; all other IDs must be positive and have a realm.
+
+The official Earth Engine catalogue identifies the 846 terrestrial ecoregions, 14 biomes, 8 realms and CC BY 4.0 licence. The ArcGIS layer schema exposes the source attributes and polygon geometry. One Earth describes the full map count as 847 when the Rock and Ice sentinel is included.
+
+The source downloader has been added but has not yet been run against the live service. Its output size, exact feature/unique-ID counts, geometry validity and extraction reliability remain to be measured before selecting a runtime tile format.

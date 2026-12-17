@@ -2019,3 +2019,8 @@ Commits:
 
 - Tightened the boundary predicate to use perpendicular distance to the segment rather than a segment-length-scaled cross-product threshold. The declared tolerance is now a true (10^{-12})-degree distance (plus the existing coordinate bbox expansion).
 - GEOS oracle now uses the same boundary-distance tolerance and generates exterior/hole edge offsets on both sides at 0.5e-12, 2e-12 and 1e-9 degrees to exercise inside-tolerance and outside-tolerance behavior.
+
+
+- Identified that globally indexed antimeridian features could make unrelated queries unresolved because the Lua reader intentionally refuses to evaluate their planar longitude edges.
+- Geometry builder now records antimeridianCrossing and excludes those records from topologyAccepted while retaining their binary geometry and audit metadata. Invalid and antimeridian counts are tracked separately; topology accepted/rejected totals use a non-overlapping rejection counter.
+- Added required geometry-manifest marker source-valid-non-antimeridian-v1; Lua reader and GEOS oracle reject older geometry manifests. All four artifacts must be rebuilt together.

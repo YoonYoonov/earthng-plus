@@ -2,8 +2,9 @@
 """Build a deterministic, compact coarse spatial index for RESOLVE polygons.
 
 The index stores feature metadata and tile-to-feature candidate lists only.
-It deliberately does not copy polygon coordinates, repair topology, or infer
-vegetation. A later geometry codec can be benchmarked independently.
+Its CLI streams the source FeatureCollection and deliberately does not copy
+polygon coordinates, repair topology, or infer vegetation. Exact geometry is
+built separately by build_ecoregion_geometry.py.
 
 Usage:
   python earthng/build_ecoregion_index.py source.geojson --output index.json

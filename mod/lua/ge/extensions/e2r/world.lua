@@ -205,7 +205,7 @@ local LIMIT = {pairsDriving = 3, pairsCatch = 6, pairsLanding = 24, plantBatch =
   -- (1.12, the user: the trees are drawn again all the time. A moving car's fill is planted from
   -- fillNear m out, where the trunks already standing hide it, to fillRadius; a standing car's
   -- (under fillStand m/s) right up to it.)
-  fillCell = 32, fillRadius = 160, fillSlow = 13.9, fillAfter = 1.2, fillLead = 3, fillRate = 120, fillEvery = .2,
+  fillCell = 32, fillRadius = 160, fillSlow = 55.6, fillAfter = 1.2, fillLead = 3, fillRate = 60, fillEvery = .2,
   fillNear = 75, fillStand = .7,
   -- Trees of one shape split into forestVariants^2 kinds by cells of forestCell m (0: off), and a
   -- commit takes kinds until forestLive crowns stand in them (see forestCommit)

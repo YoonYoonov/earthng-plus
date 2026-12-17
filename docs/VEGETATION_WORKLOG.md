@@ -1596,3 +1596,6 @@ Commits:
 - Regional research note: `2748d32a1b00819dbe1342558517e1cfee448e22`.
 
 This prevents a known North American proxy from leaking across hemispheres; it does not supply a Chilean, Atacama, Namib or other southern desert species palette. No tests, CI jobs, validators or benchmarks were run.
+
+
+Follow-up to the hemisphere-safe selector change: `bio.open()` also used the longitude-only `p.west` flag to apply the American dry-steppe shrub-density bias. It now uses the same `westernNorthAmerica = west and not south` condition, so southern South American steppe no longer inherits the sagebrush-style density rule. Commit: `8c86a2c92d6be7683ac76d188ada4d409b0dc0f1`. No tests or CI were run.

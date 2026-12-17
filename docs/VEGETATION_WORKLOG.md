@@ -2045,3 +2045,9 @@ Commits:
 - GEOS exporter now requires EGR1 records to form a contiguous, ordered directory from byte 42 through exact EOF; rejects gaps, overlaps, reordering and trailing unreferenced bytes.
 - Coarse-index candidate audit now compares candidate-limited expected status/reason/result against the full-dataset GEOS outcome, not only hit feature IDs. This detects omitted bbox candidates that suppress fail-closed conditions such as record/point budget errors.
 - This improves artifact structural integrity and candidate-index audit coverage. No corpus generation, tests, CI, benchmarks, artifact builds or BeamNG runs were performed.
+## Post-quantization topology validation (2026-12-17)
+
+- GEOS oracle now requires explicit sourceValid metadata and checks topologyAccepted == sourceValid and not antimeridianCrossing.
+- The antimeridian manifest flag is mandatory and must match the geometry decoded from EGR1.
+- Crucially, every topology-accepted decoded/quantized geometry must itself pass Shapely/GEOS validity. This catches topology changes introduced by coordinate quantization even when the original source geometry was valid.
+- The exporter rejects an artifact containing a falsely accepted quantized geometry rather than silently treating it as queryable. No artifact build, corpus generation, tests, CI, benchmarks or BeamNG run was performed.

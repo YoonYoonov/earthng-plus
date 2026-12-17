@@ -2393,3 +2393,19 @@ Implemented `earthng/build_copernicus_dem_resolve_zonal.py` and contract tests i
 - Small intersections with no 30 m pixel centres remain unresolved; no neighbour borrowing or fabricated statistics.
 
 Tests were authored but not run. No DEM data downloaded, no production artifact generated, no CI/benchmarks and no BeamNG run.
+
+
+## Phase 7 tropical/Amazon selector and pack audit (2026-12-17)
+
+Reviewed `docs/vegetation/PHASE5_TROPICAL_INDOMALAYAN_NEOTROPICAL_COMMUNITIES.md`, `docs/vegetation/PHASE7_COMMUNITY_REGISTRY.md`, `docs/vegetation/PHASE7_CROSS_REGION_READINESS_AUDIT.md`, `earthng/flora/tropics.json`, and active `mod/lua/ge/extensions/e2r/flora.lua`.
+
+Findings:
+- The Manaus/Amazon design already distinguishes terra-firme, white-water várzea, black-water igapó and white-sand campina/campinarana. This research is not being repeated.
+- The tropical FoliMesh manifest declares 12 broad tropical/managed species or growth forms: coconut palm, banana, mango, rubber tree, breadfruit, tree fern, bamboo, two liana forms, papaya, pandan, monstera and alocasia.
+- The current `flora.lua` has a generic tropics zone, but `M.worldZone()` intentionally withholds every rainforest climate from the world-zone selector. This avoids applying an Indo-Pacific/cultivated palette to Amazonia and other unrelated rainforest regions.
+- Tropical species model availability is conditional on the installed Flora Pack manifest and VFS; the stock `STOCK` fallback table has no dedicated tropical species entries. Declared metadata is not proof of an installed model.
+- The tropical pack's `jungle/coast/village` labels do not establish native Amazon range or habitat. No AMA-TF/VAR/IGA/CAMP species-to-mesh palette is approved, and no new spawn weights or selector changes were made.
+
+Documentation updated in `docs/vegetation/PHASE5_TROPICAL_INDOMALAYAN_NEOTROPICAL_COMMUNITIES.md` with this source crosswalk and the next bounded task: create a read-only candidate crosswalk for the four Amazon habitats, keeping archive availability, technical, visual, taxonomic, habitat and spawn-path evidence separate.
+
+No tests, CI, validators, benchmarks, source downloads, runtime changes or BeamNG launch were performed. Historical tests remain authored but unrun under the current work policy.

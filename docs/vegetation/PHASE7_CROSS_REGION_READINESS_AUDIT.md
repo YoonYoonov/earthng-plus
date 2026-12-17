@@ -24,6 +24,8 @@ The registry currently contains **11 regional community profiles** covering the 
 
 **Readiness count:** 1 partial existing-zone link, 10 candidate-review queues, 0 fully approved regional palettes, 0 registry-backed spawn-weight sets.
 
+**Implementation status:** the standalone regional lookup prototype now has a streaming EGR1 geometry builder, a coarse tile candidate-index builder, Lua readers/resolver, local random-access loader and SHA-256 implementation. The builder/oracle include post-quantization topology gates, source/encoded antimeridian checks, dense-directory integrity and cross-artifact identity checks. These are implementation changes only: no artifacts or GEOS corpus have been generated in this phase, no Lua/GEOS parity has been established, and the loader has not been run in BeamNG. The lookup is not connected to the ecological context provider or generator.
+
 ## Static consistency findings
 
 ### 1. Resolver and palette gate agree with the conservative status model
@@ -73,7 +75,7 @@ The registry lists habitat keys, but a validated source of those local habitat k
 
 ## Integration blockers
 
-1. **No production habitat-context dataset/provider.** Evidence-gated provider validation, a bounded per-tile cache and a schema-v1 compact offline tile-index reader now exist. However, no validated geographic/terrain/land-cover/hydrology source shard or source-to-vocabulary mapping exists, and none of these modules is connected to the spawn path.
+1. **No production habitat-context dataset/provider.** The evidence-gated adapter, schema-v1 offline tile reader and bounded per-tile cache now exist as infrastructure. No validated geographic/terrain/land-cover/hydrology source shard or source-to-vocabulary mapping exists, and none of these modules is connected to the spawn path.
 2. **No regional palette is approved for new spawning.** Candidate review is not approval; all ten candidate profiles remain rejected by the palette accessor.
 3. **No full candidate visual review.** Inventory path/family and static file checks do not substitute for model-viewer or in-game review.
 4. **No complete near/far representation crosswalk.** ForestItemData, TSStatic fallback, imposters/LODs, OSM rows/points, GroundCover and detail-cell scatter need explicit consistent treatment before regional mappings are enabled.

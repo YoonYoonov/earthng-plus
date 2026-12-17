@@ -1364,3 +1364,11 @@ Follow-up hardening:
 - Added an offline regression test for source invalidity reporting and anchor membership.
 - Expanded the source-audit workflow path filter to rerun when the audit script or its test changes.
 - Commits: `085ba488ec0b0f6b60e6627573332fa430e9d1c9`, `996b5c7b7a54fcaf0313f24668910134bd9bfab7`, `52e742191b0aaa09dbab4c3b0f5d79bb179ca955`.
+
+
+## Phase 7 — offline ecoregion spatial index design
+
+- Added `docs/vegetation/PHASE7_ECOREGION_SPATIAL_INDEX_DESIGN.md` (commit `9601510fc53075e578365ec1bc019ab2191eb308`).
+- The design compares simplified vector polygons with coarse spatial buckets, a tiled ECO_ID raster, and a hybrid boundary fallback.
+- It defines a source-audit gate, 100/250/500/1,000 m vector simplification experiments, 1/2/5 km raster experiments, accuracy/size/memory/latency metrics, a fail-closed offline lookup contract, and an offline in-game validation gate.
+- No runtime provider, generator, asset assignment, spawn rule or diagnostic mix was changed.

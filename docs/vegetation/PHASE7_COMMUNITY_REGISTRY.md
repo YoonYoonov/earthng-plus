@@ -233,3 +233,17 @@ The Chilean profile now has a narrow, non-executable visual-review queue:
 - `palette.status = candidate_review_required`; the palette accessor rejects it. No model mapping, weights or runtime spawn behavior were added.
 
 The Santiago EKG1 neighbourhood's BSk/Csa mix remains a climate sensitivity observation, not a local habitat classifier. Aspect, elevation, moisture and landform are still unresolved inputs; neither broad Mediterranean climate nor the city anchor can choose between matorral, espinal and mountain vegetation.
+
+
+
+## Eastern Java-Bali tropical candidate review queue (2026-12-17)
+
+The Java-Bali profile now has a restricted, non-executable structural review queue based on existing Flora species keys:
+
+- `tree_fern`, `bamboo`, `pandan`, `liana_hang` and `liana_trunk` may be inspected as structural candidates in semi-evergreen lowland and montane-volcanic contexts.
+- `fern`, `monstera` and `alocasia` are understory-form candidates only. Their presence in the Flora species table does not prove that a model resolves in the installed VFS or that it is native to the local habitat.
+- No reviewed asset confirms the documented eastern Java-Bali canopy taxa. Seasonal-deciduous canopy, limestone specialists and lowland native tree identity remain unassigned.
+- Coconut palm, mango, rubber tree, breadfruit and banana are excluded from wild native defaults; managed cultivation must be explicit. A broad tropical climate does not authorize plantation or garden species in wild forest.
+- `palette.status = candidate_review_required`; the current palette accessor rejects it. No model mapping, weights or runtime spawn behavior were added.
+
+The Denpasar reference point is urban/coastal and cannot identify pristine local forest. Seasonal monsoon forest, semi-evergreen lowland forest, limestone communities and montane volcanic transitions remain distinct; climate class alone does not choose among them.

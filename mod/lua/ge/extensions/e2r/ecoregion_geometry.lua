@@ -19,6 +19,18 @@ local function finiteNumber(value)
       and value > -math.huge and value < math.huge
 end
 
+local function denseArrayLength(values)
+  if type(values) ~= 'table' then return nil end
+  local count, maximum = 0, 0
+  for index in pairs(values) do
+    if not finiteNumber(index) or index < 1 or index % 1 ~= 0 then return nil end
+    count = count + 1
+    if index > maximum then maximum = index end
+  end
+  if count ~= maximum then return nil end
+  return count
+end
+
 local function hexBytes(value)
   if type(value) ~= 'string' or #value ~= 64 or value:find('[^%x]') then return nil end
   local out = {}
@@ -244,7 +256,8 @@ function M.new(source, manifest, sha256, cacheOptions)
   if count == nil or header:sub(11, 42) ~= expectedSource then
     return nil, 'geometry_source_fingerprint_mismatch'
   end
-  if type(manifest.records) ~= 'table' or #manifest.records ~= count then
+  local manifestRecordCount = denseArrayLength(manifest.records)
+  if manifestRecordCount == nil or manifestRecordCount ~= count then
     return nil, 'geometry_directory_count_mismatch'
   end
   if type(manifest.geometryFileBytes) ~= 'number' or manifest.geometryFileBytes ~= binarySize then
@@ -260,12 +273,13 @@ function M.new(source, manifest, sha256, cacheOptions)
   local directory = {}
   local expectedOffset = HEADER_BYTES
   local previousFeatureIndex = nil
-  for _, row in ipairs(manifest.records) do
+  for recordPosition = 1, manifestRecordCount do
+    local row = manifest.records[recordPosition]
     if type(row) ~= 'table' or not finiteNumber(row.featureIndex)
         or row.featureIndex < 0 or row.featureIndex > 4294967295 or row.featureIndex % 1 ~= 0
         or not finiteNumber(row.ecoId) or row.ecoId <= 0 or row.ecoId > 65535 or row.ecoId % 1 ~= 0
         or not finiteNumber(row.offset) or not finiteNumber(row.length)
-        or type(row.bounds) ~= 'table' or #row.bounds ~= 4
+        or denseArrayLength(row.bounds) ~= 4
         or type(row.sourceValid) ~= 'boolean'
         or type(row.quantizedTopologyValid) ~= 'boolean'
         or type(row.sourceAntimeridianCrossing) ~= 'boolean'

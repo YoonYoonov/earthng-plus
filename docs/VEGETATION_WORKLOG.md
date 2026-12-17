@@ -2101,3 +2101,4 @@ Commits:
 - Lua coarse-index input hardening: feature metadata must be a dense array in source order; tile/global candidate lists must be dense, unique, in-range and strictly increasing. This closes the same sparse-array truncation issue fixed in the exact geometry query API.
 
 - Dense-array hardening extended to geometry and index manifests: EGR1 records, feature/record bounds and candidate arrays must contain only dense numeric indices. Lua no longer relies on undefined sparse-table `#` behavior for manifest directories or bbox tuples; coarse tile keys are restricted to canonical nonnegative grid coordinates.
+- Evidence `confidence` and `resolutionM` fields must now be actual finite Lua numbers; numeric strings are no longer coerced with `tonumber()`. This keeps the provider contract's types explicit and prevents loosely typed payloads from entering provenance.

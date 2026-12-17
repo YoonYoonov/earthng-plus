@@ -58,4 +58,4 @@ Normal play must never require the user to run the Python source-preparation too
 
 ## Validation policy
 
-The bootstrap is intentionally small and composes existing validated modules. Contract tests may be added, but are not executed under the current repository policy. No tests, CI, benchmark, source download, artifact generation or BeamNG run is part of this change.
+The bootstrap is intentionally small and composes existing validated modules. \`earthng/test_vegetation_context_bootstrap.py\` contains mocked LuaJIT contract coverage for source-fingerprint forwarding, resolve argument forwarding, idempotent close/cache cleanup, partial-open cleanup and invalid configuration. These tests are authored but not executed under the current repository policy. They do not validate BeamNG VFS behavior or real packaged artifacts. No tests, CI, benchmark, source download, artifact generation or BeamNG run is part of this change.

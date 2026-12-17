@@ -13,10 +13,25 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from shapely.geometry import LineString, Point, Polygon, shape
+from shapely.geometry import Point, Polygon, shape
 
 from build_ecoregion_index import candidates_at
 from ecoregion_geometry_codec import decode_feature_record
+
+
+def _geometry_metrics(geometry) -> tuple[int, bool]:
+    polygons = list(geometry.geoms) if geometry.geom_type == "MultiPolygon" else [geometry]
+    point_count = 0
+    antimeridian = False
+    for polygon in polygons:
+        rings = [polygon.exterior, *polygon.interiors]
+        for ring in rings:
+            coords = list(ring.coords)
+            point_count += len(coords)
+            if any(abs(coords[i][0] - coords[i - 1][0]) > 180.0
+                   for i in range(1, len(coords))):
+                antimeridian = True
+    return point_count, antimeridian
 
 
 def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict[str, Any]]:
@@ -38,11 +53,16 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
             raise ValueError("manifest and binary record identity mismatch")
         if decoded["bounds"] != row.get("bounds"):
             raise ValueError("manifest and binary record bounds mismatch")
+        geometry = shape(decoded["geometry"])
+        point_count, antimeridian = _geometry_metrics(geometry)
         records[feature_index] = {
             "ecoId": decoded["eco_id"],
-            "geometry": shape(decoded["geometry"]),
+            "geometry": geometry,
             "topologyAccepted": row.get("topologyAccepted") is True,
             "bounds": decoded["bounds"],
+            "recordBytes": length,
+            "pointCount": point_count,
+            "antimeridian": antimeridian,
         }
     return records
 
@@ -116,6 +136,20 @@ def _geos_hits(records: dict[int, dict[str, Any]], feature_ids: list[int],
 
 def _expected(records: dict[int, dict[str, Any]], candidates: list[int],
               point: Point) -> dict[str, Any]:
+    for feature_index in candidates:
+        row = records.get(feature_index)
+        if not row or not row["topologyAccepted"]:
+            continue
+        bounds = row["bounds"]
+        if not bounds[0] - 1e-12 <= point.x <= bounds[2] + 1e-12 \
+                or not bounds[1] - 1e-12 <= point.y <= bounds[3] + 1e-12:
+            continue
+        if row["antimeridian"]:
+            return {"status": "unresolved", "reason": "antimeridian_geometry_requires_unwrap"}
+        if row["recordBytes"] > 134217728:
+            return {"status": "unresolved", "reason": "geometry_record_byte_budget_exceeded"}
+        if row["pointCount"] > 2000000:
+            return {"status": "unresolved", "reason": "geometry_decoded_point_budget_exceeded"}
     matches, boundaries = _geos_hits(records, candidates, point)
     if boundaries or len(matches) > 1:
         return {"status": "ambiguous", "reason": "point_on_ecoregion_boundary" if boundaries

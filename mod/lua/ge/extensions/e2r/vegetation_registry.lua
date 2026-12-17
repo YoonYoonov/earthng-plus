@@ -15,24 +15,30 @@ local function layers(roles)
   return out
 end
 
-local function profile(name, realm, biome, ecoregions, habitats, roles, note)
+local function profile(name, realm, biome, ecoregions, habitats, roles, note, palette)
   return {
     name = name, realm = realm, biomeKey = biome,
     ecoregions = set(ecoregions), habitats = set(habitats),
     landUses = {wild = true}, layers = layers(roles),
-    evidence = 'phase5_research_profile', note = note,
+    evidence = 'phase5_research_profile', note = note, palette = palette,
   }
 end
 
 return {
-  schemaVersion = 1,
+  schemaVersion = 2,
 
   -- Seattle and Vancouver share ECO_ID 364; climate does not select habitat.
   puget_maritime_forest = profile(
     'Puget maritime lowland forest', 'Nearctic', 'temperate_conifer_forest',
     {364}, {'closed_forest', 'open_woodland', 'riparian', 'wetland'},
     {'canopy', 'subcanopy', 'shrub', 'herb', 'grass', 'reed', 'deadwood'},
-    'Coastal/wet lowland structure. Interior conifer and managed planting are separate.'
+    'Coastal/wet lowland structure. Interior conifer and managed planting are separate.',
+    {
+      status = 'partial_existing_flora_zone', sourceModule = 'flora', sourceZone = 'pacific_northwest',
+      scope = {'closed_forest', 'open_woodland', 'riparian'},
+      excludes = {'wetland_habitat_classification', 'coastal_hemlock_cedar_fir_completeness'},
+      note = 'References the existing Flora selector; it is not a new registry-driven palette. Stock Douglas-fir, western aspen and black cottonwood models are explicit visual candidates, not a complete coastal native species pool.',
+    }
   ),
 
   northern_rockies_interior = profile(

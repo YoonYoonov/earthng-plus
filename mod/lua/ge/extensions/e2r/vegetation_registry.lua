@@ -46,14 +46,28 @@ return {
     'Northern Rockies interior conifer communities', 'Nearctic', 'temperate_conifer_forest',
     {361}, {'ponderosa_open_woodland', 'mixed_conifer_forest', 'subalpine_conifer_forest', 'riparian'},
     {'canopy', 'subcanopy', 'shrub', 'herb', 'grass', 'deadwood'},
-    'Elevation and moisture must be supplied by a future habitat classifier.'
+    'Elevation and moisture must be supplied by a future habitat classifier.',
+    {
+      status = 'candidate_review_required', sourceModule = 'flora',
+      candidateModelKeys = {'douglas_fir', 'pine', 'spruce', 'fir', 'larch', 'aspen', 'black_cottonwood'},
+      scope = {'ponderosa_open_woodland', 'mixed_conifer_forest', 'subalpine_conifer_forest', 'riparian'},
+      excludes = {'species_level_native_range_claims', 'elevation_or_aspect_selection', 'approved_spawn_weights'},
+      note = 'These are existing model keys to inspect, not a Northern Rockies species palette. Most keys are generic; Douglas-fir alone is explicitly named, and its local suitability is not established by this list.',
+    }
   ),
 
   central_valley_mosaic = profile(
     'California Central Valley mosaic', 'Nearctic', 'grassland_savanna_shrubland',
     {385}, {'valley_grassland', 'oak_savanna', 'foothill_oak_woodland', 'riparian_woodland', 'vernal_pool', 'seasonal_wetland'},
     {'canopy', 'shrub', 'herb', 'grass', 'reed', 'deadwood'},
-    'Open grassland, savanna, foothill, riparian and seasonal wetland remain distinct.'
+    'Open grassland, savanna, foothill, riparian and seasonal wetland remain distinct.',
+    {
+      status = 'candidate_review_required', sourceModule = 'flora',
+      candidateModelKeys = {'oak', 'poplar', 'willow', 'alder', 'aspen'},
+      scope = {'oak_savanna', 'foothill_oak_woodland', 'riparian_woodland'},
+      excludes = {'valley_grassland_species', 'vernal_pool_and_seasonal_wetland_species', 'valley_oak_or_blue_oak_identity', 'approved_spawn_weights'},
+      note = 'Existing generic model keys form a visual-review queue only. The stock oak family is not confirmed as valley oak or blue oak; poplar is not confirmed Fremont cottonwood. Grassland and seasonal wetland flora remain unsupported.',
+    }
   ),
 
   great_basin_shrub_steppe = profile(

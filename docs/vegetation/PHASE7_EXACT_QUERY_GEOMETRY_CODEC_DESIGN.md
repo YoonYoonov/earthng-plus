@@ -386,3 +386,8 @@ These are structural and artifact-consistency guards only. They do not establish
 ### Finite-segment boundary distance
 
 The Lua boundary predicate now computes the closest point on the finite segment by projecting the query point onto the segment and clamping the projection to its endpoints. It then compares squared Euclidean distance with the declared epsilon. This avoids treating the infinite supporting line as the boundary near segment extensions and matches the geometric operation used by GEOS line-distance evaluation more directly. Degenerate zero-length segments use point distance. The change is implementation-only; parity still requires running the generated corpus against the actual Lua reader.
+### EGR1 directory continuity and coarse-index semantic parity
+
+The GEOS exporter now requires the EGR1 manifest directory to describe the binary as one contiguous sequence beginning immediately after the 42-byte file header. Every record offset must equal the end of the preceding record, and the final record must end exactly at EOF. This rejects overlapping records, gaps, reordered directory entries, and unreferenced trailing bytes instead of silently accepting a partially described artifact.
+
+Coarse-index auditing now compares the complete candidate-limited expected resolver outcome with the full-dataset GEOS outcome for every corpus query, in addition to comparing actual geometry hits. This catches omissions that hide fail-closed conditions even when the omitted geometry does not itself contain the query (for example, an oversized record whose bbox covers the point). Any such semantic divergence is reported as a candidate miss. No corpus was generated and no parity result is claimed.

@@ -74,7 +74,14 @@ return {
     'Great Basin shrub-steppe', 'Nearctic', 'desert_xeric_shrubland',
     {430}, {'sagebrush_steppe', 'salt_desert_shrub', 'pinyon_juniper_woodland', 'montane_shrub_woodland'},
     {'canopy', 'shrub', 'herb', 'grass', 'deadwood'},
-    'No sagebrush, pinyon or other taxon-to-mesh assignment is made here.'
+    'Sagebrush-steppe remains the dominant open-basin structure; pinyon-juniper is a separate upland habitat.',
+    {
+      status = 'candidate_review_required', sourceModule = 'flora',
+      candidateFamilies = {'utah_juniper', 'generic_bush', 'dry_grass'},
+      scope = {'pinyon_juniper_woodland'},
+      excludes = {'sagebrush_and_bitterbrush_identity', 'salt_desert_shrub_taxa', 'singleleaf_pinyon_identity', 'basin_floor_juniper_canopy', 'approved_spawn_weights'},
+      note = 'The path-derived Utah juniper family and generic bush/dry-grass forms are visual-review candidates only. The juniper mesh identity is not taxonomically verified; do not extend it to sagebrush-steppe or salt-desert basin floors. No reviewed asset confirms sagebrush, bitterbrush, shadscale, greasewood or singleleaf pinyon.',
+    }
   ),
 
   mojave_desert_scrub = profile(

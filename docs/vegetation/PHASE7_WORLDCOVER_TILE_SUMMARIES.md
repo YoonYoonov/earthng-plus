@@ -69,3 +69,20 @@ py -3 earthng/build_vegetation_resolve_tile_join.py path\to\region\region.json -
 The builder checks that the tile GeoJSON matches the region ID, projected CRS, origin and 500 m tile size. It uses a spatial index over the explicit tile polygons, rejects invalid or antimeridian-crossing RESOLVE geometries without repairing them, records source SHA-256 digests, and checks that inputs did not change during the build. Boundary-only touches have zero area and are not treated as habitat coverage. Summed fractions are deliberately not clamped to 1: overlapping source ecoregion polygons remain visible as an overlap signal.
 
 This is still geographic linkage, not ecological classification. ECO_ID/BIOME_NAME do not become plant communities, and no vegetation dataset or runtime selector is produced. Contract tests are authored in `earthng/test_vegetation_resolve_tile_join.py`; they have not been run under the active no-test-run policy.
+
+## Intermediate evidence bundle
+
+Once both source-only artifacts exist, `earthng/build_vegetation_tile_evidence_bundle.py` packages them into one per-tile evidence document:
+
+```powershell
+py -3 earthng/build_vegetation_tile_evidence_bundle.py `
+  --worldcover-summary out\vegetation\worldcover-tile-summaries.json `
+  --resolve-join out\vegetation\resolve-tile-join.json `
+  --output out\vegetation\tile-evidence-bundle.json
+```
+
+The packager requires exact region ID, CRS, origin and tile-size agreement, identical explicit tile-index sets, supported provider/schema IDs, valid coverage fractions, valid RESOLVE source fingerprint, and internally consistent intersection areas/fractions. It rejects duplicate tile keys and captures SHA-256 fingerprints of both input artifacts, checking that inputs remain unchanged during packaging.
+
+**Critical spatial limitation:** WorldCover class fractions remain whole-tile observations. They are stored beside the tile's RESOLVE intersection list, never copied or apportioned into each ECO_ID record. A tile crossing two ecoregions does not tell us which side contains the tree cover. That requires a separate raster zonal-statistics stage clipped to each actual tile/RESOLVE intersection geometry. Until that exists, the bundle assigns no habitat, community, land-use, confidence or species palette and is not consumable as the runtime schema-v2 habitat shard.
+
+Contract tests are authored in `earthng/test_vegetation_tile_evidence_bundle.py`; they have not been run under the active no-test-run policy.

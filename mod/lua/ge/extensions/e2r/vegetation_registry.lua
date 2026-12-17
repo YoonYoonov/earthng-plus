@@ -20,7 +20,8 @@ local function profile(name, realm, biome, ecoregions, habitats, roles, note, pa
     name = name, realm = realm, biomeKey = biome,
     ecoregions = set(ecoregions), habitats = set(habitats),
     landUses = {wild = true}, layers = layers(roles),
-    evidence = 'phase5_research_profile', note = note, palette = palette,
+    evidence = 'phase5_research_profile', note = note,
+    palette = palette or {status = 'withheld', reason = 'no_region_specific_species_and_asset_evidence'},
   }
 end
 

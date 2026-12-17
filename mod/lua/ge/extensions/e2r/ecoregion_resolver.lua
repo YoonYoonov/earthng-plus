@@ -15,7 +15,10 @@ function M.new(coarseIndex, exactGeometry)
     return nil, 'ecoregion_artifact_source_mismatch'
   end
 
-  local self = {}
+  local self = {
+    sourceSha256 = coarseIndex.sourceSha256,
+    boundsEncoding = 'earthng-picodegree-v1',
+  }
 
   function self:resolve(longitude, latitude)
     local candidates, candidateError = coarseIndex:candidatesAt(longitude, latitude)

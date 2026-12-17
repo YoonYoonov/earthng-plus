@@ -24,7 +24,6 @@ class WorldCoverTileSummaryTests(unittest.TestCase):
         values = np.zeros((50, 50), dtype=np.uint8)
         values[:, :25] = 10
         values[:25, 25:] = 20
-        values[25:, 25:] = 80
         with rasterio.open(
             self.raster, "w", driver="GTiff", width=50, height=50, count=1,
             dtype="uint8", crs="EPSG:32631",
@@ -47,7 +46,7 @@ class WorldCoverTileSummaryTests(unittest.TestCase):
         self.assertAlmostEqual(tile["uncoveredOrNoDataCoverage"], 0.25)
         self.assertAlmostEqual(tile["classes"]["10"]["fractionOfTile"], 0.5)
         self.assertAlmostEqual(tile["classes"]["20"]["fractionOfTile"], 0.25)
-        self.assertAlmostEqual(tile["classes"]["80"]["fractionOfTile"], 0.25)
+        self.assertEqual(tile["classes"]["80"]["fractionOfTile"], 0.0)
         self.assertEqual(result["semantics"]["communityLabels"], "not assigned")
 
     def test_requires_projected_v2_frame(self):

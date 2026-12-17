@@ -6,6 +6,8 @@ on:
       - feature/earthng-1.3-radar
     paths:
       - earthng/build_ecoregions.py
+      - earthng/audit_ecoregion_source.py
+      - earthng/test_audit_ecoregion_source.py
       - .github/workflows/resolve-source-audit.yml
   workflow_dispatch:
 

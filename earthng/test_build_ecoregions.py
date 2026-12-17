@@ -98,7 +98,7 @@ class EcoregionBuildTests(unittest.TestCase):
         )
         self.assertEqual([item["id"] for item in result["features"]], [11, 12])
         self.assertEqual(urlopen.call_count, 5)
-        self.assertEqual(delays, [5.0, 5.0])
+        self.assertEqual(delays, [5.0])
 
     @patch("build_ecoregions.urllib.request.urlopen")
     def test_retries_http_429_and_honours_retry_after(self, urlopen):

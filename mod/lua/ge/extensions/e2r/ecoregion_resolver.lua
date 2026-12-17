@@ -2,6 +2,30 @@
 -- Inputs are already-loaded and independently validated by their reader modules.
 local M = {}
 
+local function finiteInteger(value, minimum, maximum)
+  return type(value) == 'number' and value == value
+      and value > -math.huge and value < math.huge
+      and value % 1 == 0 and value >= minimum and value <= maximum
+end
+
+local function validBounds(bounds)
+  if type(bounds) ~= 'table' then return false end
+  local count, maximum = 0, 0
+  for index, value in pairs(bounds) do
+    if type(index) ~= 'number' or index < 1 or index > 4
+        or index % 1 ~= 0 or type(value) ~= 'number'
+        or value ~= value or value <= -math.huge or value >= math.huge then
+      return false
+    end
+    count = count + 1
+    if index > maximum then maximum = index end
+  end
+  if count ~= 4 or maximum ~= 4 then return false end
+  return bounds[1] >= -180 and bounds[3] <= 180
+      and bounds[2] >= -90 and bounds[4] <= 90
+      and bounds[1] <= bounds[3] and bounds[2] <= bounds[4]
+end
+
 function M.new(coarseIndex, exactGeometry)
   if type(coarseIndex) ~= 'table' or type(coarseIndex.candidatesAt) ~= 'function'
       or type(exactGeometry) ~= 'table' or type(exactGeometry.resolve) ~= 'function'
@@ -30,10 +54,15 @@ function M.new(coarseIndex, exactGeometry)
       return {status = 'unresolved', reason = 'exact_geometry_invalid_result'}
     end
     if result.status == 'resolved' then
+      if not finiteInteger(result.featureIndex, 0, 4294967295)
+          or not finiteInteger(result.ecoId, 1, 65535) then
+        return {status = 'unresolved', reason = 'exact_geometry_invalid_identity'}
+      end
       local feature = coarseIndex:feature(result.featureIndex)
       local exactBounds = exactGeometry:featureBounds(result.featureIndex)
-      if not feature or feature.eco ~= result.ecoId or type(exactBounds) ~= 'table'
-          or #exactBounds ~= 4 then
+      if type(feature) ~= 'table' or feature.i ~= result.featureIndex
+          or feature.eco ~= result.ecoId or not validBounds(feature.b)
+          or not validBounds(exactBounds) then
         return {status = 'unresolved', reason = 'coarse_exact_feature_mismatch'}
       end
       for i = 1, 4 do
@@ -53,7 +82,20 @@ function M.new(coarseIndex, exactGeometry)
         },
       }
     end
-    return result
+    if result.status == 'no_match' then return {status = 'no_match'} end
+    if result.status == 'ambiguous' then
+      if type(result.reason) ~= 'string' or result.reason == '' then
+        return {status = 'unresolved', reason = 'exact_geometry_invalid_ambiguous_result'}
+      end
+      return {status = 'ambiguous', reason = result.reason}
+    end
+    if result.status == 'unresolved' then
+      if type(result.reason) ~= 'string' or result.reason == '' then
+        return {status = 'unresolved', reason = 'exact_geometry_missing_failure_reason'}
+      end
+      return {status = 'unresolved', reason = result.reason}
+    end
+    return {status = 'unresolved', reason = 'exact_geometry_unknown_status'}
   end
 
   return self

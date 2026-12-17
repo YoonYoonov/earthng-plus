@@ -245,6 +245,14 @@ function M.new(source, manifest, sha256, cacheOptions)
   if type(manifest.source) ~= 'table' or type(manifest.source.sha256) ~= 'string' then
     return nil, 'missing_source_fingerprint'
   end
+  if manifest.source.crs ~= 'EPSG:4326'
+      or manifest.source.geometryModified ~= true
+      or manifest.source.geometryTransformation
+        ~= 'coordinates rounded to 1e-12 degrees for deterministic integer encoding'
+      or manifest.source.geometrySimplified ~= false
+      or manifest.source.geometryRepaired ~= false then
+    return nil, 'geometry_source_transformation_provenance_invalid'
+  end
   local expectedSource = hexBytes(manifest.source.sha256)
   if not expectedSource then return nil, 'invalid_source_fingerprint' end
   local header = readAt(0, HEADER_BYTES)

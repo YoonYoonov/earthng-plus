@@ -56,6 +56,8 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
         raise ValueError("geometry artifact SHA-256 does not match manifest")
     if len(raw) != manifest.get("geometryFileBytes"):
         raise ValueError("geometry artifact byte length does not match manifest")
+    if manifest.get("boundsEncoding") != "earthng-picodegree-v1":
+        raise ValueError("unsupported geometry bounds encoding")
     records: dict[int, dict[str, Any]] = {}
     for row in manifest.get("records", []):
         offset, length = row.get("offset"), row.get("length")
@@ -277,6 +279,7 @@ def build_corpus(index: dict[str, Any], records: dict[int, dict[str, Any]],
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--index", type=Path, required=True)
+    parser.add_argument("--index-manifest", type=Path, required=True)
     parser.add_argument("--geometry", type=Path, required=True)
     parser.add_argument("--geometry-manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -287,9 +290,17 @@ def main() -> int:
     if args.random_count < 0 or args.vertex_limit < 1:
         parser.error("--random-count must be nonnegative and --vertex-limit positive")
     try:
-        index = json.loads(args.index.read_text(encoding="utf-8"))
+        index_raw = args.index.read_bytes()
+        index_manifest = json.loads(args.index_manifest.read_text(encoding="utf-8"))
+        if len(index_raw) != index_manifest.get("indexBytes") \
+                or hashlib.sha256(index_raw).hexdigest() != index_manifest.get("indexSha256"):
+            raise ValueError("coarse index bytes do not match index sidecar manifest")
+        if index_manifest.get("boundsEncoding") != "earthng-picodegree-v1":
+            raise ValueError("unsupported coarse-index bounds encoding")
+        index = json.loads(index_raw)
         manifest = json.loads(args.geometry_manifest.read_text(encoding="utf-8"))
-        if index.get("source", {}).get("sha256") != manifest.get("source", {}).get("sha256"):
+        if index.get("source", {}).get("sha256") != manifest.get("source", {}).get("sha256") \
+                or index_manifest.get("sourceSha256") != manifest.get("source", {}).get("sha256"):
             raise ValueError("index and geometry source fingerprints differ")
         records = _load_records(args.geometry, manifest)
         corpus = build_corpus(index, records, args.random_count, args.seed,

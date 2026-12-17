@@ -46,8 +46,14 @@ function M.new(ecoregionResolver, dataset, cache, registry)
     return nil, 'invalid_vegetation_context_runtime_dependencies'
   end
   local sourceSha256 = ecoregionResolver.sourceSha256
+  local resolveEcoregion = ecoregionResolver.resolve
+  local datasetResolveTile = dataset.resolveTile
+  local datasetCacheKey = dataset.cacheKey
+  local datasetMatchesEcoregionSource = dataset.matchesEcoregionSource
+  local datasetMatchesTileSize = dataset.matchesTileSize
+  local cacheResolve = cache.resolve
   if not nonEmpty(sourceSha256)
-      or not dataset:matchesEcoregionSource(sourceSha256) then
+      or not datasetMatchesEcoregionSource(dataset, sourceSha256) then
     return nil, 'ecoregion_source_fingerprint_mismatch'
   end
   local registrySnapshot = deepCopy(registry or defaultRegistry)
@@ -57,10 +63,10 @@ function M.new(ecoregionResolver, dataset, cache, registry)
   -- lon/lat are used only for the exact RESOLVE polygon query.
   -- tileI/tileJ are the caller's existing deterministic game-tile indices.
   function self:resolve(longitude, latitude, tileI, tileJ, tileSizeM)
-    if not dataset:matchesTileSize(tileSizeM) then
+    if not datasetMatchesTileSize(dataset, tileSizeM) then
       return unresolved('habitat_tile_size_mismatch')
     end
-    local eco = ecoregionResolver:resolve(longitude, latitude)
+    local eco = resolveEcoregion(ecoregionResolver, longitude, latitude)
     if type(eco) ~= 'table' or eco.status ~= 'resolved' then
       return unresolved(
         type(eco) == 'table' and (eco.reason or ('ecoregion_' .. tostring(eco.status))) or
@@ -75,13 +81,13 @@ function M.new(ecoregionResolver, dataset, cache, registry)
 
     -- Schema-v2 dataset records are selected by both game tile and the exact
     -- RESOLVE feature. A tile crossing a regional boundary has separate records.
-    local key = dataset:cacheKey(tileI, tileJ, eco.ecoId, eco.featureIndex)
+    local key = datasetCacheKey(dataset, tileI, tileJ, eco.ecoId, eco.featureIndex)
     if not nonEmpty(key) then
       return unresolved('invalid_habitat_dataset_cache_key')
     end
 
-    local tileResult = cache:resolve(key, function()
-      return dataset:resolveTile(tileI, tileJ, tileSizeM, eco.ecoId, eco.featureIndex)
+    local tileResult = cacheResolve(cache, key, function()
+      return datasetResolveTile(dataset, tileI, tileJ, tileSizeM, eco.ecoId, eco.featureIndex)
     end)
     if type(tileResult) ~= 'table' or tileResult.status ~= 'resolved'
         or type(tileResult.context) ~= 'table' then

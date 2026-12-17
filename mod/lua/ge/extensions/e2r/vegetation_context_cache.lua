@@ -81,7 +81,14 @@ function M.new(maxEntries)
     self.misses = self.misses + 1
     self.entries[tileKey] = {state = 'loading'}
     local ok, result = pcall(resolver)
-    if not ok or type(result) ~= 'table' then
+    local validResult = ok and type(result) == 'table'
+        and (result.status == 'resolved' or result.status == 'unresolved')
+    if validResult and result.status == 'resolved' then
+      validResult = type(result.context) == 'table'
+    elseif validResult and result.status == 'unresolved' then
+      validResult = validKey(result.reason)
+    end
+    if not validResult then
       self.entries[tileKey] = nil
       self.failures = self.failures + 1
       return {status = 'unresolved', reason = ok and 'invalid_context_resolver_result' or 'context_resolver_error'}

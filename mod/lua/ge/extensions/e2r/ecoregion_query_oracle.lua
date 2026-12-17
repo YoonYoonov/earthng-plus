@@ -25,6 +25,7 @@ function M.run(resolver, corpus, maxMismatches)
       or corpus.version ~= 1
       or type(corpus.cases) ~= 'table'
       or type(corpus.candidateMisses) ~= 'table'
+      or type(corpus.anchorMismatches) ~= 'table'
       or corpus.boundsEncoding ~= 'earthng-picodegree-v1'
       or type(corpus.sourceSha256) ~= 'string'
       or corpus.sourceSha256 ~= resolver.sourceSha256
@@ -42,6 +43,7 @@ function M.run(resolver, corpus, maxMismatches)
     passed = 0,
     failed = 0,
     candidateMisses = #corpus.candidateMisses,
+    anchorMismatches = #corpus.anchorMismatches,
     mismatches = {},
     sourceSha256 = corpus.sourceSha256,
     seed = corpus.seed,
@@ -49,6 +51,11 @@ function M.run(resolver, corpus, maxMismatches)
   for index, case in ipairs(corpus.cases) do
     local actual = resolver:resolve(case.longitude, case.latitude)
     local matches, reason = sameResult(actual, case.expected)
+    if matches and case.anchorExpectedEcoId ~= nil
+        and (type(actual) ~= 'table' or actual.status ~= 'resolved'
+          or actual.ecoId ~= case.anchorExpectedEcoId) then
+      matches, reason = false, 'anchor_eco_id_mismatch'
+    end
     if matches then
       report.passed = report.passed + 1
     else
@@ -67,6 +74,7 @@ function M.run(resolver, corpus, maxMismatches)
     end
   end
   report.ok = report.failed == 0 and report.candidateMisses == 0
+      and report.anchorMismatches == 0
   return report
 end
 

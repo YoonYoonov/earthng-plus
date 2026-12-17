@@ -450,3 +450,6 @@ The encoder accepts only finite numeric 2D longitude/latitude positions. It reje
 
 
 The resolver facade validates the exact-reader result status against the explicit set (`resolved`, `no_match`, `ambiguous`, `unresolved`). A resolved result must contain an integer ECO_ID and source feature index within their binary ranges; its coarse-index row and exact-geometry bbox must both be finite WGS84 bounds and must match exactly. Unknown statuses or malformed result fields fail closed as `unresolved`.
+
+
+The resolver facade captures the coarse index's `candidatesAt`/`feature` methods and the exact geometry reader's `resolve`/`featureBounds` methods at construction. It requires all four methods and a lowercase 64-character source SHA-256 matching across both readers. Subsequent resolver calls use only the captured functions, not mutable method fields on the caller-owned reader tables.

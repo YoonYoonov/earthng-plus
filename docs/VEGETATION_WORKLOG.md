@@ -1273,3 +1273,13 @@ References:
 - https://developers.google.com/earth-engine/datasets/catalog/RESOLVE_ECOREGIONS_2017
 - https://services.arcgis.com/P3ePLMYs2RVChkJx/ArcGIS/rest/services/Resolve_Ecoregions/FeatureServer/0
 - Dinerstein et al. (2017), BioScience 67(6), 534–545, DOI: 10.1093/biosci/bix014.
+
+## Phase 7 CI correction: registry must be a literal data module (2026-12-17)
+
+The previously pending CI run `49961028331` completed with 2476 tests and one failure:
+- `test_dev_reload.RealFilesTests.test_every_swappable_module_has_one_table_line`
+- `vegetation_registry.lua` was correctly classified as data-only (`DATA`) in `earthng/dev/modules.py`, but its source used `local M = {...}; return M`. The data-module invariant requires a literal returned table and no reloadable module table.
+
+Fixed in commit `27e643ee5386de42618cf62e06492e9aedabf7ba`: the registry now returns its table literal directly. Registry content and resolver semantics are unchanged. No generator, spawn path, assets or diagnostic mix changed.
+
+Run `49961390874` was still in progress at the time of this note and was started before this fix, so it may still report the same stale failure. The corrected commit requires its own CI result before this slice is considered verified.

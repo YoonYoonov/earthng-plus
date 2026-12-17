@@ -1901,3 +1901,5 @@ Commits:
 - Updated `earthng/build_ecoregion_index.py` so its existing API accepts either a FeatureCollection or an iterable. The CLI now consumes the shared streaming FeatureCollection reader and no longer materializes the full source JSON object. Sentinel ECO_ID 0 remains in feature metadata for index alignment but is not included in candidate buckets.
 - Updated `docs/vegetation/PHASE7_EXACT_QUERY_GEOMETRY_CODEC_DESIGN.md` with the artifact layout, CLI sequence, invalid-topology policy and remaining gates.
 - No source download or artifact build was run. No Lua decoder, exact point-in-polygon runtime or generator integration was added. No tests, benchmarks, CI workflows or BeamNG runs were executed.
+
+- Terminology hardening: the geometry manifest now uses `topologyAccepted`, not `queryable`. Passing source-topology validation is not a claim that Lua/runtime point-in-polygon is implemented or validated.

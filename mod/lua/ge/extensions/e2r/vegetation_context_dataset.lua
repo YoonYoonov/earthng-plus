@@ -1,0 +1,113 @@
+-- Reader for compact, preprocessed per-tile habitat-context datasets.
+-- The caller owns file loading (for example, one small JSON shard); this module performs
+-- no filesystem, network, coordinate or GIS operations.
+local M = {}
+local providerModule = require('ge/extensions/e2r/vegetation_context_provider')
+
+local function nonEmpty(value)
+  return type(value) == 'string' and value ~= '' and not value:match('^%s*$')
+end
+
+local function finitePositive(value)
+  value = tonumber(value)
+  return value and value == value and value > 0 and value < math.huge
+end
+
+local function tileKey(i, j)
+  i, j = tonumber(i), tonumber(j)
+  if not i or not j or i ~= i or j ~= j or i == math.huge or i == -math.huge
+      or j == math.huge or j == -math.huge then return nil end
+  if i ~= math.floor(i) or j ~= math.floor(j) then return nil end
+  return tostring(i) .. '_' .. tostring(j)
+end
+
+local function evidencePresent(evidence)
+  if type(evidence) ~= 'table' then return false end
+  for _, dimension in ipairs({'community', 'habitat', 'landUse'}) do
+    if type(evidence[dimension]) ~= 'table' then return false end
+  end
+  return true
+end
+
+-- Dataset schema:
+-- {
+--   schemaVersion = 1,
+--   dataset = {id = '...', version = '...'},
+--   provider = {id = '...', version = '...'},
+--   tileSizeM = 500,
+--   tiles = {
+--     ['12_-8'] = {
+--       values = {communityKey = '...', habitatKey = '...', landUseKey = '...'},
+--       evidence = {community = {...}, habitat = {...}, landUse = {...}}
+--     }
+--   }
+-- }
+function M.new(dataset, expectedTileSizeM)
+  if type(dataset) ~= 'table' then return nil, 'invalid_dataset' end
+  if dataset.schemaVersion ~= 1 then return nil, 'unsupported_dataset_schema' end
+  if type(dataset.dataset) ~= 'table' or not nonEmpty(dataset.dataset.id)
+      or not nonEmpty(dataset.dataset.version) then return nil, 'invalid_dataset_identity' end
+  if type(dataset.provider) ~= 'table' or not nonEmpty(dataset.provider.id)
+      or not nonEmpty(dataset.provider.version) then return nil, 'invalid_provider_identity' end
+  if not finitePositive(dataset.tileSizeM) then return nil, 'invalid_dataset_tile_size' end
+  if expectedTileSizeM ~= nil and (not finitePositive(expectedTileSizeM)
+      or tonumber(expectedTileSizeM) ~= tonumber(dataset.tileSizeM)) then
+    return nil, 'tile_size_mismatch'
+  end
+  if type(dataset.tiles) ~= 'table' then return nil, 'missing_tile_index' end
+
+  local self = {
+    datasetId = dataset.dataset.id,
+    datasetVersion = dataset.dataset.version,
+    provider = {id = dataset.provider.id, version = dataset.provider.version},
+    tileSizeM = tonumber(dataset.tileSizeM),
+    tiles = dataset.tiles,
+  }
+
+  function self:resolveTile(i, j, tileSizeM)
+    if tileSizeM ~= nil and (not finitePositive(tileSizeM)
+        or tonumber(tileSizeM) ~= self.tileSizeM) then
+      return {status = 'unresolved', reason = 'tile_size_mismatch'}
+    end
+    local key = tileKey(i, j)
+    if not key then return {status = 'unresolved', reason = 'invalid_tile_coordinates'} end
+    local record = self.tiles[key]
+    if type(record) ~= 'table' then
+      return {status = 'unresolved', reason = 'tile_data_missing', tileKey = key}
+    end
+    if type(record.values) ~= 'table' or not evidencePresent(record.evidence) then
+      return {status = 'unresolved', reason = 'tile_record_incomplete', tileKey = key}
+    end
+    local result = providerModule.resolve({
+      provider = self.provider,
+      values = record.values,
+      evidence = record.evidence,
+    })
+    if result.status ~= 'resolved' then
+      result.tileKey = key
+      result.dataset = {id = self.datasetId, version = self.datasetVersion}
+      return result
+    end
+    result.dataset = {id = self.datasetId, version = self.datasetVersion}
+    result.tileKey = key
+    result.context.provenance.tileIndex = {
+      datasetId = self.datasetId,
+      datasetVersion = self.datasetVersion,
+      tileKey = key,
+      tileSizeM = self.tileSizeM,
+    }
+    return result
+  end
+
+  function self:cacheKey(i, j)
+    local key = tileKey(i, j)
+    if not key then return nil end
+    return table.concat({self.datasetId, self.datasetVersion, self.provider.id,
+      self.provider.version, tostring(self.tileSizeM), key}, ':')
+  end
+
+  return self
+end
+
+M.SCHEMA_VERSION = 1
+return M

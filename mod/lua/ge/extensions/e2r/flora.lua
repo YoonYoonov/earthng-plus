@@ -290,6 +290,7 @@ function M.roleOf(species)
   if not meta then return nil end
   if ROLE[species] then return ROLE[species] end
   if meta.dead then return 'deadwood' end
+  if meta.of then return 'subcanopy' end
   if meta.herb then return 'herb' end
   if meta.shrub then return 'shrub' end
   return meta.conifer and 'canopy_conifer' or 'canopy'

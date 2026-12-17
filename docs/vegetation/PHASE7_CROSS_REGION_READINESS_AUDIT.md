@@ -89,3 +89,9 @@ The registry lists habitat keys, but a validated source of those local habitat k
 ## Handoff
 
 This audit is a static consistency and readiness review. It does not claim syntax, test, CI, asset-rendering or BeamNG runtime verification. No runtime generator behavior was changed by this audit.
+
+### 5. Context evidence gates reject unproven optional dimensions
+
+The provider requires explicit evidence for community, habitat and land use. Habitat-specific gates additionally require hydrology for wetland, floodplain, riparian, wadi and vernal-pool contexts; substrate for white-sand, limestone, saline, dune/rock, fynbos, renosterveld, strandveld, succulent-Karoo, kwongan and selected Mediterranean woodland/scrub contexts; and elevation for montane, subalpine, coastal-mountain and Andean transitions. Any optional hydrology, substrate, elevation or wetness value supplied by a tile must also have matching provenance evidence. This is a conservative input contract, not a classifier: it does not create any geographic data or turn candidate profiles into approved palettes.
+
+Context normalization rejects invalid supplied ECO_ID values. The context cache accepts only well-formed `resolved`/`unresolved` results, and partial palette access requires source module, source zone and a dense, unique, non-empty habitat scope. These checks reduce malformed or under-specified data entering the pipeline but do not replace a real licensed dataset and review.

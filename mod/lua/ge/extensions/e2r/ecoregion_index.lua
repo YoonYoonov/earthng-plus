@@ -94,7 +94,7 @@ function M.new(index, rawJson, manifest, sha256)
         or row.i < 0 or row.i >= featureCount
         or row.i % 1 ~= 0 or not finite(row.eco) or row.eco < 0
         or row.eco > 65535 or row.eco % 1 ~= 0
-        or type(row.b) ~= 'table' or #row.b ~= 4 then
+        or denseArrayLength(row.b) ~= 4 then
       return nil, 'invalid_ecoregion_feature_row'
     end
     if featureByIndex[row.i] then return nil, 'duplicate_ecoregion_feature_index' end
@@ -117,7 +117,66 @@ function M.new(index, rawJson, manifest, sha256)
   local tiles = {}
   for key, candidates in pairs(index.tiles) do
     if type(key) ~= 'string' then return nil, 'invalid_ecoregion_tile_key' end
-    local xText, yText = key:match('^(-?%d+),(-?%d+)$')
+    local xText, yText = key:match('^(%d+),(%d+)
+    local x, y = tonumber(xText), tonumber(yText)
+    if not x or not y or x < 0 or y < 0
+        or x >= expectedColumns or y >= expectedRows
+        or not validIndexList(candidates, featureCount, true) then
+      return nil, 'invalid_ecoregion_tile_candidates'
+    end
+    tiles[key] = candidates
+  end
+
+  local self = {
+    tileDegrees = index.tile_degrees,
+    sourceSha256 = index.source.sha256:lower(),
+    columns = expectedColumns,
+    rows = expectedRows,
+    featureCount = featureCount,
+    featureByIndex = featureByIndex,
+    tiles = tiles,
+    globalCandidates = index.global_candidates,
+  }
+
+  function self:candidatesAt(longitude, latitude)
+    longitude, latitude = tonumber(longitude), tonumber(latitude)
+    if not finite(longitude) or not finite(latitude)
+        or longitude < -180 or longitude > 180 or latitude < -90 or latitude > 90 then
+      return nil, 'invalid_query_coordinate'
+    end
+    -- Match Python's upper-edge clamp without relying on nextafter in LuaJIT.
+    local x = math.min(self.columns - 1, math.max(0,
+      math.floor((longitude + 180) / self.tileDegrees)))
+    local y = math.min(self.rows - 1, math.max(0,
+      math.floor((latitude + 90) / self.tileDegrees)))
+    local localCandidates = self.tiles[tileKey(x, y)] or {}
+    local merged, seen = {}, {}
+    for _, featureIndex in ipairs(self.globalCandidates) do
+      if not seen[featureIndex] then
+        seen[featureIndex] = true
+        merged[#merged + 1] = featureIndex
+      end
+    end
+    for _, featureIndex in ipairs(localCandidates) do
+      if not seen[featureIndex] then
+        seen[featureIndex] = true
+        merged[#merged + 1] = featureIndex
+      end
+    end
+    table.sort(merged)
+    return merged
+  end
+
+  function self:feature(featureIndex)
+    if not finite(featureIndex) or featureIndex % 1 ~= 0 then return nil end
+    return self.featureByIndex[featureIndex]
+  end
+
+  return self
+end
+
+return M
+)
     local x, y = tonumber(xText), tonumber(yText)
     if not x or not y or x < 0 or y < 0
         or x >= expectedColumns or y >= expectedRows

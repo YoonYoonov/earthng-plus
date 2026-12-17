@@ -296,3 +296,6 @@ The Lua exact reader also now enforces per-feature allocation gates before alloc
 - exceeding either limit returns an explicit unresolved error instead of attempting an unbounded allocation.
 
 These limits bound the size of one decode attempt more directly than the LRU retention budget. They do not prove acceptable runtime memory or latency. The large-feature cap must be checked against the actual RESOLVE artifact before runtime use; any feature exceeding the cap remains unresolved until a deliberate streaming decoder or approved budget change is implemented.
+
+
+The quantized-bound convention is now an explicit artifact compatibility field: `boundsEncoding: earthng-picodegree-v1` in the geometry manifest and index sidecar, plus `bounds_encoding` in the index payload. Lua readers reject artifacts without the marker. This intentionally prevents an older source-bounds index from being paired with a newer quantized-bounds geometry artifact merely because both reference the same source GeoJSON hash. The EGR1 record header bounds must now exactly equal the manifest bounds, rather than passing a loose 1e-9-degree tolerance. Rebuild all four artifacts together after this change.

@@ -86,6 +86,7 @@ end
 - `loadVerified(rawBytes, jsonDecode, manifest, sha256, expectedTileSizeM, expectedEcoregionSourceSha256)`: checks shard byte length and SHA-256, sidecar schema and metadata, exact RESOLVE source fingerprint, dense canonical tile/region keys, tile/region counts, repeated region identity, and every record's provider evidence contract before returning a reader. JSON and SHA functions are injected; this module still performs no file I/O.
 - `new(loadedShard, expectedTileSizeM)`: constructs a reader over a caller-loaded schema-v2 table. This lower-level constructor validates the root identity and tile-size contract but does not authenticate raw bytes or scan all records; prefer `loadVerified` for packaged shards.
 - `matchesEcoregionSource(sourceSha256)`: confirms the shard was built against the exact RESOLVE source snapshot.
+- `matchesTileSize(requestedTileSizeM)`: compares a request against the reader's captured tile size before any result is inserted into the per-tile cache.
 - `resolveTile(i, j, tileSizeM, ecoId, featureIndex)`: selects only the exact tile-region record, verifies its repeated identity, then validates evidence through the provider.
 - `cacheKey(i, j, ecoId, featureIndex)`: binds dataset/provider versions, tile size, RESOLVE source fingerprint, tile indices and region identity.
 

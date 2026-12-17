@@ -156,3 +156,30 @@ Only manifest rows explicitly marked `topologyAccepted: true` are considered. A 
 - No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.
 
 - Constructor validation also rejects non-finite/out-of-range directory numbers, invalid ECO_ID/feature-index widths, inverted bounds, and directory entries outside the binary payload.
+
+
+## Lua coarse-index reader and resolver facade (2026-12-17)
+
+Added two small runtime-independent modules:
+
+- `mod/lua/ge/extensions/e2r/ecoregion_index.lua` validates the version-1 JSON-decoded tile index, WGS84 feature bounds, grid dimensions, candidate references and duplicate IDs. `candidatesAt(longitude, latitude)` reproduces the Python builder's tile convention, clamps the +180/+90 outer edges into the final tile, merges global fallback features, deduplicates and sorts the zero-based FeatureCollection indices.
+- `mod/lua/ge/extensions/e2r/ecoregion_resolver.lua` composes the coarse index with the EGR1 exact reader. It only sends the bounded tile candidate set to exact geometry and cross-checks the returned ECO_ID against the corresponding coarse feature row before returning a resolved result.
+
+Caller shape after the application has loaded and verified the files and parsed the index/manifest:
+
+```lua
+local indexReader = require('ge/extensions/e2r/ecoregion_index')
+local geometryReader = require('ge/extensions/e2r/ecoregion_geometry')
+local resolverModule = require('ge/extensions/e2r/ecoregion_resolver')
+
+local index = assert(indexReader.new(indexTable))
+local geometry = assert(geometryReader.new(binaryBytes, manifestTable, sha256Function))
+local resolver = assert(resolverModule.new(index, geometry))
+local result = resolver:resolve(longitude, latitude)
+```
+
+The modules deliberately do not load files, parse JSON or provide SHA-256. Their inputs must be loaded from a trusted local artifact package by a future adapter. Candidate index feature IDs are zero-based source feature indices; the geometry manifest uses the same IDs. A malformed index or mismatched exact result fails closed.
+
+### Remaining gates
+
+The Lua index/geometry composition has not been executed. It still needs parity checks against Python `candidates_at`, GEOS point-in-polygon comparisons, boundary and antimeridian fixtures, malformed-artifact fixtures, memory/latency measurements and a BeamNG-specific local artifact loader/hash provider. No generator integration or spawn behavior change was made. No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.

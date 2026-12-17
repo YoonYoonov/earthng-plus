@@ -130,7 +130,14 @@ return {
     'Chilean matorral and espinal', 'Neotropic', 'mediterranean_woodland_scrub',
     {596}, {'sclerophyllous_woodland', 'matorral_scrub', 'espinal_savanna', 'coastal_mountain_transition', 'andean_transition'},
     {'canopy', 'shrub', 'herb', 'grass'},
-    'The mixed EKG1 neighbourhood is not a habitat selector.'
+    'Sclerophyllous woodland, open matorral, espinal and mountain transitions require distinct aspect, elevation and moisture evidence; the mixed EKG1 neighbourhood is not a habitat selector.',
+    {
+      status = 'candidate_review_required', sourceModule = 'flora',
+      candidateFamilies = {'generic_bush', 'dry_grass'},
+      scope = {'matorral_scrub', 'espinal_savanna'},
+      excludes = {'peumo_boldo_litre_quillay_or_patagua_identity', 'vachellia_caven_espino_identity', 'chilean_native_grass_identity', 'chilean_cactus_and_bromeliad_identity', 'nothofagus_species_or_andean_range_identity', 'generic_oak_beech_or_eucalyptus_as_sclerophyllous_native_proxy', 'radiata_pine_as_native_canopy', 'approved_spawn_weights'},
+      note = 'Generic bush and dry-grass are visual structural candidates only for open matorral and espinal review; they do not establish native shrub, espino or grass identity. No reviewed asset confirms Chilean sclerophyllous canopy taxa, Vachellia caven, local cacti/bromeliads or Andean Nothofagus identity. Sclerophyllous woodland, coastal/mountain transition and Andean transition receive no candidate authorization. Generic oak, beech and eucalyptus are not accepted as native Chilean canopy substitutes; radiata pine remains managed/introduced.',
+    }
   ),
 
   arabian_desert_mosaic = profile(

@@ -1,5 +1,6 @@
 """Offline tests for the RESOLVE 2017 source fetcher and validator."""
 from pathlib import Path
+import http.client
 import json
 import tempfile
 import unittest
@@ -59,6 +60,45 @@ class EcoregionBuildTests(unittest.TestCase):
         self.assertEqual(summary["unique_ecoregion_count"], 1)
         self.assertEqual(summary["eco_ids"], [364])
         self.assertEqual(urlopen.call_count, 3)
+
+    @patch("build_ecoregions.urllib.request.urlopen")
+    def test_retries_truncated_http_body(self, urlopen):
+        from build_ecoregions import request_json
+
+        class TruncatedResponse(Response):
+            def read(self):
+                raise http.client.IncompleteRead(b'partial', 100)
+
+        urlopen.side_effect = [TruncatedResponse({}), Response({"objectIds": [1]})]
+        delays = []
+        result = request_json(
+            {"where": "1=1"}, max_retries=1, opener=urlopen, sleep=delays.append
+        )
+        self.assertEqual(result["objectIds"], [1])
+        self.assertEqual(delays, [5.0])
+        self.assertEqual(urlopen.call_count, 2)
+
+    @patch("build_ecoregions.urllib.request.urlopen")
+    def test_splits_batch_after_repeated_truncated_responses(self, urlopen):
+        from build_ecoregions import fetch_dataset
+
+        class TruncatedResponse(Response):
+            def read(self):
+                raise http.client.IncompleteRead(b'partial', 100)
+
+        urlopen.side_effect = [
+            Response({"objectIds": [11, 12]}),
+            TruncatedResponse({}), TruncatedResponse({}),
+            Response({"type": "FeatureCollection", "features": [feature(11, 364)]}),
+            Response({"type": "FeatureCollection", "features": [feature(12, 365)]}),
+        ]
+        delays = []
+        result = fetch_dataset(
+            batch_size=2, max_retries=1, opener=urlopen, sleep=delays.append
+        )
+        self.assertEqual([item["id"] for item in result["features"]], [11, 12])
+        self.assertEqual(urlopen.call_count, 5)
+        self.assertEqual(delays, [5.0, 5.0])
 
     @patch("build_ecoregions.urllib.request.urlopen")
     def test_retries_http_429_and_honours_retry_after(self, urlopen):

@@ -7,11 +7,9 @@ from __future__ import annotations
 import struct
 from typing import Any
 
-# Nanodegree scale; absolute coordinates and deltas stay below LuaJIT's exact 2**53 integer limit.
+# Picodegree scale (1e-12 degree); absolute coordinates and deltas stay below LuaJIT's exact 2**53 integer limit.
 COORDINATE_SCALE = 1_000_000_000_000
 MAX_EXACT_INTEGER = 2**53
-MAGIC = b"E2RG"
-VERSION = 1
 _RECORD_HEADER = struct.Struct(">I H d d d d I")
 
 

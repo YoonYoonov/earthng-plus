@@ -154,3 +154,5 @@ Only manifest rows explicitly marked `topologyAccepted: true` are considered. A 
 - The 1e-12-degree integer codec and floating point ray crossing still require independent GEOS parity checks, especially near boundaries and tiny features.
 - The EGR1 reader is not connected to the habitat context provider or generator. No runtime file-loading API, hashing API or startup budget has been established.
 - No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.
+
+- Constructor validation also rejects non-finite/out-of-range directory numbers, invalid ECO_ID/feature-index widths, inverted bounds, and directory entries outside the binary payload.

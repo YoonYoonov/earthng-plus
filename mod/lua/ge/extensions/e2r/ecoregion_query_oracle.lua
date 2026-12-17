@@ -1,5 +1,5 @@
--- Compare the production Lua resolver against a precomputed GEOS reference corpus.
--- The caller loads/decodes the corpus and supplies a fully constructed resolver.
+-- Incremental GEOS parity runner. Each step is bounded to avoid a long
+-- synchronous query loop on the BeamNG game thread.
 local M = {}
 
 local function sameResult(actual, expected)
@@ -18,7 +18,7 @@ local function sameResult(actual, expected)
   return true
 end
 
-function M.run(resolver, corpus, maxMismatches)
+function M.new(resolver, corpus, maxMismatches)
   if type(resolver) ~= 'table' or type(resolver.resolve) ~= 'function'
       or type(corpus) ~= 'table'
       or corpus.format ~= 'earthng-ecoregion-geos-query-corpus'
@@ -38,44 +38,72 @@ function M.run(resolver, corpus, maxMismatches)
     return nil, 'invalid_oracle_mismatch_limit'
   end
 
-  local report = {
+  local state = {
+    resolver = resolver,
+    corpus = corpus,
+    nextIndex = 1,
+    maxMismatches = maxMismatches,
     total = #corpus.cases,
     passed = 0,
     failed = 0,
-    candidateMisses = #corpus.candidateMisses,
-    anchorMismatches = #corpus.anchorMismatches,
     mismatches = {},
-    sourceSha256 = corpus.sourceSha256,
-    seed = corpus.seed,
+    complete = false,
   }
-  for index, case in ipairs(corpus.cases) do
-    local actual = resolver:resolve(case.longitude, case.latitude)
-    local matches, reason = sameResult(actual, case.expected)
-    if matches and case.anchorExpectedEcoId ~= nil
-        and (type(actual) ~= 'table' or actual.status ~= 'resolved'
-          or actual.ecoId ~= case.anchorExpectedEcoId) then
-      matches, reason = false, 'anchor_eco_id_mismatch'
+
+  function state:step(maxCases)
+    maxCases = maxCases or 250
+    if type(maxCases) ~= 'number' or maxCases < 1
+        or maxCases > 1000 or maxCases % 1 ~= 0 then
+      return nil, 'invalid_oracle_step_size'
     end
-    if matches then
-      report.passed = report.passed + 1
-    else
-      report.failed = report.failed + 1
-      if #report.mismatches < maxMismatches then
-        report.mismatches[#report.mismatches + 1] = {
-          caseIndex = index,
-          label = case.label,
-          longitude = case.longitude,
-          latitude = case.latitude,
-          expected = case.expected,
-          actual = actual,
-          reason = reason,
-        }
+    local lastIndex = math.min(self.total, self.nextIndex + maxCases - 1)
+    for index = self.nextIndex, lastIndex do
+      local case = self.corpus.cases[index]
+      local actual = self.resolver:resolve(case.longitude, case.latitude)
+      local matches, reason = sameResult(actual, case.expected)
+      if matches and case.anchorExpectedEcoId ~= nil
+          and (type(actual) ~= 'table' or actual.status ~= 'resolved'
+            or actual.ecoId ~= case.anchorExpectedEcoId) then
+        matches, reason = false, 'anchor_eco_id_mismatch'
+      end
+      if matches then
+        self.passed = self.passed + 1
+      else
+        self.failed = self.failed + 1
+        if #self.mismatches < self.maxMismatches then
+          self.mismatches[#self.mismatches + 1] = {
+            caseIndex = index,
+            label = case.label,
+            longitude = case.longitude,
+            latitude = case.latitude,
+            expected = case.expected,
+            actual = actual,
+            reason = reason,
+          }
+        end
       end
     end
+    self.nextIndex = lastIndex + 1
+    self.complete = self.nextIndex > self.total
+    return {
+      total = self.total,
+      processed = self.passed + self.failed,
+      passed = self.passed,
+      failed = self.failed,
+      candidateMisses = #self.corpus.candidateMisses,
+      anchorMismatches = #self.corpus.anchorMismatches,
+      mismatches = self.mismatches,
+      sourceSha256 = self.corpus.sourceSha256,
+      seed = self.corpus.seed,
+      nextIndex = self.nextIndex,
+      complete = self.complete,
+      ok = self.complete and self.failed == 0
+          and #self.corpus.candidateMisses == 0
+          and #self.corpus.anchorMismatches == 0,
+    }
   end
-  report.ok = report.failed == 0 and report.candidateMisses == 0
-      and report.anchorMismatches == 0
-  return report
+
+  return state
 end
 
 return M

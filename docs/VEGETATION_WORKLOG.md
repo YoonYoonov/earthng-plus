@@ -1320,3 +1320,27 @@ Commits:
 - Audit documentation: `d9f901b36b3d8e28fcc4783c6dc9802a985c43e9`.
 
 No Lua runtime, generator, vegetation spawn path, asset mapping or diagnostic mix was changed.
+
+
+### Phase 7 RESOLVE downloader: truncated-response recovery (2026-12-17)
+
+The first live source audit (`49963749101`) failed during HTTP body reading, before geometry validation: ArcGIS closed a large response after 25,165,824 bytes while 55,433,634 additional bytes were expected (`http.client.IncompleteRead`).
+
+Hardened the build-only downloader:
+- Retry truncated response bodies with a bounded short delay.
+- If the retry budget is exhausted for a multi-feature request, recursively split the object-ID batch and fetch smaller responses. A single-feature truncation remains a hard failure rather than silently dropping geometry.
+- Reduced the default request batch size from 25 to 5; callers can still override it.
+- Added offline tests for successful retry after truncation and adaptive batch splitting.
+- Updated the Phase 7 source audit with the observed failure and recovery strategy.
+
+Commits:
+- Downloader recovery: `0d3a74a9e08f31df24bc41e33b36d39afb683747`.
+- Retry/split regression tests: `19c459a12785d7ee13beb0a383946712803ade96`.
+- Source audit documentation: `c50fecef6b04036469165e2081e251ca4d90b624`.
+
+CI status at the time of this entry:
+- Unit Tests run `49963749090` (#341) passed.
+- Unit Tests `49963789117` (#342) and `49963823975` (#343) were still running.
+- The failed source extraction must be rerun against the recovery commit. No source geometry metrics, extracted file or runtime index are claimed yet.
+
+No runtime Lua, generator, vegetation spawn path, asset mapping or diagnostic mix changed. The downloader remains build-time-only.

@@ -27,7 +27,7 @@ function M.new(index, rawJson, manifest, sha256)
       or type(sha256) ~= 'function' then
     return nil, 'coarse_index_integrity_inputs_required'
   end
-  if manifest.format ~= 'earthng-ecoregion-tile-index-manifest' or manifest.version ~= 1 then
+  if manifest.format ~= 'earthng-ecoregion-tile-index-manifest' or manifest.version ~= 1
       or manifest.boundsEncoding ~= 'earthng-picodegree-v1' then
     return nil, 'unsupported_coarse_index_manifest'
   end

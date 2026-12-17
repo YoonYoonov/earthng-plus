@@ -1877,3 +1877,16 @@ Commits:
 - Deliberately not connected to `generator.lua`: the build API exposes tile indices/size but the repository still has no production offline habitat dataset/provider or validated tile-context source. Wiring it now would cache ungrounded classifications.
 - No vegetation selector, palette, species assignment, spawn weight or runtime behavior changed.
 - No tests, validators, CI workflows or BeamNG runs were executed, per the current working policy.
+
+
+## Compact offline habitat tile dataset reader (2026-12-17)
+
+- Added `mod/lua/ge/extensions/e2r/vegetation_context_dataset.lua`, a reader for an already-loaded, versioned schema-v1 tile-index table.
+- Header validation requires dataset identity/version, provider identity/version, positive tile size and an explicit tile index.
+- Exact integer tile keys are `i_j`; missing/malformed records and tile-size mismatches return unresolved results. Valid records are passed through the existing evidence-gated provider adapter.
+- Cache keys include dataset ID/version, provider ID/version, tile size and tile coordinates, preventing stale cache reuse across source revisions when callers use the generated key.
+- Added `docs/vegetation/PHASE7_OFFLINE_TILE_DATASET.md` defining the compact shard schema, API, artifact production requirements and boundary/no-data policy.
+- This is a reader/contract only. No production habitat shard or validated source-to-vocabulary mapping exists in the repository; no sample classification is treated as real data.
+- No filesystem/JSON loading was added because the GE loader API and packaging location for the future shard have not been established. The caller supplies an already-loaded table.
+- No runtime integration, selector change, palette approval, spawn weights or generator behavior change.
+- No tests, validators, CI workflows or BeamNG runs were executed, per the current working policy.

@@ -1814,3 +1814,16 @@ Commits:
 Commits:
 - `a579443b37870f8a293c97ba9ffd7bafd07303fe` — add Java-Bali candidate review queue.
 - `a5f6832e51ce15a47d7c39caabaf0acd5c03904e` — document Java-Bali candidate review limits.
+
+
+
+## 2026-12-17 — Central Amazon candidate review queue
+
+- Added a restricted `central_amazon_mosaic` review queue: tree fern, bamboo, liana forms and fern as broad structural candidates; reed/sedge only where independent wetland-margin context exists.
+- Withheld canopy taxa across terra-firme, várzea, igapó and campinarana. White-sand campina/campinarana has no candidate authorization. Coconut palm is not a generic Amazon canopy proxy; cultivated tropical species remain managed-only.
+- Documented that flood regime, river-water type and white-sand substrate require independent evidence. Profile is `candidate_review_required` and rejected by the palette accessor; no generator or spawn behavior changed.
+- No tests, validators, benchmarks, CI or game runs were performed.
+
+Commits:
+- `30af1e47c3afcc3981de946c1549f5420ad7e1ee` — add Central Amazon candidate review queue.
+- `4747218602c9b15c61b863b7ce7bf300232e6bd5` — document Central Amazon candidate review limits.

@@ -181,6 +181,8 @@ function M.open(paths, jsonDecode, cacheOptions)
   -- Do not expose the mutable random-access source handle. The geometry
   -- reader owns its read closure; this bundle owns only its close lifecycle.
   local isClosed = false
+  local clearGeometryCache = geometryReader.clearCache
+  local closeGeometrySource = geometrySource.close
   local bundle = {
     index = indexReader,
     geometry = geometryReader,
@@ -191,8 +193,8 @@ function M.open(paths, jsonDecode, cacheOptions)
     if isClosed then return true end
     isClosed = true
     self.closed = true
-    geometryReader:clearCache()
-    return geometrySource:close()
+    clearGeometryCache(geometryReader)
+    return closeGeometrySource(geometrySource)
   end
   return bundle
 end

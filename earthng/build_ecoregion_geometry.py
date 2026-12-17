@@ -19,7 +19,7 @@ from typing import BinaryIO, Iterator
 from shapely.geometry import shape
 from shapely.validation import explain_validity
 
-from ecoregion_geometry_codec import encode_feature_record
+from ecoregion_geometry_codec import encode_feature_record, quantized_geometry_bounds
 
 
 class _JSONStream:
@@ -271,7 +271,7 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                     "realm": properties.get("REALM"),
                     "offset": offset,
                     "length": len(record),
-                    "bounds": [float(value) for value in geom.bounds],
+                    "bounds": list(quantized_geometry_bounds(geometry_data)),
                     "sourceValid": valid,
                     "topologyAccepted": valid,
                     "invalidityReason": reason,

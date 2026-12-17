@@ -695,7 +695,11 @@ end
 -- its shrubs and juniper. An Old World desert has no saguaro either.
 M.SAGUARO_NORTH = 35.5
 function M.worldZone(place)
-  local pnw = place and place.pacificNorthwest and (place.group == 'temperate' or place.group == 'boreal')
+  -- Puget lowlands include both Vancouver's oceanic Cfb and Seattle's dry-summer Csb.
+  -- The geographic PNW selector must not disappear merely because the local climate class
+  -- is Mediterranean; interior steppe (e.g. Spokane) still remains on its own selector path.
+  local pnw = place and place.pacificNorthwest
+    and (place.group == 'temperate' or place.group == 'boreal' or place.group == 'mediterranean')
   local zone = pnw and 'pacific_northwest' or (place and M.WORLD[place.group])
   if not zone then return nil end
   if place.australia then return nil end

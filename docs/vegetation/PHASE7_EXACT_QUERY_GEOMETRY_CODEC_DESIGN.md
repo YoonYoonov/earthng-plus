@@ -4,7 +4,7 @@ Date: 2026-12-17
 
 ## Status
 
-Offline build artifacts and standalone LuaJIT prototypes now exist: the EGR1 geometry writer/reader, source-bound coarse-index writer/reader, resolver facade, streaming SHA-256, local-file loader and optional unpacked-artifact installation. The loader is not invoked by the game and is not connected to the habitat provider or `generator.lua`. Exactness, SHA-256 parity, VFS real-path resolution, file-handle behavior, performance and in-game memory remain unverified.
+Offline artifact writer/reader implementations and standalone LuaJIT prototypes now exist: the EGR1 geometry builder/reader, source-bound coarse-index builder/reader, resolver facade, streaming SHA-256, local-file loader and optional unpacked-artifact installer. **No EGR1/index artifacts or GEOS corpus have been generated in this implementation phase.** The loader is not invoked by the game and is not connected to the habitat provider or `generator.lua`. Exactness, Lua/GEOS parity, SHA-256 runtime behavior, VFS real-path resolution, file-handle behavior, performance and in-game memory remain unverified.
 
 ## Inputs and constraints
 
@@ -22,7 +22,7 @@ Offline build artifacts and standalone LuaJIT prototypes now exist: the EGR1 geo
 Separate three data layers:
 
 1. **Immutable source manifest** — source URL, license/attribution, source SHA256, feature IDs, ECO_ID/name and original validity diagnostics. Never rewritten by the build.
-2. **Coarse candidate index** — current 1° tile-to-feature index (under 0.7 MiB in the benchmark). It narrows the candidate set but cannot assign an ECO_ID.
+2. **Coarse candidate index** — the current builder emits a configurable geographic tile-to-feature candidate index (default 5°). It narrows the candidate set but cannot assign an ECO_ID.
 3. **Exact geometry payload** — a versioned derived artifact containing only accepted terrestrial geometries and enough metadata to perform exact point-in-polygon tests. It records source SHA256, builder version, geometry engine/version, coordinate quantization, topology policy and per-feature diagnostics.
 
 The runtime resolver must return one of: exact ECO_ID, no match, or ambiguous. It must not choose the first candidate when multiple polygons cover a point. ECO_ID 0 / Rock and Ice is never a vegetation result. If the geometry payload is missing, invalid, incompatible, or a feature's topology policy is unresolved, the resolver fails closed and leaves existing vegetation behavior unchanged.
@@ -33,18 +33,18 @@ Prototype an integer-coordinate binary payload rather than shipping verbose GeoJ
 
 - The first prototype used signed integer microdegrees (1e-6 degree), but this was too coarse: a 1e-7-degree source edge could collapse. The codec prototype has therefore been revised to picodegree scaling (1e-12 degree) using integer deltas represented as varints. Absolute WGS84 coordinates and the largest possible longitude delta remain below 2^53, so they are exactly representable in LuaJIT's double-number model. Quantization error is bounded by 0.5e-12 degree per axis; this is a design estimate, not yet validated against the full source. Feature bounding boxes remain IEEE-754 doubles.
 - Preserve polygon/ring hierarchy: feature → polygon → rings → coordinate sequence. Ring role (outer vs hole) remains explicit; do not flatten away holes or islands. Only finite 2D longitude/latitude coordinates are accepted, and the encoded ordinates are rounded to picodegrees.
-- Encode coordinate deltas with a deterministic signed-integer encoding. Include a small fixed header with magic, format version, coordinate scale, feature count and source fingerprint.
+- Encode coordinate deltas with a deterministic signed-integer encoding. The EGR1 fixed header contains magic, format version, record count and source fingerprint; coordinate scale and record layout are defined by the versioned codec.
 - Keep a feature directory with byte offsets/lengths and quantized bounding boxes. The EGR1 header is 42 bytes (magic, version, terrestrial record count and source SHA-256); the coordinate scale and record layout are defined by the versioned codec, not stored as additional header fields. The coarse tile index points to source feature indices; the runtime reads only candidate payloads through a random-access source.
 - Do not require runtime decompression unless the exact BeamNG Lua runtime exposes and verifies a compatible decoder. Compression can be benchmarked as an optional build/download layer, not a runtime dependency.
 - Use bounded decoded-feature caching. The Lua reader now has configurable hard-capped LRU entry, point and record-byte limits; these are defensive ceilings, not performance measurements. Never cache the full geometry collection as nested Lua tables.
-- If the BeamNG VFS cannot seek within a binary file, test one-file-per-region or one-file-per-shard packaging against startup and filesystem overhead before choosing.
+- The current loader prototype resolves a local real path and uses binary `io.open`/seek/read; if that API is unavailable or unsuitable in the game VM, one-file-per-region or one-file-per-shard packaging remains a contingency to evaluate.
 
 This remains an unverified prototype format. The default codec API rejects collapsed edges/rings, but the artifact builder opts into an audit-preserving encoding mode so a representable ring that collapses during quantization can remain in EGR1 with an explicit non-queryable decision. The builder decodes each record and validates the actual quantized geometry with Shapely/GEOS; source-invalid, quantization-invalid and antimeridian-crossing records are retained for audit but excluded from exact queries. Picodegree precision does not prove that no source edge or topology changes. Full-source artifact generation, Lua/GEOS parity, peak Lua heap, cold/warm latency and deterministic repeat builds remain unverified.
 
 ## Exact point-in-polygon semantics
 
-- Use an explicitly documented even-odd or winding rule consistent with the accepted source/normalized polygon topology. The chosen rule must be validated against independent GEOS results.
-- Boundary points are not silently assigned by arbitrary candidate order. The resolver reports boundary/ambiguous state; a deterministic boundary policy must be approved and tested separately.
+- The Lua prototype uses ray-crossing/even-odd containment with explicit outer-ring and hole handling. It has not yet been validated against independent GEOS results across the generated corpus.
+- Boundary-near points are not assigned by arbitrary candidate order. The resolver reports `ambiguous` when any accepted geometry boundary is within `1e-12` degrees; the exact tolerance and shared-border behavior still require GEOS corpus validation.
 - Preserve holes, islands, multipart features and disjoint components.
 - Handle antimeridian-crossing rings explicitly. The current policy records source and decoded-EGR1 antimeridian flags independently and retains affected records as non-queryable. No splitting or unwrapping is implemented; the coarse index keeps a conservative global candidate path, but the exact reader does not assign those features.
 - Do not simplify geometry in the first exactness prototype. Simplification can only be evaluated later as a separately measured approximation with an error bound and anchor/boundary regression suite.
@@ -103,7 +103,7 @@ The first command is an authoring-time source fetch. It must not be called by th
 
 - `build_ecoregion_geometry.py --output-dir` streams the FeatureCollection one feature at a time and writes `resolve_2017.geometry.bin` plus a JSON manifest.
 - Binary header: `EGR1`, big-endian uint16 format version, big-endian uint32 terrestrial record count, and the 32-byte SHA-256 digest of the exact source GeoJSON (42 bytes total).
-- The existing integer-delta feature codec is used without simplification, coordinate repair or ring rewriting.
+- The integer-delta feature codec retains polygon/ring ordering without simplification or topology repair. Stored 2D coordinates are quantized to picodegrees; the exact transformation is declared in source provenance.
 - Each manifest record stores original FeatureCollection index, ECO_ID, source metadata, byte offset/length, quantized bounds, source validity, quantized validity, source and encoded antimeridian flags, rejection reasons and `topologyAccepted`. Acceptance requires valid source topology, valid non-empty quantized topology, and no antimeridian crossing in either representation. This is a build-time GEOS gate, not certification of Lua/runtime query correctness.
 - ECO_ID 0 / Rock and Ice is excluded from the geometry records.
 - Source-invalid, quantization-invalid and antimeridian-crossing terrestrial records are preserved in the binary and manifest for audit, but marked `topologyAccepted: false`. The exact resolver must never run point-in-polygon against these records. This intentionally creates no guessed coverage for unsupported topology.
@@ -187,7 +187,7 @@ The Lua index/geometry composition, asset loader and streaming hash have not bee
 
 ### Source-snapshot binding for the coarse index
 
-The index builder now writes `index.json` plus `index.json.manifest.json`. The index embeds the SHA-256 of the exact source GeoJSON; its sidecar records the index byte length/hash, source hash, tile size and feature count. The CLI hashes the source before and after the streaming pass and aborts if the input changed during indexing.
+The index builder now writes `index.json` plus `index.json.manifest.json`. The index embeds the SHA-256 of the exact source GeoJSON; its sidecar records the index byte length/hash, source hash, tile size and feature count. Candidate coverage expands quantized feature bounds by the exact reader epsilon before tile assignment. The CLI hashes the source before and after the streaming pass and aborts if the input changed during indexing.
 
 The Lua index reader now requires the original JSON bytes, parsed sidecar manifest and SHA-256 callback. It verifies the raw index digest and confirms the embedded source digest matches the sidecar. The exact geometry reader exposes the source digest it already verified; the resolver facade refuses to compose the two readers unless both artifacts identify the same source snapshot. This prevents a stale coarse index from silently filtering candidates for a different geometry build.
 
@@ -226,7 +226,7 @@ local geometry = assert(geometryReader.new(geometrySource, geometryManifest, sha
 
 For a source object, the SHA-256 callback receives that object and must hash the complete file incrementally; it must not materialize the full geometry artifact in a Lua string. Exact queries then call `readAt` only for the candidate feature records. The adapter must guarantee stable file contents between integrity verification and later reads (for example, immutable packaged assets or a held read-only file handle). If the artifact can change after hashing, this interface alone cannot prevent a time-of-check/time-of-use mismatch.
 
-This is the preferred integration shape because the geometry artifact can be very large. It avoids requiring the full binary payload to occupy one LuaJIT string, but actual BeamNG seek/read and hashing APIs remain to be identified and verified.
+This is the preferred integration shape because the geometry artifact can be very large. It avoids requiring the full binary payload to occupy one LuaJIT string. A local loader and incremental SHA-256 implementation now exist, but actual BeamNG seek/read and hashing behavior remains to be verified in-game.
 
 
 ### Coordinate-bounded decoded-geometry LRU cache
@@ -242,7 +242,7 @@ local stats = geometry:cacheStats()
 geometry:clearCache()
 ```
 
-The cache is weighted by decoded coordinate count, not just feature count. A single geometry larger than the configured coordinate budget is evaluated for the current query but is not retained. LRU eviction removes the least recently used cached feature until both budgets are satisfied. Only successful decodes are cached; malformed records and antimeridian-unsupported geometries fail closed and are not retained. The cache is per-reader and can be cleared explicitly.
+The cache is weighted by decoded coordinate count, not just feature count. A single geometry larger than the configured coordinate budget is evaluated for the current query but is not retained. LRU eviction removes the least recently used cached feature until both budgets are satisfied. Only successful decodes are cached; malformed records and antimeridian-unsupported geometries fail closed and are not retained. The cache is per-reader and can be cleared explicitly. The validated directory, manifest and random-access source remain private to reader methods.
 
 This bounds retained decoded geometry, not peak memory during one large feature decode. A very large candidate feature can still allocate a substantial temporary Lua table; shard/stream decoding or a lower-level point-in-polygon implementation may be needed if measured LuaJIT memory is unacceptable. The default limits are conservative engineering caps, not benchmark-derived optimal values.
 
@@ -271,7 +271,7 @@ if bundle then
 end
 ```
 
-The example paths are illustrative and must be replaced with actual installed artifact paths. The installer now optionally copies the four generated artifacts from `out/ecoregions/` into a separate unpacked mod at `mods/unpacked/earthng_plus_ecoregions/`. This keeps the large binary outside `earthng_planet.zip` and gives the loader stable VFS paths under `/earthng_plus_ecoregions/ecoregions/`. The package is installed only when all four files exist; if none exist, the installer skips it, and a partial set is treated as an installation error. The loader still requires those VFS paths to resolve to ordinary local filesystem paths; VFS archive/ZIP extraction semantics are not assumed. It retains one read-only-by-convention file handle for random access and exposes `bundle:close()`. The package must remain immutable while loaded: changing bytes after SHA-256 verification would invalidate the integrity guarantee.
+The example paths are illustrative and must be replaced with actual installed artifact paths. The installer now optionally copies the four generated artifacts from `out/ecoregions/` into a separate unpacked mod at `mods/unpacked/earthng_plus_ecoregions/`. This keeps the large binary outside `earthng_planet.zip` and gives the loader stable VFS paths under `/earthng_plus_ecoregions/ecoregions/`. The package is installed only when all four files exist; if none exist, the installer skips it, and a partial set is treated as an installation error. The loader still requires those VFS paths to resolve to ordinary local filesystem paths; VFS archive/ZIP extraction semantics are not assumed. It retains one private read-only-by-convention file handle for random access; the bundle exposes only an idempotent `close()` lifecycle method, not the handle itself. The package must remain immutable while loaded: changing bytes after SHA-256 verification would invalidate the integrity guarantee.
 
 ### BeamNG API evidence and limits
 

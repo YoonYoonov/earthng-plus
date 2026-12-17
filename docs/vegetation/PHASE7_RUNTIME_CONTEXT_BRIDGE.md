@@ -28,6 +28,8 @@ The caller must load and validate the RESOLVE bundle, then use `vegetation_conte
 
 ## Resolution rules
 
+The bridge captures the validated resolver, dataset and cache method references at construction and requires `cache.resolve` to be callable. It also rejects a non-table registry override. The bridge therefore does not re-read mutable method fields from the caller-owned dependency tables for each tile request.
+
 The bridge rejects a mismatched tile size before invoking the context cache, so an invalid-size unresolved result cannot poison a future valid cache entry. It captures the RESOLVE source fingerprint and a private copy of the registry at construction; caller mutation of the original registry or resolver's exposed hash field does not silently change the bridge's pinned identity.
 
 - RESOLVE must return one exact terrestrial ECO_ID. no_match, ambiguous, invalid and unavailable results remain unresolved.

@@ -78,7 +78,7 @@ These guards reduce known false regional assignments. They do not create new com
 
 `flora.lua` now exposes two read-only catalog helpers:
 
-- `M.roleOf(species)` classifies a declared flora species by placement form: `canopy`, `canopy_conifer`, `shrub`, `herb`, `grass`, `reed`, `aquatic`, `vine`, or `deadwood`.
+- `M.roleOf(species)` classifies a declared flora species by placement form: `canopy`, `canopy_conifer`, `shrub`, `herb`, `grass`, `reed`, `aquatic`, `vine`, `deadwood`, or `ground_debris`.
 - `M.availableByRole()` groups only species whose models are actually available through the current installed VFS / Flora Pack manifest. It uses the same model resolver as spawning, so a species declared in metadata but lacking an installed model is omitted. Results are sorted and cached against the current model table; `M.setManifest()` invalidates the cache.
 
 This is deliberately an asset-role inventory, not an ecological assignment. A shrub model being available does not make that shrub native to every shrubland; a reed model does not imply a wetland; and a conifer model does not establish a local conifer community. The 11 registry profiles therefore remain policy-only until habitat-specific species evidence is added.

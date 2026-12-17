@@ -1969,3 +1969,12 @@ Commits:
 - If no artifact files exist, installation skips the optional package. A partial set fails explicitly rather than installing an incomplete package.
 - Updated the exact-query design doc and loader example paths.
 - This is packaging plumbing only. It does not generate the RESOLVE source/artifacts, activate the resolver, or connect it to vegetation generation. The loader's VFS real-path and binary file-handle behavior remains unverified in BeamNG. No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.
+
+
+## Loader lifecycle and packaging review (2026-12-17)
+
+- The artifact bundle now clears its decoded-geometry LRU before closing the retained file handle.
+- Reviewed the generated artifact names against the builders: index sidecar is `index.json.manifest.json`; geometry manifest is `resolve_2017.geometry.json`. The loader/installer paths match those outputs.
+- Clarified that when build artifacts are absent, the installer leaves any previously installed unpacked package untouched; it does not silently delete user data.
+- Updated the exact-query roadmap: next validation step is a targeted in-game smoke check of VFS path resolution, binary seek/read, and SHA-256 against a known digest. This remains blocked on the user's eventual BeamNG run and does not authorize generator integration.
+- No tests, benchmarks, artifact builds, CI workflows or BeamNG runs were executed.

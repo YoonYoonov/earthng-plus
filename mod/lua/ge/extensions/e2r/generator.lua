@@ -25844,7 +25844,13 @@ local function build(cells, i, j, options)
       -- palms: the beaches of the tropics, a share of every street and yard where they grow
       if kind == 'beach' then return hot and 'palmCoco' or 'palmFan', .7 + u * .4 end
       if settled and p.palms and h % 100 < (hot and 55 or 35) then return hot and 'palmCoco' or 'palmFan', .7 + u * .4 end
-      if p.australia then return 'eucalyptus', (settled and .5 or .65) + u * .4 end
+      -- The coarse Australia bounds include tropical savanna/rainforest and arid interior.
+      -- Eucalyptus is the southern temperate / lowland Mediterranean canopy proxy only;
+      -- don't let the geographic flag override desert, steppe, or tropical climate structure.
+      if p.australia and not needle and (g == 'temperate'
+          or (g == 'mediterranean' and e <= 1000 + (h % 400))) then
+        return 'eucalyptus', (settled and .5 or .65) + u * .4
+      end
       if g == 'desert' or g == 'steppe' then
         if settled then return p.west and 'oakWest' or 'med', .6 + u * .4 end
         local pine = (e - (treeline - 800)) / 600

@@ -66,7 +66,6 @@ class ResolveWorldCoverZonalStatsTests(unittest.TestCase):
             self.region, self.join, [self.raster]
         )
         try:
-            aggregator.set_join_source(self.join)
             result = aggregator.build()
         finally:
             aggregator.close()

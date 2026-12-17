@@ -196,7 +196,15 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
     if manifest.get("topologyPolicy") != "source-and-quantized-valid-non-antimeridian-v1":
         raise ValueError("unsupported geometry topology policy")
     source_meta = manifest.get("source")
-    source_digest = source_meta.get("sha256") if isinstance(source_meta, dict) else None
+    if (not isinstance(source_meta, dict)
+            or source_meta.get("crs") != "EPSG:4326"
+            or source_meta.get("geometryModified") is not True
+            or source_meta.get("geometryTransformation")
+                != "coordinates rounded to 1e-12 degrees for deterministic integer encoding"
+            or source_meta.get("geometrySimplified") is not False
+            or source_meta.get("geometryRepaired") is not False):
+        raise ValueError("geometry source transformation provenance is missing or inconsistent")
+    source_digest = source_meta.get("sha256")
     if not isinstance(source_digest, str) or len(source_digest) != 64:
         raise ValueError("geometry manifest has no valid source SHA-256")
     try:

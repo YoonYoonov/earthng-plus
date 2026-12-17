@@ -58,10 +58,13 @@ if dataset then
 end
 ```
 
-- `new(loadedShard, expectedTileSizeM)`: validates schema version, dataset/provider identity, tile size and tile index.
+- `new(loadedShard, expectedTileSizeM)`: validates schema version, dataset/provider identity, positive finite tile size and the presence of the tile map. Individual tile records are validated lazily when requested; this constructor does not scan or copy the full shard.
 - `resolveTile(i, j, tileSizeM)`: looks up the exact integer tile key `i_j`, then validates its values and evidence through the provider adapter.
 - `cacheKey(i, j)`: creates a collision-resistant cache key containing length-prefixed dataset ID/version, provider ID/version, tile size and tile indices. This prevents delimiter-containing identifiers from aliasing another dataset/provider tuple, and prevents a cache entry from silently surviving a revision change when the caller uses the returned key.
-- Missing tiles, malformed records, invalid indices and tile-size mismatches return explicit unresolved results.
+- Missing tiles, malformed records, invalid query indices and tile-size mismatches return explicit unresolved results. A malformed record is not silently replaced by a neighbouring tile.
+
+
+A tile may additionally carry `substrateKey`, `elevationBand` and `wetnessClass`. When any optional dimension is present, its matching evidence table is mandatory and must bind the same value. The provider also enforces habitat-specific minimum requirements; for example, a vernal-pool tile needs hydrology evidence, while a kwongan-heath tile needs substrate evidence. No-data and mixed-class tile boundaries must be represented explicitly as missing/unresolved records rather than copied from an adjacent tile.
 
 The reader does not copy the full shard. Treat the loaded shard as immutable for the lifetime of the reader. Recreate the reader and clear/invalidate the associated context cache when the shard changes.
 

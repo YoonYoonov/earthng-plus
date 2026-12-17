@@ -126,7 +126,7 @@ M.SPECIES = {
   black_cottonwood = {latin = 'Populus trichocarpa', height = 35},
   thuja = {latin = 'Thuja occidentalis', height = 8, conifer = true},
   cypress = {latin = 'Cupressus sempervirens', height = 14, conifer = true},
-  dead = {latin = '', height = 12},
+  dead = {latin = '', height = 12, dead = true},
   hazel = {latin = 'Corylus avellana', height = 4.5, shrub = true},
   elder = {latin = 'Sambucus nigra', height = 3.5, shrub = true},
   hawthorn = {latin = 'Crataegus monogyna', height = 3.5, shrub = true},
@@ -282,7 +282,7 @@ end
 -- not where it belongs ecologically; regional profiles must still provide habitat evidence.
 local ROLE = {
   reed = 'reed', cattail = 'reed', sedge = 'reed', water_lily = 'aquatic',
-  feather_grass = 'grass', dry_grass = 'grass', meadow_grass = 'grass',
+  feather_grass = 'grass', dry_grass = 'grass', meadow_grass = 'grass', heather = 'shrub',
   liana_hang = 'vine', liana_trunk = 'vine',
 }
 function M.roleOf(species)

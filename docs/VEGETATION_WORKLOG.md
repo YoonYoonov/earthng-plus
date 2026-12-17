@@ -1679,3 +1679,5 @@ Commits:
 - `b7fef70ed62c424df015beb54b98d086a84ac316` — document crosswalk.
 
 No tests, CI, validators or benchmarks were run.
+
+A further taxonomy pass separated the mossy-boulder model from woody dead material. It remains in the existing `deadwood` scatter placement list, but its asset role is now `ground_debris`; explicit species role overrides are evaluated before generic dead-material metadata. This keeps placement-path identity separate from physical asset form. Runtime commit: `bfce704ba9426bdac02adb554782cce0cbd81e15`; registry note: `deeb558d8aac8a0b1ffa8b33a7218557ee721a6f`. No tests or CI were run.

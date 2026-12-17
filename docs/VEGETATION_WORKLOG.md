@@ -1631,3 +1631,6 @@ Commits:
 - Research note: `d47dcbc7456761370ec187c53b53f200124daabd`.
 
 No tests, CI jobs, validators or benchmarks were run.
+
+
+Follow-up to the Southern Hemisphere flora guard: the same northern-European species-pool problem affected the Flora Pack's generic `temperate` world zone (oak, beech, maple, ash, linden, hornbeam, etc.). `M.worldZone()` now withholds both `temperate` and `mediterranean` world profiles south of the equator. Southern temperate regions such as Patagonia, Tasmania, New Zealand and southern African uplands retain the generic generator structural fallback until their own community profiles exist. Australia remains excluded by its existing regional guard. Runtime commit: `a5c2ba79ee32ab961c306a9200294e933bf47fc8`; research note: `45eeb3e255dcd809d44b2418c8dbdfa4429f2d0f`. No tests or CI were run.

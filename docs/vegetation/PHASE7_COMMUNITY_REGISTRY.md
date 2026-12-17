@@ -205,3 +205,17 @@ The Cape profile now records a restricted visual-review queue, not a regional sp
 - `palette.status = candidate_review_required`; `vegetation_context.palette()` rejects it. No density, species weights, model assignments or runtime spawn behavior were added.
 
 Fynbos, renosterveld, strandveld, succulent Karoo and sheltered indigenous forest remain distinct. In particular, generic Mediterranean shrubs cannot stand in for the Cape's proteoid/ericoid/restioid structure, and the registry does not infer habitat from climate alone.
+
+
+
+## Southwest Australia candidate review queue (2026-12-17)
+
+The Southwest Australia profile now has a restricted, non-executable visual-review queue:
+
+- Generic eucalyptus is a canopy-silhouette candidate for jarrah-marri woodland only. It does not establish jarrah, marri or karri identity, and it is not authorized as a mallee substitute.
+- Generic bush and dry-grass are broad structural candidates for kwongan review only. They do not represent Banksia, Hakea, Grevillea or restioid identity.
+- Mallee woodland and saline woodland transition receive no candidate authorization. The reviewed assets do not establish multi-stem mallee architecture, Triodia hummock grass or saline halophytes.
+- Radiata pine remains a managed/introduced planting candidate, not native regional canopy.
+- `palette.status = candidate_review_required`; the existing palette accessor rejects it. No model mapping, spawn weight or runtime behavior was added.
+
+Jarrah-marri woodland, karri tall forest, kwongan heath, mallee and saline transitions remain ecologically distinct. In particular, a tall single-trunk eucalyptus silhouette cannot stand in for multi-stem mallee or the low, species-rich structure of kwongan.

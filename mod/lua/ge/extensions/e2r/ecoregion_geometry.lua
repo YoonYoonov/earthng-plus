@@ -185,15 +185,19 @@ local function geometryRelation(x, y, polygons)
   for _, rings in ipairs(polygons) do
     local outer = ringRelation(x, y, rings[1])
     if outer == 'boundary' then return 'boundary' end
-    if outer == 'inside' then
-      local inHole = false
-      for i = 2, #rings do
-        local hole = ringRelation(x, y, rings[i])
-        if hole == 'boundary' then return 'boundary' end
-        if hole == 'inside' then inHole = true; break end
-      end
-      if not inHole then anyInside = true end
+
+    -- GEOS boundary distance considers every ring, including holes, even
+    -- when the query point is just outside the polygon's exterior ring.
+    -- Check all hole boundaries before applying the exterior/hole interior
+    -- relationship, otherwise epsilon-near hole points can diverge from GEOS.
+    local inHole = false
+    for i = 2, #rings do
+      local hole = ringRelation(x, y, rings[i])
+      if hole == 'boundary' then return 'boundary' end
+      if hole == 'inside' then inHole = true end
     end
+
+    if outer == 'inside' and not inHole then anyInside = true end
   end
   return anyInside and 'inside' or 'outside'
 end

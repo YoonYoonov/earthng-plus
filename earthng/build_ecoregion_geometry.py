@@ -368,7 +368,7 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
             },
             "recordEncoding": "earthng-ecoregion-feature-record-v1",
             "boundsEncoding": "earthng-picodegree-v1",
-            "topologyPolicy": "source-valid-non-antimeridian-v1",
+            "topologyPolicy": "source-valid-quantized-non-antimeridian-v1",
             "source": {
                 "name": "RESOLVE Ecoregions 2017",
                 "version": "2017",

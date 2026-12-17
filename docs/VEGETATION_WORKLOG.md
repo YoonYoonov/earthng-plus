@@ -2169,3 +2169,5 @@ Commits:
 - The manifest now records the RESOLVE source fingerprint and both tile and tile-region counts.
 - This remains a packager for already-classified input only. It does not acquire or classify ESA WorldCover, Copernicus DEM, HydroSHEDS, SoilGrids or geological data.
 - No tests or packager runs were executed, per the current working policy.
+
+- Follow-up hardening: the schema-v2 packager requires `schemaVersion`, `ecoId` and `featureIndex` to be actual JSON integers (not booleans or integral-looking floats), matching the repository's strict source identity policy.

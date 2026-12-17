@@ -23,26 +23,43 @@ local function unresolved(reason, extra)
   return result
 end
 
+local function deepCopy(value, seen)
+  if type(value) ~= 'table' then return value end
+  seen = seen or {}
+  if seen[value] then return seen[value] end
+  local output = {}
+  seen[value] = output
+  for key, child in pairs(value) do
+    output[deepCopy(key, seen)] = deepCopy(child, seen)
+  end
+  return output
+end
+
 function M.new(ecoregionResolver, dataset, cache, registry)
   if type(ecoregionResolver) ~= 'table' or type(ecoregionResolver.resolve) ~= 'function'
       or type(dataset) ~= 'table' or type(dataset.resolveTile) ~= 'function'
       or type(dataset.cacheKey) ~= 'function'
       or type(dataset.matchesEcoregionSource) ~= 'function'
+      or type(dataset.matchesTileSize) ~= 'function'
       or type(cache) ~= 'table' or type(cache.resolve) ~= 'function'
       or type(registry or defaultRegistry) ~= 'table' then
     return nil, 'invalid_vegetation_context_runtime_dependencies'
   end
-  if not nonEmpty(ecoregionResolver.sourceSha256)
-      or not dataset:matchesEcoregionSource(ecoregionResolver.sourceSha256) then
+  local sourceSha256 = ecoregionResolver.sourceSha256
+  if not nonEmpty(sourceSha256)
+      or not dataset:matchesEcoregionSource(sourceSha256) then
     return nil, 'ecoregion_source_fingerprint_mismatch'
   end
+  local registrySnapshot = deepCopy(registry or defaultRegistry)
 
-  registry = registry or defaultRegistry
   local self = {}
 
   -- lon/lat are used only for the exact RESOLVE polygon query.
   -- tileI/tileJ are the caller's existing deterministic game-tile indices.
   function self:resolve(longitude, latitude, tileI, tileJ, tileSizeM)
+    if not dataset:matchesTileSize(tileSizeM) then
+      return unresolved('habitat_tile_size_mismatch')
+    end
     local eco = ecoregionResolver:resolve(longitude, latitude)
     if type(eco) ~= 'table' or eco.status ~= 'resolved' then
       return unresolved(
@@ -79,9 +96,9 @@ function M.new(ecoregionResolver, dataset, cache, registry)
     for keyName, value in pairs(tileResult.context) do input[keyName] = value end
     input.ecoregionId = eco.ecoId
     input.ecoregionFeatureIndex = eco.featureIndex
-    input.ecoregionSourceSha256 = ecoregionResolver.sourceSha256
+    input.ecoregionSourceSha256 = sourceSha256
 
-    local resolution = contextModule.resolve(input, registry)
+    local resolution = contextModule.resolve(input, registrySnapshot)
     if type(resolution) ~= 'table' or resolution.status ~= 'resolved' then
       return unresolved(
         type(resolution) == 'table' and (resolution.reason or 'community_profile_unresolved')
@@ -95,7 +112,7 @@ function M.new(ecoregionResolver, dataset, cache, registry)
       ecoregion = {
         ecoId = eco.ecoId,
         featureIndex = eco.featureIndex,
-        sourceSha256 = ecoregionResolver.sourceSha256,
+        sourceSha256 = sourceSha256,
       },
       tileKey = tileResult.tileKey,
       ecoregionKey = tileResult.ecoregionKey,

@@ -55,8 +55,9 @@ local function readBoundedFile(fs, virtualPath, limit)
   end
 
   local readOk, raw = pcall(handle.read, handle, '*a')
-  local closeOk = pcall(handle.close, handle)
-  if not readOk or not closeOk or type(raw) ~= 'string' or #raw ~= size then
+  local closeOk, closeResult = pcall(handle.close, handle)
+  if not readOk or not closeOk or closeResult == nil
+      or type(raw) ~= 'string' or #raw ~= size then
     return nil, 'habitat_artifact_read_failed:' .. virtualPath
   end
   return raw

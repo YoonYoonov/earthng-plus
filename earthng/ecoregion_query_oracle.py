@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Build a deterministic GEOS reference corpus for the Lua RESOLVE point resolver.
+
+This is an offline oracle/corpus exporter. It does not execute Lua or BeamNG.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import random
+import sys
+from pathlib import Path
+from typing import Any
+
+from shapely.geometry import LineString, Point, Polygon, shape
+
+from build_ecoregion_index import candidates_at
+from ecoregion_geometry_codec import decode_feature_record
+
+
+def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict[str, Any]]:
+    raw = binary_path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != manifest.get("geometryFileSha256"):
+        raise ValueError("geometry artifact SHA-256 does not match manifest")
+    if len(raw) != manifest.get("geometryFileBytes"):
+        raise ValueError("geometry artifact byte length does not match manifest")
+    records: dict[int, dict[str, Any]] = {}
+    for row in manifest.get("records", []):
+        offset, length = row.get("offset"), row.get("length")
+        if not isinstance(offset, int) or not isinstance(length, int):
+            raise ValueError("manifest contains invalid record range")
+        if offset < 42 or length < 42 or offset + length > len(raw):
+            raise ValueError("manifest record range is outside geometry artifact")
+        decoded = decode_feature_record(raw[offset:offset + length])
+        feature_index = decoded["feature_index"]
+        if feature_index != row.get("featureIndex") or decoded["eco_id"] != row.get("ecoId"):
+            raise ValueError("manifest and binary record identity mismatch")
+        if decoded["bounds"] != row.get("bounds"):
+            raise ValueError("manifest and binary record bounds mismatch")
+        records[feature_index] = {
+            "ecoId": decoded["eco_id"],
+            "geometry": shape(decoded["geometry"]),
+            "topologyAccepted": row.get("topologyAccepted") is True,
+            "bounds": decoded["bounds"],
+        }
+    return records
+
+
+def _add_point(points: list[tuple[str, float, float]], label: str, point: Point) -> None:
+    if point.is_empty:
+        return
+    x, y = float(point.x), float(point.y)
+    if -180 <= x <= 180 and -90 <= y <= 90:
+        points.append((label, x, y))
+
+
+def _feature_points(feature_index: int, geometry, vertex_limit: int) -> list[tuple[str, float, float]]:
+    points: list[tuple[str, float, float]] = []
+    polygons = list(geometry.geoms) if geometry.geom_type == "MultiPolygon" else [geometry]
+    for part_index, polygon in enumerate(polygons):
+        prefix = f"feature-{feature_index}-part-{part_index}"
+        _add_point(points, prefix + "-interior", polygon.representative_point())
+
+        exterior = list(polygon.exterior.coords)
+        stride = max(1, (len(exterior) - 1 + vertex_limit - 1) // vertex_limit)
+        for vertex_index in range(0, len(exterior) - 1, stride):
+            vertex = Point(exterior[vertex_index])
+            _add_point(points, f"{prefix}-outer-vertex-{vertex_index}", vertex)
+            next_point = exterior[(vertex_index + 1) % (len(exterior) - 1)]
+            midpoint = Point((vertex.x + next_point[0]) / 2, (vertex.y + next_point[1]) / 2)
+            _add_point(points, f"{prefix}-outer-edge-midpoint-{vertex_index}", midpoint)
+
+            dx, dy = next_point[0] - vertex.x, next_point[1] - vertex.y
+            length = (dx * dx + dy * dy) ** 0.5
+            if length:
+                nx, ny = -dy / length, dx / length
+                # 1e-9 degrees is deliberately outside the Lua boundary epsilon.
+                for side, sign in (("normal-a", 1), ("normal-b", -1)):
+                    _add_point(
+                        points,
+                        f"{prefix}-edge-offset-{vertex_index}-{side}",
+                        Point(midpoint.x + sign * nx * 1e-9, midpoint.y + sign * ny * 1e-9),
+                    )
+
+        for hole_index, interior in enumerate(polygon.interiors):
+            hole_polygon = Polygon(interior)
+            _add_point(points, f"{prefix}-hole-{hole_index}-interior", hole_polygon.representative_point())
+            hole_coords = list(interior.coords)
+            if len(hole_coords) >= 2:
+                a, b = hole_coords[0], hole_coords[1]
+                _add_point(points, f"{prefix}-hole-{hole_index}-boundary", Point(a))
+                _add_point(points, f"{prefix}-hole-{hole_index}-edge-midpoint",
+                           Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))
+    return points
+
+
+def _expected(records: dict[int, dict[str, Any]], candidates: list[int], point: Point) -> dict[str, Any]:
+    matches: list[tuple[int, int]] = []
+    boundary = False
+    for feature_index in candidates:
+        row = records.get(feature_index)
+        if not row or not row["topologyAccepted"]:
+            continue
+        geometry = row["geometry"]
+        if not geometry.bounds[0] <= point.x <= geometry.bounds[2] \
+                or not geometry.bounds[1] <= point.y <= geometry.bounds[3]:
+            continue
+        if geometry.touches(point):
+            boundary = True
+        elif geometry.contains(point):
+            matches.append((feature_index, row["ecoId"]))
+    if boundary or len(matches) > 1:
+        return {"status": "ambiguous", "reason": "point_on_ecoregion_boundary" if boundary
+                else "multiple_ecoregion_matches"}
+    if not matches:
+        return {"status": "no_match"}
+    return {"status": "resolved", "featureIndex": matches[0][0], "ecoId": matches[0][1]}
+
+
+def build_corpus(index: dict[str, Any], records: dict[int, dict[str, Any]],
+                 random_count: int = 256, seed: int = 20261217,
+                 vertex_limit: int = 128, max_features: int | None = None) -> dict[str, Any]:
+    if index.get("bounds_encoding") != "earthng-picodegree-v1":
+        raise ValueError("unsupported coarse-index bounds encoding")
+    if index.get("source", {}).get("sha256") is None:
+        raise ValueError("coarse index has no source fingerprint")
+    feature_ids = sorted(i for i, row in records.items() if row["topologyAccepted"])
+    if max_features is not None:
+        feature_ids = feature_ids[:max_features]
+
+    raw_points: list[tuple[str, float, float]] = []
+    for feature_index in feature_ids:
+        raw_points.extend(_feature_points(
+            feature_index, records[feature_index]["geometry"], vertex_limit
+        ))
+
+    rng = random.Random(seed)
+    for sample_index in range(random_count):
+        feature_index = feature_ids[sample_index % len(feature_ids)] if feature_ids else None
+        if feature_index is None:
+            break
+        bounds = records[feature_index]["bounds"]
+        min_x, min_y, max_x, max_y = bounds
+        if min_x == max_x or min_y == max_y:
+            continue
+        raw_points.append((
+            f"deterministic-random-{sample_index}-near-feature-{feature_index}",
+            rng.uniform(min_x, max_x),
+            rng.uniform(min_y, max_y),
+        ))
+
+    seen: set[tuple[float, float]] = set()
+    cases = []
+    candidate_misses = []
+    for label, longitude, latitude in raw_points:
+        key = (round(longitude, 12), round(latitude, 12))
+        if key in seen:
+            continue
+        seen.add(key)
+        candidate_ids = candidates_at(index, longitude, latitude)
+        expected = _expected(records, candidate_ids, Point(longitude, latitude))
+        # Also evaluate the full GEOS set so a missing coarse candidate is visible.
+        full_expected = _expected(records, feature_ids, Point(longitude, latitude))
+        if full_expected.get("status") == "resolved" \
+                and full_expected.get("featureIndex") not in candidate_ids:
+            candidate_misses.append({
+                "label": label, "longitude": longitude, "latitude": latitude,
+                "missingFeatureIndex": full_expected["featureIndex"],
+            })
+        cases.append({
+            "label": label,
+            "longitude": longitude,
+            "latitude": latitude,
+            "candidateFeatureIndices": candidate_ids,
+            "expected": expected,
+            "fullGeosExpected": full_expected,
+        })
+
+    return {
+        "format": "earthng-ecoregion-geos-query-corpus",
+        "version": 1,
+        "seed": seed,
+        "sourceSha256": index["source"]["sha256"],
+        "boundsEncoding": "earthng-picodegree-v1",
+        "geometryCases": len(cases),
+        "candidateMisses": candidate_misses,
+        "cases": cases,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--index", type=Path, required=True)
+    parser.add_argument("--geometry", type=Path, required=True)
+    parser.add_argument("--geometry-manifest", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--random-count", type=int, default=256)
+    parser.add_argument("--seed", type=int, default=20261217)
+    parser.add_argument("--vertex-limit", type=int, default=128)
+    parser.add_argument("--max-features", type=int)
+    args = parser.parse_args()
+    if args.random_count < 0 or args.vertex_limit < 1:
+        parser.error("--random-count must be nonnegative and --vertex-limit positive")
+    try:
+        index = json.loads(args.index.read_text(encoding="utf-8"))
+        manifest = json.loads(args.geometry_manifest.read_text(encoding="utf-8"))
+        if index.get("source", {}).get("sha256") != manifest.get("source", {}).get("sha256"):
+            raise ValueError("index and geometry source fingerprints differ")
+        records = _load_records(args.geometry, manifest)
+        corpus = build_corpus(index, records, args.random_count, args.seed,
+                              args.vertex_limit, args.max_features)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(corpus, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({
+            "output": str(args.output),
+            "cases": corpus["geometryCases"],
+            "candidate_misses": len(corpus["candidateMisses"]),
+            "source_sha256": corpus["sourceSha256"],
+        }, indent=2))
+        return 0 if not corpus["candidateMisses"] else 2
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

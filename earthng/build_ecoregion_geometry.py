@@ -243,6 +243,7 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
     records = []
     invalid_count = 0
     antimeridian_count = 0
+    topology_rejected_count = 0
     sentinel_count = 0
     feature_count = 0
     record_count = 0
@@ -278,6 +279,8 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                 if crosses_antimeridian:
                     antimeridian_count += 1
                 topology_accepted = valid and not crosses_antimeridian
+                if not topology_accepted:
+                    topology_rejected_count += 1
                 topology_reason = reason
                 if valid and crosses_antimeridian:
                     topology_reason = "antimeridian_unwrap_required"
@@ -352,15 +355,15 @@ def build_artifact(source: Path, output_dir: Path, chunk_size: int = 1024 * 1024
                 "geometryEngine": "Shapely",
                 "geometryEngineVersion": geometry_engine_version,
                 "coordinateScale": 1000000000000,
-                "topologyPolicy": "preserve-original; invalid source features are retained but non-queryable",
+                "topologyPolicy": "preserve-original; invalid and antimeridian-crossing source features are retained but non-queryable",
             },
             "stats": {
                 "sourceFeatureCount": feature_count,
                 "terrestrialRecordCount": record_count,
                 "sentinelFeatureCountExcluded": sentinel_count,
                 "invalidSourceGeometryCount": invalid_count,
-                "topologyAcceptedRecordCount": record_count - invalid_count - antimeridian_count,
-                "topologyRejectedRecordCount": invalid_count + antimeridian_count,
+                "topologyAcceptedRecordCount": record_count - topology_rejected_count,
+                "topologyRejectedRecordCount": topology_rejected_count,
                 "antimeridianGeometryCount": antimeridian_count,
             },
             "records": records,

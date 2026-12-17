@@ -41,11 +41,11 @@ def _is_json_integer(value: Any) -> bool:
 
 
 def _is_finite_json_number(value: Any) -> bool:
-    return (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and math.isfinite(value)
-    )
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    # Python integers are arbitrary-precision and always finite; converting an
+    # adversarially large int through math.isfinite() can itself raise OverflowError.
+    return True if isinstance(value, int) else math.isfinite(value)
 
 
 def _validate_candidate_indices(values: Any, feature_count: int, label: str) -> None:
@@ -171,7 +171,11 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
     with binary_path.open("rb") as hash_stream:
         for chunk in iter(lambda: hash_stream.read(1024 * 1024), b""):
             digest.update(chunk)
-    if digest.hexdigest() != manifest.get("geometryFileSha256"):
+    geometry_digest = manifest.get("geometryFileSha256")
+    if (not isinstance(geometry_digest, str) or len(geometry_digest) != 64
+            or any(ch not in "0123456789abcdefABCDEF" for ch in geometry_digest)):
+        raise ValueError("geometry manifest artifact SHA-256 is malformed")
+    if digest.hexdigest() != geometry_digest.lower():
         raise ValueError("geometry artifact SHA-256 does not match manifest")
     geometry_file_bytes = manifest.get("geometryFileBytes")
     if not _is_json_integer(geometry_file_bytes) or file_size != geometry_file_bytes:
@@ -180,7 +184,8 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
         raise ValueError("unsupported geometry bounds encoding")
     if manifest.get("topologyPolicy") != "source-and-quantized-valid-non-antimeridian-v1":
         raise ValueError("unsupported geometry topology policy")
-    source_digest = manifest.get("source", {}).get("sha256")
+    source_meta = manifest.get("source")
+    source_digest = source_meta.get("sha256") if isinstance(source_meta, dict) else None
     if not isinstance(source_digest, str) or len(source_digest) != 64:
         raise ValueError("geometry manifest has no valid source SHA-256")
     try:
@@ -545,6 +550,25 @@ def main() -> int:
                 or index_manifest.get("sourceSha256") != manifest.get("source", {}).get("sha256"):
             raise ValueError("index and geometry source fingerprints differ")
         records = _load_records(args.geometry, manifest)
+        # Index and geometry are separate files but one source snapshot. Verify
+        # their per-feature identity and exact quantized bounds before any query
+        # corpus is assembled; the matching source SHA alone is not enough.
+        for feature in index["features"]:
+            feature_index = feature["i"]
+            eco_id = feature["eco"]
+            geometry_record = records.get(feature_index)
+            if eco_id == 0:
+                if geometry_record is not None:
+                    raise ValueError("sentinel ECO_ID 0 unexpectedly has a geometry record")
+                continue
+            if geometry_record is None:
+                raise ValueError("non-sentinel index feature is missing from geometry artifact")
+            if geometry_record["ecoId"] != eco_id:
+                raise ValueError("index and geometry ECO_ID values differ for a feature")
+            if list(geometry_record["bounds"]) != feature["b"]:
+                raise ValueError("index and geometry quantized bounds differ for a feature")
+        if len(records) != sum(1 for feature in index["features"] if feature["eco"] != 0):
+            raise ValueError("index and geometry feature directories have different coverage")
         corpus = build_corpus(index, records, args.random_count, args.seed,
                               args.vertex_limit)
         args.output.parent.mkdir(parents=True, exist_ok=True)

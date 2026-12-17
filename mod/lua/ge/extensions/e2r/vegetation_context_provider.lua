@@ -53,7 +53,7 @@ end
 --   provider = {id, version},
 --   values = {communityKey, habitatKey, landUseKey, ...optional context fields...},
 --   evidence = {community = {...}, habitat = {...}, landUse = {...},
---               hydrology = {...}, substrate = {...}, elevation = {...}}
+--               hydrology = {...}, substrate = {...}, elevation = {...}, wetness = {...}}
 -- }
 -- Each evidence record identifies a source dataset feature, version, confidence and resolution.
 -- The returned context can be passed directly to vegetation_context.resolve().
@@ -83,25 +83,37 @@ function M.resolve(input)
     hydrology = values.hydrologyKey,
     substrate = values.substrateKey,
     elevation = values.elevationBand,
+    wetness = values.wetnessClass,
   }
+  local required = {}
   for _, dimension in ipairs(requiredDimensions(values.habitatKey)) do
+    required[dimension] = true
+  end
+  local dimensionOrder = {
+    'community', 'habitat', 'landUse', 'hydrology',
+    'substrate', 'elevation', 'wetness',
+  }
+  for _, dimension in ipairs(dimensionOrder) do
+    local expectedValue = expectedValues[dimension]
     local record = evidence[dimension]
-    if not nonEmpty(expectedValues[dimension]) then
-      return {status = 'unresolved', reason = 'missing_' .. dimension .. '_value', dimension = dimension}
+    if required[dimension] or expectedValue ~= nil or record ~= nil then
+      if not nonEmpty(expectedValue) then
+        return {status = 'unresolved', reason = 'missing_' .. dimension .. '_value', dimension = dimension}
+      end
+      local ok, reason = evidenceValid(record, expectedValue)
+      if not ok then
+        return {status = 'unresolved', reason = dimension .. '_' .. reason, dimension = dimension}
+      end
+      provenance.evidence[dimension] = {
+        value = record.value,
+        sourceId = record.sourceId,
+        dataset = record.dataset,
+        version = record.version,
+        featureId = record.featureId,
+        confidence = tonumber(record.confidence),
+        resolutionM = tonumber(record.resolutionM),
+      }
     end
-    local ok, reason = evidenceValid(record, expectedValues[dimension])
-    if not ok then
-      return {status = 'unresolved', reason = dimension .. '_' .. reason, dimension = dimension}
-    end
-    provenance.evidence[dimension] = {
-      value = record.value,
-      sourceId = record.sourceId,
-      dataset = record.dataset,
-      version = record.version,
-      featureId = record.featureId,
-      confidence = tonumber(record.confidence),
-      resolutionM = tonumber(record.resolutionM),
-    }
   end
 
   local context = {

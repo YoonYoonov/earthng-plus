@@ -2269,3 +2269,10 @@ Commits:
 - Updated the source-summary document to state the exact filename ordering rule.
 - No tests or source processing were run.
 - Commit: e9414be7b7782dc2016290915481a93d5a97c162
+
+## Runtime bridge method ownership and schema-v2 parity review (2026-12-17)
+
+- Runtime bridge captures validated method references for the ecoregion resolver, dataset reader and context cache at construction. `cache.resolve` is mandatory and a supplied registry override must be a table. Tile-size validation remains before cache lookup.
+- Re-read the current Python `package_vegetation_context_dataset.py` and confirmed it already targets schema v2; no packager migration was needed. Its root, tile and region shapes, `ECO_ID + featureIndex` identity, `ecoregionSourceSha256`, counts, and evidence field/gate sets align with Lua `loadVerified()`.
+- Removed a duplicated stale tail after `return M` in `vegetation_context_asset_loader.lua`; the active loader now has exactly one module terminator.
+- These are manual source/documentation checks only. No tests, packager invocation, data shard generation, validators, CI, benchmark, or BeamNG run occurred.

@@ -1761,3 +1761,16 @@ Commits:
 Commits:
 - `27c21ab153e4eb9ddcd59625bb1b384ddc2b336c` — add Arabian desert candidate review queue.
 - `1dbce6adc464e28b2071e92026fdbcdc9e393161` — document Arabian desert candidate review limits.
+
+
+
+## 2026-12-17 — Cape Floristic candidate review queue
+
+- Added a review-only candidate record to `cape_floristic_mosaic`: generic bush and dry-grass families for broad structure in fynbos, renosterveld and strandveld.
+- Explicitly withheld Protea/Proteaceae, Erica, restio, renosterbos, Cape geophyte, strandveld succulent and Aizoaceae-rich succulent Karoo identities. Generic eucalyptus is excluded as a Cape native proxy.
+- Succulent Karoo transition and indigenous forest pockets remain without candidate authorization. The profile uses `candidate_review_required`, which the existing palette accessor rejects.
+- No runtime generator or spawn behavior changed. No tests, validators, benchmarks, CI or game runs were performed.
+
+Commits:
+- `8d9cca702e1b9e6b00564b96a5c3219eeb11cae8` — add Cape Floristic candidate review queue.
+- `12c6a8c1d3e37162bc4e36ae730e56dda215f7c3` — document Cape Floristic candidate review limits.

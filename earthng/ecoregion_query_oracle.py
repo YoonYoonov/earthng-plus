@@ -80,6 +80,7 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
 
     records: dict[int, dict[str, Any]] = {}
     expected_offset = 42
+    previous_feature_index = None
     with binary_path.open("rb") as stream:
         header = stream.read(42)
         if len(header) != 42 or header[:4] != b"EGR1":
@@ -110,6 +111,9 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
             feature_index = decoded["feature_index"]
             if feature_index != row.get("featureIndex") or decoded["eco_id"] != row.get("ecoId"):
                 raise ValueError("manifest and binary record identity mismatch")
+            if previous_feature_index is not None and feature_index <= previous_feature_index:
+                raise ValueError("geometry manifest feature records are not in source order")
+            previous_feature_index = feature_index
             if feature_index in records:
                 raise ValueError("geometry manifest contains a duplicate feature index")
             if decoded["bounds"] != row.get("bounds"):

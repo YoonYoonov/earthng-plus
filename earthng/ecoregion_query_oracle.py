@@ -64,9 +64,37 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
         raise ValueError("unsupported geometry bounds encoding")
     if manifest.get("topologyPolicy") != "source-valid-non-antimeridian-v1":
         raise ValueError("unsupported geometry topology policy")
+    source_digest = manifest.get("source", {}).get("sha256")
+    if not isinstance(source_digest, str) or len(source_digest) != 64:
+        raise ValueError("geometry manifest has no valid source SHA-256")
+    try:
+        source_digest_bytes = bytes.fromhex(source_digest)
+    except ValueError as exc:
+        raise ValueError("geometry manifest source SHA-256 is malformed") from exc
+    if len(source_digest_bytes) != 32:
+        raise ValueError("geometry manifest source SHA-256 is malformed")
+
+    manifest_rows = manifest.get("records")
+    if not isinstance(manifest_rows, list):
+        raise ValueError("geometry manifest records must be an array")
+
     records: dict[int, dict[str, Any]] = {}
     with binary_path.open("rb") as stream:
-        for row in manifest.get("records", []):
+        header = stream.read(42)
+        if len(header) != 42 or header[:4] != b"EGR1":
+            raise ValueError("invalid EGR1 geometry header")
+        header_version = int.from_bytes(header[4:6], "big")
+        header_count = int.from_bytes(header[6:10], "big")
+        if header_version != 1:
+            raise ValueError("unsupported EGR1 geometry version")
+        if header_count != len(manifest_rows):
+            raise ValueError("EGR1 record count does not match geometry manifest")
+        if header[10:42] != source_digest_bytes:
+            raise ValueError("EGR1 source fingerprint does not match geometry manifest")
+
+        for row in manifest_rows:
+            if not isinstance(row, dict):
+                raise ValueError("geometry manifest contains a malformed record")
             offset, length = row.get("offset"), row.get("length")
             if not isinstance(offset, int) or not isinstance(length, int):
                 raise ValueError("manifest contains invalid record range")
@@ -80,10 +108,19 @@ def _load_records(binary_path: Path, manifest: dict[str, Any]) -> dict[int, dict
             feature_index = decoded["feature_index"]
             if feature_index != row.get("featureIndex") or decoded["eco_id"] != row.get("ecoId"):
                 raise ValueError("manifest and binary record identity mismatch")
+            if feature_index in records:
+                raise ValueError("geometry manifest contains a duplicate feature index")
             if decoded["bounds"] != row.get("bounds"):
                 raise ValueError("manifest and binary record bounds mismatch")
+            if not isinstance(row.get("topologyAccepted"), bool):
+                raise ValueError("geometry manifest has no explicit topology decision")
             geometry = shape(decoded["geometry"])
             point_count, antimeridian = _geometry_metrics(geometry)
+            if row.get("antimeridianCrossing") is not None \
+                    and row["antimeridianCrossing"] is not antimeridian:
+                raise ValueError("manifest antimeridian flag does not match encoded geometry")
+            if row["topologyAccepted"] and antimeridian:
+                raise ValueError("antimeridian geometry cannot be topology-accepted")
             records[feature_index] = {
                 "ecoId": decoded["eco_id"],
                 "geometry": geometry,

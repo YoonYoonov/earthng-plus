@@ -133,10 +133,10 @@ local PATH = {seconds = 24, reach = 2500, minShare = .4, stopShare = .85, bubble
   treesFast = 45,
   -- the far tiles as the land's skin at speed (30.11): whole (buildings, tree cards) at any speed
   -- while the tile workers run, and wanted `skinS` s of driving ahead inside the sleeve
-  skin = true, skinS = 40, fastSeconds = 20, skinMaxSpeed = 110,
-  -- m/s from which a late scene is not built (110 is 396 km/h; normal highway-speed drives keep
-  -- building near scenes instead of leaving the far-card layer as the only tree representation)
-  sceneOff = 110,
+  skin = true, skinS = 40, fastSeconds = 14, skinMaxSpeed = 110,
+  -- m/s from which a late scene is not built (55 is 198 km/h; 40 until 1.12: a drive at 150 km/h
+  -- got no near scene at all, the user's "low-detail buildings where I am")
+  sceneOff = 55,
   -- ms a frame the generator gets at least while a near road is owed and due within `owedS` s,
   -- the car under `owedUnder` m/s (23.11, the user: the car reaches a tile and the far one still
   -- lies there). Between 2 and 15 m/s the frame gave 4 ms, and a town's roads alone asked for
@@ -165,9 +165,9 @@ local REMOTE = {on = false, jobs = {}, bad = {}, sent = 0, done = 0, fell = 0,
   -- near tile's scene was missing 4 s ahead in 45 % of the frames against 3.5 % (ab-pool-6
   -- against ab-pool-5). With no near tile owed they leave `spare` workers free, so a road that
   -- comes due does not wait for a far tile to end.
-  farShare = 3, spare = 2, farShareFast = 2,
-  -- a near tile's job stops after its road from this speed on, m/s (REMOTE.send): 80 is 288 km/h
-  roadStops = {}, roadStopFrom = 80,
+  farShare = 3, spare = 2, farShareFast = 5,
+  -- a near tile's job stops after its road from this speed on, m/s (REMOTE.send): 20 is 72 km/h
+  roadStops = {}, roadStopFrom = 45,
   -- parts of a build parked after its road, taken early for its land (REMOTE.groundPoll): [job] = {parts}
   stash = {},
   -- A near tile's job stops in its worker once the scene is out (tileworker.lua, args.park) and
@@ -2239,9 +2239,7 @@ local function update(dt, budgetMs, farBudgetMs, now)
   end
   local function sceneRank(eta, left)
     if onTime(eta, left, PATH.late) then return eta + sceneLag, false end
-    -- Even a late near scene is more important than a decorative far tile: its full tree
-    -- crowns are the detail the driver is about to pass. Far-tile priorities start at 1e6.
-    return 9e5 + eta, true
+    return 1.5e6 - eta, true
   end
   local function grassRank(eta, left)
     if onTime(eta, left, PATH.grassLate) then return eta + sceneLag + PATH.grassAfter, false end
@@ -2403,10 +2401,7 @@ local function update(dt, budgetMs, farBudgetMs, now)
           if not (sceneOff and speed >= PATH.sceneOff)
               and (not parkedPriority or priority < parkedPriority) then parkedKey, parkedPriority = key, priority end
           if late then
-            -- When the parked set is full, discard the farthest late scene, not the nearest
-            -- one the car is about to reach. The old minimum-ETA choice repeatedly dropped
-            -- precisely the tile whose trees were needed next.
-            if not lateEta or want.priority > lateEta then lateKey, lateEta = key, want.priority end
+            if not lateEta or want.priority < lateEta then lateKey, lateEta = key, want.priority end
           elseif not worstPriority or priority > worstPriority then worstKey, worstPriority = key, priority end
         end
       end

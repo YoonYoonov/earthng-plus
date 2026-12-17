@@ -2086,3 +2086,10 @@ Commits:
 - Provider provenance hardening: every optional dimension supplied in context values (`hydrologyKey`, `substrateKey`, `elevationBand`, or `wetnessClass`) must now have a matching valid evidence record. Required habitat dimensions remain mandatory. Evidence supplied without its corresponding value is also rejected; no optional classifier output is passed through unproven.
 - Partial palette links must also identify a non-empty source module and source zone. A habitat scope alone is not enough to authorize a palette without a concrete, traceable existing selector.
 - Context dataset cache keys now encode every component with a length prefix before joining, eliminating delimiter-based collisions between dataset IDs, versions, provider IDs, tile size, and tile coordinates.
+
+## Evidence dimension matrix hardening (2026-12-17)
+
+- Expanded habitat-specific provider requirements: hydrology is mandatory for floodplain, wetland, riparian, wadi and vernal-pool habitats; substrate is mandatory for white-sand, limestone, saline, dune/rock, fynbos/renosterveld/strandveld, succulent-Karoo, kwongan and selected Mediterranean woodland/scrub habitats; elevation is mandatory for montane, subalpine, coastal-mountain and Andean transitions.
+- Optional values supplied by the tile (hydrology, substrate, elevation, wetness) also require exact matching evidence. Missing data remains unresolved; no climate/ecoregion shortcut is introduced.
+- Deep-copy nested provenance during context normalization so validated evidence cannot be mutated through aliases after resolution.
+- Cross-region readiness counts remain unchanged: 1 partial existing PNW link, 10 candidate-review profiles, 0 fully approved new regional palettes. No production context dataset has been authored or connected.

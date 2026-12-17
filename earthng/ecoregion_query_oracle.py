@@ -127,14 +127,12 @@ def _expected(records: dict[int, dict[str, Any]], candidates: list[int],
 
 def build_corpus(index: dict[str, Any], records: dict[int, dict[str, Any]],
                  random_count: int = 256, seed: int = 20261217,
-                 vertex_limit: int = 128, max_features: int | None = None) -> dict[str, Any]:
+                 vertex_limit: int = 32) -> dict[str, Any]:
     if index.get("bounds_encoding") != "earthng-picodegree-v1":
         raise ValueError("unsupported coarse-index bounds encoding")
     if index.get("source", {}).get("sha256") is None:
         raise ValueError("coarse index has no source fingerprint")
     feature_ids = sorted(i for i, row in records.items() if row["topologyAccepted"])
-    if max_features is not None:
-        feature_ids = feature_ids[:max_features]
 
     raw_points: list[tuple[str, float, float]] = []
     for feature_index in feature_ids:
@@ -176,9 +174,9 @@ def build_corpus(index: dict[str, Any], records: dict[int, dict[str, Any]],
         full_point = Point(longitude, latitude)
         full_expected = _expected(records, feature_ids, full_point)
         full_matches, full_boundaries = _geos_hits(records, feature_ids, full_point)
-        candidate_hit_ids = {
-            feature_index for feature_index, _ in _geos_hits(records, candidate_ids, full_point)[0]
-        } | set(_geos_hits(records, candidate_ids, full_point)[1])
+        candidate_matches, candidate_boundaries = _geos_hits(records, candidate_ids, full_point)
+        candidate_hit_ids = {feature_index for feature_index, _ in candidate_matches} \
+            | set(candidate_boundaries)
         full_hit_ids = {feature_index for feature_index, _ in full_matches} | set(full_boundaries)
         missing_hits = sorted(full_hit_ids - candidate_hit_ids)
         if missing_hits:
@@ -215,8 +213,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--random-count", type=int, default=256)
     parser.add_argument("--seed", type=int, default=20261217)
-    parser.add_argument("--vertex-limit", type=int, default=128)
-    parser.add_argument("--max-features", type=int)
+    parser.add_argument("--vertex-limit", type=int, default=32)
     args = parser.parse_args()
     if args.random_count < 0 or args.vertex_limit < 1:
         parser.error("--random-count must be nonnegative and --vertex-limit positive")
@@ -227,7 +224,7 @@ def main() -> int:
             raise ValueError("index and geometry source fingerprints differ")
         records = _load_records(args.geometry, manifest)
         corpus = build_corpus(index, records, args.random_count, args.seed,
-                              args.vertex_limit, args.max_features)
+                              args.vertex_limit)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(corpus, indent=2) + "\n", encoding="utf-8")
         print(json.dumps({

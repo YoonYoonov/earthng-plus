@@ -123,7 +123,15 @@ return {
     'Arabian desert and wadi communities', 'Palearctic', 'desert_xeric_shrubland',
     {809}, {'gravel_rock_desert', 'wadi_corridor', 'sand_desert', 'southwest_montane_transition'},
     {'canopy', 'shrub', 'herb', 'grass'},
-    'Oasis and irrigated planting are managed land use, not wild desert vegetation.'
+    'Gravel desert, wadis, sand dunes and montane transitions require separate habitat evidence; oasis planting is managed.',
+    {
+      status = 'candidate_review_required', sourceModule = 'flora',
+      candidateFamilies = {'acacia', 'generic_bush', 'dry_grass', 'date_palm'},
+      scope = {'wadi_corridor', 'sand_desert'},
+      managedScope = {'oasis_or_irrigated_settlement'},
+      excludes = {'vachellia_or_ghaf_species_identity', 'tamarix_identity', 'calligonum_and_haloxylon_identity', 'panicum_turgidum_identity', 'date_palm_as_wild_desert_canopy', 'fan_palm_as_date_palm_substitute', 'gravel_desert_dense_woody_cover', 'approved_spawn_weights'},
+      note = 'Existing acacia, generic bush and dry-grass families are visual-review candidates only; filenames do not confirm Vachellia, ghaf, Tamarix, Calligonum, Haloxylon or native desert grass identity. Date palm is restricted to managed oasis/irrigated contexts and must not be used as wild desert canopy. No candidate is approved for the gravel-rock desert without a sparse-cover policy.',
+    }
   ),
 
   java_bali_tropical_mosaic = profile(

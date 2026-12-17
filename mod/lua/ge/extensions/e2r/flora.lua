@@ -282,7 +282,7 @@ end
 -- not where it belongs ecologically; regional profiles must still provide habitat evidence.
 local ROLE = {
   reed = 'reed', cattail = 'reed', sedge = 'reed', water_lily = 'aquatic',
-  feather_grass = 'grass', dry_grass = 'grass', meadow_grass = 'grass', heather = 'grass',
+  feather_grass = 'grass', dry_grass = 'grass', meadow_grass = 'grass',
   liana_hang = 'vine', liana_trunk = 'vine',
 }
 function M.roleOf(species)

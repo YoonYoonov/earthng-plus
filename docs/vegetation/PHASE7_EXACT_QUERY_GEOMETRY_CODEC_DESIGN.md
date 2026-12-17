@@ -445,3 +445,5 @@ The geometry reader and GEOS oracle now require the provenance block to state th
 ### Reader and handle ownership
 
 The coarse-index reader copies validated feature rows/bounds and tile/global candidate arrays into private closure state; `feature()` returns a detached row and bounds copy. The EGR1 reader keeps its validated manifest, directory and random-access source private to its methods. The asset bundle does not expose the mutable file handle; its idempotent `close()` method clears the geometry cache and closes the captured handle exactly once. These ownership rules prevent ordinary callers from mutating validated directories or prematurely closing the underlying file through a returned reference.
+
+The encoder accepts only finite numeric 2D longitude/latitude positions. It rejects booleans, numeric strings, non-finite values and positions with extra dimensions instead of coercing or silently dropping data. The transformation provenance explicitly says `2D longitude/latitude coordinates rounded to 1e-12 degrees for deterministic integer encoding`.

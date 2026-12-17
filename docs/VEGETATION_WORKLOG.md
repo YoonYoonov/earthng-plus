@@ -2121,3 +2121,15 @@ Commits:
 - Offline dataset reader now captures tile map, provider identity and tile-size metadata in private closure state; public fields expose only scalar metadata. The large caller-loaded shard is not duplicated, so its owner must keep it immutable for the reader lifetime.
 - Resolver facade now canonicalizes and validates exact-reader statuses; `resolved` requires integer ECO_ID/feature IDs and matching finite WGS84 bounds from both coarse and exact readers. Unknown statuses or malformed ambiguous/unresolved results become explicit unresolved outcomes.
 - Cache internals (`entries`, counters, LRU clock and configured limit) are now private closure state; public callers can interact only through resolve/invalidate/clear/stats and cannot mutate cached values directly.
+
+## RESOLVE and habitat-context runtime bridge (2026-12-17)
+
+- Added `mod/lua/ge/extensions/e2r/vegetation_context_runtime.lua` as an opt-in composition layer for the exact RESOLVE resolver, evidence-gated tile dataset, bounded context cache and explicit community registry.
+- The bridge accepts the caller's existing deterministic game-tile indices; it does not invent a coordinate-to-tile mapping.
+- Exact ECO_ID and source feature index are included in the cache key in addition to the dataset/provider revision. This prevents reuse across an ecoregion boundary that passes through one game tile.
+- RESOLVE contributes only a geographic registry constraint. Habitat/community still come from the explicit evidence-backed tile record; climate, longitude and ECO_ID are not used to infer local habitat.
+- Missing, ambiguous, invalid or insufficiently evidenced inputs fail closed as unresolved. No nearby-tile fallback is attempted.
+- Added `docs/vegetation/PHASE7_RUNTIME_CONTEXT_BRIDGE.md` documenting the API, failure behavior and integration gates.
+- The bridge is not loaded by `generator.lua` or any current spawn path. No selector, palette, species assignment, density, spawn weight or in-game behavior changed.
+- The repository still has no production habitat-context shard or validated source-to-vocabulary mapping. This bridge is plumbing, not production ecological data.
+- No tests, validators, CI workflows, artifact builds, benchmarks or BeamNG runs were executed, per the current working policy.

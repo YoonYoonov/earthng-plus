@@ -10,8 +10,8 @@ local function nonEmpty(value)
 end
 
 local function finitePositive(value)
-  value = tonumber(value)
-  return value and value == value and value > 0 and value < math.huge
+  return type(value) == 'number' and value == value
+      and value > 0 and value < math.huge
 end
 
 local function evidenceValid(item, expectedValue)
@@ -21,8 +21,9 @@ local function evidenceValid(item, expectedValue)
   if not nonEmpty(item.dataset) then return false, 'missing_dataset' end
   if not nonEmpty(item.version) then return false, 'missing_dataset_version' end
   if not nonEmpty(item.featureId) then return false, 'missing_feature_id' end
-  local confidence = tonumber(item.confidence)
-  if not confidence or confidence ~= confidence or confidence < MIN_CONFIDENCE or confidence > 1 then
+  local confidence = item.confidence
+  if type(confidence) ~= 'number' or confidence ~= confidence
+      or confidence < MIN_CONFIDENCE or confidence > 1 then
     return false, 'insufficient_confidence'
   end
   if not finitePositive(item.resolutionM) then return false, 'missing_source_resolution' end
@@ -125,8 +126,8 @@ function M.resolve(input)
         dataset = record.dataset,
         version = record.version,
         featureId = record.featureId,
-        confidence = tonumber(record.confidence),
-        resolutionM = tonumber(record.resolutionM),
+        confidence = record.confidence,
+        resolutionM = record.resolutionM,
       }
     end
   end

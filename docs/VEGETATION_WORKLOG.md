@@ -2075,3 +2075,10 @@ Commits:
 - Antimeridian flag consistency: the builder now stores source-edge and decoded-EGR1 edge checks separately (`sourceAntimeridianCrossing`, `antimeridianCrossing`). Query acceptance requires both to be false. GEOS verifies the encoded flag against the decoded geometry; Lua and GEOS enforce the same combined acceptance rule. This avoids source-versus-quantized threshold disagreement near 180 degrees.
 
 - Runtime query input hardening: `ecoregion_geometry.resolve()` now rejects sparse/non-array candidate tables and non-finite, negative, fractional, or out-of-uint32 feature indices instead of silently truncating traversal through `ipairs`. Empty dense candidate arrays remain valid and resolve to `no_match`.
+
+## Vegetation context contract hardening (2026-12-17)
+
+- `vegetation_context.normalize()` now rejects a supplied `ecoregionId` unless it is a finite integer in the terrestrial uint16 range 1–65535. This prevents NaN table indexing and rejects the ECO_ID 0 sentinel as ecological context.
+- `vegetation_context_cache` now caches only valid `resolved` results with a context table or `unresolved` results with a non-empty reason. Unknown statuses and malformed tables are returned as failures and are not cached.
+- `vegetation_context.palette()` now requires a non-empty, dense, unique, string-only habitat scope for every `partial_existing_flora_zone` palette. Missing or malformed scope can no longer bypass the habitat gate.
+- Generator integration remains intentionally unchanged; no tests, artifact builds, CI, or BeamNG runs were performed.

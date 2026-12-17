@@ -83,11 +83,9 @@ Do not run Python source builders, RESOLVE tools or manual Lua commands during t
 
 ## Rollback
 
-The installer keeps a backup beside the installed ZIP at:
+The installer creates a fresh backup of the currently installed ZIP before every replacement. The first backup is `mods\\earthng_planet.zip.backup`; later backups receive a timestamped filename beside it.
 
-`mods\\earthng_planet.zip.backup`
-
-If the new package prevents the planet from loading, close BeamNG and restore the backup over `mods\\earthng_planet.zip`. If that backup already existed before this install, preserve it and make a separate copy of the current ZIP before retrying.
+If the new package prevents the planet from loading, close BeamNG and restore the backup created by that installation over `mods\\earthng_planet.zip`.
 
 ## Validation boundary
 

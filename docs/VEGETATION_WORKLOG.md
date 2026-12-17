@@ -1283,3 +1283,20 @@ The previously pending CI run `49961028331` completed with 2476 tests and one fa
 Fixed in commit `27e643ee5386de42618cf62e06492e9aedabf7ba`: the registry now returns its table literal directly. Registry content and resolver semantics are unchanged. No generator, spawn path, assets or diagnostic mix changed.
 
 Run `49961390874` was still in progress at the time of this note and was started before this fix, so it may still report the same stale failure. The corrected commit requires its own CI result before this slice is considered verified.
+
+### Phase 7 offline RESOLVE source fetcher (2026-12-17)
+
+Added:
+- `earthng/build_ecoregions.py` — build-time-only source fetcher for the official RESOLVE 2017 ArcGIS FeatureServer. Fetches object IDs, downloads original GeoJSON polygons in bounded batches, retries 429s, validates source attributes and coordinate ranges, and writes a metadata manifest with CC BY 4.0 attribution, citation, CRS, source version and SHA-256.
+- `earthng/test_build_ecoregions.py` — offline tests for batching, split feature IDs, retry handling, geometry/schema validation, output manifest and the Rock and Ice sentinel.
+
+The source has 846 terrestrial ecoregions plus an unclassified Rock and Ice polygon. The latter uses `ECO_ID=0`, `ECO_NAME=Rock and Ice`, `BIOME_NAME=N/A`, and may have no realm; the validator accepts zero only for this exact sentinel. It is not a vegetation community.
+
+No live source download has been run yet, and no runtime index or Lua integration exists. Source geometry is preserved unsimplified. Next: let the targeted/full CI results verify the builder, then run one source extraction and measure exact feature counts, size, geometry validity and extraction reliability before designing a compact tiled representation.
+
+Commits:
+- Builder: `c6cce8acbdadc0c6ef61a3818bae05edd61894d8`.
+- Patchable network dependencies: `acbde540392d50d789adbc3a51891a795dee8204`.
+- Rock and Ice sentinel handling: `fc364383a387b4585a8363ff8c9e85f4da809fb1`.
+- Builder tests: `456926bb9bbc5acbe4b37951297369f45ab063b9`, `4645df1c715bee654dc40f55e94dbbf0df42148d`.
+- Audit update: `842d990e7379ec930d4ec5e0827f05667b1dda1c`.

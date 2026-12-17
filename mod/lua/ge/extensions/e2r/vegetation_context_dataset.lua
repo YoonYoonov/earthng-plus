@@ -1,6 +1,5 @@
--- Reader for compact, preprocessed per-tile habitat-context datasets.
--- The caller owns file loading (for example, one small JSON shard); this module performs
--- no filesystem, network, coordinate or GIS operations.
+-- Reader for compact, preprocessed per-tile, per-ecoregion habitat-context datasets.
+-- The caller owns file loading. This module performs no filesystem, network or GIS operations.
 local M = {}
 local providerModule = require('ge/extensions/e2r/vegetation_context_provider')
 
@@ -9,20 +8,24 @@ local function nonEmpty(value)
 end
 
 local function finitePositive(value)
-  return type(value) == 'number' and value == value
-      and value > 0 and value < math.huge
+  return type(value) == 'number' and value == value and value > 0 and value < math.huge
+end
+
+local function finiteInteger(value, minimum, maximum)
+  return type(value) == 'number' and value == value and value > -math.huge
+      and value < math.huge and value % 1 == 0
+      and value >= minimum and value <= maximum
+end
+
+local function validSha256(value)
+  return type(value) == 'string' and #value == 64 and value:match('^[0-9a-f]+$') ~= nil
 end
 
 local MAX_SAFE_INTEGER = 9007199254740991
 
 local function tileKey(i, j)
-  if type(i) ~= 'number' or type(j) ~= 'number'
-      or i ~= i or j ~= j or i == math.huge or i == -math.huge
-      or j == math.huge or j == -math.huge
-      or math.abs(i) > MAX_SAFE_INTEGER or math.abs(j) > MAX_SAFE_INTEGER
-      or i % 1 ~= 0 or j % 1 ~= 0 then return nil end
-  -- Canonicalize negative zero so semantically identical tile coordinates
-  -- cannot generate two distinct cache/dataset keys.
+  if not finiteInteger(i, -MAX_SAFE_INTEGER, MAX_SAFE_INTEGER)
+      or not finiteInteger(j, -MAX_SAFE_INTEGER, MAX_SAFE_INTEGER) then return nil end
   if i == 0 then i = 0 end
   if j == 0 then j = 0 end
   return tostring(i) .. '_' .. tostring(j)
@@ -41,26 +44,25 @@ local function evidencePresent(evidence)
   return true
 end
 
--- Dataset schema:
--- {
---   schemaVersion = 1,
---   dataset = {id = '...', version = '...'},
---   provider = {id = '...', version = '...'},
---   tileSizeM = 500,
---   tiles = {
---     ['12_-8'] = {
---       values = {communityKey = '...', habitatKey = '...', landUseKey = '...'},
---       evidence = {community = {...}, habitat = {...}, landUse = {...}}
---     }
---   }
--- }
+local function regionKey(ecoId, featureIndex)
+  if not finiteInteger(ecoId, 1, 65535)
+      or not finiteInteger(featureIndex, 0, 4294967295) then return nil end
+  return tostring(ecoId) .. '_' .. tostring(featureIndex)
+end
+
+-- Schema v2: each game tile contains independently evidenced records keyed by the
+-- exact RESOLVE ECO_ID + source feature index. A tile crossing an ecoregion border
+-- must never collapse both sides into one ecological context.
 function M.new(dataset, expectedTileSizeM)
   if type(dataset) ~= 'table' then return nil, 'invalid_dataset' end
-  if dataset.schemaVersion ~= 1 then return nil, 'unsupported_dataset_schema' end
+  if dataset.schemaVersion ~= 2 then return nil, 'unsupported_dataset_schema' end
   if type(dataset.dataset) ~= 'table' or not nonEmpty(dataset.dataset.id)
       or not nonEmpty(dataset.dataset.version) then return nil, 'invalid_dataset_identity' end
   if type(dataset.provider) ~= 'table' or not nonEmpty(dataset.provider.id)
       or not nonEmpty(dataset.provider.version) then return nil, 'invalid_provider_identity' end
+  if not validSha256(dataset.ecoregionSourceSha256) then
+    return nil, 'invalid_ecoregion_source_fingerprint'
+  end
   if not finitePositive(dataset.tileSizeM) then return nil, 'invalid_dataset_tile_size' end
   if expectedTileSizeM ~= nil and (not finitePositive(expectedTileSizeM)
       or expectedTileSizeM ~= dataset.tileSizeM) then
@@ -68,10 +70,9 @@ function M.new(dataset, expectedTileSizeM)
   end
   if type(dataset.tiles) ~= 'table' then return nil, 'missing_tile_index' end
 
-  local datasetId = dataset.dataset.id
-  local datasetVersion = dataset.dataset.version
+  local datasetId, datasetVersion = dataset.dataset.id, dataset.dataset.version
   local provider = {id = dataset.provider.id, version = dataset.provider.version}
-  local tileSizeM = dataset.tileSizeM
+  local tileSizeM, ecoregionSourceSha256 = dataset.tileSizeM, dataset.ecoregionSourceSha256
   local tiles = dataset.tiles
   local self = {
     datasetId = datasetId,
@@ -79,21 +80,41 @@ function M.new(dataset, expectedTileSizeM)
     tileSizeM = tileSizeM,
     providerId = provider.id,
     providerVersion = provider.version,
+    ecoregionSourceSha256 = ecoregionSourceSha256,
   }
 
-  function self:resolveTile(i, j, requestedTileSizeM)
+  function self:matchesEcoregionSource(sourceSha256)
+    return validSha256(sourceSha256) and sourceSha256 == ecoregionSourceSha256
+  end
+
+  function self:resolveTile(i, j, requestedTileSizeM, ecoId, featureIndex)
     if requestedTileSizeM ~= nil and (not finitePositive(requestedTileSizeM)
         or requestedTileSizeM ~= tileSizeM) then
       return {status = 'unresolved', reason = 'tile_size_mismatch'}
     end
     local key = tileKey(i, j)
     if not key then return {status = 'unresolved', reason = 'invalid_tile_coordinates'} end
-    local record = tiles[key]
-    if type(record) ~= 'table' then
+    local region = regionKey(ecoId, featureIndex)
+    if not region then return {status = 'unresolved', reason = 'invalid_ecoregion_identity'} end
+    local tile = tiles[key]
+    if type(tile) ~= 'table' or type(tile.regions) ~= 'table' then
       return {status = 'unresolved', reason = 'tile_data_missing', tileKey = key}
     end
+    local record = tile.regions[region]
+    if type(record) ~= 'table' then
+      return {status = 'unresolved', reason = 'tile_ecoregion_record_missing',
+        tileKey = key, ecoregionKey = region}
+    end
+    if type(record.ecoregion) ~= 'table'
+        or record.ecoregion.ecoId ~= ecoId
+        or record.ecoregion.featureIndex ~= featureIndex
+        or record.ecoregion.sourceSha256 ~= ecoregionSourceSha256 then
+      return {status = 'unresolved', reason = 'tile_ecoregion_identity_mismatch',
+        tileKey = key, ecoregionKey = region}
+    end
     if type(record.values) ~= 'table' or not evidencePresent(record.evidence) then
-      return {status = 'unresolved', reason = 'tile_record_incomplete', tileKey = key}
+      return {status = 'unresolved', reason = 'tile_record_incomplete',
+        tileKey = key, ecoregionKey = region}
     end
     local result = providerModule.resolve({
       provider = provider,
@@ -102,35 +123,42 @@ function M.new(dataset, expectedTileSizeM)
     })
     if result.status ~= 'resolved' then
       result.tileKey = key
+      result.ecoregionKey = region
       result.dataset = {id = datasetId, version = datasetVersion}
       return result
     end
     result.dataset = {id = datasetId, version = datasetVersion}
     result.tileKey = key
+    result.ecoregionKey = region
     result.context.provenance.tileIndex = {
       datasetId = datasetId,
       datasetVersion = datasetVersion,
       tileKey = key,
       tileSizeM = tileSizeM,
+      ecoregionKey = region,
+      ecoregionSourceSha256 = ecoregionSourceSha256,
     }
     return result
   end
 
-  function self:cacheKey(i, j)
+  function self:cacheKey(i, j, ecoId, featureIndex)
     local key = tileKey(i, j)
-    if not key then return nil end
+    local region = regionKey(ecoId, featureIndex)
+    if not key or not region then return nil end
     return table.concat({
       cacheKeyPart(datasetId),
       cacheKeyPart(datasetVersion),
       cacheKeyPart(provider.id),
       cacheKeyPart(provider.version),
       cacheKeyPart(tileSizeM),
+      cacheKeyPart(ecoregionSourceSha256),
       cacheKeyPart(key),
+      cacheKeyPart(region),
     }, '|')
   end
 
   return self
 end
 
-M.SCHEMA_VERSION = 1
+M.SCHEMA_VERSION = 2
 return M

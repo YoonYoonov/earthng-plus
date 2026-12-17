@@ -1497,3 +1497,34 @@ The user explicitly authorized proceeding with implementation through the remain
 - No BeamNG in-game result is claimed. Do not schedule another consolidated GitHub Actions run. Continue implementation without test runs; final runtime validation will be performed by the user in BeamNG, with fixes based on observed errors/logs.
 
 This is a return from the temporary visual diagnostic to the existing regional/climate selection logic, not a claim that every global ecoregion has a species-accurate palette. Regions without supported species/model coverage continue to use the generator's existing stock fallback sets.
+
+
+## Phase 7 continuation — retire dormant diagnostic code and align implementation roadmap (2026-12-17)
+
+The user resumed implementation and explicitly prohibited test runs during the remaining development work. Do not launch full CI, unit suites, long validators or benchmarks. Only a genuinely targeted check expected to finish within 60 seconds is permitted, and it should be skipped if its duration is uncertain. Final runtime validation belongs to the user's BeamNG launch.
+
+### Code change
+
+- `mod/lua/ge/extensions/e2r/flora.lua`: removed the dormant `DEBUG_ALL_TREES_NORTHWEST` / `DEBUG_NORTHWEST_TREE_MODELS` loading branch, which could still have replaced every canopy species if its flag were re-enabled.
+- Removed the dormant species-to-spruce redirect in `M.plant()`.
+- `M.on()` now explicitly reflects only the Ukraine coverage polygon; it no longer references a retired global diagnostic switch.
+- Normal Flora Pack manifest loading and per-species stock fallback remain unchanged.
+- `generator.lua` was inspected for the retired diagnostic symbols: no `DEBUG_ALL_TREES_NORTHWEST`, `DEBUG_TREE_SETS`, `debugNorthwest`, or global PNW diagnostic strings remain. Existing `bio.zone()` caches zone answers by 100 m bin, and the world-zone selector is called from that existing path.
+
+Commit: `7e9ba6aec975e7cdc86dcd548cca50fdc38d3d10`.
+
+### Documentation alignment
+
+- Updated `docs/vegetation/PHASE6_VEGETATION_INTEGRATION_DESIGN.md` to reflect Phase 7 approval, the retired diagnostic, current selector state, and implementation status of the context resolver and 11-profile registry.
+- Updated `docs/vegetation/PHASE7_COMMUNITY_REGISTRY.md` to remove the obsolete instruction to run tests before continuing.
+- Commits: `6274efbf444ffb286ac38d5088654a91ff6d2788`, `6bf17d73dd780512c7f8a3d98ae35eefd088d899`.
+
+### Remaining implementation work
+
+1. Build a compact offline exact ecoregion/habitat context source. The 1-degree candidate index is not exact point-in-polygon, and the picodegree geometry codec has not been validated against the complete source. The 555 MB GeoJSON must never be parsed at runtime; invalid geometries must not be silently repaired.
+2. Connect the context resolver only after that source can provide stable context. Until then, keep it isolated and retain current climate/regional selectors as the safe fallback.
+3. Promote exact-path stock assets to role-specific proxy pools only where the archive evidence supports the role. Do not claim native species identity from folder names or broad resemblance.
+4. Integrate groundcover, wetland, shrub, deadwood and canopy roles without changing generic `static()` scene creation, Forest batching, or streaming ownership.
+5. Update the install/runtime hand-off so the user can launch BeamNG and report real errors. No in-game result is claimed by this implementation session.
+
+No tests, CI jobs, validators or benchmarks were run for this continuation.

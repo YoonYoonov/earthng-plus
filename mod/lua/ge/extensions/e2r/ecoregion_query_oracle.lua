@@ -12,6 +12,8 @@ local function sameResult(actual, expected)
     if actual.featureIndex ~= expected.featureIndex then return false, 'feature_index_mismatch' end
   elseif expected.status == 'ambiguous' then
     if actual.reason ~= expected.reason then return false, 'ambiguity_reason_mismatch' end
+  elseif expected.status == 'unresolved' then
+    if actual.reason ~= expected.reason then return false, 'unresolved_reason_mismatch' end
   end
   return true
 end
@@ -22,7 +24,11 @@ function M.run(resolver, corpus, maxMismatches)
       or corpus.format ~= 'earthng-ecoregion-geos-query-corpus'
       or corpus.version ~= 1
       or type(corpus.cases) ~= 'table'
-      or type(corpus.candidateMisses) ~= 'table' then
+      or type(corpus.candidateMisses) ~= 'table'
+      or corpus.boundsEncoding ~= 'earthng-picodegree-v1'
+      or type(corpus.sourceSha256) ~= 'string'
+      or corpus.sourceSha256 ~= resolver.sourceSha256
+      or resolver.boundsEncoding ~= corpus.boundsEncoding then
     return nil, 'invalid_geos_oracle_inputs'
   end
   maxMismatches = maxMismatches or 100

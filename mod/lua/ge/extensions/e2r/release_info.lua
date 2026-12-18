@@ -1,41 +1,45 @@
 -- The text shown by the standalone BeamNG HUD app. Keep it synchronized with each test build.
 return {
   version = '0.2',
-  build = '0.2-hud-modinfo-09',
+  build = '0.2-turf-guard-10',
   status = {
-    uk = 'MOD INFO вынесен в отдельное приложение BeamNG HUD Apps. Добавьте его вручную в раскладку HUD; оно не зависит от радара или ImGui-окон EarthNG.',
-    en = 'MOD INFO is now a standalone BeamNG HUD App. Add it manually to the HUD layout; it does not depend on the radar or EarthNG ImGui windows.',
+    uk = 'Повернуто штатне пересоздання TerrainBlock. На час першого заповнення та перенесення поруч із камерою працює тимчасовий TSStatic-шар, доки GroundCover не відновиться.',
+    en = 'Restored the established TerrainBlock reload path. A nearby temporary TSStatic layer bridges initial GroundCover population and later terrain moves.',
   },
   changes = {
     {
-      uk = 'Создано отдельное приложение HUD с названием EarthNG MOD INFO и категорией Debug.',
-      en = 'Created a standalone HUD app named EarthNG MOD INFO in the Debug category.',
+      uk = 'Прибрано неперевірене переміщення прихованого TerrainBlock через setPosition із ручним переписуванням усіх чанків.',
+      en = 'Removed the unverified hidden TerrainBlock setPosition move with manual full-chunk rewriting.',
     },
     {
-      uk = 'Приложение получает версию, изменения, текущие тесты и диагностику переноса TerrainBlock через отдельное событие Lua → UI.',
-      en = 'The app receives build info, changes, current tests and TerrainBlock move diagnostics through a dedicated Lua-to-UI event.',
+      uk = 'Страховий TSStatic-шар тепер працює, поки не з’явиться базове коротке GroundCover, а також під час перенесення блока і ще чотири секунди після нього.',
+      en = 'The TSStatic safety layer now stays active until base short-grass GroundCover exists, and during terrain moves plus four seconds afterward.',
     },
     {
-      uk = 'Старое встроенное окно MOD INFO убрано из игрового HUD, чтобы не зависеть от окна радара.',
-      en = 'The old embedded MOD INFO window was removed from the driving HUD so the panel is independent of the radar window.',
+      uk = 'MOD INFO має окрему прокручувану область для всього тексту та тестового списку.',
+      en = 'MOD INFO now has a dedicated scrollable content area for the full text and test checklist.',
     },
   },
   checks = {
     {
-      uk = 'Откройте настройки HUD Apps, добавьте приложение «EarthNG MOD INFO» из категории Debug и убедитесь, что оно появляется.',
-      en = 'Open HUD Apps, add “EarthNG MOD INFO” from the Debug category and verify it appears.',
+      uk = 'Після появи в світі перевірте, що трава є одразу біля машини, а не лише після руху.',
+      en = 'After spawning, verify grass is visible around the vehicle immediately, without needing to drive first.',
     },
     {
-      uk = 'Отключите или удалите радар: MOD INFO должен продолжить отображаться и обновлять данные.',
-      en = 'Disable or remove the radar: MOD INFO must remain visible and continue updating.',
+      uk = 'Проїдьте 1–2 км на швидкості 40, 80 і 180+ км/год. Повного зникнення трави бути не повинно.',
+      en = 'Drive 1–2 km at 40, 80 and 180+ km/h. The grass should never disappear completely.',
     },
     {
-      uk = 'Проверьте, что отображаются Build ID, изменения, список тестов и диагностика после переноса TerrainBlock.',
-      en = 'Verify the Build ID, changes, test checklist and TerrainBlock move diagnostics are displayed.',
+      uk = 'Перевірте, що страховий шар зникає лише після появи базового GroundCover.',
+      en = 'Verify the safety layer retires only after base GroundCover is present.',
+    },
+    {
+      uk = 'У редакторі HUD Apps змініть розмір і положення EarthNG MOD INFO; прокрутіть список до кінця.',
+      en = 'In the HUD Apps editor, resize and move EarthNG MOD INFO; scroll its content to the bottom.',
     },
   },
   unchanged = {
-    uk = 'Это отдельный HUD App, а не автоматическое окно. Он не включает и не отключает радар. Система травы и её временный TSStatic-слой в этой сборке не менялись.',
-    en = 'This is a standalone HUD App, not an automatic window. It does not enable or disable the radar. The grass system and its temporary TSStatic layer are unchanged in this build.',
+    uk = 'Страховий TSStatic-шар обмежений ближней зоной вокруг камеры и не увеличивает дальность прорисовки GroundCover.',
+    en = 'The TSStatic safety layer is limited to the nearby camera area and does not increase GroundCover draw distance.',
   },
 }

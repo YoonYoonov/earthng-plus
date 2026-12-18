@@ -13,9 +13,10 @@
 -- Raceway and West Coast USA are read from the game's own files and bound to those layers.
 --
 -- The block is N squares of SQUARE m a side and moves when the car nears its edge or the lawn
--- round the car has changed (tiles arrive after a landing). A move is a new .ter file (the
--- game's format: version 9, size, heights, layers, material names) swapped in: the heights are
--- gathered over several frames, the swap and the regrowth of the grass happen in one.
+-- round the car has changed (tiles arrive after a landing). A move gathers new heights over
+-- several frames. In diff mode the existing hidden TerrainBlock is repositioned and only the
+-- changed nearby chunks are written in place; a full .ter/postApply reload invalidates all active
+-- GroundCover cells and leaves the camera looking at bare ground while they regenerate.
 --
 -- The block collides like any terrain. It lies under the drawn ground and its collision proxy
 -- (SINK), and far under everything where there is no lawn.
@@ -86,7 +87,7 @@ M.PATCH_MS = 2
 M.PATCH_MAX = 60000  -- samples that differ: beyond, the block is written again
 -- A move in diff mode patches the existing TerrainBlock in place; a full .ter reload invalidates
 -- active GroundCover cells and causes the visible empty interval. The cells standing near the car
--- lawn is; only those over lawn that changed are grown again, by updateGrid on their chunks
+-- stay where they were; only changed nearby chunks are rewritten and regrown with updateGrid
 -- (M.moveDiff), GROW_CHUNKS a frame, nearest the car first, within GROW_REACH m. 'flush': as before.
 -- updateGridMaterials is not called (GRID_MATERIALS): the hidden block's grass reads the layers
 -- from the samples, and after it the grass regrew with part of the definitions only (no flowers,

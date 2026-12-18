@@ -179,6 +179,8 @@ def refresh_fast_art_manifest(game_dir: Path) -> None:
     if debug_backup.exists():
         debug_backup.unlink()
     say(f"Refreshed normal fast-art material manifest: {art_root / 'packs.json'}")
+
+
 def install_surface_probe_app(game_dir: Path) -> None:
     """Install the temporary BeamNG UI app in its required user-folder location."""
     source = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGSurfaceProbe"

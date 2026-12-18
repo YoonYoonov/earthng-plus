@@ -31,11 +31,11 @@ EXCLUDED_PREFIXES = (
     "earthng/planet/far/",
 )
 EXCLUDED_FILES = {"earthng/planet/guide.json"}
-EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/")
+EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/", "ui/modules/apps/EarthNGBuildNumber/")
 OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua", "ui/modules/apps/EarthNGModInfo/")
 
-EXPECTED_BUILD_ID = "0.001"
-EXPECTED_DEBUG_TITLE = "EARTHNG BUILD"
+EXPECTED_BUILD_ID = "0.002"
+EXPECTED_GRASS_EVENT = "EarthNGGrassDebugUpdate"
 RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
 WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"
 
@@ -159,11 +159,11 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
     missing = []
     if EXPECTED_BUILD_ID not in release_info:
         missing.append(f"{RELEASE_INFO_PATH} does not contain {EXPECTED_BUILD_ID}")
-    if EXPECTED_DEBUG_TITLE not in world_lua:
-        missing.append(f"{WORLD_LUA_PATH} does not contain {EXPECTED_DEBUG_TITLE}")
+    if EXPECTED_GRASS_EVENT not in world_lua:
+        missing.append(f"{WORLD_LUA_PATH} does not contain {EXPECTED_GRASS_EVENT}")
     if missing:
         raise RuntimeError(f"{stage}: DEV marker verification failed: " + "; ".join(missing))
-    say(f"{stage}: verified build marker {EXPECTED_BUILD_ID} and Debug title marker.")
+    say(f"{stage}: verified build marker {EXPECTED_BUILD_ID} and grass telemetry marker.")
 
 def refresh_fast_art_manifest(game_dir: Path) -> None:
     """Refresh the live material manifest from the current, non-diagnostic style definitions."""
@@ -187,6 +187,18 @@ def install_surface_probe_app(game_dir: Path) -> None:
     for name in ("app.js", "app.json"):
         shutil.copy2(source / name, destination / name)
     say(f"Installed Surface Probe UI app: {destination}")
+
+
+def install_build_number_app(game_dir: Path) -> None:
+    """Install the independent, compact build-number HUD app."""
+    source = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGBuildNumber"
+    if not (source / "app.js").is_file() or not (source / "app.json").is_file():
+        raise RuntimeError("EarthNGBuildNumber source files are missing.")
+    destination = game_dir / "ui" / "modules" / "apps" / "EarthNGBuildNumber"
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in ("app.js", "app.json"):
+        shutil.copy2(source / name, destination / name)
+    say(f"Installed Build Number UI app: {destination}")
 
 
 def install_grass_debug_app(game_dir: Path) -> None:
@@ -339,6 +351,7 @@ def main() -> int:
         refresh_fast_art_manifest(game_dir)
         install_surface_probe_app(game_dir)
         install_grass_debug_app(game_dir)
+        install_build_number_app(game_dir)
         say("Restart BeamNG.drive to load the updated planet.")
         return 0
     except subprocess.CalledProcessError as exc:

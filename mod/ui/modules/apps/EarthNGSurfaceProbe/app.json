@@ -2,7 +2,7 @@
   "name": "EarthNG Surface Probe",
   "author": "EarthNG",
   "version": "1.0",
-  "description": "Temporary wheel contact material diagnostic.",
+  "description": "Read-only wheel contact material HUD for future surface diagnostics.",
   "directive": "earthngSurfaceProbe",
   "domElement": "<earthng-surface-probe></earthng-surface-probe>",
   "css": {

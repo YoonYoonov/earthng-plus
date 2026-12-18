@@ -1,7 +1,7 @@
 -- The text shown by the standalone BeamNG HUD app. Keep it synchronized with each test build.
 return {
   version = '0.2',
-  build = '0.2-modinfo-scroll-15',
+  build = '0.2-modinfo-ru-16',
   status = {
     uk = 'Возвращён штатный способ пересоздания TerrainBlock. TSStatic-страховка теперь сначала создаёт и фактически отображает новые участки травы, и только затем удаляет старые. Если генератор временно не отдаёт новые патчи, последняя видимая страховочная трава сохраняется.',
     en = 'Restored the established TerrainBlock reload path. The TSStatic safety layer now stages incoming grass patches and waits until replacement cells are actually live before retiring the previous visible patches. If the generator briefly supplies no new patches, the last visible safety grass is retained.',

@@ -1251,7 +1251,12 @@ end
 -- Keep an old object when its stock definition is unavailable in the new build; a failed optional
 -- definition must not turn a working grass layer into a hole.
 local function finishQualitySwap()
-  if not M.qualitySwap or (M.coversLeft or 0) > 0 then return false end
+  if (M.coversLeft or 0) > 0 then return false end
+  local oldPresent = false
+  for _, name in ipairs(covers) do
+    if coverGen[name] ~= M.coverGeneration then oldPresent = true; break end
+  end
+  if not M.qualitySwap and not oldPresent then return false end
   local wanted, removed = {}, false
   for _, d in ipairs(M.DEFS) do
     if M.wanted(d) then wanted[M.PREFIX .. (d.name or d.src)] = d end

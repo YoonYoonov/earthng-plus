@@ -36,6 +36,8 @@ M.TUFT = {far = {wide = 1.9, tall = 1.45}, mid = {wide = 1.6, tall = 1.3}, corne
 local OWN = {[-1] = {[-1] = 0, [0] = 0, [1] = 1}, [0] = {[-1] = 0, [1] = 0}, [1] = {[-1] = 1, [0] = 0, [1] = 2}}
 
 function M.kind(it)
+  -- The travelling safety carpet uses only the nearest ring: about half of a full patch's tufts.
+  if it and it.fallbackLevel and M.RINGS[it.fallbackLevel] then return it.fallbackLevel end
   local s = it and it.shape
   if it and it.kind ~= 'proc' and type(s) == 'string' then
     -- grass tufts, and the clover, daisy and fern patches beside them (all East Coast
@@ -317,7 +319,8 @@ function M.new(create, destroy)
   function self:addFallback(tile, patch)
     local shape = patch and patch.shapes and patch.shapes[1]
     if not shape then return false end
-    return self:add(tile, {shape = shape, pos = {patch.x, patch.y, 0}, grassPatch = patch}, true)
+    return self:add(tile, {shape = shape, pos = {patch.x, patch.y, 0}, grassPatch = patch,
+      fallbackLevel = 'grassNear'}, true)
   end
 
   function self:remove(tile)

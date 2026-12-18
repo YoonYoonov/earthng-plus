@@ -1,42 +1,41 @@
--- The text shown by the in-game MOD INFO panel. Update this file for each test build.
--- Keep the build id unique so the player can identify the exact package they installed.
+-- The text shown by the standalone BeamNG HUD app. Keep it synchronized with each test build.
 return {
   version = '0.2',
-  build = '0.2-turf-fallback-08',
+  build = '0.2-hud-modinfo-09',
   status = {
-    uk = 'Добавлен временный страховочный слой TSStatic: он подготавливается до переноса TerrainBlock и остаётся минимум на 4 секунды после завершения обновления нового участка. Это экспериментальная реализация, требуется проверка в BeamNG.',
-    en = 'A temporary TSStatic safety carpet is added: it is prepared before TerrainBlock moves and stays for at least 4 seconds after the new patch finishes. This is experimental and needs an in-game BeamNG test.',
+    uk = 'MOD INFO вынесен в отдельное приложение BeamNG HUD Apps. Добавьте его вручную в раскладку HUD; оно не зависит от радара или ImGui-окон EarthNG.',
+    en = 'MOD INFO is now a standalone BeamNG HUD App. Add it manually to the HUD layout; it does not depend on the radar or EarthNG ImGui windows.',
   },
   changes = {
     {
-      uk = 'Перед переносом TerrainBlock ближайшие участки травы дублируются в виде TSStatic-купин без коллизии. Они не зависят от GroundCover и не должны исчезать вместе с его billboard cells.',
-      en = 'Before TerrainBlock moves, nearby grass patches are duplicated as collision-free TSStatic tufts. They do not depend on GroundCover and should survive its billboard-cell rebuild.',
+      uk = 'Создано отдельное приложение HUD с названием EarthNG MOD INFO и категорией Debug.',
+      en = 'Created a standalone HUD app named EarthNG MOD INFO in the Debug category.',
     },
     {
-      uk = 'Временный слой обновляется вокруг машины каждые 0,75 секунды и сохраняется минимум 4 секунды после переноса.',
-      en = 'The temporary layer refreshes around the vehicle every 0.75 seconds and stays for at least 4 seconds after the move.',
+      uk = 'Приложение получает версию, изменения, текущие тесты и диагностику переноса TerrainBlock через отдельное событие Lua → UI.',
+      en = 'The app receives build info, changes, current tests and TerrainBlock move diagnostics through a dedicated Lua-to-UI event.',
     },
     {
-      uk = 'В MOD INFO добавлена диагностика: активен ли страховочный слой и сколько временных участков он удерживает.',
-      en = 'MOD INFO now reports whether the safety layer is active and how many temporary patches it holds.',
+      uk = 'Старое встроенное окно MOD INFO убрано из игрового HUD, чтобы не зависеть от окна радара.',
+      en = 'The old embedded MOD INFO window was removed from the driving HUD so the panel is independent of the radar window.',
     },
   },
   checks = {
     {
-      uk = 'Убедиться, что MOD INFO показывает «страховочная трава активна» и ненулевое количество временных участков до и после переноса.',
-      en = 'Verify MOD INFO reports fallback grass active and a nonzero temporary-patch count before/after a move.',
+      uk = 'Откройте настройки HUD Apps, добавьте приложение «EarthNG MOD INFO» из категории Debug и убедитесь, что оно появляется.',
+      en = 'Open HUD Apps, add “EarthNG MOD INFO” from the Debug category and verify it appears.',
     },
     {
-      uk = 'Проехать 1–2 км на скорости 80 км/ч: трава не должна полностью исчезать ни на секунду. Особенно проверить момент переноса TerrainBlock.',
-      en = 'Drive at 80 km/h for 1–2 km: grass must not disappear completely, even briefly. Watch the TerrainBlock move.',
+      uk = 'Отключите или удалите радар: MOD INFO должен продолжить отображаться и обновлять данные.',
+      en = 'Disable or remove the radar: MOD INFO must remain visible and continue updating.',
     },
     {
-      uk = 'Проверить скорость 180–250 км/ч и отметить, нет ли сильных просадок FPS или чрезмерно плотного временного слоя.',
-      en = 'Test 180–250 km/h and watch for major FPS drops or an overly dense temporary double layer.',
+      uk = 'Проверьте, что отображаются Build ID, изменения, список тестов и диагностика после переноса TerrainBlock.',
+      en = 'Verify the Build ID, changes, test checklist and TerrainBlock move diagnostics are displayed.',
     },
   },
   unchanged = {
-    uk = 'Дальность прорисовки и плотность GroundCover не увеличивались. Региональные модели, климатические наборы и палитра не менялись. Временный TSStatic-слой ограничен радиусом 48 м и 600 участками.',
-    en = 'GroundCover draw distance and density are unchanged. Regional models, climate sets and palette are untouched. The temporary TSStatic layer is limited to a 48 m radius and 600 patches.',
+    uk = 'Это отдельный HUD App, а не автоматическое окно. Он не включает и не отключает радар. Система травы и её временный TSStatic-слой в этой сборке не менялись.',
+    en = 'This is a standalone HUD App, not an automatic window. It does not enable or disable the radar. The grass system and its temporary TSStatic layer are unchanged in this build.',
   },
 }

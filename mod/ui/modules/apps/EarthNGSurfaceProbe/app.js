@@ -30,7 +30,7 @@ angular.module('beamng.apps')
     link: function (scope) {
       scope.data = null;
       scope.state = 'waiting';
-            scope.$on('EarthNGSurfaceProbe', function (event, payload) {
+      scope.$on('EarthNGSurfaceProbe', function (event, payload) {
         scope.$evalAsync(function () {
           scope.data = payload || null;
           scope.state = payload && payload.wheels && payload.wheels.length ? 'live' : 'no data';

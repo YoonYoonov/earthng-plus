@@ -1,0 +1,18 @@
+{
+  "name": "EarthNG Surface Probe",
+  "author": "EarthNG",
+  "version": "1.0",
+  "description": "Temporary wheel contact material diagnostic.",
+  "directive": "earthngSurfaceProbe",
+  "domElement": "<earthng-surface-probe></earthng-surface-probe>",
+  "css": {
+    "width": "300px",
+    "height": "190px",
+    "top": "140px",
+    "left": "20px"
+  },
+  "types": [
+    "ui.apps.categories.utility"
+  ],
+  "preserveAspectRatio": false
+}

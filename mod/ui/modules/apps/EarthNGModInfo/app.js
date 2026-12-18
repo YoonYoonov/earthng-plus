@@ -56,7 +56,7 @@ angular.module('beamng.apps')
           '<h3>Диагностика травы</h3>' +
           '<div class="emi-metrics">' +
             '<div class="emi-section">Штатный GroundCover (последний кадр)</div>' +
-            '<div>Ячеек: <b>{{info.groundCover.cells == null ? \'н/д\' : info.groundCover.cells}}</b></div>' +
+            '<div>Отрисовано ячеек: <b>{{info.groundCover.cells == null ? \'н/д\' : info.groundCover.cells}}</b></div>' +
             '<div>Билбордов: <b>{{info.groundCover.billboards == null ? \'н/д\' : (info.groundCover.billboards | number:0)}}</b></div>' +
             '<div>Пакетов отрисовки: {{info.groundCover.batches == null ? \'н/д\' : info.groundCover.batches}}</div>' +
             '<div>Инстансных форм: {{info.groundCover.shapes == null ? \'н/д\' : info.groundCover.shapes}}</div>' +

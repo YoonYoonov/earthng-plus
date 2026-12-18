@@ -84,6 +84,7 @@ M.poolSize = 8
 -- the gate: scene changes while driving only after calm frames, one a frame, in bursts (pace.lua)
 M.pace = require('ge/extensions/e2r/pace')
 local detailStream
+local turfFallbackStream
 -- the UI language: the package's LANG until the player switches it (settings/earthng.json)
 local LANG_FILE = 'settings/earthng.json'
 local lang = LANG
@@ -1282,7 +1283,8 @@ function M.fillStep(p, now)
 end
 
 local function resetForests()
-  detailStream = nil
+  if turfFallbackStream then pcall(function() turfFallbackStream:clear() end) end
+  turfFallbackStream, detailStream = nil, nil
   if S.turfFallback and S.turfFallback.group then
     pcall(function() S.turfFallback.group:deleteAllObjects(); S.turfFallback.group:delete() end)
   end
@@ -1647,27 +1649,33 @@ local function grassCell(parts, pause)
   return handle
 end
 
-local function getDetailStream()
-  if not detailStream then
-    detailStream = detail.new(grassCell, function(handle)
-      for _, id in ipairs(handle or {}) do
-        local obj = scenetree.findObjectById(id)
-        if obj then obj:delete() end
-      end
-    end)
+local function destroyGrassCell(handle)
+  for _, id in ipairs(handle or {}) do
+    local obj = scenetree.findObjectById(id)
+    if obj then obj:delete() end
   end
+end
+
+local function getDetailStream()
+  if not detailStream then detailStream = detail.new(grassCell, destroyGrassCell) end
   return detailStream
 end
 
--- Keep a short-lived, collision-free TSStatic copy of nearby grass patches while the engine's
--- GroundCover cells are first populated or rebuilt after a TerrainBlock move. It is armed while
--- no base grass cover exists or while a move is gathered, then retained four seconds after commit.
-local function turfFallbackStep(p, now)
+-- An independent stream owns the handoff carpet. The ordinary detail stream enforces its
+-- global grass cap by evicting cells as the camera moves; that is correct for decoration but
+-- unsafe for the only visible bridge while GroundCover is rebuilding. This stream has its own
+-- near-ring allowance and never changes the regular stream's budget or draw distance.
+local function getTurfFallbackStream()
+  if not turfFallbackStream then turfFallbackStream = detail.new(grassCell, destroyGrassCell) end
+  return turfFallbackStream
+end
+
+-- Keep collision-free TSStatic grass alive across TerrainBlock postApply(). The old carpet is
+-- retired only after the replacement has been created by this dedicated stream.
+local function turfFallbackStep(p, now, tune)
   local turf = detail.turf
   local active = turf and turf.fallbackActive and turf.fallbackActive(now)
   local state = S.turfFallback
-  -- Use the actual camera position as a second motion signal. The turf velocity estimate can
-  -- briefly read zero around a block handoff; that must not tear down the visible safety carpet.
   if state and p then
     local last = state.lastP
     if last and (p.x - last.x)^2 + (p.y - last.y)^2 > .0625 then state.lastMoveAt = now end
@@ -1676,8 +1684,8 @@ local function turfFallbackStep(p, now)
   end
   if not active then
     if state then
-      local stream = getDetailStream()
-      for _, tile in ipairs(state.tiles) do stream:remove(tile) end
+      local stream = getTurfFallbackStream()
+      stream:clear()
       if state.group then pcall(function() state.group:deleteAllObjects(); state.group:delete() end) end
       S.turfFallback = nil
     end
@@ -1691,47 +1699,53 @@ local function turfFallbackStep(p, now)
     group:setName('e2rTurfFallback')
     group:registerObject('e2rTurfFallback')
     scenetree.MissionGroup:addObject(group)
-    state = {tiles = {}, patches = {}, nextAt = 0, group = group, lastP = {x = p.x, y = p.y}, lastMoveAt = now}
+    state = {tiles = {}, patches = {}, nextAt = 0, group = group,
+      lastP = {x = p.x, y = p.y}, lastMoveAt = now}
     S.turfFallback = state
   end
-  if now < state.nextAt then return end
-  local stream = getDetailStream()
-  local patches = turf.fallbackPatches and turf.fallbackPatches(p,
-    turf.HANDOFF_FALLBACK_RADIUS, turf.HANDOFF_FALLBACK_PATCHES) or {}
-  local wanted = {}
-  for _, patch in ipairs(patches) do wanted[patch] = true end
 
-  -- Stage the incoming carpet before retiring the previous one. addFallback only queues
-  -- TSStatic work; it does not mean the objects are visible yet. Keep the old carpet until
-  -- enough incoming patch tiles have live detail cells, or until source patches arrive again.
-  for _, patch in ipairs(patches) do
-    if not state.patches[patch] then
-      local tile = {dropped = false, decor = state.group}
-      if stream.addFallback and stream:addFallback(tile, patch) then
-        state.patches[patch] = tile
+  local stream = getTurfFallbackStream()
+  if now >= state.nextAt then
+    local patches = turf.fallbackPatches and turf.fallbackPatches(p,
+      turf.HANDOFF_FALLBACK_RADIUS, turf.HANDOFF_FALLBACK_PATCHES) or {}
+    local wanted = {}
+    for _, patch in ipairs(patches) do wanted[patch] = true end
+
+    -- Queue incoming patches first. Existing tiles remain owned by this stream until enough
+    -- replacements have actually spawned, including across brief generator gaps.
+    for _, patch in ipairs(patches) do
+      if not state.patches[patch] then
+        local tile = {dropped = false, decor = state.group}
+        if stream.addFallback and stream:addFallback(tile, patch) then
+          state.patches[patch] = tile
+        end
       end
     end
-  end
-  local ready = 0
-  for _, patch in ipairs(patches) do
-    local tile = state.patches[patch]
-    if tile and stream.fallbackLive and stream:fallbackLive(tile) then ready = ready + 1 end
-  end
-
-  -- A short generator/streaming gap can produce an empty or not-yet-built candidate set.
-  -- Never interpret that as permission to delete the last visible safety carpet.
-  if ready >= 8 then
-    for patch, tile in pairs(state.patches) do
-      if not wanted[patch] then
-        stream:remove(tile)
-        state.patches[patch] = nil
+    local ready = 0
+    for _, patch in ipairs(patches) do
+      local tile = state.patches[patch]
+      if tile and stream:fallbackLive(tile) then ready = ready + 1 end
+    end
+    if ready >= 8 then
+      for patch, tile in pairs(state.patches) do
+        if not wanted[patch] then
+          stream:remove(tile)
+          state.patches[patch] = nil
+        end
       end
     end
+    state.readyPatches = ready
+    state.tiles = {}
+    for _, tile in pairs(state.patches) do state.tiles[#state.tiles + 1] = tile end
+    state.nextAt = now + .5
   end
-  state.readyPatches = ready
-  state.tiles = {}
-  for _, tile in pairs(state.patches) do state.tiles[#state.tiles + 1] = tile end
-  state.nextAt = now + .5
+
+  -- Run every frame, not only on the 0.5 s source-patch refresh. Give the safety stream a
+  -- separate 1.8k near-ring object allowance (20% of 9k), with the user's existing grassM.
+  local fallbackTune = {}
+  for k, v in pairs(tune or TUNE_DEFAULT) do fallbackTune[k] = v end
+  fallbackTune.grassBudget = math.max(tonumber(fallbackTune.grassBudget) or 0, 9000)
+  stream:step(p, fallbackTune, now, hptimer(), 1)
 end
 
 -- Batches avoid sorting/shifting tens of thousands of individual queue entries.
@@ -9672,7 +9686,7 @@ function M.tick(dt)
           LIMIT.unbury()
         end
       end
-      turfFallbackStep(p, S.now)
+      turfFallbackStep(p, S.now, S.appliedTune or TUNE_DEFAULT)
       -- the lattice's land of the tiles the block took or let go (turf.lua GROUND v2)
       LIMIT.landStep()
       -- (squares put into the block in place: the physics has them after a rebuild, when the block

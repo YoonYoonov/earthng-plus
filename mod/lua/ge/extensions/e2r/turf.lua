@@ -14,9 +14,9 @@
 --
 -- The block is N squares of SQUARE m a side and moves when the car nears its edge or the lawn
 -- round the car has changed (tiles arrive after a landing). A move gathers new heights over
--- several frames. In diff mode the existing hidden TerrainBlock is repositioned and only the
--- changed nearby chunks are written in place; a full .ter/postApply reload invalidates all active
--- GroundCover cells and leaves the camera looking at bare ground while they regenerate.
+-- several frames. A move writes a fresh .ter and uses postApply to rebuild the TerrainBlock and
+-- its GroundCover cells. A short-lived TSStatic safety carpet covers the nearby camera area while
+-- the engine repopulates those cells; it is also kept until the first base-grass cover exists.
 --
 -- The block collides like any terrain. It lies under the drawn ground and its collision proxy
 -- (SINK), and far under everything where there is no lawn.

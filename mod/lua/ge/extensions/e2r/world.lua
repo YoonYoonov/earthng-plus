@@ -7570,6 +7570,11 @@ function LIMIT.drawModInfo()
       im.TextColored(im.ImVec4(.8, .72, .42, 1), L('Последний перенос TerrainBlock', 'Last TerrainBlock move'))
       local turfStats = detail and detail.turf and detail.turf.stats
       local move = turfStats and turfStats.lastMove
+      local fallback = S.turfFallback
+      im.TextWrapped(string.format('%s · %d %s',
+        detail and detail.turf and detail.turf.fallbackActive and detail.turf.fallbackActive(S.now) and
+          L('страховочная трава активна', 'fallback grass active') or L('страховочная трава выключена', 'fallback grass idle'),
+        fallback and #fallback.tiles or 0, L('временных патчей', 'temporary patches')))
       if move then
         local patchTime = move.patchSeconds and string.format('%.2f s', move.patchSeconds)
           or L('ещё выполняется', 'pending')

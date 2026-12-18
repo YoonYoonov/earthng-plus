@@ -1,15 +1,15 @@
 -- The text shown by the standalone BeamNG HUD app. Keep it synchronized with each test build.
 return {
   version = '0.2',
-  build = '0.2-groundcover-diagnostics-20',
+  build = '0.2-groundcover-diagnostics-21',
   status = {
-    uk = 'Диагностическая сборка: логируются вызовы обновления GroundCover, очередь чанков, updateGrid, postApply, скорость и состояние TerrainBlock. Алгоритм травы не менялся.',
-    en = 'Diagnostic build: records GroundCover update calls, chunk queue, updateGrid, postApply, speed and TerrainBlock state. Grass behavior is unchanged.',
+    uk = 'Диагностическая сборка: телеметрия GroundCover автоматически записывается в settings/earthng_groundcover_diagnostics.jsonl каждые 0,75 с. Алгоритм травы не менялся.',
+    en = 'Diagnostic build: GroundCover telemetry is automatically written to settings/earthng_groundcover_diagnostics.jsonl every 0.75 s. Grass behavior is unchanged.',
   },
   changes = {
     {
-      uk = 'Добавлена диагностика жизненного цикла: активность шага, сбор данных, очередь и обработка чанков, вызовы updateGrid и postApply, состояние TerrainBlock и GroundCover.',
-      en = 'Added lifecycle diagnostics: step activity, gathering, chunk queue and processing, updateGrid and postApply calls, TerrainBlock and GroundCover state.',
+      uk = 'Добавлена автоматическая запись телеметрии в JSONL-файл в папке settings игры; HUD остаётся дополнительным средством просмотра.',
+      en = 'Added automatic telemetry recording to a JSONL file in the game settings folder; the HUD remains an optional viewer.',
     },
     {
       uk = 'Полностью удалён временный TSStatic handoff, который зависел от патчей генератора и не управлял штатными ячейками GroundCover.',

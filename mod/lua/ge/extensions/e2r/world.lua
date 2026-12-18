@@ -9488,10 +9488,10 @@ function M.tick(dt)
         LIMIT.did('turfPatch', detail.turf.patchCalls)
         detail.turf.patchCalls = nil
       end
-      -- (the still grass back with one flush once the car stands after a move: turf.lua M.MOVE)
-      if detail.turf and detail.turf.standFlush then
-        LIMIT.did('turfFlush')
-        detail.turf.standFlush = nil
+      -- (the still grass regrown in local chunks after a move: turf.lua M.MOVE)
+      if detail.turf and detail.turf.standGrow then
+        LIMIT.did('turfGrow')
+        detail.turf.standGrow = nil
       end
       -- and a wood fills up round a car that stands in it
       M.fillStep(p, S.now)

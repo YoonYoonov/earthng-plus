@@ -1,10 +1,10 @@
 -- The text shown by the standalone BeamNG HUD app. Keep it synchronized with each test build.
 return {
   version = '0.2',
-  build = '0.2-turf-motion-11',
+  build = '0.2-turf-handoff-12',
   status = {
-    uk = 'Возвращён штатный способ пересоздания TerrainBlock. Половинный TSStatic-страховочный слой ближней травы теперь работает всё время движения, а не выключается только потому, что объект GroundCover уже существует. На спавне он страхует первые 30 секунд.',
-    en = 'Restored the established TerrainBlock reload path. A half-density near TSStatic safety ring stays active while travelling, rather than shutting off just because a GroundCover object exists. It also covers the first 30 seconds after spawn.',
+    uk = 'Возвращён штатный способ пересоздания TerrainBlock. TSStatic-страховка теперь сначала создаёт и фактически отображает новые участки травы, и только затем удаляет старые. Если генератор временно не отдаёт новые патчи, последняя видимая страховочная трава сохраняется.',
+    en = 'Restored the established TerrainBlock reload path. The TSStatic safety layer now stages incoming grass patches and waits until replacement cells are actually live before retiring the previous visible patches. If the generator briefly supplies no new patches, the last visible safety grass is retained.',
   },
   changes = {
     {
@@ -12,8 +12,8 @@ return {
       en = 'Removed the unverified hidden TerrainBlock setPosition move with manual full-chunk rewriting.',
     },
     {
-      uk = 'Страховочный TSStatic-слой использует только ближнее кольцо (примерно половина купин) и работает во время движения, 2,5 секунды после остановки, первые 30 секунд после спавна и во время переноса TerrainBlock.',
-      en = 'The TSStatic safety layer uses only the near ring (about half the tufts) and stays active while travelling, 2.5 seconds after stopping, for the first 30 seconds after spawn, and during TerrainBlock moves.',
+      uk = 'Страховочный TSStatic-слой использует только ближнее кольцо. Новые патчи добавляются до удаления старых; старые удаляются только после появления минимум восьми живых новых patch-участков. Пустая очередь генератора больше не считается сигналом удалить последнюю страховку.',
+      en = 'The TSStatic safety layer uses only the near ring. Incoming patches are staged before old ones are removed; retirement waits for at least eight incoming patch tiles to have live cells. An empty generator queue no longer triggers removal of the last safety carpet.',
     },
     {
       uk = 'MOD INFO прокручивает всё содержимое самого окна; заголовок закреплён сверху, а диагностика показывает скорость, исходные патчи и созданные страховочные участки.',

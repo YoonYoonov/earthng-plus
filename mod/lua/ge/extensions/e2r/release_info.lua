@@ -1,10 +1,10 @@
 -- The text shown by the standalone BeamNG HUD app. Keep it synchronized with each test build.
 return {
   version = '0.2',
-  build = '0.2-turf-guard-10',
+  build = '0.2-turf-motion-11',
   status = {
-    uk = 'Возвращён штатный способ пересоздания TerrainBlock. Во время первоначального заполнения и переноса рядом с камерой работает временный TSStatic-слой, пока GroundCover не восстановится.',
-    en = 'Restored the established TerrainBlock reload path. A nearby temporary TSStatic layer bridges initial GroundCover population and later terrain moves.',
+    uk = 'Возвращён штатный способ пересоздания TerrainBlock. Половинный TSStatic-страховочный слой ближней травы теперь работает всё время движения, а не выключается только потому, что объект GroundCover уже существует. На спавне он страхует первые 30 секунд.',
+    en = 'Restored the established TerrainBlock reload path. A half-density near TSStatic safety ring stays active while travelling, rather than shutting off just because a GroundCover object exists. It also covers the first 30 seconds after spawn.',
   },
   changes = {
     {
@@ -12,12 +12,12 @@ return {
       en = 'Removed the unverified hidden TerrainBlock setPosition move with manual full-chunk rewriting.',
     },
     {
-      uk = 'Страховочный TSStatic-слой работает, пока не появится базовый слой короткой травы GroundCover, а также во время переноса блока и ещё четыре секунды после него.',
-      en = 'The TSStatic safety layer now stays active until base short-grass GroundCover exists, and during terrain moves plus four seconds afterward.',
+      uk = 'Страховочный TSStatic-слой использует только ближнее кольцо (примерно половина купин) и работает во время движения, 2,5 секунды после остановки, первые 30 секунд после спавна и во время переноса TerrainBlock.',
+      en = 'The TSStatic safety layer uses only the near ring (about half the tufts) and stays active while travelling, 2.5 seconds after stopping, for the first 30 seconds after spawn, and during TerrainBlock moves.',
     },
     {
-      uk = 'В MOD INFO появилась отдельная прокручиваемая область для всего текста и списка тестов.',
-      en = 'MOD INFO now has a dedicated scrollable content area for the full text and test checklist.',
+      uk = 'MOD INFO прокручивает всё содержимое самого окна; заголовок закреплён сверху, а диагностика показывает скорость, исходные патчи и созданные страховочные участки.',
+      en = 'MOD INFO now scrolls the entire app body with a sticky header; diagnostics show vehicle speed, source patches and generated safety tiles.',
     },
   },
   checks = {
@@ -30,16 +30,16 @@ return {
       en = 'Drive 1–2 km at 40, 80 and 180+ km/h. The grass should never disappear completely.',
     },
     {
-      uk = 'Проверьте, что страховочный слой исчезает только после появления базового GroundCover.',
-      en = 'Verify the safety layer retires only after base GroundCover is present.',
+      uk = 'Во время движения проверьте, что страховочный слой активен, число его участков больше нуля и трава остаётся видимой.',
+      en = 'While travelling, verify the safety layer is active, its tile count is non-zero, and grass remains visible.',
     },
     {
       uk = 'В редакторе HUD Apps измените размер и положение EarthNG MOD INFO; прокрутите список до конца.',
-      en = 'In the HUD Apps editor, resize and move EarthNG MOD INFO; scroll its content to the bottom.',
+      en = 'In the HUD Apps editor, resize and move EarthNG MOD INFO; scroll the app itself from top to bottom.',
     },
   },
   unchanged = {
-    uk = 'Страховочный TSStatic-слой ограничен ближней зоной вокруг камеры и не увеличивает дальность прорисовки GroundCover.',
-    en = 'The TSStatic safety layer is limited to the nearby camera area and does not increase GroundCover draw distance.',
+    uk = 'Страховочный TSStatic-слой ограничен радиусом 48 м вокруг камеры и не увеличивает дальность прорисовки GroundCover.',
+    en = 'The TSStatic safety layer is limited to a 48 m radius around the camera and does not increase GroundCover draw distance.',
   },
 }

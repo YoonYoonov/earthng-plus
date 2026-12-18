@@ -1401,12 +1401,44 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
   if hasCovers then
     if qualityFlushed then
       M.stale = false
-    elseif moved and refresh then
-      if #refresh > 0 then patch = {chunks = refresh, i = 1, heights = heights, layers = layers, refresh = true} end
-      stats.refreshChunks = (stats.refreshChunks or 0) + #refresh
-      diag.refreshQueued = (diag.refreshQueued or 0) + #refresh
-      diag.lastRefreshQueued = #refresh
-      M.stale, M.standSince = true, nil
+    elseif moved then
+      -- postApply invalidates GroundCover cells globally, even when the terrain diff is empty.
+      -- Rebuild the camera-local area with updateGrid; changed-only chunks are not sufficient.
+      local localRefresh = {}
+      local p = M.carP
+      if p then
+        local C, S, N = M.PATCH_CHUNK, M.SQUARE, M.N
+        local width, last = C * S, floor((N - 1) / C)
+        local reach, originX, originY = M.STILL and M.STILL.leaveM or M.GROW_REACH, x0, y0
+        local cx0 = max(0, min(last, floor((p.x - reach - originX) / width)))
+        local cx1 = max(0, min(last, floor((p.x + reach - originX) / width)))
+        local cy0 = max(0, min(last, floor((p.y - reach - originY) / width)))
+        local cy1 = max(0, min(last, floor((p.y + reach - originY) / width)))
+        for cy = cy0, cy1 do
+          for cx = cx0, cx1 do
+            local ax, ay = cx * C, cy * C
+            local bx, by = min(N - 1, ax + C), min(N - 1, ay + C)
+            local dx, dy = originX + (ax + bx) * S / 2 - p.x, originY + (ay + by) * S / 2 - p.y
+            localRefresh[#localRefresh + 1] = {ax, ay, bx, by, false, dx * dx + dy * dy}
+          end
+        end
+        table.sort(localRefresh, function(a, b) return a[6] < b[6] end)
+        for i = 1, #localRefresh do localRefresh[i][6] = nil end
+      end
+      if #localRefresh > 0 then
+        patch = {chunks = localRefresh, i = 1, heights = heights, layers = layers, refresh = true,
+          moveRefresh = true, sx = p.x, sy = p.y}
+        stats.refreshChunks = (stats.refreshChunks or 0) + #localRefresh
+        diag.refreshQueued = (diag.refreshQueued or 0) + #localRefresh
+        diag.lastRefreshQueued = #localRefresh
+        M.stale, M.standSince = true, nil
+        note('refresh:move-queued')
+      elseif flushGroundCoverGrids then
+        -- No usable car position: preserve correctness with a guarded global fallback.
+        flushGroundCoverGrids()
+        note('flush:move-no-position')
+        M.stale = false
+      end
     elseif flushGroundCoverGrids then
       flushGroundCoverGrids()
       note('flush:commit')

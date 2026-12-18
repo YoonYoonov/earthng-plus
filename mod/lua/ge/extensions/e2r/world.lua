@@ -187,6 +187,7 @@ local PRESETS = {
 }
 local S = {
   widgetHidden = false, pickerOpen = false,
+  modInfoOpen = true, modInfoHidden = false,
   state = 'off', center = {lat = 50.4501, lon = 30.5234}, zoom = 11, marker = nil,
   seq = 0, viewDirty = true, lastViewAt = -1, tex = nil, texView = nil, status = nil,
   statusReadAt = -1, landSeq = nil, landAt = nil, now = 0, frames = {},
@@ -7482,40 +7483,54 @@ function LIMIT.notices()
 end
 
 
--- A compact, expandable release note and test reminder. It stays separate from the radar.
+-- The release notes are a real driving HUD window, separate from the radar.
+-- Visible by default; the player can collapse it or hide it to a small restore tab.
 function LIMIT.drawModInfo()
   if S.state ~= 'driving' then return end
   local info = M.releaseInfo
   if type(info) ~= 'table' then return end
   local viewport = im.GetMainViewport and im.GetMainViewport()
-  if viewport and viewport.Size.x > 0 and viewport.Size.y > 0 then
-    im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 24, viewport.Pos.y + 72), im.Cond_FirstUseEver, im.ImVec2(1, 0))
+  if not viewport or viewport.Size.x <= 0 or viewport.Size.y <= 0 then return end
+  local flags = im.WindowFlags_AlwaysAutoResize
+  if S.modInfoHidden then
+    im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 190, viewport.Pos.y + 78), im.Cond_FirstUseEver)
+    im.SetNextWindowSize(im.ImVec2(180, 0), im.Cond_Always)
+    if M.winguard.begin(im, 'EarthNG · MOD INFO###earthngModInfoRestore', flags) then
+      if im.Button(L('Показать MOD INFO', 'Show MOD INFO')) then
+        S.modInfoHidden, S.modInfoOpen = false, true
+      end
+    end
+    im.End()
+    return
   end
-  local expanded = S.modInfoOpen == true
-  im.SetNextWindowSize(im.ImVec2(expanded and 430 or 230, 0), im.Cond_Always)
-  local flags = im.WindowFlags_NoTitleBar + im.WindowFlags_AlwaysAutoResize
-  if M.winguard.begin(im, 'EarthNG##modInfo', flags) then
-    if im.SetWindowFontScale then im.SetWindowFontScale(1.2) end
+
+  -- A new window ID avoids inheriting a stale position from the old invisible/no-titlebar panel.
+  im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 380, viewport.Pos.y + 78), im.Cond_FirstUseEver)
+  im.SetNextWindowSize(im.ImVec2(S.modInfoOpen and 360 or 260, 0), im.Cond_Always)
+  if M.winguard.begin(im, 'EarthNG · MOD INFO###earthngModInfoV2', flags) then
+    if im.SetWindowFontScale then im.SetWindowFontScale(1.05) end
     local version = tostring(info.version or '0.2')
     local build = tostring(info.build or 'development')
-    if im.Button((expanded and 'MOD INFO  ▲' or 'MOD INFO  ▼') .. '  ·  ' .. version) then
-      S.modInfoOpen = not expanded
+    if S.modInfoOpen then
+      if im.Button(L('Свернуть ▲', 'Collapse ▲')) then S.modInfoOpen = false end
+    else
+      if im.Button(L('Показать изменения ▼', 'Show changes ▼')) then S.modInfoOpen = true end
     end
-    if expanded then
-      im.SameLine()
-      if im.SmallButton(L('Закрити', 'Close')) then S.modInfoOpen = false end
+    im.SameLine()
+    if im.Button(L('Скрыть', 'Hide')) then S.modInfoHidden = true end
+    if S.modInfoOpen then
       im.Separator()
       im.TextColored(im.ImVec4(1, .62, .28, 1), L('Сборка', 'Build') .. ': ' .. build)
       im.TextWrapped(L(info.status and info.status.uk or 'Текущая версия разработки.',
         info.status and info.status.en or 'Current development build.'))
       im.Separator()
-      im.TextColored(im.ImVec4(.45, .78, 1, 1), L('Что добавлено', 'What changed'))
+      im.TextColored(im.ImVec4(.45, .78, 1, 1), L('Что изменено', 'What changed'))
       for _, item in ipairs(info.changes or {}) do
         local line = lang == 'en' and (item.en or item.uk) or (item.uk or item.en)
         if line then im.BulletText(line) end
       end
       im.Separator()
-      im.TextColored(im.ImVec4(.45, .9, .58, 1), L('Проверить в этой версии', 'Check in this build'))
+      im.TextColored(im.ImVec4(.45, .9, .58, 1), L('Что протестировать сейчас', 'What to test now'))
       for i, item in ipairs(info.checks or {}) do
         local line = lang == 'en' and (item.en or item.uk) or (item.uk or item.en)
         if line then im.BulletText(tostring(i) .. '. ' .. line) end

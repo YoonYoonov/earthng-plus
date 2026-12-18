@@ -1,0 +1,20 @@
+{
+  "name": "EarthNG Grass Debug",
+  "author": "EarthNG",
+  "version": "1.0",
+  "description": "Hideable GroundCover and grass-streaming diagnostics HUD.",
+  "directive": "earthngGrassDebug",
+  "domElement": "<earthng-grass-debug></earthng-grass-debug>",
+  "types": [
+    "ui.apps.categories.debug"
+  ],
+  "css": {
+    "width": "350px",
+    "height": "330px",
+    "min-width": "300px",
+    "min-height": "220px",
+    "top": "120px",
+    "right": "20px"
+  },
+  "preserveAspectRatio": false
+}

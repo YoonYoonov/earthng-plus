@@ -34,6 +34,11 @@ EXCLUDED_FILES = {"earthng/planet/guide.json"}
 EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/",)
 OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua")
 
+EXPECTED_BUILD_ID = "DEV-INSTALL-CHECK-20261218-A"
+EXPECTED_DEBUG_TITLE = "EARTHNG DEV INSTALL CHECK 2026-12-18"
+RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
+WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"
+
 
 def say(message: str) -> None:
     print(f"[EarthNG] {message}", flush=True)
@@ -143,6 +148,23 @@ def patch_installed_planet(base_zip: Path, output_zip: Path, lang: str) -> Path:
     return output_zip
 
 
+def verify_archive_markers(archive_path: Path, stage: str) -> None:
+    """Fail unless the exact dev marker files are present in this ZIP."""
+    with zipfile.ZipFile(archive_path, "r") as archive:
+        try:
+            release_info = archive.read(RELEASE_INFO_PATH).decode("utf-8")
+            world_lua = archive.read(WORLD_LUA_PATH).decode("utf-8")
+        except KeyError as exc:
+            raise RuntimeError(f"{stage}: archive is missing {exc.args[0]}") from exc
+    missing = []
+    if EXPECTED_BUILD_ID not in release_info:
+        missing.append(f"{RELEASE_INFO_PATH} does not contain {EXPECTED_BUILD_ID}")
+    if EXPECTED_DEBUG_TITLE not in world_lua:
+        missing.append(f"{WORLD_LUA_PATH} does not contain {EXPECTED_DEBUG_TITLE}")
+    if missing:
+        raise RuntimeError(f"{stage}: DEV marker verification failed: " + "; ".join(missing))
+    say(f"{stage}: verified build marker {EXPECTED_BUILD_ID} and Debug title marker.")
+
 def install_surface_probe_app(game_dir: Path) -> None:
     """Install the temporary BeamNG UI app in its required user-folder location."""
     source = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGSurfaceProbe"
@@ -239,6 +261,7 @@ def main() -> int:
 
         if not built.is_file() or built.stat().st_size == 0:
             raise RuntimeError("The builder did not produce a non-empty planet ZIP.")
+        verify_archive_markers(built, "Built archive")
         with zipfile.ZipFile(built, "r") as archive:
             bad = archive.testzip()
             if bad:
@@ -266,6 +289,7 @@ def main() -> int:
         say(f"Previous planet backed up to: {backup}")
 
         build_mod.install(built, installed_zip)
+        verify_archive_markers(installed_zip, "Installed archive")
         with zipfile.ZipFile(installed_zip, "r") as archive:
             bad = archive.testzip()
             if bad:

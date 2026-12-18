@@ -279,11 +279,13 @@ function M.new(create, destroy)
     return cell, part
   end
 
-  function self:add(tile, it)
+  function self:add(tile, it, forceTufts)
     local kind = M.kind(it)
     if not kind then return false end
-    -- the engine's grass takes the lawn where it can (turf.lua): no tufts for this patch
-    if it.grassPatch and M.turf and M.turf.take(tile, it.grassPatch) then return true end
+    -- the engine's grass takes the lawn where it can (turf.lua): no tufts for this patch.
+    -- A handoff fallback explicitly bypasses that ownership so TSStatic tufts stay visible
+    -- while GroundCover rebuilds its cells on a moved TerrainBlock.
+    if not forceTufts and it.grassPatch and M.turf and M.turf.take(tile, it.grassPatch) then return true end
     if it.grassPatch then
       -- one patch, a share of its tufts in each ring's cell
       local patch = it.grassPatch
@@ -308,6 +310,14 @@ function M.new(create, destroy)
     cell.n, cell.rev, cell.zSum = cell.n + 1, cell.rev + 1, cell.zSum + z
     self.revision = self.revision + 1
     return true
+  end
+
+  -- A temporary, collision-free TSStatic copy of one engine-grass patch. The caller owns
+  -- this synthetic tile and removes it when the GroundCover handoff window has elapsed.
+  function self:addFallback(tile, patch)
+    local shape = patch and patch.shapes and patch.shapes[1]
+    if not shape then return false end
+    return self:add(tile, {shape = shape, pos = {patch.x, patch.y, 0}, grassPatch = patch}, true)
   end
 
   function self:remove(tile)

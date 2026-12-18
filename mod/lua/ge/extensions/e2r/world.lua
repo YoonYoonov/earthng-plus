@@ -9451,7 +9451,7 @@ local function publishModInfo()
     fallbackActive = fallbackActive == true,
     fallbackTiles = fallback and type(fallback.tiles) == 'table' and #fallback.tiles or 0,
     fallbackSpeedKmh = detail.turf and math.sqrt((detail.turf.vx or 0)^2 + (detail.turf.vy or 0)^2) * 3.6 or 0,
-    fallbackSourcePatches = detail.turf and tonumber(detail.turf.count) or 0,
+    fallbackSourcePatches = detail.turf and detail.turf.fallbackSourceCount and detail.turf.fallbackSourceCount() or 0,
     move = move and {
       kind = tostring(move.kind or '?'), phase = tostring(move.phase or '?'),
       completedChunks = tonumber(move.completedChunks) or 0, chunks = tonumber(move.chunks) or 0,

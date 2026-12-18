@@ -7510,7 +7510,7 @@ function LIMIT.drawModInfo()
   -- A new window ID avoids inheriting a stale position from the old invisible/no-titlebar panel.
   im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 380, viewport.Pos.y + 78), im.Cond_FirstUseEver)
   im.SetNextWindowSize(im.ImVec2(S.modInfoOpen and 360 or 260, 0), im.Cond_Always)
-  if M.winguard.begin(im, 'EarthNG · MOD INFO###earthngModInfoV2', flags) then
+  if M.winguard.begin(im, 'EARTHNG DEV INSTALL CHECK 2026-12-18 ###earthngDevInstallCheck', flags) then
     if im.SetWindowFontScale then im.SetWindowFontScale(1.05) end
     local version = tostring(info.version or '0.2')
     local build = tostring(info.build or 'development')

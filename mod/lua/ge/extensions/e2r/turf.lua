@@ -1515,14 +1515,42 @@ local function patchStep()
     if not P.refresh then block.heights, block.layers = P.heights, P.layers end
     -- (the land itself: the tiles whose samples are all in now, world.lua hides their lattice land)
     if P.held then setHeld(P.held) end
-    -- (the physics has the block as it was until the collision is rebuilt: world.lua)
-    M.physicsDirty = true
+    -- A refresh only regrows billboards; it does not change terrain or collision.
+    if not P.refresh then M.physicsDirty = true end
+    if P.still then
+      M.stale, M.standSince = false, nil
+      M.stillAt = P.at or M.stillAt
+      M.standGrow = true
+      stats.standGrows = (stats.standGrows or 0) + 1
+    end
     if P.refresh then stats.refreshed = (stats.refreshed or 0) + 1 else stats.inPlace = (stats.inPlace or 0) + 1 end
   end
   -- (what the in-place edits cost: the report's turf.patchMs over turf.patchCalls engine calls)
   if clock then stats.patchMs = (stats.patchMs or 0) + clock:stop() end
   stats.patchCalls, stats.patchFrames = (stats.patchCalls or 0) + calls, (stats.patchFrames or 0) + 1
   return calls
+end
+
+-- Refresh only the area around a car that has come to rest after a block move. updateGrid
+-- regrows all GroundCover definitions in a rectangle, so empty chunks can restore the still-only
+-- flowers and herbs without a global flush of the entire TerrainBlock.
+local function stillChunks(p)
+  if not block then return {} end
+  local C, S, N = M.PATCH_CHUNK, M.SQUARE, M.N
+  local width, last = C * S, floor((N - 1) / C)
+  local reach = M.STILL.leaveM
+  local x0 = max(0, min(last, floor((p.x - reach - block.x0) / width)))
+  local x1 = max(0, min(last, floor((p.x + reach - block.x0) / width)))
+  local y0 = max(0, min(last, floor((p.y - reach - block.y0) / width)))
+  local y1 = max(0, min(last, floor((p.y + reach - block.y0) / width)))
+  local chunks = {}
+  for cy = y0, y1 do
+    for cx = x0, x1 do
+      local ax, ay = cx * C, cy * C
+      chunks[#chunks + 1] = {ax, ay, min(N - 1, ax + C), min(N - 1, ay + C), false}
+    end
+  end
+  return chunks
 end
 
 -- Before the drive starts (world.lua's touch-down, the camera still over the landing): the still
@@ -1624,16 +1652,22 @@ function M.step(p, now, tune)
   if M.off then return false end
   -- standing still: the layers fill up; moving off: back to what a moving car reads
   local was = M.still
-  -- (the still definitions after a move without the flush: see M.MOVE)
-  if M.stale and block and M.still and not patch and not work then
+  -- After a move the still-only definitions need fresh cells around the car. Regrow local
+  -- chunks instead of flushing every GroundCover cell on the whole TerrainBlock.
+  if M.stale and block and M.still and not patch and not work and (M.coversLeft or 0) == 0 then
     local T = M.STILL
     if (M.speed or 0) < T.stand then
       M.standSince = M.standSince or now
       if now - M.standSince >= T.standFor then
-        if flushGroundCoverGrids then flushGroundCoverGrids(); note('flush:stand') end
-        M.stale, M.standSince, M.standFlush = false, nil, true
-        if M.stillAt then M.stillAt = {x = p.x, y = p.y} end
-        stats.standFlushes = (stats.standFlushes or 0) + 1
+        local chunks = stillChunks(p)
+        if #chunks > 0 then
+          patch = {chunks = chunks, i = 1, heights = block.heights, layers = block.layers,
+            refresh = true, still = true, at = {x = p.x, y = p.y}}
+          M.resort(patch, block.x0, block.y0, p.x, p.y)
+          note('grow:stand')
+        else
+          M.stale, M.standSince = false, nil
+        end
       end
     else
       M.standSince = nil
@@ -1946,7 +1980,7 @@ function M.reset()
   M.readyState, M.at, M.failed, M.tune, M.off, M.woodLayers = nil, nil, nil, nil, nil, nil
   M.landState = nil
   M.still, M.speed, M.lastP, M.slowSince, M.fastSince, M.coversLeft, M.coverAt = nil, nil, nil, nil, nil, nil, nil
-  M.stale, M.standSince, M.standFlush = nil, nil, nil
+  M.stale, M.standSince, M.standGrow = nil, nil, nil
   M.vx, M.vy, M.tx, M.ty, M.tt, M.workMove, M.placeWant, M.placeSeen = nil, nil, nil, nil, nil, nil, nil, 0
   M.DEFS, M.placeSet, stats.set = M.SETS.temperate, nil, nil
   stats.moves, stats.patches, stats.squares, stats.error = 0, 0, 0, nil

@@ -57,7 +57,11 @@ angular.module('beamng.apps')
           '<div class="emi-metrics">' +
             '<div>Страховочный слой: <b ng-class="info.fallbackActive ? \'emi-good\' : \'emi-muted\'">{{info.fallbackActive ? \'активен\' : \'ожидание\'}}</b></div>' +
             '<div>Временных участков: {{info.fallbackTiles}}</div>' +
-            '<div>Исходных травяных патчей: {{info.fallbackSourcePatches}}</div>' +
+            '<div>Загружено патчей в резерв: {{info.fallbackTrackedPatches}}</div>' +
+            '<div>Готовых патчей рядом: {{info.fallbackReadyPatches}}</div>' +
+            '<div>Создано ячеек страховки: {{info.fallbackLiveCells}}</div>' +
+            '<div>Радиус предварительной подготовки: {{info.fallbackPrefetchRadius}} м</div>' +
+            '<div>Всего исходных патчей в памяти: {{info.fallbackSourcePatches}}</div>' +
             '<div>Скорость машины: {{info.fallbackSpeedKmh | number:0}} км/ч</div>' +
             '<div ng-if="info.move">Перенос блока: {{moveKind(info.move.kind)}} / {{movePhase(info.move.phase)}}, участков {{info.move.completedChunks}} из {{info.move.chunks}}</div>' +
             '<div ng-if="!info.move">Перенос TerrainBlock ещё не записан.</div>' +
@@ -81,7 +85,7 @@ angular.module('beamng.apps')
       scope.info = {
         version: '0.2', build: 'Ожидание EarthNG…', status: 'Ожидание данных…',
         changes: [], checks: [], fallbackActive: false, fallbackTiles: 0,
-        fallbackSourcePatches: 0, fallbackSpeedKmh: 0, move: null, unchanged: ''
+        fallbackSourcePatches: 0, fallbackTrackedPatches: 0, fallbackReadyPatches: 0, fallbackLiveCells: 0, fallbackPrefetchRadius: 0, fallbackSpeedKmh: 0, move: null, unchanged: ''
       };
       scope.hasData = false;
       scope.moveKind = function (value) {

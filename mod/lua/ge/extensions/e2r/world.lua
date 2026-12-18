@@ -1666,6 +1666,14 @@ local function turfFallbackStep(p, now)
   local turf = detail.turf
   local active = turf and turf.fallbackActive and turf.fallbackActive(now)
   local state = S.turfFallback
+  -- Use the actual camera position as a second motion signal. The turf velocity estimate can
+  -- briefly read zero around a block handoff; that must not tear down the visible safety carpet.
+  if state and p then
+    local last = state.lastP
+    if last and (p.x - last.x)^2 + (p.y - last.y)^2 > .0625 then state.lastMoveAt = now end
+    state.lastP = {x = p.x, y = p.y}
+    if state.lastMoveAt and now - state.lastMoveAt < 3 then active = true end
+  end
   if not active then
     if state then
       local stream = getDetailStream()
@@ -1683,7 +1691,7 @@ local function turfFallbackStep(p, now)
     group:setName('e2rTurfFallback')
     group:registerObject('e2rTurfFallback')
     scenetree.MissionGroup:addObject(group)
-    state = {tiles = {}, patches = {}, nextAt = 0, group = group}
+    state = {tiles = {}, patches = {}, nextAt = 0, group = group, lastP = {x = p.x, y = p.y}, lastMoveAt = now}
     S.turfFallback = state
   end
   if now < state.nextAt then return end

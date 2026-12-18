@@ -1,12 +1,16 @@
 -- The text shown by the standalone BeamNG HUD app. Keep it synchronized with each test build.
 return {
   version = '0.2',
-  build = '0.2-groundcover-frustum-19',
+  build = '0.2-groundcover-diagnostics-20',
   status = {
-    uk = 'Удалён неработающий TSStatic handoff. Для всех GroundCover принудительно отключена отладочная блокировка frustum, чтобы сетка ячеек следовала за камерой. MOD INFO показывает штатные счётчики отрисовки.',
-    en = "Removed the ineffective TSStatic handoff. GroundCover's debug frustum lock is explicitly disabled so its cell grid follows the camera. MOD INFO reports native render counters.",
+    uk = 'Диагностическая сборка: логируются вызовы обновления GroundCover, очередь чанков, updateGrid, postApply, скорость и состояние TerrainBlock. Алгоритм травы не менялся.',
+    en = 'Diagnostic build: records GroundCover update calls, chunk queue, updateGrid, postApply, speed and TerrainBlock state. Grass behavior is unchanged.',
   },
   changes = {
+    {
+      uk = 'Добавлена диагностика жизненного цикла: активность шага, сбор данных, очередь и обработка чанков, вызовы updateGrid и postApply, состояние TerrainBlock и GroundCover.',
+      en = 'Added lifecycle diagnostics: step activity, gathering, chunk queue and processing, updateGrid and postApply calls, TerrainBlock and GroundCover state.',
+    },
     {
       uk = 'Полностью удалён временный TSStatic handoff, который зависел от патчей генератора и не управлял штатными ячейками GroundCover.',
       en = 'Removed the temporary TSStatic handoff, which depended on generator patches and did not control native GroundCover cells.',
@@ -25,6 +29,10 @@ return {
     },
   },
   checks = {
+    {
+      uk = 'Во время поездки на 30, 50 и 70+ км/ч проверьте, растут ли счётчики кадров, updateGrid и обработанных чанков. После поездки пришлите скриншот этого раздела.',
+      en = 'During a drive at 30, 50 and 70+ km/h, check whether frame, updateGrid and processed-chunk counters increase. Send a screenshot of this section after the drive.',
+    },
     {
       uk = 'Проверьте, что четыре счётчика GroundCover читаются и меняются при движении камеры; число ячеек означает отрисованные ячейки текущего diffuse pass.',
       en = 'Verify that all four native GroundCover counters are readable and update as the camera moves; the cell counter reports cells rendered in the current diffuse pass.',

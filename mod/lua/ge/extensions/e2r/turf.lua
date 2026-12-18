@@ -1345,6 +1345,11 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
   local oldBase, oldRange = block and block.base, block and block.range
   local tWrite, tBlock = 0, 0
   local inPlaceMove = moved and M.MOVE == 'diff' and type(refresh) == 'table' and tb ~= nil
+  if moved then
+    stats.lastMove = {kind = inPlaceMove and 'in-place' or 'reload', startedAt = M.now or 0,
+      oldX = oldX, oldY = oldY, newX = x0, newY = y0, chunks = type(refresh) == 'table' and #refresh or 0,
+      phase = 'starting'}
+  end
 
   if inPlaceMove then
     -- Do not replace the .ter file on a normal move. postApply reloads the whole heightfield
@@ -1353,11 +1358,19 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
     tb:setPosition(vec3(x0, y0, base))
     tb:setField('maxHeight', 0, tostring(range))
     tBlock = timer and timer:stop() or 0
+    if stats.lastMove then
+      stats.lastMove.setPositionMs = tBlock
+      stats.lastMove.positionAt = M.now or 0
+      stats.lastMove.phase = 'patching'
+    end
     local oldHeights, oldLayers = block.heights, block.layers
     block = {x0 = x0, y0 = y0, seq = seq, file = block.file, base = base, range = range,
       heights = oldHeights, layers = oldLayers}
     patch = #refresh > 0 and {chunks = refresh, i = 1, heights = heights, layers = layers, move = true} or nil
-    if not patch then block.heights, block.layers = heights, layers end
+    if not patch then
+      block.heights, block.layers = heights, layers
+      if stats.lastMove then stats.lastMove.phase, stats.lastMove.patchDoneAt = 'complete', M.now or 0 end
+    end
     note('move:in-place')
     stats.inPlaceMoves = (stats.inPlaceMoves or 0) + 1
     if M.carP then
@@ -1387,6 +1400,7 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
       tb:setField('maxHeight', 0, tostring(range))
       tb:setField('terrainFile', 0, '/' .. path)
       tb:postApply()
+      if stats.lastMove then stats.lastMove.phase, stats.lastMove.reloadAt = 'postApply-done', M.now or 0 end
     end
     tb:setPosition(vec3(x0, y0, base))
     if tb.setRenderEnabled then tb:setRenderEnabled(M.GROUND and true or false) end
@@ -1597,6 +1611,13 @@ local function patchStep()
     end
   end
   if P.i > #P.chunks then
+    if P.move and stats.lastMove then
+      stats.lastMove.phase = 'complete'
+      stats.lastMove.patchDoneAt = M.now or 0
+      stats.lastMove.patchSeconds = math.max(0, stats.lastMove.patchDoneAt - (stats.lastMove.positionAt or stats.lastMove.startedAt or 0))
+      stats.lastMove.completedChunks = #P.chunks
+      note('move:patch-done')
+    end
     patch = nil
     if not P.refresh then block.heights, block.layers = P.heights, P.layers end
     -- (the land itself: the tiles whose samples are all in now, world.lua hides their lattice land)

@@ -1,15 +1,15 @@
 -- The text shown by the standalone BeamNG HUD app. Keep it synchronized with each test build.
 return {
   version = '0.2',
-  build = '0.2-groundcover-local-refresh-22',
+  build = '0.2-groundcover-refresh-queue-23',
   status = {
-    uk = 'Исправлено восстановление GroundCover после перемещения TerrainBlock: ячейки вокруг машины обновляются через updateGrid. Телеметрия продолжает записываться в settings/earthng_groundcover_diagnostics.jsonl.',
-    en = 'GroundCover recovery after TerrainBlock moves now refreshes camera-local cells through updateGrid. Telemetry continues to be written to settings/earthng_groundcover_diagnostics.jsonl.',
+    uk = 'Исправлено сохранение локальной очереди GroundCover: последующие terrain-патчи больше не должны затирать обновление ячеек после postApply. Телеметрия записывается в settings/earthng_groundcover_diagnostics.jsonl.',
+    en = 'Preserved the local GroundCover refresh queue when later terrain patches arrive after postApply. Telemetry is written to settings/earthng_groundcover_diagnostics.jsonl.',
   },
   changes = {
     {
-      uk = 'После postApply локально перестраиваются ячейки GroundCover в радиусе still.leaveM вокруг машины, даже если diff не нашёл изменившихся чанков; глобальный flush оставлен резервным путём при отсутствии позиции машины.',
-      en = 'After postApply, GroundCover cells within still.leaveM of the car are rebuilt locally even when the terrain diff contains no changed chunks; a global flush remains the fallback when the car position is unavailable.',
+      uk = 'Очередь локального обновления GroundCover после postApply теперь объединяется с последующими terrain-патчами, а не теряется при завершении очередного gather.',
+      en = 'The local GroundCover refresh queue created after postApply is now merged into subsequent terrain patches instead of being discarded when a gather finishes.',
     },
     {
       uk = 'Добавлена автоматическая запись телеметрии в JSONL-файл в папке settings игры; HUD остаётся дополнительным средством просмотра.',
@@ -34,16 +34,16 @@ return {
   },
   checks = {
     {
-      uk = 'Оставьте MOD INFO открытым и проедьте один и тот же участок на 30, затем 50, затем 70+ км/ч. На каждой скорости подождите 10–15 секунд.',
+      uk = 'Оставьте MOD INFO открытым, проедьте участок с несколькими перемещениями TerrainBlock и остановитесь после появления проблемы. После выхода из игры отправьте settings/earthng_groundcover_diagnostics.jsonl.',
       en = 'Keep MOD INFO open and drive the same stretch at 30, then 50, then 70+ km/h. Hold each speed for 10–15 seconds.',
     },
     {
-      uk = 'Сделайте скриншот раздела «Диагностика работы GroundCover» на скорости 70+ км/ч, пока штатные счётчики отрисовки показывают ноль.',
-      en = 'Capture the GroundCover runtime diagnostics section at 70+ km/h while native render counters show zero.',
+      uk = 'Проверьте в логе, что patchMoveRefresh остаётся true во время обработки объединённой очереди, а patchRemaining постепенно уменьшается.',
+      en = 'Check the log to confirm patchMoveRefresh stays true while the merged queue is processed and patchRemaining gradually decreases.',
     },
     {
-      uk = 'После остановки подождите 5 секунд и сделайте второй скриншот. Не перезапускайте уровень до получения обоих снимков.',
-      en = 'After stopping, wait 5 seconds and capture a second screenshot. Do not restart the level before both captures.',
+      uk = 'Счётчики renderedCells и renderedBillboards должны восстанавливаться не только после остановки, но и во время движения.',
+      en = 'The renderedCells and renderedBillboards counters should recover while driving, not only after stopping.',
     },
   },
   unchanged = {

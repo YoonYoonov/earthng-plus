@@ -9212,6 +9212,55 @@ local function profAdd(part, ms, kb)
   if kb and kb > 0 then P.kb[part] = (P.kb[part] or 0) + kb end
 end
 
+-- A temporary surface probe for identifying the road ribbon under the player's wheels.
+-- Wheel contact IDs are physics ground materials, not guaranteed render/PBR material names.
+M.surfaceProbe = M.surfaceProbe or {nextAt = 0, data = nil}
+
+function M.surfaceProbeResult(encoded)
+  if type(encoded) ~= 'string' then return end
+  local ok, data = pcall(jsonDecode, encoded)
+  if not (ok and type(data) == 'table' and type(data.wheels) == 'table') then return end
+  M.surfaceProbe.data = data
+  M.surfaceProbe.receivedAt = S.now
+  if guihooks and guihooks.trigger then guihooks.trigger('EarthNGSurfaceProbe', data) end
+end
+
+function M.surfaceProbeStep()
+  if S.state ~= 'driving' or S.now < (M.surfaceProbe.nextAt or 0) then return end
+  M.surfaceProbe.nextAt = S.now + 0.4
+  local veh = be and be:getPlayerVehicle(0)
+  if not veh then return end
+  -- Keep the probe self-contained in VE: no extra vehicle extension or permanent vehicle changes.
+  -- ID 4 is the tire/rubber side in BeamNG's contact pair; put the other material first.
+  local command = [[
+    local ok, encoded = pcall(function()
+      local materials = particles.getMaterialsParticlesTable()
+      local result = {wheels = {}}
+      for index, wheel in pairs(wheels.wheels or {}) do
+        if type(index) == 'number' then
+          local id1 = tonumber(wheel.contactMaterialID1) or -1
+          local id2 = tonumber(wheel.contactMaterialID2) or -1
+          if id1 == 4 then id1, id2 = id2, id1 end
+          local m1 = materials[id1]
+          local m2 = materials[id2]
+          result.wheels[#result.wheels + 1] = {
+            index = index,
+            id1 = id1, name1 = m1 and m1.name or nil,
+            id2 = id2, name2 = m2 and m2.name or nil,
+            grounded = id1 >= 0
+          }
+        end
+      end
+      table.sort(result.wheels, function(a, b) return a.index < b.index end)
+      return jsonEncode(result)
+    end)
+    if ok and type(encoded) == 'string' then
+      obj:queueGameEngineLua("if e2r_world and e2r_world.surfaceProbeResult then e2r_world.surfaceProbeResult(" .. string.format("%q", encoded) .. ") end")
+    end
+  ]]
+  pcall(function() veh:queueLuaCommand(command) end)
+end
+
 function M.onUpdate(dtReal, dtSim)
   local ours = inOurLevel()
   local heapKb = M.gc.count()   -- with the previous frame's: a hitch that swept the heap shows it
@@ -9224,6 +9273,7 @@ function M.onUpdate(dtReal, dtSim)
     return
   end
   S.now, S.dt = S.now + dtReal, dtReal
+  if S.state == 'driving' then M.surfaceProbeStep() end
   -- the hooks other mods listen to (api.lua): looked at four times a second
   if M.api and M.api.host then M.api.step(S.now) end
   -- the lanterns, a far town's lights and the real pack's lamps with the night (LIMIT.night)

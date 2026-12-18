@@ -9369,11 +9369,34 @@ function M.onUpdate(dtReal, dtSim)
 end
 
 local modInfoPublishAt = 0
+local groundCoverDiagFileStarted = false
+local groundCoverDiagFileError = false
+local function writeGroundCoverDiagnostic(payload, now)
+  local path = 'settings/earthng_groundcover_diagnostics.jsonl'
+  local mode = groundCoverDiagFileStarted and 'a' or 'w'
+  local ok, err = pcall(function()
+    local file = assert(io.open(path, mode))
+    local record = {
+      type = groundCoverDiagFileStarted and 'sample' or 'session',
+      wallTime = os.time(), elapsed = now,
+      build = payload.build, groundCover = payload.groundCover,
+      diag = payload.diag, move = payload.move,
+    }
+    file:write(jsonEncode(record), '\\n')
+    file:close()
+  end)
+  if ok then
+    groundCoverDiagFileStarted = true
+  elseif not groundCoverDiagFileError then
+    groundCoverDiagFileError = true
+    log('E', logTag, 'GroundCover diagnostic file write failed: ' .. tostring(err))
+  end
+end
+
 local function publishModInfo()
   local now = os.clock()
   if now - modInfoPublishAt < 0.75 then return end
   modInfoPublishAt = now
-  if type(guihooks) ~= 'table' or type(guihooks.trigger) ~= 'function' then return end
   local info = M.releaseInfo or {}
   local turf = detail and detail.turf
   local stats = turf and turf.stats or {}
@@ -9456,7 +9479,10 @@ local function publishModInfo()
   for _, item in ipairs(info.checks or {}) do
     payload.checks[#payload.checks + 1] = item.uk or item.en
   end
-  pcall(guihooks.trigger, 'EarthNGModInfoUpdate', payload)
+  writeGroundCoverDiagnostic(payload, now)
+  if type(guihooks) == 'table' and type(guihooks.trigger) == 'function' then
+    pcall(guihooks.trigger, 'EarthNGModInfoUpdate', payload)
+  end
 end
 
 function M.tick(dt)

@@ -1680,16 +1680,27 @@ local function turfFallbackStep(p, now)
   local stream = getDetailStream()
   local patches = turf.fallbackPatches and turf.fallbackPatches(p,
     turf.HANDOFF_FALLBACK_RADIUS, turf.HANDOFF_FALLBACK_PATCHES) or {}
+  local wanted = {}
+  for _, patch in ipairs(patches) do wanted[patch] = true end
+  -- Slide the bounded safety carpet with the camera. Keep the nearest 600 source patches,
+  -- dropping only those that have left the handoff radius or lost the nearest-patch selection.
+  for patch, tile in pairs(state.patches) do
+    if not wanted[patch] then
+      stream:remove(tile)
+      state.patches[patch] = nil
+    end
+  end
   for _, patch in ipairs(patches) do
     if not state.patches[patch] then
       local tile = {dropped = false}
       if stream.addFallback and stream:addFallback(tile, patch) then
         state.patches[patch] = tile
-        state.tiles[#state.tiles + 1] = tile
       end
     end
   end
-  state.nextAt = now + .3
+  state.tiles = {}
+  for _, tile in pairs(state.patches) do state.tiles[#state.tiles + 1] = tile end
+  state.nextAt = now + .75
 end
 
 -- Batches avoid sorting/shifting tens of thousands of individual queue entries.

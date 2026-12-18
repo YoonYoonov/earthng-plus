@@ -1,15 +1,15 @@
 -- The text shown by the standalone BeamNG HUD app. Keep it synchronized with each test build.
 return {
   version = '0.2',
-  build = '0.2-groundcover-runtime-probe-24',
+  build = '0.2-groundcover-postapply-flush-25',
   status = {
-    uk = 'Исправлено сохранение локальной очереди GroundCover: последующие terrain-патчи больше не должны затирать обновление ячеек после postApply. Телеметрия записывается в settings/earthng_groundcover_diagnostics.jsonl.',
-    en = 'Build 23 preserved the local GroundCover refresh queue after postApply. Build 24 records live GroundCover object fields, TerrainBlock position, and camera position in settings/earthng_groundcover_diagnostics.jsonl.',
+    uk = 'После перемещения TerrainBlock выполняется штатный flush GroundCover в том же кадре; удалена неэффективная локальная очередь восстановления. Телеметрия записывается в settings/earthng_groundcover_diagnostics.jsonl.',
+    en = 'After a TerrainBlock move, build 25 invokes the engine GroundCover flush after the final transform so camera-local cells can regenerate in the same frame. The repeated local refresh queue was removed.',
   },
   changes = {
     {
-      uk = 'Локальная очередь после postApply сохраняется при объединении с последующими terrain-патчами (исправление build 23).',
-      en = 'The local GroundCover refresh queue created after postApply is now merged into subsequent terrain patches instead of being discarded when a gather finishes.',
+      uk = 'После postApply и последнего setPosition вызывается штатное восстановление GroundCover в том же кадре.',
+      en = 'The engine GroundCover regeneration flush is called after TerrainBlock moves; the ineffective local refresh queue and its repeated chunk merging were removed.',
     },
     {
       uk = 'Добавлена автоматическая запись телеметрии в JSONL-файл в папке settings игры; HUD остаётся дополнительным средством просмотра.',
@@ -24,7 +24,7 @@ return {
       en = 'Added native GroundCover counters: rendered cells, billboards, batches, and instanced shapes.',
     },
     {
-      uk = 'Параметр lockFrustum принудительно выключен после чтения параметров штатных определений, чтобы случайная отладочная настройка не замораживала положение камеры для генерации травы.',
+      uk = 'Параметр lockFrustum принудительно выключен; после перемещения TerrainBlock сетка GroundCover восстанавливается штатным flush.',
       en = 'lockFrustum is explicitly disabled after copying stock definition fields so a debug setting cannot freeze the camera frustum used for grass generation.',
     },
     {
@@ -34,12 +34,12 @@ return {
   },
   checks = {
     {
-      uk = 'Оставьте MOD INFO открытым, проедьте участок до нескольких исчезновений травы и остановитесь. После выхода из игры отправьте settings/earthng_groundcover_diagnostics.jsonl.',
+      uk = 'Проверьте несколько перемещений TerrainBlock на скорости 30–70 км/ч. Трава должна восстанавливаться сразу, а moveFlushes увеличиваться на каждое перемещение.',
       en = 'Keep MOD INFO open and drive the same stretch at 30, then 50, then 70+ km/h. Hold each speed for 10–15 seconds.',
     },
     {
       uk = 'Сравните camera, stepX/stepY, blockX/blockY и terrainObjectX/terrainObjectY; проверьте, что GroundCover-объекты существуют и их radius/gridSize/lockFrustum не меняются.',
-      en = 'Check the log to confirm patchMoveRefresh stays true while the merged queue is processed and patchRemaining gradually decreases.',
+      en = 'Check that moveFlushes increments once per TerrainBlock move and renderedCells/renderedBillboards recover immediately afterward.',
     },
     {
       uk = 'Счётчики renderedCells/renderedBillboards записываются каждые 0.25 с, чтобы сопоставить их с перемещением камеры и состоянием объектов.',

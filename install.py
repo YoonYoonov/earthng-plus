@@ -31,11 +31,11 @@ EXCLUDED_PREFIXES = (
     "earthng/planet/far/",
 )
 EXCLUDED_FILES = {"earthng/planet/guide.json"}
-EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/",)
-OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua")
+EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/")
+OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua", "ui/modules/apps/EarthNGModInfo/")
 
-EXPECTED_BUILD_ID = "DEV-INSTALL-CHECK-20261218-B"
-EXPECTED_DEBUG_TITLE = "EARTHNG DEV INSTALL CHECK B-20261218"
+EXPECTED_BUILD_ID = "0.001"
+EXPECTED_DEBUG_TITLE = "EARTHNG BUILD"
 RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
 WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"
 
@@ -174,10 +174,6 @@ def refresh_fast_art_manifest(game_dir: Path) -> None:
     art_root.mkdir(parents=True, exist_ok=True)
     fast_art.write_manifest(art_root)
 
-    # Remove the one-off backup created by the retired colour diagnostic.
-    debug_backup = art_root / "packs.json.before-road-material-debug"
-    if debug_backup.exists():
-        debug_backup.unlink()
     say(f"Refreshed normal fast-art material manifest: {art_root / 'packs.json'}")
 
 
@@ -191,6 +187,22 @@ def install_surface_probe_app(game_dir: Path) -> None:
     for name in ("app.js", "app.json"):
         shutil.copy2(source / name, destination / name)
     say(f"Installed Surface Probe UI app: {destination}")
+
+
+def install_grass_debug_app(game_dir: Path) -> None:
+    """Install the hideable grass-streaming diagnostics UI app."""
+    source = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGGrassDebug"
+    if not (source / "app.js").is_file() or not (source / "app.json").is_file():
+        raise RuntimeError("EarthNGGrassDebug source files are missing.")
+    destination = game_dir / "ui" / "modules" / "apps" / "EarthNGGrassDebug"
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in ("app.js", "app.json"):
+        shutil.copy2(source / name, destination / name)
+    # Remove the retired combined info/grass app so it cannot remain as a duplicate HUD.
+    legacy = game_dir / "ui" / "modules" / "apps" / "EarthNGModInfo"
+    if legacy.exists():
+        shutil.rmtree(legacy)
+    say(f"Installed Grass Debug UI app: {destination}")
 
 
 def install_ecoregion_artifacts(game_dir: Path) -> bool:
@@ -326,6 +338,7 @@ def main() -> int:
             install_ecoregion_artifacts(game_dir)
         refresh_fast_art_manifest(game_dir)
         install_surface_probe_app(game_dir)
+        install_grass_debug_app(game_dir)
         say("Restart BeamNG.drive to load the updated planet.")
         return 0
     except subprocess.CalledProcessError as exc:

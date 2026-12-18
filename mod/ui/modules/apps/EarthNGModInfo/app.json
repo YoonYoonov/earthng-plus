@@ -2,7 +2,7 @@
   "name": "EarthNG MOD INFO",
   "author": "EarthNG",
   "version": "0.2",
-  "description": "EarthNG build notes, test checklist, grass streaming diagnostics. Scroll the app body to read all content.",
+  "description": "EarthNG build notes and grass streaming diagnostics. Uses a dedicated inner scroll viewport.",
   "directive": "earthngModInfo",
   "domElement": "<earthng-mod-info></earthng-mod-info>",
   "types": [

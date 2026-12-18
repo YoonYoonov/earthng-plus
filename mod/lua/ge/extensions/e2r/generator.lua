@@ -2700,8 +2700,8 @@ ROADS.feet = {footway = true, path = true, pedestrian = true, cycleway = true, s
 function ROADS.foot(tags)
   return ROADS.feet[tags.highway or ''] == true
 end
--- A footpath's material by its surface: trodden earth on an unpaved one (and on a path, track or
--- bridleway that names none), asphalt, paving tiles otherwise (fast_style.path_kind). A footway
+-- A footpath's material by its surface: the dedicated PBR dirt on an unpaved one (and on a path,
+-- track or bridleway that names none), asphalt, paving tiles otherwise (fast_style.path_kind). A footway
 -- tagged dirt or ground was drawn as paving tiles: the woods of Holosiiv had white slabs (5.12).
 ROADS.unpaved = {unpaved = true, dirt = true, ground = true, earth = true, grass = true, sand = true, gravel = true,
   fine_gravel = true, compacted = true, mud = true, wood = true}

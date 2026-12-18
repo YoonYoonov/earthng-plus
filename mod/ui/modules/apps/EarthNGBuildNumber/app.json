@@ -1,0 +1,20 @@
+{
+  "name": "EarthNG Build Number",
+  "author": "EarthNG",
+  "version": "1.0",
+  "description": "Small, independently hideable build-number HUD.",
+  "directive": "earthngBuildNumber",
+  "domElement": "<earthng-build-number></earthng-build-number>",
+  "types": [
+    "ui.apps.categories.debug"
+  ],
+  "css": {
+    "width": "160px",
+    "height": "52px",
+    "min-width": "140px",
+    "min-height": "46px",
+    "top": "70px",
+    "right": "20px"
+  },
+  "preserveAspectRatio": false
+}

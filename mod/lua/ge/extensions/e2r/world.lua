@@ -1743,7 +1743,7 @@ local function turfFallbackStep(p, now, tune)
   -- Run every frame, not only on the 0.5 s source-patch refresh. Give the safety stream a
   -- separate 1.8k near-ring object allowance (20% of 9k), with the user's existing grassM.
   local fallbackTune = {}
-  for k, v in pairs(tune or TUNE_DEFAULT) do fallbackTune[k] = v end
+  for k, v in pairs(tune or {}) do fallbackTune[k] = v end
   fallbackTune.grassBudget = math.max(tonumber(fallbackTune.grassBudget) or 0, 9000)
   stream:step(p, fallbackTune, now, hptimer(), 1)
 end

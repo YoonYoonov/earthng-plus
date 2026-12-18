@@ -1378,8 +1378,13 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
   local tBlock = timer and timer:stop()
   local hasCovers, left = ensureCovers()
   M.coversLeft = left
+  -- A terrain move may finish while a quality generation is waiting on a retry. Complete the
+  -- swap here too; otherwise no later still-state transition may come along to retire old covers.
+  local qualityFlushed = finishQualitySwap()
   if hasCovers then
-    if moved and refresh then
+    if qualityFlushed then
+      M.stale = false
+    elseif moved and refresh then
       -- (M.MOVE, see the top) the cells over what changed near the car, a few a frame; the still
       -- definitions wait for the car to stand
       if #refresh > 0 then patch = {chunks = refresh, i = 1, heights = heights, layers = layers, refresh = true} end
@@ -1909,6 +1914,16 @@ function M.set(density, distance)
     local _, left = ensureCovers()
     M.coversLeft = left
     finishQualitySwap()
+  elseif block then
+    -- Quality may have disabled every cover (density 0). When it is enabled again there is no
+    -- old generation to stage against, so recreate the active set and refresh it explicitly.
+    local hasCovers, left = ensureCovers()
+    M.coversLeft = left
+    if hasCovers and flushGroundCoverGrids then
+      flushGroundCoverGrids()
+      note('flush:quality-restore')
+      M.stale = false
+    end
   end
 end
 

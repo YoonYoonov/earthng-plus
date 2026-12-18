@@ -187,7 +187,7 @@ local PRESETS = {
 }
 local S = {
   widgetHidden = false, pickerOpen = false,
-  modInfoOpen = true, modInfoHidden = false,
+  modInfoHidden = false,
   state = 'off', center = {lat = 50.4501, lon = 30.5234}, zoom = 11, marker = nil,
   seq = 0, viewDirty = true, lastViewAt = -1, tex = nil, texView = nil, status = nil,
   statusReadAt = -1, landSeq = nil, landAt = nil, now = 0, frames = {},
@@ -9381,7 +9381,7 @@ function M.onUpdate(dtReal, dtSim)
   end
 end
 
-local modInfoPublishAt = 0
+local grassDebugPublishAt = 0
 local groundCoverDiagFileStarted = false
 local groundCoverDiagFileError = false
 local function writeGroundCoverDiagnostic(payload, now)
@@ -9406,10 +9406,10 @@ local function writeGroundCoverDiagnostic(payload, now)
   end
 end
 
-local function publishModInfo()
+local function publishGrassDebug()
   local now = os.clock()
-  if now - modInfoPublishAt < 0.25 then return end
-  modInfoPublishAt = now
+  if now - grassDebugPublishAt < 0.25 then return end
+  grassDebugPublishAt = now
   local info = M.releaseInfo or {}
   local turf = detail and detail.turf
   local stats = turf and turf.stats or {}
@@ -9516,12 +9516,12 @@ local function publishModInfo()
   end
   writeGroundCoverDiagnostic(payload, now)
   if type(guihooks) == 'table' and type(guihooks.trigger) == 'function' then
-    pcall(guihooks.trigger, 'EarthNGModInfoUpdate', payload)
+    pcall(guihooks.trigger, 'EarthNGGrassDebugUpdate', payload)
   end
 end
 
 function M.tick(dt)
-  publishModInfo()
+  publishGrassDebug()
   S.pairsFrame = 0
   if (S.shapeWait or 0) > 0 then S.shapeWait = S.shapeWait - 1 end
   if NATIVE then

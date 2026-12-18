@@ -9382,7 +9382,7 @@ local function writeGroundCoverDiagnostic(payload, now)
       build = payload.build, groundCover = payload.groundCover,
       diag = payload.diag, move = payload.move,
     }
-    file:write(jsonEncode(record), '\\n')
+    file:write(jsonEncode(record), '\n')
     file:close()
   end)
   if ok then

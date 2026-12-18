@@ -976,7 +976,7 @@ TRAFFIC_LIGHT_YAW = 0.0
 
 
 def path_kind(tags):
-    """Material of a footpath: paving tiles in the city, trodden earth on paths and tracks."""
+    """Material of a footpath: paving in town, dedicated PBR dirt on unpaved tracks."""
     surface = tags.get('surface')
     if surface in UNPAVED or (surface is None and tags.get('highway') in ('path', 'track', 'bridleway')):
         return 'path_track'

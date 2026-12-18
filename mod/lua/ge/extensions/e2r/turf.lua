@@ -631,7 +631,7 @@ M.HANDOFF_FALLBACK_RADIUS = 48
 M.HANDOFF_FALLBACK_PATCHES = 600
 function M.fallbackActive(now)
   now = now or M.now or 0
-  return M.fallbackArmed == true or now < (M.fallbackUntil or 0)
+  return M.fallbackArmed == true or (patch and patch.move == true) or now < (M.fallbackUntil or 0)
 end
 
 function M.fallbackPatches(p, radius, limit)
@@ -1645,6 +1645,9 @@ local function patchStep()
     end
   end
   if P.i > #P.chunks then
+    if P.move then
+      M.fallbackUntil = math.max(M.fallbackUntil or 0, (M.now or 0) + M.HANDOFF_FALLBACK_SECONDS)
+    end
     if P.move and stats.lastMove then
       stats.lastMove.phase = 'complete'
       stats.lastMove.patchDoneAt = M.now or 0
@@ -1840,6 +1843,10 @@ function M.step(p, now, tune)
     if not ok then
       -- an engine that will not patch: the block is written whole from here on
       local failedStill = patch and patch.still
+      local failedMove = patch and patch.move
+      if failedMove then
+        M.fallbackUntil = math.max(M.fallbackUntil or 0, (M.now or 0) + M.HANDOFF_FALLBACK_SECONDS)
+      end
       stats.error, patch, M.PATCH = tostring(calls), nil, false
       log('W', 'e2r.turf', 'patch: ' .. tostring(calls))
       if block then block.revision = -1 end

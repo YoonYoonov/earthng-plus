@@ -31,6 +31,8 @@ EXCLUDED_PREFIXES = (
     "earthng/planet/far/",
 )
 EXCLUDED_FILES = {"earthng/planet/guide.json"}
+EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/",)
+OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua")
 
 
 def say(message: str) -> None:
@@ -112,6 +114,7 @@ def patch_installed_planet(base_zip: Path, output_zip: Path, lang: str) -> Path:
             name: data for name, data in entries.items()
             if "taxi" not in name.lower()
             and "earthngtaxi" not in name.lower()
+            and not any(token.lower() in name.lower() for token in OBSOLETE_ARCHIVE_PATHS)
         }
         entries.update(replacements)
 
@@ -138,6 +141,18 @@ def patch_installed_planet(base_zip: Path, output_zip: Path, lang: str) -> Path:
         if temporary.exists():
             temporary.unlink()
     return output_zip
+
+
+def install_surface_probe_app(game_dir: Path) -> None:
+    """Install the temporary BeamNG UI app in its required user-folder location."""
+    source = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGSurfaceProbe"
+    if not (source / "app.js").is_file() or not (source / "app.json").is_file():
+        raise RuntimeError("EarthNGSurfaceProbe source files are missing.")
+    destination = game_dir / "ui" / "modules" / "apps" / "EarthNGSurfaceProbe"
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in ("app.js", "app.json"):
+        shutil.copy2(source / name, destination / name)
+    say(f"Installed Surface Probe UI app: {destination}")
 
 
 def install_ecoregion_artifacts(game_dir: Path) -> bool:
@@ -269,6 +284,7 @@ def main() -> int:
             say("Skipping optional RESOLVE query artifacts as requested.")
         else:
             install_ecoregion_artifacts(game_dir)
+        install_surface_probe_app(game_dir)
         say("Restart BeamNG.drive to load the updated planet.")
         return 0
     except subprocess.CalledProcessError as exc:

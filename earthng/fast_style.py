@@ -432,10 +432,8 @@ RUTS_CORE = 1 / 1.45          # the bed's share of the decal's width (generator.
 _RUTS_MAPS = dict(TEXTURES['dirt'])
 TEXTURES['ruts'] = {**_RUTS_MAPS, 'opacityMap': f'{ART}/real/ruts_o.data.png'}
 TEXTURES['ruts_two'] = {**_RUTS_MAPS, 'opacityMap': f'{ART}/real/ruts_two_o.data.png'}
-# tints over the map's sRGB mean (155 146 128): the dirt of the bed they cover, grey gravel, the
-# pale dry dirt of the map as it is. The dirt is matched in game to the bed (road_dirt) on the
-# far tiles, which have no ruts: at Vytachiv in sun the bed came out 159 134 93 and .78 .72 .68
-# ruts 178 153 124, pale pink sand (rural-ruts-20261117).
+# Neutral tint preserves the source PBR albedo for every overlay variant. The variants retain
+# their separate alpha masks, but share one physical soil appearance and DIRT contact model.
 RUTS = {'ruts_dirt': ('ruts', [1, 1, 1, 1], 'DIRT'), 'ruts_two': ('ruts_two', [1, 1, 1, 1], 'DIRT'),
         'ruts_gravel': ('ruts', [1, 1, 1, 1], 'DIRT'), 'ruts_dry': ('ruts', [1, 1, 1, 1], 'DIRT')}
 RUTS_REF = 100

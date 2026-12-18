@@ -1414,6 +1414,8 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
     end
   end
   stats.moves = stats.moves + 1
+  diag.movesCommitted = (diag.movesCommitted or 0) + 1
+  diag.lastMoveCommitAt = M.now or 0
   if timer then
     stats.ms = timer:stop()
     stats.log = stats.log or {}
@@ -1796,6 +1798,11 @@ function M.step(p, now, tune)
   -- a move due (M.LEAD)
   local due, mx, my = false, nil, nil
   if block then due, mx, my = M.moveFor(block.x0, block.y0, p.x, p.y, M.vx or 0, M.vy or 0) end
+  if due then
+    diag.moveDue = (diag.moveDue or 0) + 1
+    diag.lastMoveDueAt = now
+    diag.lastMoveTarget = string.format('%.0f,%.0f', mx or 0, my or 0)
+  end
   if patch then
     local ok, calls = pcall(patchStep)
     if not ok then
@@ -1842,6 +1849,9 @@ function M.step(p, now, tune)
     if coroutine.status(work) ~= 'dead' then return false end
     work = nil
     M.at = now
+    diag.gatherFinishes = (diag.gatherFinishes or 0) + 1
+    diag.lastGatherFinishedAt = now
+    diag.lastGatherSeconds = now - (M.workAt or now)
     -- (how long a gathering took, start to end: the report's turf.gatherS)
     if M.workAt then
       stats.gatherS = stats.gatherS or {}
@@ -1907,6 +1917,9 @@ function M.step(p, now, tune)
   -- a move (or the block written again in place): the cells near the car over what changed
   local old = M.MOVE == 'diff' and block and block.heights and block or nil
   M.workAt, M.workFrames, M.workMs = now, 0, 0
+  diag.gatherStarts = (diag.gatherStarts or 0) + 1
+  diag.lastGatherStartedAt = now
+  diag.gatherIsMove = near and true or false
   work = coroutine.create(function(pause)
     local heights, layers, base, range, squares, kept, holds = (M.GROUND and M.gatherGround or M.gather)(x0, y0, pause, keep)
     local r = {x0 = x0, y0 = y0, heights = heights, layers = layers, base = base, range = range, squares = squares,

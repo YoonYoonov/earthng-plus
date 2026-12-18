@@ -1283,6 +1283,7 @@ end
 
 local function resetForests()
   detailStream = nil
+  S.turfFallback = nil
   S.fill = nil
   sharedForestId, plantData, plantShape = nil, {}, {}
   S.forestQ, S.forestOff, S.forestFails, S.forestCommitAt, S.forestKeepers, S.forestSeen = nil, nil, nil, nil, nil, nil
@@ -1653,6 +1654,42 @@ local function getDetailStream()
     end)
   end
   return detailStream
+end
+
+-- Keep a short-lived, collision-free TSStatic copy of nearby grass patches while the engine's
+-- GroundCover cells are rebuilt after a TerrainBlock move. It is prepared before the move (armed
+-- while the next block is gathered), then retained for four seconds after commit.
+local function turfFallbackStep(p, now)
+  local turf = detail.turf
+  local active = turf and turf.fallbackActive and turf.fallbackActive(now)
+  local state = S.turfFallback
+  if not active then
+    if state then
+      local stream = getDetailStream()
+      for _, tile in ipairs(state.tiles) do stream:remove(tile) end
+      S.turfFallback = nil
+    end
+    return
+  end
+  if not p then return end
+  if not state then
+    state = {tiles = {}, patches = {}, nextAt = 0}
+    S.turfFallback = state
+  end
+  if now < state.nextAt then return end
+  local stream = getDetailStream()
+  local patches = turf.fallbackPatches and turf.fallbackPatches(p,
+    turf.HANDOFF_FALLBACK_RADIUS, turf.HANDOFF_FALLBACK_PATCHES) or {}
+  for _, patch in ipairs(patches) do
+    if not state.patches[patch] then
+      local tile = {dropped = false}
+      if stream.addFallback and stream:addFallback(tile, patch) then
+        state.patches[patch] = tile
+        state.tiles[#state.tiles + 1] = tile
+      end
+    end
+  end
+  state.nextAt = now + .3
 end
 
 -- Batches avoid sorting/shifting tens of thousands of individual queue entries.
@@ -9550,6 +9587,7 @@ function M.tick(dt)
           LIMIT.unbury()
         end
       end
+      turfFallbackStep(p, S.now)
       -- the lattice's land of the tiles the block took or let go (turf.lua GROUND v2)
       LIMIT.landStep()
       -- (squares put into the block in place: the physics has them after a rebuild, when the block

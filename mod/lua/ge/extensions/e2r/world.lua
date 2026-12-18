@@ -1720,6 +1720,7 @@ local function turfFallbackStep(p, now)
       end
     end
   end
+  state.readyPatches = ready
   state.tiles = {}
   for _, tile in pairs(state.patches) do state.tiles[#state.tiles + 1] = tile end
   state.nextAt = now + .5

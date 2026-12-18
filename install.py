@@ -14,7 +14,6 @@ This is the normal source-editing workflow for a player checkout.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 from pathlib import Path
 import shutil
@@ -166,40 +165,20 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
         raise RuntimeError(f"{stage}: DEV marker verification failed: " + "; ".join(missing))
     say(f"{stage}: verified build marker {EXPECTED_BUILD_ID} and Debug title marker.")
 
-def refresh_road_material_debug_manifest(game_dir: Path) -> None:
-    """Write diagnostic road colours to the user's live fast-art material manifest."""
+def refresh_fast_art_manifest(game_dir: Path) -> None:
+    """Refresh the live material manifest from the current, non-diagnostic style definitions."""
     sys.path.insert(0, str(ROOT / "earthng"))
     import fast_art
 
     art_root = fast_art.root(game_dir)
     art_root.mkdir(parents=True, exist_ok=True)
-    manifest = art_root / "packs.json"
-    backup = manifest.with_name("packs.json.before-road-material-debug")
-    if manifest.is_file() and not backup.exists():
-        shutil.copy2(manifest, backup)
-
-    # This rewrites only the small material manifest; it does not rebuild any textures.
     fast_art.write_manifest(art_root)
-    data = json.loads(manifest.read_text(encoding="utf-8"))
-    real = data.get("fields", {}).get("real", {})
-    missing = []
-    for kind, rgb in fast_art.style.ROAD_DEBUG_COLORS.items():
-        fields = real.get("e2rf_" + kind)
-        if fields is None:
-            missing.append(kind)
-            continue
-        if fields.get("baseColorMap") or fields.get("normalMap") or fields.get("detailMap"):
-            raise RuntimeError(f"Road debug material e2rf_{kind} still has a texture map.")
-        if fields.get("baseColorFactor") != fast_art.colour(rgb):
-            raise RuntimeError(f"Road debug material e2rf_{kind} has the wrong diagnostic colour.")
-    if missing:
-        raise RuntimeError("Road debug manifest is missing materials: " + ", ".join(missing))
-    say(f"Road material diagnostic colours installed for {len(fast_art.style.ROAD_DEBUG_COLORS)} material kinds.")
-    say(f"Live material manifest: {manifest}")
-    if backup.exists():
-        say(f"Original material manifest backup: {backup}")
 
-
+    # Remove the one-off backup created by the retired colour diagnostic.
+    debug_backup = art_root / "packs.json.before-road-material-debug"
+    if debug_backup.exists():
+        debug_backup.unlink()
+    say(f"Refreshed normal fast-art material manifest: {art_root / 'packs.json'}")
 def install_surface_probe_app(game_dir: Path) -> None:
     """Install the temporary BeamNG UI app in its required user-folder location."""
     source = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGSurfaceProbe"
@@ -343,7 +322,7 @@ def main() -> int:
             say("Skipping optional RESOLVE query artifacts as requested.")
         else:
             install_ecoregion_artifacts(game_dir)
-        refresh_road_material_debug_manifest(game_dir)
+        refresh_fast_art_manifest(game_dir)
         install_surface_probe_app(game_dir)
         say("Restart BeamNG.drive to load the updated planet.")
         return 0

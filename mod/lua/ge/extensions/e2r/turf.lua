@@ -1692,9 +1692,20 @@ function M.step(p, now, tune)
     local ok, calls = pcall(patchStep)
     if not ok then
       -- an engine that will not patch: the block is written whole from here on
+      local failedStill = patch and patch.still
       stats.error, patch, M.PATCH = tostring(calls), nil, false
       log('W', 'e2r.turf', 'patch: ' .. tostring(calls))
       if block then block.revision = -1 end
+      -- A local still-layer refresh is only a fallback path; if updateGrid is unsupported,
+      -- make one guarded full refresh rather than leaving the post-move lawn stale forever.
+      if failedStill and flushGroundCoverGrids then
+        local restored = pcall(flushGroundCoverGrids)
+        if restored then
+          M.stale, M.standSince, M.stillAt, M.standGrow = false, nil, {x = p.x, y = p.y}, true
+          note('flush:stand-fallback')
+          stats.standGrowFallbacks = (stats.standGrowFallbacks or 0) + 1
+        end
+      end
       return false
     end
     M.patchCalls = calls

@@ -1126,7 +1126,7 @@ local DECAL = {markRepeat = 6.4, markSpread = 1.45, markLift = .008,
 DECAL.rutsWide, DECAL.rutsAspect, DECAL.rutsLift = 1.45, 1, {.006, .03}
 DECAL.rutsMaps = {}
 for _, suffix in ipairs({'_b.color', '_nm.normal', '_r.data', '_ao.data'}) do
-  DECAL.rutsMaps[#DECAL.rutsMaps + 1] = '/assets/materials/decalroad/dirt/Dirt_road_variation_02/t_dirt_variation_02' .. suffix .. '.dds'
+  DECAL.rutsMaps[#DECAL.rutsMaps + 1] = '/assets/materials/terrain/soil/dirt_crumbly/t_dirt_crumbly' .. suffix .. '.png'
 end
 local BUILT_BIN = 50   -- m: bins of the built-up share (sidewalks, town groves)
 -- Every map of the edge materials (fast_style.TEXTURES). A game without one of them (an older

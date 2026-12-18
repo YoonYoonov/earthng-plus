@@ -1427,7 +1427,7 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
       end
       if #localRefresh > 0 then
         patch = {chunks = localRefresh, i = 1, heights = heights, layers = layers, refresh = true,
-          moveRefresh = true, sx = p.x, sy = p.y}
+          moveRefresh = true, moveRefreshChunks = localRefresh, sx = p.x, sy = p.y}
         stats.refreshChunks = (stats.refreshChunks or 0) + #localRefresh
         diag.refreshQueued = (diag.refreshQueued or 0) + #localRefresh
         diag.lastRefreshQueued = #localRefresh

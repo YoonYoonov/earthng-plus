@@ -502,6 +502,16 @@ def pack_fields(pack, base, toned=True):
         # each keeps the plain asphalt it has
         for kind, plain in style.LANES.items():
             out['e2rf_' + kind] = dict(out['e2rf_' + plain])
+
+    # Temporary diagnostic: force each road/path material to a unique solid colour.
+    # Clear every texture channel so the original PBR maps cannot tint or hide the colour.
+    for kind, rgb in style.ROAD_DEBUG_COLORS.items():
+        fields = out.get('e2rf_' + kind)
+        if fields is None:
+            continue
+        for field in MAP_FIELDS:
+            fields[field] = ''
+        fields['baseColorFactor'] = colour(rgb)
     return out
 
 

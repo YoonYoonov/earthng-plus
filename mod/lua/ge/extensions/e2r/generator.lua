@@ -1119,11 +1119,11 @@ local DECAL = {markRepeat = 6.4, markSpread = 1.45, markLift = .008,
   edgeWidth = 2, edgeAt = .38, edgeIn = .6, edgeRepeat = 8, edgeLift = {.004, .03},
   curbRepeat = 2, curbRow = {.005, .195},
   dirtRoads = {motorway = true, trunk = true, primary = true, secondary = true, tertiary = true}}
--- Field tracks' ruts (ROADS.ruts, fast_style RUTS): the game's dirt-road decal over a track's bed,
--- rutsWide times as wide, its ragged opacity (fast_art.ruts_art) ending on the verge. The bed is
--- the middle 1 / rutsWide of its width, always solid; v repeats every rutsAspect widths (the map
--- is 256 x 4096). Lifts over the bed and at the decal's outer edge, as the edge decals.
-DECAL.rutsWide, DECAL.rutsAspect, DECAL.rutsLift = 1.45, 16, {.006, .03}
+-- Field-track overlays (ROADS.ruts, fast_style RUTS): one square tileable PBR soil material
+-- across the bed and its ragged shoulders. The same soil texture repeats about once per track
+-- width (rutsAspect = 1), rather than stretching one narrow 256 x 4096 decal over many metres.
+-- The bed is the middle 1 / rutsWide of its width; fast_art supplies the ragged opacity masks.
+DECAL.rutsWide, DECAL.rutsAspect, DECAL.rutsLift = 1.45, 1, {.006, .03}
 DECAL.rutsMaps = {}
 for _, suffix in ipairs({'_b.color', '_nm.normal', '_r.data', '_ao.data'}) do
   DECAL.rutsMaps[#DECAL.rutsMaps + 1] = '/assets/materials/decalroad/dirt/Dirt_road_variation_02/t_dirt_variation_02' .. suffix .. '.dds'
@@ -2708,7 +2708,7 @@ ROADS.unpaved = {unpaved = true, dirt = true, ground = true, earth = true, grass
 ROADS.earthPaths = {path = true, track = true, bridleway = true}
 function ROADS.pathMaterial(tags)
   local surface = tags.surface
-  if ROADS.unpaved[surface or ''] or (surface == nil and ROADS.earthPaths[tags.highway or '']) then return 'path_track' end
+  if ROADS.unpaved[surface or ''] or (surface == nil and ROADS.earthPaths[tags.highway or '']) then return 'trodden' end
   if surface == 'asphalt' or tags.highway == 'cycleway' then return 'footway_asphalt' end
   return 'footway'
 end

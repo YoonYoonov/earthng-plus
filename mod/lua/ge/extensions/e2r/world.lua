@@ -1661,7 +1661,7 @@ end
 
 -- Keep a short-lived, collision-free TSStatic copy of nearby grass patches while the engine's
 -- GroundCover cells are rebuilt after a TerrainBlock move. It is prepared before the move (armed
--- while the next block is gathered), then retained for four seconds after commit.
+-- while the next block is gathered), then retained through move-patch completion and four more seconds.
 local function turfFallbackStep(p, now)
   local turf = detail.turf
   local active = turf and turf.fallbackActive and turf.fallbackActive(now)

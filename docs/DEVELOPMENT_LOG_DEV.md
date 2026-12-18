@@ -22,3 +22,11 @@
 - Changed the overlay UV repeat from 16 track widths to one track width so the square tileable PBR soil is not stretched along the road.
 - The temporary road-colour diagnostic remains removed. The installer writes the normal manifest.
 - Requires in-game verification of the visual result and texture scale.
+
+## 2026-12-18 — Minimal build HUD and separate grass diagnostics
+
+- Replaced the temporary install-check title and expandable release-notes panel with a minimal HUD that shows only the monotonically increasing build ID. Current ID: `0.001`; increment by `0.001` for each subsequent dev build and keep `install.py` verification synchronized.
+- Moved GroundCover and grass-streaming telemetry into the separate, hideable `EarthNG Grass Debug` UI app. It listens to the existing diagnostics event, so the underlying telemetry and JSONL diagnostic log remain available.
+- Kept the wheel contact material probe as a separate UI app.
+- Confirmed the active fast-art material definitions contain no road debug colour override. The field-track PBR material fix remains in place.
+- Removed the old combined MOD INFO/grass app and its obsolete archive copy.

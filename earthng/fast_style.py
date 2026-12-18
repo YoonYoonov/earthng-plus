@@ -378,8 +378,7 @@ FALLBACK.update(BUILDING_FALLBACK)
 # footpaths and fences (decoration, no collision)
 KINDS['footway'] = ('paving', [.50, .48, .46, 1], 'ASPHALT', 2.0, 'plan')
 KINDS['footway_asphalt'] = ('road_city', [.20, .21, .22, 1], 'ASPHALT', 6.0, 'plan')
-# A footpath uses the game's tileable crumbly-soil PBR set: natural grain, no wheel ruts or track decal.
-KINDS['trodden'] = ('dirt', [.42, .36, .28, 1], 'DIRT', 4.5, 'plan')
+KINDS['trodden'] = ('trodden', [.42, .36, .28, 1], 'DIRT', 3.0, 'plan')
 KINDS['fence_wall'] = ('fence_po2', [.62, .62, .60, 1], 'ROCK', 2.5, 'wall')
 KINDS['fence_mesh'] = ('fence_mesh', [.30, .32, .30, 1], 'METAL', 2.0, 'wall')
 KINDS['car'] = ('car', [.6, .6, .62, 1], 'METAL', 1.0, 'wall')       # parked cars carry their own UVs

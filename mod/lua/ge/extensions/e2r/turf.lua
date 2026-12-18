@@ -1534,6 +1534,7 @@ local function patchStep()
   diag.patchIndex = P.i or 1
   diag.patchRemaining = math.max(0, #P.chunks - (P.i or 1) + 1)
   diag.patchRefresh = P.refresh and true or false
+  diag.patchMoveRefresh = P.moveRefresh and true or false
   local tb = scenetree.findObject(M.NAME)
   if not tb or not block then patch = nil; return 0 end
   local q = M.carP
@@ -1910,8 +1911,27 @@ function M.step(p, now, tune)
       if #r.chunks > 0 then
         local sx, sy = (p.x - x0) / M.SQUARE, (p.y - y0) / M.SQUARE
         local function d(c) return ((c[1] + c[3]) / 2 - sx) ^ 2 + ((c[2] + c[4]) / 2 - sy) ^ 2 end
+        local moveRefreshChunks = patch and patch.moveRefreshChunks
+        if moveRefreshChunks and #moveRefreshChunks > 0 then
+          -- A completed gather may arrive while the postApply camera-local refresh is still queued.
+          -- Merge those refresh-only rectangles into the terrain patch instead of replacing them.
+          local seen = {}
+          for i = 1, #r.chunks do
+            local c = r.chunks[i]
+            seen[c[1] .. ':' .. c[2] .. ':' .. c[3] .. ':' .. c[4]] = true
+          end
+          for i = 1, #moveRefreshChunks do
+            local c = moveRefreshChunks[i]
+            local key = c[1] .. ':' .. c[2] .. ':' .. c[3] .. ':' .. c[4]
+            if not seen[key] then
+              r.chunks[#r.chunks + 1] = c
+              seen[key] = true
+            end
+          end
+        end
         table.sort(r.chunks, function(a, b) return d(a) < d(b) end)
-        patch = {chunks = r.chunks, i = 1, heights = heights, layers = layers, n = r.changed, held = r.held}
+        patch = {chunks = r.chunks, i = 1, heights = heights, layers = layers, n = r.changed, held = r.held,
+          moveRefresh = moveRefreshChunks and true or false, moveRefreshChunks = moveRefreshChunks}
         note('patch' .. #r.chunks)
         stats.patchSamples = (stats.patchSamples or 0) + r.changed
       elseif r.held then

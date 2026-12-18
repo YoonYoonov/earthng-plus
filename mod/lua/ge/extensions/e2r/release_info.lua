@@ -2,7 +2,7 @@
 -- Keep the build id unique so the player can identify the exact package they installed.
 return {
   version = '0.2',
-  build = '0.2-turf-fallback-05',
+  build = '0.2-turf-fallback-06',
   status = {
     uk = 'Добавлен временный страховочный слой TSStatic: он подготавливается до переноса TerrainBlock и остаётся минимум на 4 секунды после него. Это экспериментальная реализация, требуется проверка в BeamNG.',
     en = 'A temporary TSStatic safety carpet is added: it is prepared before TerrainBlock moves and stays for 4 seconds after. This is experimental and needs an in-game BeamNG test.',

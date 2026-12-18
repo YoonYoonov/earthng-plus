@@ -1,8 +1,8 @@
 # Development Log — dev
 
-## 2026-12-18 — Temporary wheel contact surface probe
+## 2026-12-18 — Retained wheel contact surface probe
 
-**Status: Implemented in dev; requires in-game verification.**
+**Status: Retained in dev as a reusable diagnostic app.**
 
 - Added a lightweight, read-only probe that samples the player's wheel contact material IDs every 0.4 seconds while driving in the EarthNG world.
 - The Vehicle Lua side reads `wheels.wheels[*].contactMaterialID1/2` and resolves the IDs through `particles.getMaterialsParticlesTable()`. It sends the result to Game Engine Lua using the documented Vehicle-to-GE queue.

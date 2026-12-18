@@ -14,7 +14,6 @@ This is the normal source-editing workflow for a player checkout.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 from pathlib import Path
 import shutil
@@ -166,31 +165,6 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
         raise RuntimeError(f"{stage}: DEV marker verification failed: " + "; ".join(missing))
     say(f"{stage}: verified build marker {EXPECTED_BUILD_ID} and Debug title marker.")
 
-def refresh_fast_material_manifest(game_dir: Path) -> bool:
-    """Refresh fast-generator material fields without rebuilding or replacing texture assets."""
-    sys.path.insert(0, str(ROOT / "earthng"))
-    import fast_art
-
-    art_root = fast_art.root(game_dir)
-    manifest = art_root / "packs.json"
-    if not art_root.is_dir() or not manifest.is_file():
-        say("Fast-art cache not found; skipping material manifest refresh.")
-        return False
-
-    backup = manifest.with_name("packs.json.before-dirt-material")
-    if not backup.exists():
-        shutil.copy2(manifest, backup)
-
-    fast_art.write_manifest(art_root)
-    data = json.loads(manifest.read_text(encoding="utf-8"))
-    trodden = data.get("fields", {}).get("real", {}).get("e2rf_trodden", {})
-    base_map = str(trodden.get("baseColorMap", ""))
-    if "dirt_crumbly" not in base_map:
-        raise RuntimeError("Fast-art manifest did not receive the new crumbly-dirt material.")
-    say("Updated realistic footpath material to stock crumbly dirt PBR (no rut/track overlay).")
-    return True
-
-
 def install_surface_probe_app(game_dir: Path) -> None:
     """Install the temporary BeamNG UI app in its required user-folder location."""
     source = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGSurfaceProbe"
@@ -334,7 +308,6 @@ def main() -> int:
             say("Skipping optional RESOLVE query artifacts as requested.")
         else:
             install_ecoregion_artifacts(game_dir)
-        refresh_fast_material_manifest(game_dir)
         install_surface_probe_app(game_dir)
         say("Restart BeamNG.drive to load the updated planet.")
         return 0

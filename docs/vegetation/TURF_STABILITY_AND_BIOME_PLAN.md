@@ -383,3 +383,29 @@ Before a two-TerrainBlock handoff or a replacement for `postApply()` is merged, 
 4. Whether the old block can remain valid until the new block has generated cover cells in the camera's active area.
 
 Build 18 is a diagnostic/cleanup step, not a claim that the disappearance has been fixed. Runtime verification is required.
+
+
+## Runtime finding: GroundCover counters collapse while driving
+
+The user observed that the native GroundCover counters start above ten cells after spawn, then both rendered cells and billboards repeatedly fall to zero while driving. When the vehicle nearly stops, rendered cells return gradually (for example 2, 4, 6), followed by billboards.
+
+This changes the leading hypothesis: it is not sufficient to blame only the TerrainBlock handoff. The symptom is consistent with the camera-local GroundCover grid failing to advance/repopulate during motion.
+
+Upstream Torque3D source documents and shows:
+- GroundCover updates its grid during the diffuse render pass.
+- The grid index is derived from the current culling frustum's camera position.
+- A normal movement generates at most one new cell per diffuse update; a warp generates all missing visible cells.
+- `lockFrustum` freezes the culling frustum used for generation. The GroundCover object copies root fields from stock level definitions, so without an explicit override a stock/debug value could be inherited.
+
+Build `0.2-groundcover-frustum-19` explicitly sets `lockFrustum = false` on every generated GroundCover after copying stock fields. This is a safe, targeted correction: the culler must follow the live camera. It does not change radius, density, grid size, terrain handoff, or draw distance.
+
+Important counter semantics: `renderedCells` is the number of cells rendered in the current diffuse pass, not the number of allocated/retained cells. A zero value proves that no cells were submitted in that pass; it does not by itself prove the internal cell grid is empty. `renderedBillboards` is likewise a per-pass render counter.
+
+### Runtime test for build 19
+
+1. Spawn and record the four GroundCover counters.
+2. Drive continuously for 1–2 km at a moderate speed without stopping.
+3. Watch whether rendered cells and billboards stay above zero or recover while moving.
+4. If they still collapse, capture the counters while moving and again after stopping. The next investigation must distinguish (a) frustum/culling, (b) terrainBlocks unavailable to `_generateCell`, and (c) render-pass statistics being reset without successful cell generation.
+
+This is a targeted fix for a documented freeze mode, not yet proof that every cause of disappearance is eliminated.

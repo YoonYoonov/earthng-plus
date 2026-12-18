@@ -9442,6 +9442,8 @@ local function publishModInfo()
       gatherStarts = tonumber(turf.stats.diag.gatherStarts) or 0,
       gatherFinishes = tonumber(turf.stats.diag.gatherFinishes) or 0,
       movesCommitted = tonumber(turf.stats.diag.movesCommitted) or 0,
+      moveFlushes = tonumber(turf.stats.diag.moveFlushes) or 0,
+      lastMoveFlushAt = tonumber(turf.stats.diag.lastMoveFlushAt) or 0,
       lastMoveDueAt = tonumber(turf.stats.diag.lastMoveDueAt) or 0,
       lastGatherStartedAt = tonumber(turf.stats.diag.lastGatherStartedAt) or 0,
       lastGatherFinishedAt = tonumber(turf.stats.diag.lastGatherFinishedAt) or 0,

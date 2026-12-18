@@ -84,7 +84,6 @@ M.poolSize = 8
 -- the gate: scene changes while driving only after calm frames, one a frame, in bursts (pace.lua)
 M.pace = require('ge/extensions/e2r/pace')
 local detailStream
-local turfFallbackStream
 -- the UI language: the package's LANG until the player switches it (settings/earthng.json)
 local LANG_FILE = 'settings/earthng.json'
 local lang = LANG
@@ -1283,12 +1282,7 @@ function M.fillStep(p, now)
 end
 
 local function resetForests()
-  if turfFallbackStream then pcall(function() turfFallbackStream:clear() end) end
-  turfFallbackStream, detailStream = nil, nil
-  if S.turfFallback and S.turfFallback.group then
-    pcall(function() S.turfFallback.group:deleteAllObjects(); S.turfFallback.group:delete() end)
-  end
-  S.turfFallback = nil
+  detailStream = nil
   S.fill = nil
   sharedForestId, plantData, plantShape = nil, {}, {}
   S.forestQ, S.forestOff, S.forestFails, S.forestCommitAt, S.forestKeepers, S.forestSeen = nil, nil, nil, nil, nil, nil
@@ -1659,94 +1653,6 @@ end
 local function getDetailStream()
   if not detailStream then detailStream = detail.new(grassCell, destroyGrassCell) end
   return detailStream
-end
-
--- An independent stream owns the handoff carpet. The ordinary detail stream enforces its
--- global grass cap by evicting cells as the camera moves; that is correct for decoration but
--- unsafe for the only visible bridge while GroundCover is rebuilding. This stream has its own
--- near-ring allowance and never changes the regular stream's budget or draw distance.
-local function getTurfFallbackStream()
-  if not turfFallbackStream then turfFallbackStream = detail.new(grassCell, destroyGrassCell, {deferEviction = true, minLiveCells = 8}) end
-  return turfFallbackStream
-end
-
--- Keep collision-free TSStatic grass alive across TerrainBlock postApply(). The old carpet is
--- retired only after the replacement has been created by this dedicated stream.
-local function turfFallbackStep(p, now, tune)
-  local turf = detail.turf
-  local active = turf and turf.fallbackActive and turf.fallbackActive(now)
-  local state = S.turfFallback
-  if state and p then
-    local last = state.lastP
-    if last and (p.x - last.x)^2 + (p.y - last.y)^2 > .0625 then state.lastMoveAt = now end
-    state.lastP = {x = p.x, y = p.y}
-    if state.lastMoveAt and now - state.lastMoveAt < 3 then active = true end
-  end
-  if not active then
-    if state then
-      local stream = getTurfFallbackStream()
-      stream:clear()
-      if state.group then pcall(function() state.group:deleteAllObjects(); state.group:delete() end) end
-      S.turfFallback = nil
-    end
-    return
-  end
-  if not p then return end
-  if not state then
-    local oldGroup = scenetree.findObject('e2rTurfFallback')
-    if oldGroup then pcall(function() oldGroup:delete() end) end
-    local group = createObject('SimGroup')
-    group:setName('e2rTurfFallback')
-    group:registerObject('e2rTurfFallback')
-    scenetree.MissionGroup:addObject(group)
-    state = {tiles = {}, patches = {}, nextAt = 0, group = group,
-      lastP = {x = p.x, y = p.y}, lastMoveAt = now}
-    S.turfFallback = state
-  end
-
-  local stream = getTurfFallbackStream()
-  if now >= state.nextAt then
-    local patches = turf.fallbackPatches and turf.fallbackPatches(p,
-      turf.HANDOFF_FALLBACK_PREFETCH_RADIUS or turf.HANDOFF_FALLBACK_RADIUS, turf.HANDOFF_FALLBACK_PATCHES) or {}
-    local wanted = {}
-    for _, patch in ipairs(patches) do wanted[patch] = true end
-
-    -- Queue incoming patches first. Existing tiles remain owned by this stream until enough
-    -- replacements have actually spawned, including across brief generator gaps.
-    for _, patch in ipairs(patches) do
-      if not state.patches[patch] then
-        local tile = {dropped = false, decor = state.group}
-        if stream.addFallback and stream:addFallback(tile, patch) then
-          state.patches[patch] = tile
-        end
-      end
-    end
-    local ready = 0
-    for _, patch in ipairs(patches) do
-      local tile = state.patches[patch]
-      if tile and stream:fallbackLive(tile) then ready = ready + 1 end
-    end
-    if ready >= 8 then
-      for patch, tile in pairs(state.patches) do
-        if not wanted[patch] then
-          stream:remove(tile)
-          state.patches[patch] = nil
-        end
-      end
-    end
-    state.readyPatches = ready
-    state.sourcePatches = #patches
-    state.tiles = {}
-    for _, tile in pairs(state.patches) do state.tiles[#state.tiles + 1] = tile end
-    state.nextAt = now + .5
-  end
-
-  -- Run every frame, not only on the 0.5 s source-patch refresh. Keep temporary overlap headroom
-  -- so old live cells survive until at least eight replacement cells are actually visible.
-  local fallbackTune = {}
-  for k, v in pairs(tune or {}) do fallbackTune[k] = v end
-  fallbackTune.grassBudget = math.max(tonumber(fallbackTune.grassBudget) or 0, 18000)
-  stream:step(p, fallbackTune, now, hptimer(), 1)
 end
 
 -- Batches avoid sorting/shifting tens of thousands of individual queue entries.
@@ -7627,11 +7533,6 @@ function LIMIT.drawModInfo()
       im.TextColored(im.ImVec4(.8, .72, .42, 1), L('Последний перенос TerrainBlock', 'Last TerrainBlock move'))
       local turfStats = detail and detail.turf and detail.turf.stats
       local move = turfStats and turfStats.lastMove
-      local fallback = S.turfFallback
-      im.TextWrapped(string.format('%s · %d %s',
-        detail and detail.turf and detail.turf.fallbackActive and detail.turf.fallbackActive(S.now) and
-          L('страховочная трава активна', 'fallback grass active') or L('страховочная трава выключена', 'fallback grass idle'),
-        fallback and #fallback.tiles or 0, L('временных патчей', 'temporary patches')))
       if move then
         local patchTime = move.patchSeconds and string.format('%.2f s', move.patchSeconds)
           or L('ещё выполняется', 'pending')
@@ -9477,22 +9378,31 @@ local function publishModInfo()
   local turf = detail and detail.turf
   local stats = turf and turf.stats or {}
   local move = stats and stats.lastMove or nil
-  local fallback = S.turfFallback
-  local fallbackActive = turf and turf.fallbackActive and turf.fallbackActive(S.now) or false
+  local function groundCoverStat(name)
+    local readers = {}
+    if type(getConsoleVariable) == 'function' then readers[#readers + 1] = getConsoleVariable end
+    if type(getVariable) == 'function' then readers[#readers + 1] = getVariable end
+    for _, reader in ipairs(readers) do
+      local ok, value = pcall(reader, '$GroundCover::' .. name)
+      if ok and value ~= nil then
+        local number = tonumber(value)
+        if number then return number end
+      end
+    end
+    return nil
+  end
   local payload = {
     version = tostring(info.version or '0.2'),
     build = tostring(info.build or 'development'),
     -- The in-game MOD INFO panel is intentionally Russian regardless of the game's UI language.
     status = info.status and (info.status.uk or info.status.en) or '',
     changes = {}, checks = {},
-    fallbackActive = fallbackActive == true,
-    fallbackTiles = fallback and type(fallback.tiles) == 'table' and #fallback.tiles or 0,
-    fallbackTrackedPatches = fallback and tonumber(fallback.sourcePatches) or 0,
-    fallbackReadyPatches = fallback and tonumber(fallback.readyPatches) or 0,
-    fallbackLiveCells = turfFallbackStream and tonumber(turfFallbackStream.cellsLive) or 0,
-    fallbackPrefetchRadius = turf and tonumber(turf.HANDOFF_FALLBACK_PREFETCH_RADIUS) or 0,
-    fallbackSpeedKmh = detail.turf and math.sqrt((detail.turf.vx or 0)^2 + (detail.turf.vy or 0)^2) * 3.6 or 0,
-    fallbackSourcePatches = detail.turf and detail.turf.fallbackSourceCount and detail.turf.fallbackSourceCount() or 0,
+    groundCover = {
+      cells = groundCoverStat('renderedCells'),
+      billboards = groundCoverStat('renderedBillboards'),
+      batches = groundCoverStat('renderedBatches'),
+      shapes = groundCoverStat('renderedShapes'),
+    },
     move = move and {
       kind = tostring(move.kind or '?'), phase = tostring(move.phase or '?'),
       completedChunks = tonumber(move.completedChunks) or 0, chunks = tonumber(move.chunks) or 0,
@@ -9692,7 +9602,6 @@ function M.tick(dt)
           LIMIT.unbury()
         end
       end
-      turfFallbackStep(p, S.now, S.appliedTune or TUNE_DEFAULT)
       -- the lattice's land of the tiles the block took or let go (turf.lua GROUND v2)
       LIMIT.landStep()
       -- (squares put into the block in place: the physics has them after a rebuild, when the block

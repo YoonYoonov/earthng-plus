@@ -323,6 +323,16 @@ function M.new(create, destroy)
       fallbackLevel = 'grassNear'}, true)
   end
 
+  -- True only after at least one TSStatic cell containing this fallback tile has
+  -- actually been created. Queued parts alone are not visible coverage.
+  function self:fallbackLive(tile)
+    for _, key in ipairs(tile.detailCells or {}) do
+      local cell = self.cells[key]
+      if cell and cell.parts[tile] and self.live[key] then return true end
+    end
+    return false
+  end
+
   function self:remove(tile)
     if M.turf then M.turf.remove(tile) end
     for _, key in ipairs(tile.detailCells or {}) do

@@ -1374,6 +1374,7 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
     -- to populate nearby TSStatic cells before TerrainBlock movement can invalidate billboards.
     M.fallbackArmed = true
     M.fallbackUntil = math.max(M.fallbackUntil or 0, (M.now or 0) + M.HANDOFF_FALLBACK_SECONDS)
+    M.fallbackArmed = nil
   end
   local oldX, oldY = block and block.x0, block and block.y0
   local oldBase, oldRange = block and block.base, block and block.range
@@ -2092,6 +2093,7 @@ end
 
 local function clear()
   removeCovers()
+  M.fallbackArmed, M.fallbackUntil = nil, 0
   local tb = scenetree and scenetree.findObject(M.NAME)
   if tb then pcall(function() tb:delete() end) end
   block, work, patch = nil, nil, nil
@@ -2159,6 +2161,7 @@ function M.reset()
   M.landState = nil
   M.still, M.speed, M.lastP, M.slowSince, M.fastSince, M.coversLeft, M.coverAt = nil, nil, nil, nil, nil, nil, nil
   M.stale, M.standSince, M.standGrow = nil, nil, nil
+  M.fallbackArmed, M.fallbackUntil = nil, 0
   M.vx, M.vy, M.tx, M.ty, M.tt, M.workMove, M.placeWant, M.placeSeen = nil, nil, nil, nil, nil, nil, nil, 0
   M.DEFS, M.placeSet, stats.set = M.SETS.temperate, nil, nil
   stats.moves, stats.patches, stats.squares, stats.error = 0, 0, 0, nil

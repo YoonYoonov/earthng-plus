@@ -2,41 +2,41 @@
 -- Keep the build id unique so the player can identify the exact package they installed.
 return {
   version = '0.2',
-  build = '0.2-turf-investigation-03',
+  build = '0.2-turf-fallback-04',
   status = {
-    uk = 'Панель MOD INFO теперь выводится отдельным окном. Исчезновение травы пока НЕ исправлено: предыдущий перенос in-place не изменил симптом, причина исследуется.',
-    en = 'MOD INFO is now a separate visible window. Grass disappearance is NOT fixed yet: the previous in-place move did not change the symptom; the cause is under investigation.',
+    uk = 'Додано тимчасове страхувальне покриття TSStatic: воно готується до перенесення TerrainBlock і лишається на 4 секунди після нього. Це експериментальна реалізація, потрібен тест у BeamNG.',
+    en = 'A temporary TSStatic safety carpet is added: it is prepared before TerrainBlock moves and stays for 4 seconds after. This is experimental and needs an in-game BeamNG test.',
   },
   changes = {
     {
-      uk = 'MOD INFO вынесен в отдельное окно HUD: оно открыто по умолчанию, его можно свернуть, развернуть или скрыть с кнопкой восстановления.',
-      en = 'MOD INFO is now a separate HUD window, visible by default and can be collapsed, expanded or hidden with a restore tab.',
+      uk = 'Перед перенесенням TerrainBlock найближчі трав’яні патчі дублюються як TSStatic-купини без колізії. Вони не залежать від GroundCover і не повинні зникати разом із його billboard cells.',
+      en = 'Before TerrainBlock moves, nearby grass patches are duplicated as collision-free TSStatic tufts. They do not depend on GroundCover and should survive its billboard-cell rebuild.',
     },
     {
-      uk = 'Предыдущий move:in-place не устранил исчезновение травы. Не выдаём его за исправление.',
-      en = 'The previous move:in-place change did not stop grass disappearing. It is not being presented as a fix.',
+      uk = 'Тимчасовий шар оновлюється навколо машини кожні 0,3 секунди та зберігається щонайменше 4 секунди після перенесення.',
+      en = 'The temporary layer refreshes around the vehicle every 0.3 seconds and stays for at least 4 seconds after the move.',
     },
     {
-      uk = 'Следующий этап: выяснить, сбрасывает ли GroundCover сам setPosition TerrainBlock, и подготовить безопасное удержание старого видимого покрытия до появления нового.',
-      en = 'Next: determine whether TerrainBlock setPosition itself invalidates GroundCover, then implement a safe visible-cover handoff.',
+      uk = 'Додано діагностику MOD INFO: чи активний страховий шар і скільки тимчасових патчів він утримує.',
+      en = 'MOD INFO now reports whether the safety layer is active and how many temporary patches it holds.',
     },
   },
   checks = {
     {
-      uk = 'Проверить, что окно MOD INFO видно при начале поездки, находится отдельно от радара и открывается/сворачивается/скрывается.',
-      en = 'Verify MOD INFO appears when driving, stays separate from the radar, and can be expanded, collapsed and hidden.',
+      uk = 'Переконатися, що MOD INFO показує «страховочная трава активна» та ненульове число временных патчей перед/после переноса.',
+      en = 'Verify MOD INFO reports fallback grass active and a nonzero temporary-patch count before/after a move.',
     },
     {
-      uk = 'Повторить участок, где трава исчезает: 80 км/ч на протяжении 1–2 км. Зафиксировать момент исчезновения относительно переноса TerrainBlock.',
-      en = 'Repeat the trigger: 80 km/h for 1–2 km. Note whether the grass disappears exactly when TerrainBlock moves.',
+      uk = 'Проехать 80 км/ч на 1–2 км: трава не должна полностью исчезать ни на секунду. Особенно проверить момент переноса TerrainBlock.',
+      en = 'Drive at 80 km/h for 1–2 km: grass must not disappear completely, even briefly. Watch the TerrainBlock move.',
     },
     {
-      uk = 'Проверить также 180–250 км/ч; дальность и плотность травы не менять.',
-      en = 'Also test 180–250 km/h; do not change grass draw distance or density.',
+      uk = 'Проверить 180–250 км/ч и отметить, нет ли сильных просадок FPS или слишком плотного двойного слоя.',
+      en = 'Test 180–250 km/h and watch for major FPS drops or an overly dense temporary double layer.',
     },
   },
   unchanged = {
-    uk = 'В этой сборке не менялись дальность прорисовки, плотность, региональные модели, климатические наборы и палитра. Исправление исчезновения ещё не подтверждено.',
-    en = 'Draw distance, density, regional models, climate sets and palette are unchanged. The disappearance issue is not yet fixed.',
+    uk = 'Дальность прорисовки и плотность GroundCover не увеличивались. Региональные модели, климатические наборы и палитра не менялись. Временный TSStatic-слой ограничен радиусом 48 м и 600 патчами.',
+    en = 'GroundCover draw distance and density are unchanged. Regional models, climate sets and palette are untouched. The temporary TSStatic layer is limited to a 48 m radius and 600 patches.',
   },
 }

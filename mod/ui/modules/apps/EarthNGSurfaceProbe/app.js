@@ -1,4 +1,4 @@
-// Temporary read-only overlay: reports the physics material IDs touching each wheel.
+// Read-only HUD: reports the physics material IDs touching each wheel.
 angular.module('beamng.apps')
 .directive('earthngSurfaceProbe', [function () {
   var CSS = [

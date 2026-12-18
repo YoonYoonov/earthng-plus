@@ -2122,7 +2122,7 @@ local function clear()
   removeCovers()
   local tb = scenetree and scenetree.findObject(M.NAME)
   if tb then pcall(function() tb:delete() end) end
-  block, work, patch, M.physicsDisabled = nil, nil, nil, nil
+  block, work, patch, M.physicsDisabled, M.physicsDisabledId, M.physicsDisabledObject = nil, nil, nil, nil, nil, nil
 end
 
 -- The texture pack in force (world.lua): the engine's grass is the real pack's. Every other
@@ -2183,7 +2183,7 @@ function M.reset()
   land.grids, land.count, M.heldRevision = {}, 0, M.heldRevision + 1
   covers, coverSet, coverDefs, coverGen, coverRetry, defsCache, loadedMaterials = {}, {}, {}, {}, {}, {}, {}
   M.coverGeneration, M.qualitySwap = 0, nil
-  M.physicsDisabled = nil
+  M.physicsDisabled, M.physicsDisabledId, M.physicsDisabledObject = nil, nil, nil
   M.readyState, M.at, M.failed, M.tune, M.off, M.woodLayers = nil, nil, nil, nil, nil, nil
   M.landState = nil
   M.still, M.speed, M.lastP, M.slowSince, M.fastSince, M.coversLeft, M.coverAt = nil, nil, nil, nil, nil, nil, nil
@@ -2208,11 +2208,18 @@ end
 -- directly when the engine exposes SceneObject:disableCollision; moving it down and back for
 -- every static-collision rebuild sends two global TerrainBlock update notifications.
 local function disableTerrainCollision(tb)
-  if not M.PHYSICS_FREE or M.physicsDisabled or not tb then return M.physicsDisabled and true or false end
+  if not M.PHYSICS_FREE or not tb then return false end
+  local objectId
+  if type(tb.getID) == 'function' then
+    local idOk, id = pcall(tb.getID, tb)
+    if idOk then objectId = id end
+  end
+  if M.physicsDisabled and ((objectId and M.physicsDisabledId == objectId)
+      or (not objectId and M.physicsDisabledObject == tb)) then return true end
   if type(tb.isCollisionEnabled) == 'function' then
     local ok, enabled = pcall(tb.isCollisionEnabled, tb)
     if ok and enabled == false then
-      M.physicsDisabled = true
+      M.physicsDisabled, M.physicsDisabledId, M.physicsDisabledObject = true, objectId, tb
       diag.terrainCollisionDisabled = true
       return true
     end
@@ -2220,7 +2227,7 @@ local function disableTerrainCollision(tb)
   if type(tb.disableCollision) == 'function' then
     local ok, err = pcall(tb.disableCollision, tb)
     if ok then
-      M.physicsDisabled = true
+      M.physicsDisabled, M.physicsDisabledId, M.physicsDisabledObject = true, objectId, tb
       diag.terrainCollisionDisabled = true
       diag.collisionDisableCalls = (diag.collisionDisableCalls or 0) + 1
       return true

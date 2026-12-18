@@ -13,7 +13,7 @@
       <h3>Диагностика травы</h3>
       <div>Страховочный слой: <b ng-class="info.fallbackActive ? 'emi-good' : 'emi-muted'">{{info.fallbackActive ? 'активен' : 'ожидание'}}</b></div>
       <div>Временных участков: {{info.fallbackTiles}}</div>
-      <div ng-if="info.move">Перенос: {{info.move.kind}} / {{info.move.phase}}, чанки {{info.move.completedChunks}} из {{info.move.chunks}}, setPosition {{info.move.setPositionMs | number:1}} ms<span ng-if="info.move.patchSeconds !== null">, patch {{info.move.patchSeconds | number:2}} s</span></div>
+      <div ng-if="info.move">Перенос: {{info.move.kind}} / {{info.move.phase}}, обновлено чанков {{info.move.completedChunks}} из {{info.move.chunks}}</div>
       <div ng-if="!info.move">Перенос TerrainBlock ещё не записан.</div>
       <p class="emi-footnote">{{info.unchanged}}</p>
     </div>

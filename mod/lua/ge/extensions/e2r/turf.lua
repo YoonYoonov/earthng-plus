@@ -1252,13 +1252,20 @@ end
 -- definition must not turn a working grass layer into a hole.
 local function finishQualitySwap()
   if not M.qualitySwap or (M.coversLeft or 0) > 0 then return false end
-  local removed = false
+  local wanted, removed = {}, false
+  for _, d in ipairs(M.DEFS) do
+    if M.wanted(d) then wanted[M.PREFIX .. (d.name or d.src)] = d end
+  end
   for i = #covers, 1, -1 do
     local name = covers[i]
     if coverGen[name] ~= M.coverGeneration then
       local d = coverDefs[name]
-      local replacement = d and coverSet[coverName(d, M.coverGeneration)] == true
-      if replacement or not M.wanted(d) then
+      local base = d and (M.PREFIX .. (d.name or d.src))
+      local current = base and wanted[base]
+      local replacement = current and coverSet[coverName(current, M.coverGeneration)] == true
+      -- Keep the previous object if its replacement definition is unavailable; remove it if the
+      -- climate no longer wants it or its new-generation replacement is ready.
+      if not current or replacement then
         local o = scenetree and scenetree.findObject(name)
         if o then pcall(function() o:delete() end) end
         coverSet[name], coverDefs[name], coverGen[name], coverRetry[name] = nil, nil, nil, nil
@@ -1268,13 +1275,14 @@ local function finishQualitySwap()
     end
   end
   M.qualitySwap = nil
-  if removed and flushGroundCoverGrids then
+  local flushed = removed and flushGroundCoverGrids ~= nil
+  if flushed then
     flushGroundCoverGrids()
     note('flush:quality-swap')
     M.stale = false
   end
   stats.covers = #covers
-  return true
+  return flushed
 end
 
 -- Pure: the car's (or the camera's) speed from its place this frame and the last, and whether
@@ -1954,13 +1962,14 @@ function M.setPlace(name)
   if scenetree then
     note('place:' .. M.placeSet)
     local before = #covers
+    local qualityFlushed = false
     if block then
       local _, left = ensureCovers()
       M.coversLeft = left
-      finishQualitySwap()
+      qualityFlushed = finishQualitySwap()
     end
     changed = changed or #covers ~= before
-    if block and changed and #covers > 0 and flushGroundCoverGrids then
+    if block and changed and not qualityFlushed and #covers > 0 and flushGroundCoverGrids then
       flushGroundCoverGrids()
       note('flush:place')
       M.stale = false

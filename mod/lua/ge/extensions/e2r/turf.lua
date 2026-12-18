@@ -653,6 +653,8 @@ function M.fallbackActive(now)
     or now < (M.fallbackBootUntil or 0)
 end
 
+function M.fallbackSourceCount() return count end
+
 function M.fallbackPatches(p, radius, limit)
   if not p then return {} end
   local r2, out = (radius or M.HANDOFF_FALLBACK_RADIUS) ^ 2, {}

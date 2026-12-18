@@ -5225,12 +5225,15 @@ local function collisionPoints(p, v)
   return points
 end
 
--- The engine's rebuild of the static collision, without the grass's hidden block (turf.lua
--- sinkForCollision: it goes far down for the call and back)
+-- The engine's rebuild of static collision. The hidden GroundCover TerrainBlock is
+-- excluded through SceneObject:disableCollision where supported; older builds use a guarded sink.
 function LIMIT.reloadCollision()
   local restore = detail.turf and detail.turf.sinkForCollision and detail.turf.sinkForCollision()
   local ok, err = pcall(be.reloadCollision, be)
-  if restore then restore() end
+  if restore then
+    local restored, restoreErr = pcall(restore)
+    if not restored and ok then ok, err = false, restoreErr end
+  end
   if not ok then error(err) end
 end
 
@@ -9444,6 +9447,10 @@ local function publishModInfo()
       movesCommitted = tonumber(turf.stats.diag.movesCommitted) or 0,
       moveFlushes = tonumber(turf.stats.diag.moveFlushes) or 0,
       lastMoveFlushAt = tonumber(turf.stats.diag.lastMoveFlushAt) or 0,
+      terrainCollisionDisabled = turf.stats.diag.terrainCollisionDisabled and true or false,
+      collisionDisableCalls = tonumber(turf.stats.diag.collisionDisableCalls) or 0,
+      collisionDisableErrors = tonumber(turf.stats.diag.collisionDisableErrors) or 0,
+      collisionSinkFallbacks = tonumber(turf.stats.diag.collisionSinkFallbacks) or 0,
       lastMoveDueAt = tonumber(turf.stats.diag.lastMoveDueAt) or 0,
       lastGatherStartedAt = tonumber(turf.stats.diag.lastGatherStartedAt) or 0,
       lastGatherFinishedAt = tonumber(turf.stats.diag.lastGatherFinishedAt) or 0,

@@ -36,8 +36,6 @@ M.TUFT = {far = {wide = 1.9, tall = 1.45}, mid = {wide = 1.6, tall = 1.3}, corne
 local OWN = {[-1] = {[-1] = 0, [0] = 0, [1] = 1}, [0] = {[-1] = 0, [1] = 0}, [1] = {[-1] = 1, [0] = 0, [1] = 2}}
 
 function M.kind(it)
-  -- The travelling safety carpet uses only the nearest ring: about half of a full patch's tufts.
-  if it and it.fallbackLevel and M.RINGS[it.fallbackLevel] then return it.fallbackLevel end
   local s = it and it.shape
   if it and it.kind ~= 'proc' and type(s) == 'string' then
     -- grass tufts, and the clover, daisy and fern patches beside them (all East Coast
@@ -283,13 +281,11 @@ function M.new(create, destroy, options)
     return cell, part
   end
 
-  function self:add(tile, it, forceTufts)
+  function self:add(tile, it)
     local kind = M.kind(it)
     if not kind then return false end
-    -- the engine's grass takes the lawn where it can (turf.lua): no tufts for this patch.
-    -- A handoff fallback explicitly bypasses that ownership so TSStatic tufts stay visible
-    -- while GroundCover rebuilds its cells on a moved TerrainBlock.
-    if not forceTufts and it.grassPatch and M.turf and M.turf.take(tile, it.grassPatch) then return true end
+    -- Native GroundCover owns accepted grass patches; TSStatic tufts are only used when it declines them.
+    if it.grassPatch and M.turf and M.turf.take(tile, it.grassPatch) then return true end
     if it.grassPatch then
       -- one patch, a share of its tufts in each ring's cell
       local patch = it.grassPatch
@@ -314,26 +310,6 @@ function M.new(create, destroy, options)
     cell.n, cell.rev, cell.zSum = cell.n + 1, cell.rev + 1, cell.zSum + z
     self.revision = self.revision + 1
     return true
-  end
-
-  -- A temporary, collision-free TSStatic copy of one engine-grass patch. The caller owns
-  -- this synthetic tile and removes it when the GroundCover handoff window has elapsed.
-  function self:addFallback(tile, patch)
-    local shape = patch and patch.shapes and patch.shapes[1]
-    if not shape then return false end
-    return self:add(tile, {shape = shape, pos = {patch.x, patch.y, 0}, grassPatch = patch,
-      fallbackLevel = 'grassNear'}, true)
-  end
-
-  -- True only after at least one TSStatic cell containing this fallback tile has
-  -- actually been created. Queued parts alone are not visible coverage.
-  function self:fallbackLive(tile)
-    for _, key in ipairs(tile.detailCells or {}) do
-      local cell = self.cells[key]
-      local live = self.live[key]
-      if cell and cell.parts[tile] and live and live.rev == cell.rev then return true end
-    end
-    return false
   end
 
   function self:remove(tile)

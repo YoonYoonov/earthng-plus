@@ -59,7 +59,6 @@ angular.module('beamng.apps')
           '<span class="egd-label">Last event</span><b class="egd-value">{{info.diag.lastEvent || "n/a"}}</b>' +
         '</div>' +
         '<div class="egd-foot" ng-if="info.diag.lastError"><span class="egd-error">Last error: {{info.diag.lastError}}</span></div>' +
-        '<div class="egd-foot">Build {{info.build}} · updates automatically while EarthNG is running.</div>' +
       '</div></div>',
     replace: true,
     restrict: 'EA',

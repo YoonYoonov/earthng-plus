@@ -187,7 +187,6 @@ local PRESETS = {
 }
 local S = {
   widgetHidden = false, pickerOpen = false,
-  modInfoHidden = false,
   state = 'off', center = {lat = 50.4501, lon = 30.5234}, zoom = 11, marker = nil,
   seq = 0, viewDirty = true, lastViewAt = -1, tex = nil, texView = nil, status = nil,
   statusReadAt = -1, landSeq = nil, landAt = nil, now = 0, frames = {},
@@ -7485,41 +7484,6 @@ function LIMIT.notices()
   popTheme()
 end
 
-
--- Minimal build HUD. Grass streaming diagnostics live in the separate EarthNG Grass Debug app.
--- Keep this panel deliberately boring: the build number is the only version confirmation.
-function LIMIT.drawModInfo()
-  if S.state ~= 'driving' then return end
-  local info = M.releaseInfo
-  if type(info) ~= 'table' then return end
-  local viewport = im.GetMainViewport and im.GetMainViewport()
-  if not viewport or viewport.Size.x <= 0 or viewport.Size.y <= 0 then return end
-  local flags = im.WindowFlags_AlwaysAutoResize
-  local build = tostring(info.build or '0.001')
-
-  if S.modInfoHidden then
-    im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 180, viewport.Pos.y + 78), im.Cond_FirstUseEver)
-    im.SetNextWindowSize(im.ImVec2(170, 0), im.Cond_Always)
-    if M.winguard.begin(im, 'EARTHNG BUILD###earthngBuildRestore', flags) then
-      im.Text(build)
-      im.SameLine()
-      if im.Button(L('Показать', 'Show')) then S.modInfoHidden = false end
-    end
-    im.End()
-    return
-  end
-
-  im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 210, viewport.Pos.y + 78), im.Cond_FirstUseEver)
-  im.SetNextWindowSize(im.ImVec2(190, 0), im.Cond_Always)
-  if M.winguard.begin(im, 'EARTHNG BUILD###earthngBuildNumber', flags) then
-    if im.SetWindowFontScale then im.SetWindowFontScale(1.05) end
-    im.TextColored(im.ImVec4(.45, .78, 1, 1), build)
-    im.SameLine()
-    if im.Button(L('Скрыть', 'Hide')) then S.modInfoHidden = true end
-    if im.SetWindowFontScale then im.SetWindowFontScale(1.0) end
-  end
-  im.End()
-end
 
 -- A standalone movable driving radar. It depends only on the ordinary EarthNG
 -- navigator and map renderer; it has no dispatch or economy lifecycle.

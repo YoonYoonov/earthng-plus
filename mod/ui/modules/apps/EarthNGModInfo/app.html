@@ -1,20 +1,22 @@
 <div class="bngApp earthng-mod-info">
   <div class="emi-header">
-    <strong>EarthNG MOD INFO</strong>
+    <strong>EARTHNG MOD INFO</strong>
     <span class="emi-build">{{info.build}}</span>
   </div>
   <div class="emi-status" ng-class="{'emi-waiting': !hasData}">{{info.status}}</div>
-  <div class="emi-section" ng-if="hasData">
-    <h3>Изменения</h3>
-    <ul><li ng-repeat="line in info.changes track by $index">{{line}}</li></ul>
-    <h3>Что протестировать</h3>
-    <ol><li ng-repeat="line in info.checks track by $index">{{line}}</li></ol>
-    <h3>Диагностика травы</h3>
-    <div>Страховочный слой: <b ng-class="info.fallbackActive ? 'emi-good' : 'emi-muted'">{{info.fallbackActive ? 'активен' : 'ожидание'}}</b></div>
-    <div>Временных участков: {{info.fallbackTiles}}</div>
-    <div ng-if="info.move">Перенос: {{info.move.kind}} / {{info.move.phase}}, чанки {{info.move.completedChunks}} из {{info.move.chunks}}, setPosition {{info.move.setPositionMs | number:1}} ms<span ng-if="info.move.patchSeconds !== null">, patch {{info.move.patchSeconds | number:2}} s</span></div>
-    <div ng-if="!info.move">Перенос TerrainBlock ещё не записан.</div>
-    <p class="emi-footnote">{{info.unchanged}}</p>
+  <div class="emi-scroll" bng-nav-scroll>
+    <div class="emi-section" ng-if="hasData">
+      <h3>Изменения</h3>
+      <ul><li ng-repeat="line in info.changes track by $index">{{line}}</li></ul>
+      <h3>Что протестировать</h3>
+      <ol><li ng-repeat="line in info.checks track by $index">{{line}}</li></ol>
+      <h3>Диагностика травы</h3>
+      <div>Страховочный слой: <b ng-class="info.fallbackActive ? 'emi-good' : 'emi-muted'">{{info.fallbackActive ? 'активен' : 'ожидание'}}</b></div>
+      <div>Временных участков: {{info.fallbackTiles}}</div>
+      <div ng-if="info.move">Перенос: {{info.move.kind}} / {{info.move.phase}}, чанки {{info.move.completedChunks}} из {{info.move.chunks}}, setPosition {{info.move.setPositionMs | number:1}} ms<span ng-if="info.move.patchSeconds !== null">, patch {{info.move.patchSeconds | number:2}} s</span></div>
+      <div ng-if="!info.move">Перенос TerrainBlock ещё не записан.</div>
+      <p class="emi-footnote">{{info.unchanged}}</p>
+    </div>
+    <div ng-if="!hasData" class="emi-waiting">Ожидание данных от EarthNG. Убедитесь, что уровень EarthNG загружен.</div>
   </div>
-  <div ng-if="!hasData" class="emi-waiting">Ожидание данных от EarthNG. Убедитесь, что уровень EarthNG загружен.</div>
 </div>

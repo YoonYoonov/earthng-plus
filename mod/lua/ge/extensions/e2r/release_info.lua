@@ -1,7 +1,7 @@
 -- The text shown by the standalone BeamNG HUD app. Keep it synchronized with each test build.
 return {
   version = '0.2',
-  build = '0.2-turf-handoff-13',
+  build = '0.2-modinfo-scroll-14',
   status = {
     uk = 'Возвращён штатный способ пересоздания TerrainBlock. TSStatic-страховка теперь сначала создаёт и фактически отображает новые участки травы, и только затем удаляет старые. Если генератор временно не отдаёт новые патчи, последняя видимая страховочная трава сохраняется.',
     en = 'Restored the established TerrainBlock reload path. The TSStatic safety layer now stages incoming grass patches and waits until replacement cells are actually live before retiring the previous visible patches. If the generator briefly supplies no new patches, the last visible safety grass is retained.',
@@ -16,8 +16,8 @@ return {
       en = 'The TSStatic safety layer now has a dedicated creation stream and its own near-object reserve. The ordinary detail stream can no longer evict its cells through the shared global cap. The safety stream advances every frame; old patches are retired only after at least eight replacement patches have live cells.',
     },
     {
-      uk = 'MOD INFO прокручивает всё содержимое самого окна; заголовок закреплён сверху, а диагностика показывает скорость, исходные патчи и созданные страховочные участки.',
-      en = 'MOD INFO now scrolls the entire app body with a sticky header; diagnostics show vehicle speed, source patches and generated safety tiles.',
+      uk = 'MOD INFO получил отдельную внутреннюю область прокрутки с явными границами; прокрутка больше не зависит от overflow корневого элемента приложения. Заголовок остаётся закреплённым внутри прокручиваемой области.',
+      en = 'MOD INFO now uses a dedicated inner scroll viewport with explicit bounds instead of relying on overflow of the app root. The header stays sticky inside the scrollable area.',
     },
   },
   checks = {

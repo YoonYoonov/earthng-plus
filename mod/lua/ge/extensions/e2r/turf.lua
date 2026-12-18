@@ -524,6 +524,7 @@ local work              -- the next block being gathered (a coroutine)
 local patch             -- an in-place patch being put in: {chunks, i, heights, layers, n}
 local covers = {}       -- GroundCover object names made
 local coverSet = {}     -- name -> true/false (false: stock definition absent)
+local coverDefs = {}    -- name -> the definition that made the live object
 local coverRetry = {}   -- name -> next M.now at which a failed creation may be retried
 local defsCache, loadedMaterials = {}, {}
 M.COVER_RETRY = 10      -- seconds: isolate a broken stock definition without retrying it every frame
@@ -1111,7 +1112,7 @@ local function removeCovers()
     local o = scenetree.findObject(name)
     if o then pcall(function() o:delete() end) end
   end
-  covers, coverSet, coverRetry = {}, {}, {}
+  covers, coverSet, coverDefs, coverRetry = {}, {}, {}, {}
 end
 
 -- Pure: is a definition wanted now: always, or only standing still; a wood's when the planet
@@ -1204,7 +1205,11 @@ local function ensureCovers(limit)
         if ok then
           coverSet[name] = result and true or false
           coverRetry[name] = nil
-          if result then covers[#covers + 1] = name; made = made + 1 end
+          if result then
+            coverDefs[name] = d
+            covers[#covers + 1] = name
+            made = made + 1
+          end
         else
           coverSet[name] = nil
           coverRetry[name] = now + M.COVER_RETRY
@@ -1223,7 +1228,7 @@ local function ensureCovers(limit)
     elseif not want and coverSet[name] then
       local o = scenetree.findObject(name)
       if o then pcall(function() o:delete() end) end
-      coverSet[name], coverRetry[name] = nil, nil
+      coverSet[name], coverDefs[name], coverRetry[name] = nil, nil, nil
       for k = #covers, 1, -1 do
         if covers[k] == name then table.remove(covers, k) end
       end
@@ -1802,6 +1807,38 @@ end
 
 function M.active() return M.enabled and M.real ~= false and not M.failed and ffi ~= nil and M.ready() end
 
+-- Keep definitions whose actual GroundCover inputs are unchanged across a climate switch.
+-- The stock sets are separate tables, so compare the small definition records rather than identity.
+local function sameCoverDef(a, b)
+  if not a or not b or a.source ~= b.source or a.src ~= b.src or a.name ~= b.name
+      or a.layer ~= b.layer or a.share ~= b.share or a.still ~= b.still then return false end
+  local af, bf = a.fields or {}, b.fields or {}
+  for k, v in pairs(af) do if bf[k] ~= v then return false end end
+  for k, v in pairs(bf) do if af[k] ~= v then return false end end
+  return true
+end
+
+local function reconcileCovers(defs)
+  local wanted, changed = {}, false
+  for _, d in ipairs(defs) do wanted[M.PREFIX .. (d.name or d.src)] = d end
+  for k = #covers, 1, -1 do
+    local name = covers[k]
+    local nextDef = wanted[name]
+    if not nextDef or not sameCoverDef(coverDefs[name], nextDef) then
+      local o = scenetree.findObject(name)
+      if o then pcall(function() o:delete() end) end
+      coverSet[name], coverDefs[name], coverRetry[name] = nil, nil, nil
+      table.remove(covers, k)
+      changed = true
+    end
+  end
+  -- A missing stock definition is specific to its source and may exist in another climate set.
+  for name, value in pairs(coverSet) do
+    if value == false then coverSet[name], coverRetry[name] = nil, nil end
+  end
+  return changed
+end
+
 -- The set of the place the car is in (M.SETS; world.lua says it every few seconds). A new set:
 -- the covers of the old one go and the new one's are made, as after a move of the block.
 -- (3.12, the user: the grass is drawn again all the time while driving.) Once the block has grass,
@@ -1818,15 +1855,22 @@ function M.setPlace(name)
     if M.placeSeen < M.PLACE_AGREE then return false end
   end
   M.placeWant, M.placeSeen = nil, 0
+  local changed = scenetree and reconcileCovers(defs) or false
   M.DEFS, M.placeSet = defs, M.SETS[name] and name or 'temperate'
   stats.set = M.placeSet
   defsCache = {}
   if scenetree then
-    removeCovers()
     note('place:' .. M.placeSet)
-    if block and ensureCovers() and flushGroundCoverGrids then flushGroundCoverGrids(); note('flush:place'); M.stale = false end
+    local before = #covers
+    if block then ensureCovers() end
+    changed = changed or #covers ~= before
+    if block and changed and #covers > 0 and flushGroundCoverGrids then
+      flushGroundCoverGrids()
+      note('flush:place')
+      M.stale = false
+    end
   else
-    covers, coverSet = {}, {}
+    covers, coverSet, coverDefs, coverRetry = {}, {}, {}, {}
   end
   return true
 end
@@ -1894,7 +1938,7 @@ end
 function M.reset()
   tiles, count, revision, block, work, pending, patch = {}, 0, 0, nil, nil, {}, nil
   land.grids, land.count, M.heldRevision = {}, 0, M.heldRevision + 1
-  covers, coverSet, coverRetry, defsCache, loadedMaterials = {}, {}, {}, {}, {}
+  covers, coverSet, coverDefs, coverRetry, defsCache, loadedMaterials = {}, {}, {}, {}, {}, {}
   M.readyState, M.at, M.failed, M.tune, M.off, M.woodLayers = nil, nil, nil, nil, nil, nil
   M.landState = nil
   M.still, M.speed, M.lastP, M.slowSince, M.fastSince, M.coversLeft, M.coverAt = nil, nil, nil, nil, nil, nil, nil

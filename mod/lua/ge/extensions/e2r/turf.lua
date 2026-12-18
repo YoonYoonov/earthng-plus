@@ -17,8 +17,8 @@
 -- several frames. A move writes a fresh .ter and uses postApply to rebuild the TerrainBlock and
 -- its GroundCover cells. GroundCover itself shifts and regenerates its camera-local cells as the camera travels.
 --
--- The block collides like any terrain. It lies under the drawn ground and its collision proxy
--- (SINK), and far under everything where there is no lawn.
+-- The block stays in the scene as GroundCover's sampling terrain. In the default hidden
+-- terrain mode it is excluded from vehicle physics; GROUND_SET.physics opts into using it.
 --
 -- A wood's floor is two more layers (generator.lua lawnCarpet flags 512 and 1024): under
 -- broadleaves ferns, the wood's low herbs and its flowers, under conifers the sparser herbs of
@@ -1995,12 +1995,9 @@ function M.step(p, now, tune)
   return false
 end
 
--- The physics without the block (28.11): world.lua's collision rebuilds call this round
--- be:reloadCollision. The block goes PHYSICS_SINK m down for the call and back at once, so the
--- physics never has it: it lies under the drawn ground and its collision proxy, and only ever
--- made a moved block's old lawn a row of invisible steps until the next rebuild (turf_sync,
--- 25.11), which is why every move rebuilt the collision in its own frame. Returns the function
--- that puts it back, or nil.
+-- The hidden block is not part of vehicle physics by default. Prefer the inherited
+-- SceneObject:disableCollision API once, without changing its transform or notifying GroundCover.
+-- PHYSICS_SINK remains only as a compatibility fallback for engine builds without that API.
 M.PHYSICS_FREE = true
 M.PHYSICS_SINK = 20000
 function M.sinkForCollision()

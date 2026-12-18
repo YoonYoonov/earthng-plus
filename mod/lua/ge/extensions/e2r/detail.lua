@@ -250,10 +250,12 @@ end
 -- destroy(handle) removes it. Both run inside step()'s time-sliced coroutine.
 -- A part is one tile's objects of one kind in one cell as plain arrays (x, y, z, yaw,
 -- scale, shape, n): a table per tuft kept ~200k tables alive for the game's collector.
-function M.new(create, destroy)
+function M.new(create, destroy, options)
+  options = options or {}
   -- count: live objects by group (every grass ring is 'grass')
   local self = {cells = {}, live = {}, count = {grass = 0, rock = 0}, cellsLive = 0, serial = 0, revision = 0,
-    mutations = 0, creating = false}
+    mutations = 0, creating = false, deferEviction = options.deferEviction == true,
+    minLiveCells = math.max(1, tonumber(options.minLiveCells) or 8)}
 
   local function cellOf(kind, x, y)
     local key = kind .. ':' .. x .. ':' .. y
@@ -430,13 +432,15 @@ function M.new(create, destroy)
             taken[group] = taken[group] + total
           end
         end
-        -- Remove before creating, so the caps also hold while the camera moves. A cell whose
-        -- objects changed (a tile came or went) is rebuilt.
+        -- Ordinary decoration removes first to enforce its hard cap. The dedicated handoff
+        -- stream keeps its previous visible cells until replacement cells are actually live.
         local keys = {}
         for key in pairs(self.live) do keys[#keys + 1] = key end
-        for _, key in ipairs(keys) do
-          local entry, cell = self.live[key], self.cells[key]
-          if not wanted[key] or not cell or entry.rev ~= cell.rev then drop(key); mutated('dropped'); pause(true) end
+        if not self.deferEviction then
+          for _, key in ipairs(keys) do
+            local entry, cell = self.live[key], self.cells[key]
+            if not wanted[key] or not cell or entry.rev ~= cell.rev then drop(key); mutated('dropped'); pause(true) end
+          end
         end
         for _, cell in ipairs(ordered) do
           -- the camera may have moved since the selection (this pass spans frames)
@@ -461,6 +465,27 @@ function M.new(create, destroy)
             self.count[group], self.cellsLive = self.count[group] + n, self.cellsLive + 1
             mutated('made')
             pause(true)
+          end
+        end
+        if self.deferEviction then
+          -- Do not tear down the old carpet on an empty source frame or while the replacement
+          -- is still being built. Retire obsolete cells only after the current view has enough
+          -- genuinely live cells. This stream is allowed temporary headroom for the overlap.
+          local ready = 0
+          for _, cell in ipairs(ordered) do
+            local entry = self.live[cell.key]
+            if entry and entry.rev == cell.rev then ready = ready + 1 end
+          end
+          local threshold = math.min(self.minLiveCells, #ordered)
+          if threshold > 0 and ready >= threshold then
+            for _, key in ipairs(keys) do
+              local entry, cell = self.live[key], self.cells[key]
+              if not wanted[key] or not cell or entry.rev ~= cell.rev then
+                drop(key)
+                mutated('dropped')
+                pause(true)
+              end
+            end
           end
         end
       end)

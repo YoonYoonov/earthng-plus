@@ -2,7 +2,7 @@
   "name": "EarthNG MOD INFO",
   "author": "EarthNG",
   "version": "0.2",
-  "description": "EarthNG build notes and grass streaming diagnostics. Uses a dedicated inner scroll viewport.",
+  "description": "EarthNG build notes and grass streaming diagnostics. Uses an inline BeamNG app template with a draggable scroll thumb.",
   "directive": "earthngModInfo",
   "domElement": "<earthng-mod-info></earthng-mod-info>",
   "types": [

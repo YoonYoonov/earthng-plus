@@ -1,22 +1,26 @@
 <div class="bngApp earthng-mod-info">
-  <div class="emi-header">
-    <strong>EARTHNG MOD INFO</strong>
-    <span class="emi-build">{{info.build}}</span>
+  <div class="emi-scroll" role="region" aria-label="EarthNG mod information" tabindex="0">
+    <div class="emi-header">
+      <strong>EARTHNG MOD INFO</strong>
+      <span class="emi-build">{{info.build}}</span>
+    </div>
+    <div class="emi-content">
+      <div class="emi-status" ng-class="{'emi-waiting': !hasData}">{{info.status}}</div>
+      <div class="emi-section" ng-if="hasData">
+        <h3>Изменения</h3>
+        <ul><li ng-repeat="line in info.changes track by $index">{{line}}</li></ul>
+        <h3>Что протестировать</h3>
+        <ol><li ng-repeat="line in info.checks track by $index">{{line}}</li></ol>
+        <h3>Диагностика травы</h3>
+        <div>Страховочный слой: <b ng-class="info.fallbackActive ? 'emi-good' : 'emi-muted'">{{info.fallbackActive ? 'активен' : 'ожидание'}}</b></div>
+        <div>Временных участков: {{info.fallbackTiles}}</div>
+        <div>Исходных травяных патчей: {{info.fallbackSourcePatches}}</div>
+        <div>Скорость машины: {{info.fallbackSpeedKmh | number:0}} км/ч</div>
+        <div ng-if="info.move">Перенос: {{info.move.kind}} / {{info.move.phase}}, обновлено чанков {{info.move.completedChunks}} из {{info.move.chunks}}</div>
+        <div ng-if="!info.move">Перенос TerrainBlock ещё не записан.</div>
+        <p class="emi-footnote">{{info.unchanged}}</p>
+      </div>
+      <div ng-if="!hasData" class="emi-waiting">Ожидание данных от EarthNG. Убедитесь, что уровень EarthNG загружен.</div>
+    </div>
   </div>
-  <div class="emi-status" ng-class="{'emi-waiting': !hasData}">{{info.status}}</div>
-  <div class="emi-section" ng-if="hasData">
-    <h3>Изменения</h3>
-    <ul><li ng-repeat="line in info.changes track by $index">{{line}}</li></ul>
-    <h3>Что протестировать</h3>
-    <ol><li ng-repeat="line in info.checks track by $index">{{line}}</li></ol>
-    <h3>Диагностика травы</h3>
-    <div>Страховочный слой: <b ng-class="info.fallbackActive ? 'emi-good' : 'emi-muted'">{{info.fallbackActive ? 'активен' : 'ожидание'}}</b></div>
-    <div>Временных участков: {{info.fallbackTiles}}</div>
-    <div>Исходных травяных патчей: {{info.fallbackSourcePatches}}</div>
-    <div>Скорость машины: {{info.fallbackSpeedKmh | number:0}} км/ч</div>
-    <div ng-if="info.move">Перенос: {{info.move.kind}} / {{info.move.phase}}, обновлено чанков {{info.move.completedChunks}} из {{info.move.chunks}}</div>
-    <div ng-if="!info.move">Перенос TerrainBlock ещё не записан.</div>
-    <p class="emi-footnote">{{info.unchanged}}</p>
-  </div>
-  <div ng-if="!hasData" class="emi-waiting">Ожидание данных от EarthNG. Убедитесь, что уровень EarthNG загружен.</div>
 </div>

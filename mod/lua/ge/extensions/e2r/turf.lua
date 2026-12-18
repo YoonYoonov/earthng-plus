@@ -97,8 +97,8 @@ M.PATCH_MAX = 60000  -- samples that differ: beyond, the block is written again
 -- The still ones (M.STILL: flowers, seeded heads, nettles) grow only at a flush or in the frame
 -- they are made, never in cells the camera comes to; the move takes the ones that stood away. A
 -- flush costs 80-210 ms of Render whatever is in it (p_turf8: 80 with the still ones gone), so
--- they come back with one flush once the car stands (STILL.stand m/s for STILL.standFor s),
--- where the long frame is not a stutter of the picture (M.stale: a move since the last flush).
+-- they are regrown in local chunks once the car stands (STILL.stand m/s for STILL.standFor s);
+-- M.stale marks a move since the last still-layer refresh.
 M.MOVE = 'diff'
 M.GROW_CHUNKS = 2
 M.GROW_REACH = 260
@@ -119,7 +119,7 @@ M.BARE = {e2rTurfNone = true, e2rTurfRock = true, e2rTurfRocky = true, e2rTurfSa
 -- what was made stayed behind. Now the full layers are a standing car's: under `slow` m/s for
 -- `after` s. They stay until the car is `leaveM` m from where they were made, out of their own
 -- reach, so neither their coming nor their going is seen from a moving car; a car that stands
--- again `regrowM` m on gets them there with the stand's flush.)
+-- again `regrowM` m on gets them there with a local updateGrid refresh.)
 M.STILL = {slow = .7, fast = 16.7, after = 1.2, leave = 2, step = 2, crawl = 2.5, pace = .25, stand = .5, standFor = 1.5,
   leaveM = 150, regrowM = 30}
 M.enabled = true
@@ -1256,14 +1256,14 @@ function M.motion(p, now)
   if at then
     local d2 = (p.x - at.x) ^ 2 + (p.y - at.y) ^ 2
     if d2 > T.leaveM ^ 2 then M.still, M.stillAt = false, nil
-    -- (the still definitions grow only at a flush: the car has moved on, the next stand flushes)
+    -- (still definitions do not grow in cells the camera comes to; a later stand refreshes nearby chunks)
     elseif d2 > T.regrowM ^ 2 then M.stale = true end
   end
   if v < T.slow then
     M.slowSince = M.slowSince or now
     if now - M.slowSince >= T.after and not M.still then
       -- (a standing camera that jumped keeps its layers and gets them at the new place with the
-      -- stand's flush: they were grown where it stood)
+      -- local stand refresh: they were grown where it stood)
       M.still, M.stillAt, M.stale = true, {x = p.x, y = p.y}, true
     end
   else
@@ -1559,7 +1559,7 @@ function M.settle()
   if not M.stale or not flushGroundCoverGrids then return false end
   flushGroundCoverGrids()
   note('flush:settle')
-  M.stale, M.standSince, M.standFlush = false, nil, nil
+  M.stale, M.standSince, M.standGrow = false, nil, nil
   stats.settleFlushes = (stats.settleFlushes or 0) + 1
   return true
 end

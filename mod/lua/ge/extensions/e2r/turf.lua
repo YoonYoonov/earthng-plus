@@ -627,7 +627,9 @@ end
 M.HANDOFF_FALLBACK_SECONDS = 4
 M.HANDOFF_FALLBACK_IDLE_SECONDS = 2.5
 M.HANDOFF_FALLBACK_RADIUS = 48
-M.HANDOFF_FALLBACK_PATCHES = 600
+-- Cache source patches several seconds ahead; detail.lua still renders only its existing near ring.
+M.HANDOFF_FALLBACK_PREFETCH_RADIUS = 256
+M.HANDOFF_FALLBACK_PATCHES = 2400
 local function hasBaseGrassCover()
   for _, name in ipairs(covers) do
     local d = coverDefs[name]

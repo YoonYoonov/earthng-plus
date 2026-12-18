@@ -1914,14 +1914,14 @@ end
 
 local function reconcileCovers(defs)
   local wanted, changed = {}, false
-  for _, d in ipairs(defs) do wanted[M.PREFIX .. (d.name or d.src)] = d end
+  for _, d in ipairs(defs) do wanted[coverName(d)] = d end
   for k = #covers, 1, -1 do
     local name = covers[k]
     local nextDef = coverGen[name] == M.coverGeneration and wanted[name] or nil
     if coverGen[name] == M.coverGeneration and (not nextDef or not sameCoverDef(coverDefs[name], nextDef)) then
       local o = scenetree.findObject(name)
       if o then pcall(function() o:delete() end) end
-      coverSet[name], coverDefs[name], coverRetry[name] = nil, nil, nil
+      coverSet[name], coverDefs[name], coverGen[name], coverRetry[name] = nil, nil, nil, nil
       table.remove(covers, k)
       changed = true
     end

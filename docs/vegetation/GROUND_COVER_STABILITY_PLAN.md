@@ -1,6 +1,6 @@
 # Ground-cover stability and biome diversity plan
 
-Status: in progress
+Status: in progress (Phase 1 implemented; runtime validation pending)
 Target branch: `stable/0.2`
 Scope: the short grass / GroundCover system in BeamNG. Do not change draw distance or density as a workaround for disappearing grass.
 
@@ -38,10 +38,11 @@ Scope: the short grass / GroundCover system in BeamNG. Do not change draw distan
 ## Work plan
 
 ### Phase 1 - Stabilize failure handling
-- Make cover creation fault-isolated per definition. A failed definition must not delete unrelated working covers.
-- Preserve successful covers and report the failed definition/source clearly.
-- Ensure a failed definition can be retried on a controlled later pass rather than causing an every-frame error loop.
-- Verify that a missing optional stock definition is treated as an isolated omission, not a fatal system failure.
+- [x] Make cover creation fault-isolated per definition. A failed definition must not delete unrelated working covers.
+- [x] Preserve successful covers and report the failed definition/source clearly.
+- [x] Retry failed creation after a cooldown rather than on every frame.
+- [x] Treat a missing optional stock definition as an isolated omission.
+- [ ] Validate in BeamNG that one bad definition no longer removes the remaining grass.
 
 ### Phase 2 - Remove destructive rebuilds
 - Audit every call to `removeCovers()`, `flushGroundCoverGrids()`, `M.set()`, and `M.setPlace()`.

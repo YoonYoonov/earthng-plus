@@ -1192,6 +1192,29 @@ def real_stage(kind):
     return dict(TEXTURES[tex]) if tex else {'diffuseColor': colour}
 
 
+# TEMPORARY road-material identification. Each visible road/path material gets a unique
+# saturated flat colour in every texture pack; fast_art.pack_fields clears its maps while this
+# map is present. Remove this mapping after the player identifies the target surface.
+ROAD_DEBUG_COLORS = {
+    'road': (255, 35, 35),
+    'road_major': (35, 90, 255),
+    'road_worn': (255, 135, 0),
+    'road_gravel': (205, 35, 255),
+    'road_dirt': (255, 35, 145),
+    'road_broken': (175, 255, 25),
+    'road_track': (0, 220, 180),
+    'road_lane': (255, 35, 35),
+    'road_major_lane': (35, 90, 255),
+    'road_worn_lane': (255, 135, 0),
+    'road_sett': (150, 85, 35),
+    'sidewalk': (245, 245, 245),
+    'paved': (135, 55, 230),
+    'footway': (255, 235, 0),
+    'footway_asphalt': (0, 225, 255),
+    'trodden': (35, 255, 55),
+}
+
+
 def material(kind):
     _, colour, ground, _, _ = KINDS[kind]
     stage = real_stage(kind)

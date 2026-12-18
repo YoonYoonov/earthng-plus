@@ -568,6 +568,43 @@ local function note(kind)
     stats.eventLog[#stats.eventLog + 1] = string.format('%s@%.1f/%.0f', kind, M.now or 0, (M.speed or 0) * 3.6)
   end
 end
+
+-- A slow, guarded snapshot of the actual scene objects. The counters alone cannot tell whether
+-- the GroundCover objects still exist with the expected runtime fields after a TerrainBlock move.
+local function snapshotGroundCovers(now)
+  if now - (diag.coverProbeAt or -10) < 2 then return end
+  diag.coverProbeAt = now
+  local parts = {}
+  for i = 1, #covers do
+    local name = covers[i]
+    local obj = scenetree and scenetree.findObject(name)
+    if obj then
+      local function field(key)
+        local ok, value = pcall(function() return obj:getField(key, 0) end)
+        return ok and tostring(value or '?') or '!'
+      end
+      parts[#parts + 1] = table.concat({
+        name, 'r=' .. field('radius'), 'd=' .. field('dissolveRadius'),
+        'g=' .. field('gridSize'), 'max=' .. field('maxElements'),
+        'lock=' .. field('lockFrustum'), 'cells=' .. field('renderCells'),
+        'nb=' .. field('noBillboards'), 'ns=' .. field('noShapes')
+      }, ',')
+    else
+      parts[#parts + 1] = tostring(name) .. ',MISSING'
+    end
+  end
+  diag.coverObjectCount = #covers
+  diag.coverObjects = table.concat(parts, ';')
+  local tb = scenetree and scenetree.findObject(M.NAME)
+  if tb then
+    local ok, pos = pcall(function() return tb:getPosition() end)
+    if ok and pos then
+      diag.terrainObjectX, diag.terrainObjectY, diag.terrainObjectZ = pos.x, pos.y, pos.z
+    end
+  else
+    diag.terrainObjectX, diag.terrainObjectY, diag.terrainObjectZ = nil, nil, nil
+  end
+end
 M.stats = stats
 function M.dbgBlock() return block end
 
@@ -1767,7 +1804,8 @@ function M.step(p, now, tune)
   if not isActive or (held == 0 and not (M.GROUND and block and not block.empty)) then return false end
   diag.activeFrames = (diag.activeFrames or 0) + 1
   M.carP = p
-  diag.x, diag.y = p.x, p.y
+  diag.x, diag.y, diag.z = p.x, p.y, p.z
+  snapshotGroundCovers(now)
   M.track(p, now)
   if tune and tune ~= M.tune then
     -- a new quality: the grass thinner or thicker, nearer or farther (0: none)

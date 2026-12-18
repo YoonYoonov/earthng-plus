@@ -192,7 +192,7 @@ def build(out, lang='en'):
             name = src.relative_to(MOD).as_posix()
             # BeamNG UI apps are installed into the user's UI app directory by install.py,
             # not bundled inside the planet ZIP.
-            if name.startswith(('ui/modules/apps/EarthNGSurfaceProbe/', 'ui/modules/apps/EarthNGGrassDebug/')):
+            if name.startswith(('ui/modules/apps/EarthNGSurfaceProbe/', 'ui/modules/apps/EarthNGGrassDebug/', 'ui/modules/apps/EarthNGBuildNumber/')):
                 continue
             if name.startswith(('earthng/countries/', 'earthng/planet/maps/', 'earthng/planet/far/')) or name == 'earthng/planet/guide.json':
                 raise ValueError(f'Regional data belongs in country/section packs: {name}')

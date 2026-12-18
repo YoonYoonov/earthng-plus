@@ -9379,7 +9379,7 @@ local function writeGroundCoverDiagnostic(payload, now)
     local record = {
       type = groundCoverDiagFileStarted and 'sample' or 'session',
       wallTime = os.time(), elapsed = now,
-      build = payload.build, groundCover = payload.groundCover,
+      build = payload.build, groundCover = payload.groundCover, camera = payload.camera,
       diag = payload.diag, move = payload.move,
     }
     file:write(jsonEncode(record), '\n')
@@ -9395,12 +9395,19 @@ end
 
 local function publishModInfo()
   local now = os.clock()
-  if now - modInfoPublishAt < 0.75 then return end
+  if now - modInfoPublishAt < 0.25 then return end
   modInfoPublishAt = now
   local info = M.releaseInfo or {}
   local turf = detail and detail.turf
   local stats = turf and turf.stats or {}
   local move = stats and stats.lastMove or nil
+  local camera = nil
+  if type(core_camera) == 'table' and type(core_camera.getPosition) == 'function' then
+    local ok, pos = pcall(core_camera.getPosition)
+    if ok and pos then
+      camera = {x = tonumber(pos.x), y = tonumber(pos.y), z = tonumber(pos.z)}
+    end
+  end
   local function groundCoverStat(name)
     local readers = {}
     if type(getConsoleVariable) == 'function' then readers[#readers + 1] = getConsoleVariable end
@@ -9426,6 +9433,7 @@ local function publishModInfo()
       batches = groundCoverStat('renderedBatches'),
       shapes = groundCoverStat('renderedShapes'),
     },
+    camera = camera,
     diag = turf and turf.stats and turf.stats.diag and {
       stepCalls = tonumber(turf.stats.diag.stepCalls) or 0,
       activeFrames = tonumber(turf.stats.diag.activeFrames) or 0,
@@ -9444,6 +9452,13 @@ local function publishModInfo()
       active = turf.stats.diag.active and true or false,
       blockPresent = turf.stats.diag.blockPresent and true or false,
       blockX = tonumber(turf.stats.diag.blockX), blockY = tonumber(turf.stats.diag.blockY),
+      blockZ = tonumber(turf.stats.diag.blockZ),
+      stepX = tonumber(turf.stats.diag.x), stepY = tonumber(turf.stats.diag.y), stepZ = tonumber(turf.stats.diag.z),
+      coverObjectCount = tonumber(turf.stats.diag.coverObjectCount) or 0,
+      coverObjects = tostring(turf.stats.diag.coverObjects or ''),
+      terrainObjectX = tonumber(turf.stats.diag.terrainObjectX),
+      terrainObjectY = tonumber(turf.stats.diag.terrainObjectY),
+      terrainObjectZ = tonumber(turf.stats.diag.terrainObjectZ),
       workActive = turf.stats.diag.workActive and true or false,
       patchActive = turf.stats.diag.patchActive and true or false,
       patchTotal = tonumber(turf.stats.diag.patchTotal) or 0,

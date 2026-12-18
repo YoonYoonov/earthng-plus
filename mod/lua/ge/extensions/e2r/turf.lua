@@ -521,40 +521,9 @@ local tiles = {}        -- tile -> {patches}
 local count = 0         -- patches held
 local revision = 0      -- bumped when the patches change
 local pending = {}      -- NEAR_CELL squares that got lawn since the block was last gathered
-local block             -- active terrain block and its source data
+local block             -- the block in the game: {x0, y0, seq, revision, file}
 local work              -- the next block being gathered (a coroutine)
 local patch             -- an in-place patch being put in: {chunks, i, heights, layers, n}
-local stats -- declared before the handoff helpers that update its telemetry
-local retiredBlocks = {} -- previous terrain blocks kept alive during visual handoff
-M.STAGED_HANDOFF = true
-M.HANDOFF_SECONDS = 4
-
-local function activeBlockName()
-  return block and block.name or M.NAME
-end
-
-local function activeBlock()
-  return scenetree and scenetree.findObject(activeBlockName()) or nil
-end
-
-local function retireExpiredBlocks(now)
-  for i = #retiredBlocks, 1, -1 do
-    local old = retiredBlocks[i]
-    if now >= old.retireAt then
-      local obj = scenetree and scenetree.findObject(old.name)
-      local ok = true
-      if obj then ok = pcall(function() obj:delete() end) end
-      if ok then
-        if old.file and FS and FS.removeFile then pcall(function() FS:removeFile('/' .. old.file) end) end
-        if stats.lastMove and stats.lastMove.oldName == old.name then
-          stats.lastMove.phase = 'old-retired'
-          stats.lastMove.retiredAt = now
-        end
-        table.remove(retiredBlocks, i)
-      end
-    end
-  end
-end
 local covers = {}       -- GroundCover object names made
 local coverSet = {}     -- name -> true/false (false: stock definition absent)
 local coverDefs = {}    -- name -> the definition that made the live object
@@ -569,7 +538,7 @@ local function coverName(d, generation)
   return generation > 0 and (base .. '_q' .. generation) or base
 end
 M.COVER_RETRY = 10      -- seconds: isolate a broken stock definition without retrying it every frame
-stats = {moves = 0, patches = 0, squares = 0, ms = 0, error = nil}
+local stats = {moves = 0, patches = 0, squares = 0, ms = 0, error = nil}
 -- What took the grass away or grew it again, and when (the report's turf.events and turf.eventLog:
 -- kind@clock/km/h): a flush regrows every cell, a set's covers made again too, a chunk's updateGrid
 -- its own cells (turf.nearGrid: those within NEAR_GRID m of the car, where it shows).
@@ -1370,88 +1339,46 @@ end
 local function commit(x0, y0, heights, layers, base, range, refresh)
   local timer = hptimer and hptimer()
   local seq = (block and block.seq or 0) + 1
-  local tb = activeBlock()
+  local tb = scenetree.findObject(M.NAME)
   local moved = block ~= nil
-  local oldName = moved and activeBlockName() or nil
   local oldX, oldY = block and block.x0, block and block.y0
   local oldBase, oldRange = block and block.base, block and block.range
   local tWrite, tBlock = 0, 0
-  local stagedMove = moved and M.STAGED_HANDOFF ~= false and tb ~= nil
-  local inPlaceMove = moved and not stagedMove and M.MOVE == 'diff' and type(refresh) == 'table' and tb ~= nil
-
+  local inPlaceMove = moved and M.MOVE == 'diff' and type(refresh) == 'table' and tb ~= nil
   if moved then
-    stats.lastMove = {kind = stagedMove and 'staged-overlap' or (inPlaceMove and 'in-place-fallback' or 'reload'),
-      startedAt = M.now or 0, oldX = oldX, oldY = oldY, newX = x0, newY = y0,
-      chunks = type(refresh) == 'table' and #refresh or 0, oldName = oldName, phase = 'starting'}
+    stats.lastMove = {kind = inPlaceMove and 'in-place' or 'reload', startedAt = M.now or 0,
+      oldX = oldX, oldY = oldY, newX = x0, newY = y0, chunks = type(refresh) == 'table' and #refresh or 0,
+      phase = 'starting'}
   end
 
-  if stagedMove then
-    -- Keep the previous TerrainBlock at its old position. A second hidden TerrainBlock is
-    -- loaded at the new position; GroundCover can populate it while the old cells remain alive.
-    -- The old block is retired only after a four-second overlap window.
-    local path = M.DIR .. '/block_' .. seq .. '.ter'
-    local newName = M.NAME .. '_handoff_' .. seq
-    write(path, M.terBytes(heights, layers))
-    tWrite = timer and timer:stop() or 0
-    local newTb
-    local ok, err = pcall(function()
-      newTb = TerrainBlock and TerrainBlock() or createObject('TerrainBlock')
-      newTb:setName(newName)
-      newTb:setField('baseTexSize', 0, '256')
-      newTb:setField('castShadows', 0, '0')
-      newTb:setField('squareSize', 0, tostring(M.SQUARE))
-      newTb:setField('maxHeight', 0, tostring(range))
-      newTb:setField('materialTextureSet', 0, M.textureSet())
-      newTb:setField('terrainFile', 0, '/' .. path)
-      newTb.canSave = false
-      newTb:registerObject(newName)
-      scenetree.MissionGroup:addObject(newTb)
-      newTb:setPosition(vec3(x0, y0, base))
-      if newTb.setRenderEnabled then newTb:setRenderEnabled(false) end
-      if newTb.postApply then newTb:postApply() end
-    end)
-    if ok then
-      local retireAt = (M.now or 0) + M.HANDOFF_SECONDS
-      retiredBlocks[#retiredBlocks + 1] = {name = oldName, file = block.file, retireAt = retireAt}
-      block = {x0 = x0, y0 = y0, seq = seq, file = path, name = newName,
-        base = base, range = range, heights = heights, layers = layers}
-      patch = nil
-      tBlock = timer and timer:stop() or 0
-      stats.lastMove.kind, stats.lastMove.phase = 'staged-overlap', 'overlap-wait'
-      stats.lastMove.newName, stats.lastMove.newReadyAt = newName, M.now or 0
-      stats.lastMove.retireAt, stats.lastMove.overlapSeconds = retireAt, M.HANDOFF_SECONDS
-      stats.lastMove.retiredCount = #retiredBlocks
-      note('move:staged-overlap')
-      stats.stagedMoves = (stats.stagedMoves or 0) + 1
-    else
-      -- A failed staged object must not destroy the live block. Clean up the partial object/file,
-      -- then use the previous in-place path as a compatibility fallback.
-      stats.stageError = tostring(err)
-      if newTb then pcall(function() newTb:delete() end) end
-      if FS and FS.removeFile then pcall(function() FS:removeFile('/' .. path) end) end
-      stagedMove = false
-      inPlaceMove = M.MOVE == 'diff' and type(refresh) == 'table' and tb ~= nil
-      stats.lastMove.kind = inPlaceMove and 'in-place-fallback' or 'reload-fallback'
-      stats.lastMove.phase = 'fallback'
-    end
-  end
-
-  if not stagedMove and inPlaceMove then
-    -- Compatibility fallback only. The staged path above is the normal movement path.
+  if inPlaceMove then
+    -- Do not replace the .ter file on a normal move. postApply reloads the whole heightfield
+    -- and BeamNG invalidates every active GroundCover cell, leaving the camera over bare ground.
+    -- Keep the old grid as the comparison base and patch only the changed chunks around the car.
     tb:setPosition(vec3(x0, y0, base))
     tb:setField('maxHeight', 0, tostring(range))
     tBlock = timer and timer:stop() or 0
+    if stats.lastMove then
+      stats.lastMove.setPositionMs = tBlock
+      stats.lastMove.positionAt = M.now or 0
+      stats.lastMove.phase = 'patching'
+    end
     local oldHeights, oldLayers = block.heights, block.layers
-    block = {x0 = x0, y0 = y0, seq = seq, file = block.file, name = block.name,
-      base = base, range = range, heights = oldHeights, layers = oldLayers}
+    block = {x0 = x0, y0 = y0, seq = seq, file = block.file, base = base, range = range,
+      heights = oldHeights, layers = oldLayers}
     patch = #refresh > 0 and {chunks = refresh, i = 1, heights = heights, layers = layers, move = true} or nil
     if not patch then
       block.heights, block.layers = heights, layers
       if stats.lastMove then stats.lastMove.phase, stats.lastMove.patchDoneAt = 'complete', M.now or 0 end
     end
-    note('move:in-place-fallback')
+    note('move:in-place')
     stats.inPlaceMoves = (stats.inPlaceMoves or 0) + 1
-  elseif not stagedMove then
+    if M.carP then
+      stats.moveAt = stats.moveAt or {}
+      stats.moveAt[#stats.moveAt + 1] = string.format('car %.0f,%.0f old-grid moved to %.0f,%.0f chunks %d',
+        M.carP.x, M.carP.y, x0, y0, #refresh)
+    end
+  else
     local path = M.DIR .. '/block_' .. seq .. '.ter'
     write(path, M.terBytes(heights, layers))
     tWrite = timer and timer:stop() or 0
@@ -1468,6 +1395,7 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
       tb:registerObject(M.NAME)
       scenetree.MissionGroup:addObject(tb)
     else
+      -- Full reload remains only for first creation or explicit non-diff fallback.
       tb:setPosition(vec3(x0, y0, base))
       tb:setField('maxHeight', 0, tostring(range))
       tb:setField('terrainFile', 0, '/' .. path)
@@ -1475,13 +1403,17 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
       if stats.lastMove then stats.lastMove.phase, stats.lastMove.reloadAt = 'postApply-done', M.now or 0 end
     end
     tb:setPosition(vec3(x0, y0, base))
-    if tb.setRenderEnabled then tb:setRenderEnabled(false) end
+    if tb.setRenderEnabled then tb:setRenderEnabled(M.GROUND and true or false) end
     if block and block.file and FS.removeFile then pcall(function() FS:removeFile('/' .. block.file) end) end
-    block = {x0 = x0, y0 = y0, seq = seq, file = path, name = M.NAME,
-      base = base, range = range, heights = heights, layers = layers}
+    block = {x0 = x0, y0 = y0, seq = seq, file = path, base = base, range = range, heights = heights, layers = layers}
     patch = nil
     tBlock = timer and timer:stop() or 0
-    note(moved and 'move:reload-fallback' or 'first')
+    note(moved and 'move:reload' or 'first')
+    if moved and M.carP then
+      stats.moveAt = stats.moveAt or {}
+      stats.moveAt[#stats.moveAt + 1] = string.format('car %.0f,%.0f old %.0f,%.0f new %.0f,%.0f base %d>%d range %d>%d',
+        M.carP.x, M.carP.y, oldX, oldY, x0, y0, oldBase, base, oldRange, range)
+    end
   end
 
   local hasCovers, left = ensureCovers()
@@ -1490,13 +1422,11 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
   if hasCovers then
     if qualityFlushed then
       M.stale = false
-    elseif stagedMove then
-      -- New and old hidden terrain blocks coexist while the engine builds the new GroundCover cells.
-      M.stale, M.standSince = false, nil
-      stats.handoffPending = #retiredBlocks
     elseif inPlaceMove then
+      -- No GroundCover object is explicitly deleted here, but the engine may still invalidate
+      -- its billboard cells on TerrainBlock transform changes (not yet resolved in runtime).
       M.stale, M.standSince = true, nil
-      stats.moveRefreshChunks = (stats.moveRefreshChunks or 0) + (type(refresh) == 'table' and #refresh or 0)
+      stats.moveRefreshChunks = (stats.moveRefreshChunks or 0) + #refresh
     elseif moved and refresh then
       if #refresh > 0 then patch = {chunks = refresh, i = 1, heights = heights, layers = layers, refresh = true} end
       stats.refreshChunks = (stats.refreshChunks or 0) + #refresh
@@ -1516,6 +1446,7 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
     end
   end
 end
+
 -- The block made before it is needed (world.lua at the landing's choice, test.turfWarm /
 -- test.groundBlock): an empty file, far under everything and not drawn. The engine builds the
 -- layers' textures for the block's first file (one frame of 8.1-8.5 s with 1024 px detail and macro
@@ -1523,7 +1454,7 @@ end
 -- the block that is already there (commit's other branch: a new file on it).
 M.WARM_AT = -400000
 function M.warm()
-  if not M.active() or not scenetree or activeBlock() then return false end
+  if not M.active() or not scenetree or scenetree.findObject(M.NAME) then return false end
   local timer = hptimer and hptimer()
   local N = M.N
   local path = M.DIR .. '/warm.ter'
@@ -1591,7 +1522,7 @@ end
 
 local function patchStep()
   local P = patch
-  local tb = activeBlock()
+  local tb = scenetree.findObject(M.NAME)
   if not tb or not block then patch = nil; return 0 end
   local q = M.carP
   if q and (not P.sx or (q.x - P.sx) ^ 2 + (q.y - P.sy) ^ 2 > M.PATCH_RESORT ^ 2) then
@@ -1809,7 +1740,6 @@ end
 function M.step(p, now, tune)
   -- (the land itself: its grids; a block left with none is emptied once)
   M.now = now
-  retireExpiredBlocks(now)
   local held = M.GROUND and land.count or count
   if not p or not M.active() or (held == 0 and not (M.GROUND and block and not block.empty)) then return false end
   M.carP = p
@@ -1930,7 +1860,7 @@ function M.step(p, now, tune)
     if not r or not r.heights then
       -- (the land itself with no tile in it: out of sight, and nothing held)
       if M.GROUND and block and not block.empty then
-        local tb = activeBlock()
+        local tb = scenetree.findObject(M.NAME)
         if tb and tb.setRenderEnabled then tb:setRenderEnabled(false) end
         block.empty, block.revision = true, M.gathered
         setHeld({})
@@ -2016,7 +1946,7 @@ M.PHYSICS_SINK = 20000
 function M.sinkForCollision()
   -- (also the block made ahead of its first lawn, M.warm: `block` is nil until then)
   if not M.PHYSICS_FREE or not scenetree then return nil end
-  local tb = activeBlock()
+  local tb = scenetree.findObject(M.NAME)
   if not tb then return nil end
   local pos = tb:getPosition()
   tb:setPosition(vec3(pos.x, pos.y, pos.z - M.PHYSICS_SINK))
@@ -2125,18 +2055,8 @@ end
 
 local function clear()
   removeCovers()
-  local names = {[M.NAME] = true}
-  if block and block.name then names[block.name] = true end
-  for _, old in ipairs(retiredBlocks) do names[old.name] = true end
-  for name in pairs(names) do
-    local tb = scenetree and scenetree.findObject(name)
-    if tb then pcall(function() tb:delete() end) end
-  end
-  for _, old in ipairs(retiredBlocks) do
-    if old.file and FS and FS.removeFile then pcall(function() FS:removeFile('/' .. old.file) end) end
-  end
-  if block and block.file and FS and FS.removeFile then pcall(function() FS:removeFile('/' .. block.file) end) end
-  retiredBlocks = {}
+  local tb = scenetree and scenetree.findObject(M.NAME)
+  if tb then pcall(function() tb:delete() end) end
   block, work, patch = nil, nil, nil
 end
 
@@ -2195,7 +2115,6 @@ end
 -- The level ended: its objects and the stock materials loaded for it went with it.
 function M.reset()
   tiles, count, revision, block, work, pending, patch = {}, 0, 0, nil, nil, {}, nil
-  retiredBlocks = {}
   land.grids, land.count, M.heldRevision = {}, 0, M.heldRevision + 1
   covers, coverSet, coverDefs, coverGen, coverRetry, defsCache, loadedMaterials = {}, {}, {}, {}, {}, {}, {}
   M.coverGeneration, M.qualitySwap = 0, nil

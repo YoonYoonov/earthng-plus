@@ -66,6 +66,9 @@ angular.module('beamng.apps')
           '<h3>Диагностика работы GroundCover</h3>' +
           '<div class="emi-metrics" ng-if="info.diag">' +
             '<div>Вызовы шага травы: <b>{{info.diag.stepCalls}}</b>, активных кадров: <b>{{info.diag.activeFrames}}</b></div>' +
+            '<div>Кадров в движении: <b>{{info.diag.movingFrames}}</b>, переносов требуется: <b>{{info.diag.moveDue}}</b>, блоков записано: <b>{{info.diag.movesCommitted}}</b></div>' +
+            '<div>Сборы начаты: <b>{{info.diag.gatherStarts}}</b>, завершены: <b>{{info.diag.gatherFinishes}}</b>, последний сбор: {{info.diag.lastGatherSeconds | number:1}} с; сбор для переноса: {{info.diag.gatherIsMove ? "да" : "нет"}}</div>' +
+            '<div>Последний запрос переноса: {{info.diag.lastMoveDueAt | number:1}} с, цель: <b>{{info.diag.lastMoveTarget}}</b>; последний сбор начат/завершён: {{info.diag.lastGatherStartedAt | number:1}} / {{info.diag.lastGatherFinishedAt | number:1}} с</div>' +
             '<div>Кадров в движении: <b>{{info.diag.movingFrames}}</b>, текущая скорость: <b>{{info.diag.speedKmh | number:1}} км/ч</b></div>' +
             '<div>TerrainBlock: <b>{{info.diag.blockPresent ? "есть" : "нет"}}</b> ({{info.diag.blockX}}, {{info.diag.blockY}})</div>' +
             '<div>Сбор данных: <b>{{info.diag.workActive ? "идёт" : "нет"}}</b>; очередь чанков: <b>{{info.diag.patchActive ? "есть" : "нет"}}</b></div>' +

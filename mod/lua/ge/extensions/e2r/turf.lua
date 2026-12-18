@@ -1383,9 +1383,10 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
   local oldBase, oldRange = block and block.base, block and block.range
   local tWrite, tBlock = 0, 0
 
+  -- Keep the safety carpet through every new TerrainBlock commit, including the first one.
+  M.fallbackUntil = math.max(M.fallbackUntil or 0, (M.now or 0) + M.HANDOFF_FALLBACK_SECONDS)
   if moved then
     -- Keep the tested TerrainBlock reload path; nearby TSStatic tufts bridge its rebuild gap.
-    M.fallbackUntil = math.max(M.fallbackUntil or 0, (M.now or 0) + M.HANDOFF_FALLBACK_SECONDS)
     M.fallbackArmed = nil
     stats.lastMove = {kind = 'reload-with-fallback', startedAt = M.now or 0,
       oldX = oldX, oldY = oldY, newX = x0, newY = y0,
@@ -1439,7 +1440,6 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
       stats.refreshChunks = (stats.refreshChunks or 0) + #refresh
       M.stale, M.standSince = true, nil
     elseif flushGroundCoverGrids then
-      M.fallbackUntil = math.max(M.fallbackUntil or 0, (M.now or 0) + M.HANDOFF_FALLBACK_SECONDS)
       flushGroundCoverGrids()
       note('flush:commit')
       M.stale = false

@@ -2,49 +2,41 @@
 -- Keep the build id unique so the player can identify the exact package they installed.
 return {
   version = '0.2',
-  build = '0.2-turf-stability-02',
+  build = '0.2-turf-investigation-03',
   status = {
-    uk = 'Сборка с переносом TerrainBlock без полной перезагрузки сетки травы.',
-    en = 'Build that moves TerrainBlock without reloading the full grass grid.',
+    uk = 'Панель MOD INFO теперь выводится отдельным окном. Исчезновение травы пока НЕ исправлено: предыдущий перенос in-place не изменил симптом, причина исследуется.',
+    en = 'MOD INFO is now a separate visible window. Grass disappearance is NOT fixed yet: the previous in-place move did not change the symptom; the cause is under investigation.',
   },
   changes = {
     {
-      uk = 'Ошибки отдельных GroundCover больше не должны сносить все остальные покрытия.',
-      en = 'A failed GroundCover should no longer remove all the other working covers.',
+      uk = 'MOD INFO вынесен в отдельное окно HUD: оно открыто по умолчанию, его можно свернуть, развернуть или скрыть с кнопкой восстановления.',
+      en = 'MOD INFO is now a separate HUD window, visible by default and can be collapsed, expanded or hidden with a restore tab.',
     },
     {
-      uk = 'При временном отсутствии данных о регионе сохраняется последний известный климат.',
-      en = 'Temporary missing region data keeps the last confirmed climate set.',
+      uk = 'Предыдущий move:in-place не устранил исчезновение травы. Не выдаём его за исправление.',
+      en = 'The previous move:in-place change did not stop grass disappearing. It is not being presented as a fix.',
     },
     {
-      uk = 'При обычном переносе TerrainBlock обновляются только изменившиеся ближайшие чанки без полной перезагрузки .ter.',
-      en = 'Normal TerrainBlock moves patch changed nearby chunks in place instead of reloading the full .ter.',
-    },
-    {
-      uk = 'Смена качества использует поэтапную замену покрытий, а не мгновенное удаление старых.',
-      en = 'Quality changes use staged cover replacement instead of immediately deleting the old covers.',
+      uk = 'Следующий этап: выяснить, сбрасывает ли GroundCover сам setPosition TerrainBlock, и подготовить безопасное удержание старого видимого покрытия до появления нового.',
+      en = 'Next: determine whether TerrainBlock setPosition itself invalidates GroundCover, then implement a safe visible-cover handoff.',
     },
   },
   checks = {
     {
-      uk = 'Постоять на месте 2–3 минуты: трава рядом с машиной не должна пропадать.',
-      en = 'Stand still for 2–3 minutes: nearby grass should not disappear.',
+      uk = 'Проверить, что окно MOD INFO видно при начале поездки, находится отдельно от радара и открывается/сворачивается/скрывается.',
+      en = 'Verify MOD INFO appears when driving, stays separate from the radar, and can be expanded, collapsed and hidden.',
     },
     {
-      uk = 'Медленно ехать и несколько раз остановиться: ближняя трава должна оставаться и восстанавливаться.',
-      en = 'Drive slowly and stop several times: nearby grass should remain and recover.',
+      uk = 'Повторить участок, где трава исчезает: 80 км/ч на протяжении 1–2 км. Зафиксировать момент исчезновения относительно переноса TerrainBlock.',
+      en = 'Repeat the trigger: 80 km/h for 1–2 km. Note whether the grass disappears exactly when TerrainBlock moves.',
     },
     {
-      uk = 'Повторить участок, где трава исчезала: разогнаться до 80 км/ч и проехать 1–2 км; проверить, остаётся ли трава при переносе блока.',
-      en = 'Repeat the trigger: reach 80 km/h and drive 1–2 km; check that grass stays visible during TerrainBlock movement.',
-    },
-    {
-      uk = 'После основного теста проверить 180–250 км/ч и смену плотности травы.',
-      en = 'After the main test, check 180–250 km/h and changing grass density.',
+      uk = 'Проверить также 180–250 км/ч; дальность и плотность травы не менять.',
+      en = 'Also test 180–250 km/h; do not change grass draw distance or density.',
     },
   },
   unchanged = {
-    uk = 'Региональные модели, наборы травы и палитра в этой сборке не менялись.',
-    en = 'Regional grass models, climate sets and the palette are unchanged in this build.',
+    uk = 'В этой сборке не менялись дальность прорисовки, плотность, региональные модели, климатические наборы и палитра. Исправление исчезновения ещё не подтверждено.',
+    en = 'Draw distance, density, regional models, climate sets and palette are unchanged. The disappearance issue is not yet fixed.',
   },
 }

@@ -94,10 +94,10 @@ M.PATCH_MAX = 60000  -- samples that differ: beyond, the block is written again
 -- no tall tufts; probe-p4 p_turf3).
 -- What a move without the flush leaves (probe-p4h p_turf9, both placements): the moving
 -- definitions' cells stay where they stood, and the cells the camera comes to grow as before.
--- The still ones (M.STILL: flowers, seeded heads, nettles) grow only at a flush or in the frame
--- they are made, never in cells the camera comes to; the move takes the ones that stood away. A
--- flush costs 80-210 ms of Render whatever is in it (p_turf8: 80 with the still ones gone), so
--- they are regrown in local chunks once the car stands (STILL.stand m/s for STILL.standFor s);
+-- The still ones (M.STILL: flowers, seeded heads, nettles) grow in the frame they are made or
+-- when updateGrid is called for their cells, never in cells the camera merely comes to; a move
+-- takes the ones that stood away. A global flush used to cost 80-210 ms of Render (p_turf8), so
+-- after a move they are regrown in local chunks once the car stands (STILL.stand / standFor).
 -- M.stale marks a move since the last still-layer refresh.
 M.MOVE = 'diff'
 M.GROW_CHUNKS = 2
@@ -1554,7 +1554,7 @@ local function stillChunks(p)
 end
 
 -- Before the drive starts (world.lua's touch-down, the camera still over the landing): the still
--- layers a move without the flush left out come back now, one flush, not in the drive's first seconds.
+-- layers a move without the local refresh left out come back now, in one flush, not in the drive's first seconds.
 function M.settle()
   if not M.stale or not flushGroundCoverGrids then return false end
   flushGroundCoverGrids()

@@ -9481,7 +9481,8 @@ local function publishModInfo()
   local payload = {
     version = tostring(info.version or '0.2'),
     build = tostring(info.build or 'development'),
-    status = info.status and (lang == 'en' and (info.status.en or info.status.uk) or (info.status.uk or info.status.en)) or '',
+    -- The in-game MOD INFO panel is intentionally Russian regardless of the game's UI language.
+    status = info.status and (info.status.uk or info.status.en) or '',
     changes = {}, checks = {},
     fallbackActive = fallbackActive == true,
     fallbackTiles = fallback and type(fallback.tiles) == 'table' and #fallback.tiles or 0,
@@ -9493,13 +9494,13 @@ local function publishModInfo()
       setPositionMs = tonumber(move.setPositionMs) or 0,
       patchSeconds = tonumber(move.patchSeconds) or nil,
     } or nil,
-    unchanged = info.unchanged and (lang == 'en' and (info.unchanged.en or info.unchanged.uk) or (info.unchanged.uk or info.unchanged.en)) or '',
+    unchanged = info.unchanged and (info.unchanged.uk or info.unchanged.en) or '',
   }
   for _, item in ipairs(info.changes or {}) do
-    payload.changes[#payload.changes + 1] = lang == 'en' and (item.en or item.uk) or (item.uk or item.en)
+    payload.changes[#payload.changes + 1] = item.uk or item.en
   end
   for _, item in ipairs(info.checks or {}) do
-    payload.checks[#payload.checks + 1] = lang == 'en' and (item.en or item.uk) or (item.uk or item.en)
+    payload.checks[#payload.checks + 1] = item.uk or item.en
   end
   pcall(guihooks.trigger, 'EarthNGModInfoUpdate', payload)
 end

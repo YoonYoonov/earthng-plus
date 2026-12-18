@@ -4,7 +4,7 @@ return {
   build = '0.2-groundcover-frustum-19',
   status = {
     uk = 'Удалён неработающий TSStatic handoff. Для всех GroundCover принудительно отключена отладочная блокировка frustum, чтобы сетка ячеек следовала за камерой. MOD INFO показывает штатные счётчики отрисовки.',
-    en = 'Removed the ineffective TSStatic handoff. GroundCover's debug frustum lock is explicitly disabled so its cell grid follows the camera. MOD INFO reports native render counters.',
+    en = "Removed the ineffective TSStatic handoff. GroundCover's debug frustum lock is explicitly disabled so its cell grid follows the camera. MOD INFO reports native render counters.",
   },
   changes = {
     {
@@ -39,7 +39,7 @@ return {
     },
   },
   unchanged = {
-    uk = 'Страховочный TSStatic-слой предварительно собирает исходные патчи в радиусе 256 м, но создаёт видимые объекты только в пределах прежнего grassM и ближнего кольца. Дальность прорисовки не увеличивается.',
-    en = 'The TSStatic safety layer is limited to a 48 m radius around the camera. Its reserve uses the existing grassM and does not increase draw distance.',
+    uk = 'Штатная система TSStatic-кустов не изменялась.',
+    en = 'The existing TSStatic tuft system was not changed.',
   },
 }

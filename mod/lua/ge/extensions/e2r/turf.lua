@@ -15,8 +15,7 @@
 -- The block is N squares of SQUARE m a side and moves when the car nears its edge or the lawn
 -- round the car has changed (tiles arrive after a landing). A move gathers new heights over
 -- several frames. A move writes a fresh .ter and uses postApply to rebuild the TerrainBlock and
--- its GroundCover cells. A short-lived TSStatic safety carpet covers the nearby camera area while
--- the engine repopulates those cells; it is also kept until the first base-grass cover exists.
+-- its GroundCover cells. GroundCover itself shifts and regenerates its camera-local cells as the camera travels.
 --
 -- The block collides like any terrain. It lies under the drawn ground and its collision proxy
 -- (SINK), and far under everything where there is no lawn.
@@ -86,8 +85,7 @@ M.PATCH_CALLS = 3000 -- engine calls (a sample's height and layer) a frame at mo
 M.PATCH_MS = 2
 M.PATCH_MAX = 60000  -- samples that differ: beyond, the block is written again
 -- In diff mode, moveDiff computes which nearby chunks changed between the old and new block.
--- commit still uses the established .ter/postApply reload path; TSStatic safety tufts bridge its
--- GroundCover regeneration window. Changed nearby chunks are then refreshed with updateGrid
+-- commit still uses the established .ter/postApply reload path. Changed nearby chunks are then refreshed with updateGrid
 -- (M.moveDiff), GROW_CHUNKS a frame, nearest the car first, within GROW_REACH m. 'flush': as before.
 -- updateGridMaterials is not called (GRID_MATERIALS): the hidden block's grass reads the layers
 -- from the samples, and after it the grass regrew with part of the definitions only (no flowers,
@@ -506,7 +504,12 @@ M.PREFIX = 'e2rTurfGC_'
 -- refreshes (BeamNG.Earth). The old CPU placement (useNewPlacement 0, 28.11): the same look
 -- (out/perf probe-p4f m7_1/m7_2), and a flush of the moved block ~100-200 ms of Render against
 -- the new placement's 350-415 (p_turf7, p_turf9).
-M.PLACEMENT = {{'useNewPlacement', '0'}, {'useNewPlacementGpu', '0'}}
+M.PLACEMENT = {
+  {'useNewPlacement', '0'}, {'useNewPlacementGpu', '0'},
+  -- Stock level definitions may carry this debug switch. Never freeze the diffuse camera frustum:
+  -- GroundCover uses it to move its cell grid as the camera travels.
+  {'lockFrustum', '0'},
+}
 
 local ffi
 do
@@ -1349,7 +1352,7 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
       chunks = type(refresh) == 'table' and #refresh or 0, phase = 'starting'}
   end
 
-  -- postApply rebuilds the heightfield and GroundCover cells; the safety carpet covers the handoff.
+  -- postApply rebuilds the heightfield and GroundCover cells.
   local path = M.DIR .. '/block_' .. seq .. '.ter'
   write(path, M.terBytes(heights, layers))
   tWrite = timer and timer:stop() or 0

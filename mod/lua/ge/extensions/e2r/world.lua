@@ -1692,19 +1692,31 @@ local function turfFallbackStep(p, now)
     turf.HANDOFF_FALLBACK_RADIUS, turf.HANDOFF_FALLBACK_PATCHES) or {}
   local wanted = {}
   for _, patch in ipairs(patches) do wanted[patch] = true end
-  -- Slide the bounded safety carpet with the camera. Keep the nearest 600 source patches,
-  -- dropping only those that have left the handoff radius or lost the nearest-patch selection.
-  for patch, tile in pairs(state.patches) do
-    if not wanted[patch] then
-      stream:remove(tile)
-      state.patches[patch] = nil
-    end
-  end
+
+  -- Stage the incoming carpet before retiring the previous one. addFallback only queues
+  -- TSStatic work; it does not mean the objects are visible yet. Keep the old carpet until
+  -- enough incoming patch tiles have live detail cells, or until source patches arrive again.
   for _, patch in ipairs(patches) do
     if not state.patches[patch] then
       local tile = {dropped = false, decor = state.group}
       if stream.addFallback and stream:addFallback(tile, patch) then
         state.patches[patch] = tile
+      end
+    end
+  end
+  local ready = 0
+  for _, patch in ipairs(patches) do
+    local tile = state.patches[patch]
+    if tile and stream.fallbackLive and stream:fallbackLive(tile) then ready = ready + 1 end
+  end
+
+  -- A short generator/streaming gap can produce an empty or not-yet-built candidate set.
+  -- Never interpret that as permission to delete the last visible safety carpet.
+  if ready >= 8 then
+    for patch, tile in pairs(state.patches) do
+      if not wanted[patch] then
+        stream:remove(tile)
+        state.patches[patch] = nil
       end
     end
   end

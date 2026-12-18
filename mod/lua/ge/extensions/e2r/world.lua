@@ -7530,6 +7530,19 @@ function LIMIT.drawModInfo()
         if line then im.BulletText(line) end
       end
       im.Separator()
+      im.TextColored(im.ImVec4(.8, .72, .42, 1), L('Последний перенос TerrainBlock', 'Last TerrainBlock move'))
+      local turfStats = detail and detail.turf and detail.turf.stats
+      local move = turfStats and turfStats.lastMove
+      if move then
+        local patchTime = move.patchSeconds and string.format('%.2f s', move.patchSeconds)
+          or L('ещё выполняется', 'pending')
+        im.TextWrapped(string.format('%s · %s · %d/%d chunks · setPosition %.1f ms · patch %s',
+          tostring(move.kind or '?'), tostring(move.phase or '?'), tonumber(move.completedChunks) or 0,
+          tonumber(move.chunks) or 0, tonumber(move.setPositionMs) or 0, patchTime))
+      else
+        im.TextWrapped(L('Перенос ещё не записан в этой поездке.', 'No move recorded in this drive yet.'))
+      end
+      im.Separator()
       im.TextColored(im.ImVec4(.45, .9, .58, 1), L('Что протестировать сейчас', 'What to test now'))
       for i, item in ipairs(info.checks or {}) do
         local line = lang == 'en' and (item.en or item.uk) or (item.uk or item.en)

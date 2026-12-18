@@ -9,13 +9,15 @@
 - The probe swaps the pair when ID 4 (rubber/tire side) is first, matching an existing BeamNG vehicle extension's handling of the contact pair.
 - Added the small `EarthNG Surface Probe` in-game UI app. It displays the primary contact material name and ID for each wheel.
 - No road materials, generated geometry, ground physics, or vehicle setup are changed. No grass diagnostics are included.
-- Important limitation: these are **physics contact material / ground-model names**, not guaranteed visual PBR material slot names. The first in-game test will show whether the road ribbons expose distinct names. If they only report generic ground models (for example DIRT/GRAVEL), the colour-coded render-material fallback will be needed to identify the visual road material.
+- Important limitation: these are **physics contact material / ground-model names**, not guaranteed visual PBR material slot names. The generated path ribbons have their own render material, assigned by ROADS.pathMaterial() in generator.lua.
 
 **Test required:** add the `EarthNG Surface Probe` app from the in-game UI Apps menu, drive onto one of the target narrow forest tracks, and read the material name/ID shown for the wheels. Test both the grey and brown variants if possible.
 
-## Temporary road-material colour identification
 
-- Added a diagnostic colour for each generated road and footpath material: `road`, `road_major`, `road_worn`, `road_gravel`, `road_dirt`, `road_broken`, `road_track`, their lane variants, `road_sett`, `sidewalk`, `paved`, `footway`, `footway_asphalt`, and `trodden`.
-- The diagnostic manifest clears base-colour, normal, roughness, AO, detail and opacity maps for these materials, so each surface displays its own solid identifying colour rather than a texture-tinted result.
-- `install.py` refreshes the live user-folder `e2r_stream/fast-art/v10/packs.json` manifest after installing the ZIP. It saves the previous manifest as `packs.json.before-road-material-debug`; texture assets and physics ground types are not changed.
-- This is temporary and only in `dev`. After the user identifies the target surface, remove the diagnostic map and restore normal material fields before designing the final PBR material.
+## 2026-12-18 — Dedicated unpaved path material
+
+- The narrow mapped path surface is a separate generated ribbon: generator.lua builds a polygon with drape() and submits it to scene.polygon() above the underlying terrain road.
+- Unpaved path/track/bridleway ribbons now use one dedicated material ID, e2rf_path_track, instead of the generic e2rf_trodden.
+- The new material uses BeamNG's tileable crumbly-soil PBR set (albedo, normal, roughness and ambient occlusion) at a 2.5 m planar repeat. The physics ground model remains DIRT.
+- Removed the temporary road-colour diagnostic, its manifest overrides, installer backup handling, and related documentation. The installer now writes the normal manifest with the current material definitions.
+- Requires in-game verification of the visual result and texture scale.

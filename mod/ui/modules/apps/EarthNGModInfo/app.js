@@ -48,7 +48,7 @@ angular.module('beamng.apps')
     '<style>' + CSS + '</style>' +
     '<div class="emi-head"><span class="emi-title">EARTHNG MOD INFO</span><span class="emi-build">{{info.build}}</span></div>' +
     '<div class="emi-main">' +
-      '<div class="emi-scroll" role="region" aria-label="EarthNG mod information" tabindex="0">' +
+      '<div class="emi-scroll" role="region" aria-label="Информация о модификации EarthNG" tabindex="0">' +
         '<div class="emi-status" ng-class="{\'emi-empty\': !hasData}">{{info.status}}</div>' +
         '<div class="emi-section" ng-if="hasData">' +
           '<h3>Изменения сборки</h3><ul><li ng-repeat="line in info.changes track by $index">{{line}}</li></ul>' +
@@ -59,7 +59,7 @@ angular.module('beamng.apps')
             '<div>Временных участков: {{info.fallbackTiles}}</div>' +
             '<div>Исходных травяных патчей: {{info.fallbackSourcePatches}}</div>' +
             '<div>Скорость машины: {{info.fallbackSpeedKmh | number:0}} км/ч</div>' +
-            '<div ng-if="info.move">Перенос: {{info.move.kind}} / {{info.move.phase}}, чанков {{info.move.completedChunks}} из {{info.move.chunks}}</div>' +
+            '<div ng-if="info.move">Перенос блока: {{moveKind(info.move.kind)}} / {{movePhase(info.move.phase)}}, участков {{info.move.completedChunks}} из {{info.move.chunks}}</div>' +
             '<div ng-if="!info.move">Перенос TerrainBlock ещё не записан.</div>' +
           '</div>' +
           '<p class="emi-foot">{{info.unchanged}}</p>' +
@@ -84,6 +84,12 @@ angular.module('beamng.apps')
         fallbackSourcePatches: 0, fallbackSpeedKmh: 0, move: null, unchanged: ''
       };
       scope.hasData = false;
+      scope.moveKind = function (value) {
+        return {'reload-with-fallback': 'перезагрузка с временной страховочной травой'}[value] || value || 'неизвестно';
+      };
+      scope.movePhase = function (value) {
+        return {starting: 'начало', 'postApply-done': 'перестроение TerrainBlock завершено'}[value] || value || 'неизвестно';
+      };
 
       var root = element[0];
       var viewport = root.querySelector('.emi-scroll');

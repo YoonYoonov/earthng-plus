@@ -85,11 +85,9 @@ M.PATCH_CALLS = 3000 -- engine calls (a sample's height and layer) a frame at mo
 -- one frame); a chunk's samples go on in the next frame, its updateGrid once they are all in
 M.PATCH_MS = 2
 M.PATCH_MAX = 60000  -- samples that differ: beyond, the block is written again
--- A move in diff mode patches the existing TerrainBlock in place; a full .ter reload invalidates
--- active GroundCover cells. The in-place path avoids that explicit reload, but the latest runtime
--- test still showed the same visible empty interval. setPosition/maxHeight may invalidate cells
--- internally; preserving old billboards across the move is not yet solved. Only changed nearby
--- chunks are rewritten and regrown with updateGrid
+-- In diff mode, moveDiff computes which nearby chunks changed between the old and new block.
+-- commit still uses the established .ter/postApply reload path; TSStatic safety tufts bridge its
+-- GroundCover regeneration window. Changed nearby chunks are then refreshed with updateGrid
 -- (M.moveDiff), GROW_CHUNKS a frame, nearest the car first, within GROW_REACH m. 'flush': as before.
 -- updateGridMaterials is not called (GRID_MATERIALS): the hidden block's grass reads the layers
 -- from the samples, and after it the grass regrew with part of the definitions only (no flowers,

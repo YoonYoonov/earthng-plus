@@ -1823,7 +1823,6 @@ function M.step(p, now, tune)
     -- (a move gathers beside the patch; the patch goes on until the move comes in)
     if not (due or (work and M.workMove)) then return false end
   end
-  -- Finish an in-place move's current chunk patch before starting another block move.
   if work and due and not M.workMove then
     -- (a gathering for the same place gives way to a move due: the move gathers it all)
     work = nil

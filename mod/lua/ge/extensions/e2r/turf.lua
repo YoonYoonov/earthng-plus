@@ -1676,6 +1676,9 @@ function M.step(p, now, tune)
   -- (M.full, world.lua's extreme and screenshot modes: the full layers at any speed)
   if M.stillOn ~= false then M.motion(p, now) else M.still = false end
   if M.full and M.stillOn ~= false then M.still = true end
+  -- If the car leaves while a local stand refresh is queued, its still-only covers are no
+  -- longer wanted; stop spending updateGrid calls on the area it has just left.
+  if patch and patch.still and not M.still then patch, M.standSince = nil, nil end
   if block and (M.still ~= was or (M.coversLeft or 0) > 0) then
     local T = M.STILL
     local moving = (M.speed or 0) > T.crawl

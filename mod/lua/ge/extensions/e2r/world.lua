@@ -1666,7 +1666,7 @@ end
 -- unsafe for the only visible bridge while GroundCover is rebuilding. This stream has its own
 -- near-ring allowance and never changes the regular stream's budget or draw distance.
 local function getTurfFallbackStream()
-  if not turfFallbackStream then turfFallbackStream = detail.new(grassCell, destroyGrassCell) end
+  if not turfFallbackStream then turfFallbackStream = detail.new(grassCell, destroyGrassCell, {deferEviction = true, minLiveCells = 8}) end
   return turfFallbackStream
 end
 
@@ -1707,7 +1707,7 @@ local function turfFallbackStep(p, now, tune)
   local stream = getTurfFallbackStream()
   if now >= state.nextAt then
     local patches = turf.fallbackPatches and turf.fallbackPatches(p,
-      turf.HANDOFF_FALLBACK_RADIUS, turf.HANDOFF_FALLBACK_PATCHES) or {}
+      turf.HANDOFF_FALLBACK_PREFETCH_RADIUS or turf.HANDOFF_FALLBACK_RADIUS, turf.HANDOFF_FALLBACK_PATCHES) or {}
     local wanted = {}
     for _, patch in ipairs(patches) do wanted[patch] = true end
 
@@ -1735,16 +1735,17 @@ local function turfFallbackStep(p, now, tune)
       end
     end
     state.readyPatches = ready
+    state.sourcePatches = #patches
     state.tiles = {}
     for _, tile in pairs(state.patches) do state.tiles[#state.tiles + 1] = tile end
     state.nextAt = now + .5
   end
 
-  -- Run every frame, not only on the 0.5 s source-patch refresh. Give the safety stream a
-  -- separate 1.8k near-ring object allowance (20% of 9k), with the user's existing grassM.
+  -- Run every frame, not only on the 0.5 s source-patch refresh. Keep temporary overlap headroom
+  -- so old live cells survive until at least eight replacement cells are actually visible.
   local fallbackTune = {}
   for k, v in pairs(tune or {}) do fallbackTune[k] = v end
-  fallbackTune.grassBudget = math.max(tonumber(fallbackTune.grassBudget) or 0, 9000)
+  fallbackTune.grassBudget = math.max(tonumber(fallbackTune.grassBudget) or 0, 18000)
   stream:step(p, fallbackTune, now, hptimer(), 1)
 end
 
@@ -9486,6 +9487,10 @@ local function publishModInfo()
     changes = {}, checks = {},
     fallbackActive = fallbackActive == true,
     fallbackTiles = fallback and type(fallback.tiles) == 'table' and #fallback.tiles or 0,
+    fallbackTrackedPatches = fallback and tonumber(fallback.sourcePatches) or 0,
+    fallbackReadyPatches = fallback and tonumber(fallback.readyPatches) or 0,
+    fallbackLiveCells = turfFallbackStream and tonumber(turfFallbackStream.cellsLive) or 0,
+    fallbackPrefetchRadius = turf and tonumber(turf.HANDOFF_FALLBACK_PREFETCH_RADIUS) or 0,
     fallbackSpeedKmh = detail.turf and math.sqrt((detail.turf.vx or 0)^2 + (detail.turf.vy or 0)^2) * 3.6 or 0,
     fallbackSourcePatches = detail.turf and detail.turf.fallbackSourceCount and detail.turf.fallbackSourceCount() or 0,
     move = move and {

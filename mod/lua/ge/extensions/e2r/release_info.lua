@@ -1,7 +1,7 @@
 -- The text shown by the standalone BeamNG HUD app. Keep it synchronized with each test build.
 return {
   version = '0.2',
-  build = '0.2-turf-handoff-12',
+  build = '0.2-turf-handoff-13',
   status = {
     uk = 'Возвращён штатный способ пересоздания TerrainBlock. TSStatic-страховка теперь сначала создаёт и фактически отображает новые участки травы, и только затем удаляет старые. Если генератор временно не отдаёт новые патчи, последняя видимая страховочная трава сохраняется.',
     en = 'Restored the established TerrainBlock reload path. The TSStatic safety layer now stages incoming grass patches and waits until replacement cells are actually live before retiring the previous visible patches. If the generator briefly supplies no new patches, the last visible safety grass is retained.',
@@ -12,8 +12,8 @@ return {
       en = 'Removed the unverified hidden TerrainBlock setPosition move with manual full-chunk rewriting.',
     },
     {
-      uk = 'Страховочный TSStatic-слой использует только ближнее кольцо. Новые патчи добавляются до удаления старых; старые удаляются только после появления минимум восьми живых новых patch-участков. Пустая очередь генератора больше не считается сигналом удалить последнюю страховку.',
-      en = 'The TSStatic safety layer uses only the near ring. Incoming patches are staged before old ones are removed; retirement waits for at least eight incoming patch tiles to have live cells. An empty generator queue no longer triggers removal of the last safety carpet.',
+      uk = 'Страховочный TSStatic-слой получил отдельный поток создания и собственный резерв ближних объектов. Обычный detail stream больше не может вытеснить его ячейки своим общим лимитом. Поток обновляется каждый кадр; старые участки снимаются только после появления минимум восьми новых живых участков.',
+      en = 'The TSStatic safety layer now has a dedicated creation stream and its own near-object reserve. The ordinary detail stream can no longer evict its cells through the shared global cap. The safety stream advances every frame; old patches are retired only after at least eight replacement patches have live cells.',
     },
     {
       uk = 'MOD INFO прокручивает всё содержимое самого окна; заголовок закреплён сверху, а диагностика показывает скорость, исходные патчи и созданные страховочные участки.',
@@ -39,7 +39,7 @@ return {
     },
   },
   unchanged = {
-    uk = 'Страховочный TSStatic-слой ограничен радиусом 48 м вокруг камеры и не увеличивает дальность прорисовки GroundCover.',
-    en = 'The TSStatic safety layer is limited to a 48 m radius around the camera and does not increase GroundCover draw distance.',
+    uk = 'Страховочный TSStatic-слой ограничен радиусом 48 м вокруг камеры. Его резерв использует существующий grassM и не увеличивает дальность прорисовки.',
+    en = 'The TSStatic safety layer is limited to a 48 m radius around the camera. Its reserve uses the existing grassM and does not increase draw distance.',
   },
 }

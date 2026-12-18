@@ -328,7 +328,8 @@ function M.new(create, destroy)
   function self:fallbackLive(tile)
     for _, key in ipairs(tile.detailCells or {}) do
       local cell = self.cells[key]
-      if cell and cell.parts[tile] and self.live[key] then return true end
+      local live = self.live[key]
+      if cell and cell.parts[tile] and live and live.rev == cell.rev then return true end
     end
     return false
   end

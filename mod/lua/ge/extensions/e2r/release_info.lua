@@ -30,20 +30,16 @@ return {
   },
   checks = {
     {
-      uk = 'Во время поездки на 30, 50 и 70+ км/ч проверьте, растут ли счётчики кадров, updateGrid и обработанных чанков. После поездки пришлите скриншот этого раздела.',
-      en = 'During a drive at 30, 50 and 70+ km/h, check whether frame, updateGrid and processed-chunk counters increase. Send a screenshot of this section after the drive.',
+      uk = 'Оставьте MOD INFO открытым и проедьте один и тот же участок на 30, затем 50, затем 70+ км/ч. На каждой скорости подождите 10–15 секунд.',
+      en = 'Keep MOD INFO open and drive the same stretch at 30, then 50, then 70+ km/h. Hold each speed for 10–15 seconds.',
     },
     {
-      uk = 'Проверьте, что четыре счётчика GroundCover читаются и меняются при движении камеры; число ячеек означает отрисованные ячейки текущего diffuse pass.',
-      en = 'Verify that all four native GroundCover counters are readable and update as the camera moves; the cell counter reports cells rendered in the current diffuse pass.',
+      uk = 'Сделайте скриншот раздела «Диагностика работы GroundCover» на скорости 70+ км/ч, пока штатные счётчики отрисовки показывают ноль.',
+      en = 'Capture the GroundCover runtime diagnostics section at 70+ km/h while native render counters show zero.',
     },
     {
-      uk = 'Во время исчезновения травы сравните renderedCells и renderedBillboards до, во время и после переноса TerrainBlock.',
-      en = 'Compare renderedCells and renderedBillboards before, during, and after a TerrainBlock move when the grass disappears.',
-    },
-    {
-      uk = 'Прокрутка MOD INFO должна продолжать работать.',
-      en = 'MOD INFO scrolling should continue to work.',
+      uk = 'После остановки подождите 5 секунд и сделайте второй скриншот. Не перезапускайте уровень до получения обоих снимков.',
+      en = 'After stopping, wait 5 seconds and capture a second screenshot. Do not restart the level before both captures.',
     },
   },
   unchanged = {

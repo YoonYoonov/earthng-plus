@@ -629,9 +629,21 @@ end
 M.HANDOFF_FALLBACK_SECONDS = 4
 M.HANDOFF_FALLBACK_RADIUS = 48
 M.HANDOFF_FALLBACK_PATCHES = 600
+local function hasBaseGrassCover()
+  for _, name in ipairs(covers) do
+    local d = coverDefs[name]
+    if d and not d.still and d.layer == M.LAYERS[2] and coverSet[name] == true then
+      local obj = scenetree and scenetree.findObject(name)
+      if obj then return true end
+    end
+  end
+  return false
+end
+
 function M.fallbackActive(now)
   now = now or M.now or 0
-  return M.fallbackArmed == true or (patch and patch.move == true) or now < (M.fallbackUntil or 0)
+  -- Keep TSStatic grass near the camera until the first engine lawn is actually present.
+  return M.fallbackArmed == true or not hasBaseGrassCover() or now < (M.fallbackUntil or 0)
 end
 
 function M.fallbackPatches(p, radius, limit)
@@ -1369,85 +1381,53 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
   local seq = (block and block.seq or 0) + 1
   local tb = scenetree.findObject(M.NAME)
   local moved = block ~= nil
-  if moved then
-    -- The fallback was armed as soon as the move became due. Keep it alive after commit so
-    -- the new GroundCover cells have time to become visible before the TSStatic safety layer leaves.
-    M.fallbackUntil = math.max(M.fallbackUntil or 0, (M.now or 0) + M.HANDOFF_FALLBACK_SECONDS)
-    M.fallbackArmed = nil
-  end
   local oldX, oldY = block and block.x0, block and block.y0
   local oldBase, oldRange = block and block.base, block and block.range
   local tWrite, tBlock = 0, 0
-  local inPlaceMove = moved and M.MOVE == 'diff' and type(refresh) == 'table' and tb ~= nil
+
   if moved then
-    stats.lastMove = {kind = inPlaceMove and 'in-place' or 'reload', startedAt = M.now or 0,
-      oldX = oldX, oldY = oldY, newX = x0, newY = y0, chunks = type(refresh) == 'table' and #refresh or 0,
-      phase = 'starting'}
+    -- Keep the tested TerrainBlock reload path; nearby TSStatic tufts bridge its rebuild gap.
+    M.fallbackUntil = math.max(M.fallbackUntil or 0, (M.now or 0) + M.HANDOFF_FALLBACK_SECONDS)
+    M.fallbackArmed = nil
+    stats.lastMove = {kind = 'reload-with-fallback', startedAt = M.now or 0,
+      oldX = oldX, oldY = oldY, newX = x0, newY = y0,
+      chunks = type(refresh) == 'table' and #refresh or 0, phase = 'starting'}
   end
 
-  if inPlaceMove then
-    -- Do not replace the .ter file on a normal move. postApply reloads the whole heightfield
-    -- and BeamNG invalidates every active GroundCover cell, leaving the camera over bare ground.
-    -- Keep the old grid as the comparison base and patch only the changed chunks around the car.
+  -- postApply rebuilds the heightfield and GroundCover cells; the safety carpet covers the handoff.
+  local path = M.DIR .. '/block_' .. seq .. '.ter'
+  write(path, M.terBytes(heights, layers))
+  tWrite = timer and timer:stop() or 0
+  if not tb then
+    tb = TerrainBlock and TerrainBlock() or createObject('TerrainBlock')
+    tb:setName(M.NAME)
+    tb:setField('baseTexSize', 0, '256')
+    tb:setField('castShadows', 0, '0')
+    tb:setField('squareSize', 0, tostring(M.SQUARE))
+    tb:setField('maxHeight', 0, tostring(range))
+    tb:setField('materialTextureSet', 0, M.textureSet())
+    tb:setField('terrainFile', 0, '/' .. path)
+    tb.canSave = false
+    tb:registerObject(M.NAME)
+    scenetree.MissionGroup:addObject(tb)
+  else
     tb:setPosition(vec3(x0, y0, base))
     tb:setField('maxHeight', 0, tostring(range))
-    tBlock = timer and timer:stop() or 0
-    if stats.lastMove then
-      stats.lastMove.setPositionMs = tBlock
-      stats.lastMove.positionAt = M.now or 0
-      stats.lastMove.phase = 'patching'
-    end
-    local oldHeights, oldLayers = block.heights, block.layers
-    block = {x0 = x0, y0 = y0, seq = seq, file = block.file, base = base, range = range,
-      heights = oldHeights, layers = oldLayers}
-    patch = #refresh > 0 and {chunks = refresh, i = 1, heights = heights, layers = layers, move = true} or nil
-    if not patch then
-      block.heights, block.layers = heights, layers
-      if stats.lastMove then stats.lastMove.phase, stats.lastMove.patchDoneAt = 'complete', M.now or 0 end
-    end
-    note('move:in-place')
-    stats.inPlaceMoves = (stats.inPlaceMoves or 0) + 1
-    if M.carP then
-      stats.moveAt = stats.moveAt or {}
-      stats.moveAt[#stats.moveAt + 1] = string.format('car %.0f,%.0f old-grid moved to %.0f,%.0f chunks %d',
-        M.carP.x, M.carP.y, x0, y0, #refresh)
-    end
-  else
-    local path = M.DIR .. '/block_' .. seq .. '.ter'
-    write(path, M.terBytes(heights, layers))
-    tWrite = timer and timer:stop() or 0
-    if not tb then
-      tb = TerrainBlock and TerrainBlock() or createObject('TerrainBlock')
-      tb:setName(M.NAME)
-      tb:setField('baseTexSize', 0, '256')
-      tb:setField('castShadows', 0, '0')
-      tb:setField('squareSize', 0, tostring(M.SQUARE))
-      tb:setField('maxHeight', 0, tostring(range))
-      tb:setField('materialTextureSet', 0, M.textureSet())
-      tb:setField('terrainFile', 0, '/' .. path)
-      tb.canSave = false
-      tb:registerObject(M.NAME)
-      scenetree.MissionGroup:addObject(tb)
-    else
-      -- Full reload remains only for first creation or explicit non-diff fallback.
-      tb:setPosition(vec3(x0, y0, base))
-      tb:setField('maxHeight', 0, tostring(range))
-      tb:setField('terrainFile', 0, '/' .. path)
-      tb:postApply()
-      if stats.lastMove then stats.lastMove.phase, stats.lastMove.reloadAt = 'postApply-done', M.now or 0 end
-    end
-    tb:setPosition(vec3(x0, y0, base))
-    if tb.setRenderEnabled then tb:setRenderEnabled(M.GROUND and true or false) end
-    if block and block.file and FS.removeFile then pcall(function() FS:removeFile('/' .. block.file) end) end
-    block = {x0 = x0, y0 = y0, seq = seq, file = path, base = base, range = range, heights = heights, layers = layers}
-    patch = nil
-    tBlock = timer and timer:stop() or 0
-    note(moved and 'move:reload' or 'first')
-    if moved and M.carP then
-      stats.moveAt = stats.moveAt or {}
-      stats.moveAt[#stats.moveAt + 1] = string.format('car %.0f,%.0f old %.0f,%.0f new %.0f,%.0f base %d>%d range %d>%d',
-        M.carP.x, M.carP.y, oldX, oldY, x0, y0, oldBase, base, oldRange, range)
-    end
+    tb:setField('terrainFile', 0, '/' .. path)
+    tb:postApply()
+    if stats.lastMove then stats.lastMove.phase, stats.lastMove.reloadAt = 'postApply-done', M.now or 0 end
+  end
+  tb:setPosition(vec3(x0, y0, base))
+  if tb.setRenderEnabled then tb:setRenderEnabled(M.GROUND and true or false) end
+  if block and block.file and FS.removeFile then pcall(function() FS:removeFile('/' .. block.file) end) end
+  block = {x0 = x0, y0 = y0, seq = seq, file = path, base = base, range = range, heights = heights, layers = layers}
+  patch = nil
+  tBlock = timer and timer:stop() or 0
+  note(moved and 'move:reload' or 'first')
+  if moved and M.carP then
+    stats.moveAt = stats.moveAt or {}
+    stats.moveAt[#stats.moveAt + 1] = string.format('car %.0f,%.0f old %.0f,%.0f new %.0f,%.0f base %d>%d range %d>%d',
+      M.carP.x, M.carP.y, oldX, oldY, x0, y0, oldBase, base, oldRange, range)
   end
 
   local hasCovers, left = ensureCovers()
@@ -1456,16 +1436,12 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
   if hasCovers then
     if qualityFlushed then
       M.stale = false
-    elseif inPlaceMove then
-      -- No GroundCover object is explicitly deleted here, but the engine may still invalidate
-      -- its billboard cells on TerrainBlock transform changes (not yet resolved in runtime).
-      M.stale, M.standSince = true, nil
-      stats.moveRefreshChunks = (stats.moveRefreshChunks or 0) + #refresh
     elseif moved and refresh then
       if #refresh > 0 then patch = {chunks = refresh, i = 1, heights = heights, layers = layers, refresh = true} end
       stats.refreshChunks = (stats.refreshChunks or 0) + #refresh
       M.stale, M.standSince = true, nil
     elseif flushGroundCoverGrids then
+      M.fallbackUntil = math.max(M.fallbackUntil or 0, (M.now or 0) + M.HANDOFF_FALLBACK_SECONDS)
       flushGroundCoverGrids()
       note('flush:commit')
       M.stale = false
@@ -1475,9 +1451,7 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
   if timer then
     stats.ms = timer:stop()
     stats.log = stats.log or {}
-    if #stats.log < 40 then
-      stats.log[#stats.log + 1] = string.format('%.1f/%.1f/%.1f', tWrite, tBlock - tWrite, stats.ms - tBlock)
-    end
+    if #stats.log < 40 then stats.log[#stats.log + 1] = string.format('%.1f/%.1f/%.1f', tWrite, tBlock - tWrite, stats.ms - tBlock) end
   end
 end
 
@@ -1573,8 +1547,7 @@ local function patchStep()
   while P.i <= #P.chunks and calls < callMax and grown < growMax and not spent do
     local c = P.chunks[P.i]
     local list = c[5] or {}
-    local moveWidth = P.move and (c[3] - c[1] + 1) or 0
-    local listCount = P.move and moveWidth * (c[4] - c[2] + 1) or #list
+    local listCount = #list
     local j = P.j or 1
     if j == 1 then
       -- (a chunk near the car: what changed in it, for the report's turf.nearLog)
@@ -1585,7 +1558,7 @@ local function patchStep()
     end
     local NR = P.near
     while j <= listCount do
-      local k = P.move and ((c[2] + floor((j - 1) / moveWidth)) * N + c[1] + ((j - 1) % moveWidth)) or list[j]
+      local k = list[j]
       local x, y = k % N, floor(k / N)
       local hr, ohr = hs[y + 1], old[y + 1]
       local hk, hOld = byte(hr, 2 * x + 1) + byte(hr, 2 * x + 2) * 256, byte(ohr, 2 * x + 1) + byte(ohr, 2 * x + 2) * 256
@@ -1598,11 +1571,11 @@ local function patchStep()
       end
       -- A moved hidden block is updated in place: no terrainFile/postApply reload, which
       -- invalidates every active GroundCover cell. Rewrite only the changed nearby chunks.
-      if P.move or hOld ~= hk then
+      if hOld ~= hk then
         tb:setHeightGrid(x, y, hk * scale)
         calls = calls + 1
       end
-      if P.move or olk ~= lk then
+      if olk ~= lk then
         setLayer(tb, x, y, lk)
         calls, P.layersDirty = calls + 1, true
       end
@@ -1645,22 +1618,12 @@ local function patchStep()
     end
   end
   if P.i > #P.chunks then
-    if P.move then
-      M.fallbackUntil = math.max(M.fallbackUntil or 0, (M.now or 0) + M.HANDOFF_FALLBACK_SECONDS)
-    end
-    if P.move and stats.lastMove then
-      stats.lastMove.phase = 'complete'
-      stats.lastMove.patchDoneAt = M.now or 0
-      stats.lastMove.patchSeconds = math.max(0, stats.lastMove.patchDoneAt - (stats.lastMove.positionAt or stats.lastMove.startedAt or 0))
-      stats.lastMove.completedChunks = #P.chunks
-      note('move:patch-done')
-    end
     patch = nil
     if not P.refresh then block.heights, block.layers = P.heights, P.layers end
     -- (the land itself: the tiles whose samples are all in now, world.lua hides their lattice land)
     if P.held then setHeld(P.held) end
     -- A refresh only regrows billboards; it does not change terrain or collision.
-    if not P.refresh and not P.move then M.physicsDirty = true end
+    if not P.refresh then M.physicsDirty = true end
     if P.still then
       M.stale, M.standSince = false, nil
       M.stillAt = P.at or M.stillAt
@@ -1843,10 +1806,6 @@ function M.step(p, now, tune)
     if not ok then
       -- an engine that will not patch: the block is written whole from here on
       local failedStill = patch and patch.still
-      local failedMove = patch and patch.move
-      if failedMove then
-        M.fallbackUntil = math.max(M.fallbackUntil or 0, (M.now or 0) + M.HANDOFF_FALLBACK_SECONDS)
-      end
       stats.error, patch, M.PATCH = tostring(calls), nil, false
       log('W', 'e2r.turf', 'patch: ' .. tostring(calls))
       if block then block.revision = -1 end
@@ -1867,7 +1826,6 @@ function M.step(p, now, tune)
     if not (due or (work and M.workMove)) then return false end
   end
   -- Finish an in-place move's current chunk patch before starting another block move.
-  if patch and patch.move and due then return false end
   if work and due and not M.workMove then
     -- (a gathering for the same place gives way to a move due: the move gathers it all)
     work = nil

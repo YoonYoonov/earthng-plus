@@ -63,6 +63,20 @@ angular.module('beamng.apps')
             '<div ng-if="info.move">Перенос блока: {{moveKind(info.move.kind)}} / {{movePhase(info.move.phase)}}, участков {{info.move.completedChunks}} из {{info.move.chunks}}</div>' +
             '<div ng-if="!info.move">Перенос TerrainBlock ещё не записан.</div>' +
           '</div>' +
+          '<h3>Диагностика работы GroundCover</h3>' +
+          '<div class="emi-metrics" ng-if="info.diag">' +
+            '<div>Вызовы шага травы: <b>{{info.diag.stepCalls}}</b>, активных кадров: <b>{{info.diag.activeFrames}}</b></div>' +
+            '<div>Кадров в движении: <b>{{info.diag.movingFrames}}</b>, текущая скорость: <b>{{info.diag.speedKmh | number:1}} км/ч</b></div>' +
+            '<div>TerrainBlock: <b>{{info.diag.blockPresent ? "есть" : "нет"}}</b> ({{info.diag.blockX}}, {{info.diag.blockY}})</div>' +
+            '<div>Сбор данных: <b>{{info.diag.workActive ? "идёт" : "нет"}}</b>; очередь чанков: <b>{{info.diag.patchActive ? "есть" : "нет"}}</b></div>' +
+            '<div>Чанков в очереди: <b>{{info.diag.patchTotal}}</b>, осталось: <b>{{info.diag.patchRemaining}}</b>, обработано всего: <b>{{info.diag.patchChunksDone}}</b></div>' +
+            '<div>Вызовов updateGrid: <b>{{info.diag.updateGridCalls}}</b>; postApply: <b>{{info.diag.postApplyCalls}}</b>; чанков запрошено после переноса: <b>{{info.diag.refreshQueued}}</b></div>' +
+            '<div>GroundCover объектов: <b>{{info.diag.covers}}</b>; ожидают создания: <b>{{info.diag.coversLeft}}</b>; stale: <b>{{info.diag.stale ? "да" : "нет"}}</b>; still: <b>{{info.diag.still ? "да" : "нет"}}</b></div>' +
+            '<div>Последнее событие: <b>{{info.diag.lastEvent}}</b> в {{info.diag.lastEventAt | number:1}} с; последний updateGrid: {{info.diag.lastUpdateGridAt | number:1}} с; последний postApply: {{info.diag.lastPostApplyAt | number:1}} с</div>' +
+            '<div>Последний обновлённый участок: <b>{{info.diag.lastGridRect}}</b></div>' +
+            '<div ng-if="info.diag.lastError">Ошибка turf: <b>{{info.diag.lastError}}</b></div>' +
+          '</div>' +
+          '<div class="emi-empty" ng-if="!info.diag">Диагностические данные пока недоступны.</div>' +
           '<p class="emi-foot">{{info.unchanged}}</p>' +
         '</div>' +
         '<div ng-if="!hasData" class="emi-empty">Ожидание данных от EarthNG. Убедитесь, что уровень EarthNG загружен.</div>' +

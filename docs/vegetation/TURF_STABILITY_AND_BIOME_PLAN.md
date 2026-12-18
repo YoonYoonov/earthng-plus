@@ -345,3 +345,41 @@
 - Штатный .ter/postApply путь сохранён. In-place move не возвращён. HUD-прокрутка не менялась.
 
 **Предел гарантии:** fallback всё ещё использует исходные патчи, которые успел предоставить генератор. Если сам генератор не загрузил данные для совершенно новой местности, TSStatic-слой не может создать корректную траву из отсутствующих данных. Поэтому этот этап уменьшает риск провала передачи, но окончательное подтверждение требует теста в BeamNG на нескольких переносах подряд, включая 250 км/ч.
+
+
+## GroundCover core investigation — build 0.2-groundcover-core-18
+
+The user confirmed that the disappearing vegetation is the native BeamNG `GroundCover` billboard layer, not the mod's TSStatic grass tufts.
+
+### Findings
+
+- `GroundCover` maintains camera-centered cells and subscribes to `TerrainBlock::smUpdateSignal`.
+- The engine source shows that `HeightmapUpdate`, `LayersUpdate`, and `EmptyUpdate` recycle only cells overlapping the changed rectangle.
+- `LightmapUpdate` calls `_freeCells()` and invalidates the entire GroundCover cell grid.
+- The current moving-block path changes `terrainFile` on the existing TerrainBlock and calls `postApply()`. The exact update flags emitted by BeamNG's TerrainBlock implementation must be confirmed before changing this path.
+- The existing `patchStep()` path already uses `setHeightGrid`, `setMaterialIdx`, and `updateGrid(a,b)` for localized updates. This is a useful engine-supported path, but it does not by itself solve block-origin changes.
+- A previous experimental in-place move caused terrain/render/collision regressions and remains explicitly rejected. Do not restore it without isolating and fixing its original failure.
+
+### Removed ineffective handoff
+
+The TSStatic handoff stream has been removed from `world.lua`, `detail.lua`, and `turf.lua`. It only copied generator patches that already existed and could not preserve native GroundCover cells. Its synthetic counters were not evidence of native grass visibility.
+
+### Native diagnostics
+
+MOD INFO now reads the engine console variables:
+- `$GroundCover::renderedCells`
+- `$GroundCover::renderedBillboards`
+- `$GroundCover::renderedBatches`
+- `$GroundCover::renderedShapes`
+
+These are renderer counters from the GroundCover implementation, not counts of EarthNG patches. They represent the most recently rendered diffuse pass and may be unavailable if the Lua console-variable getter is not exposed in the current game build. Unavailable values must be shown as unavailable, never as fabricated zeroes.
+
+### Next implementation gate
+
+Before a two-TerrainBlock handoff or a replacement for `postApply()` is merged, verify:
+1. Which terrain update flags `TerrainBlock::postApply()` emits in the BeamNG build in use.
+2. Whether changing `terrainFile` causes a LightmapUpdate and therefore global GroundCover invalidation.
+3. Whether a second hidden TerrainBlock can be staged without duplicate terrain sampling, duplicate cover, or collision/render regressions.
+4. Whether the old block can remain valid until the new block has generated cover cells in the camera's active area.
+
+Build 18 is a diagnostic/cleanup step, not a claim that the disappearance has been fixed. Runtime verification is required.

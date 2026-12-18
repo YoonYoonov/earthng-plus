@@ -1,14 +1,14 @@
 -- The text shown by the standalone BeamNG HUD app. Keep it synchronized with each test build.
 return {
   version = '0.2',
-  build = '0.2-groundcover-refresh-queue-23',
+  build = '0.2-groundcover-runtime-probe-24',
   status = {
     uk = 'Исправлено сохранение локальной очереди GroundCover: последующие terrain-патчи больше не должны затирать обновление ячеек после postApply. Телеметрия записывается в settings/earthng_groundcover_diagnostics.jsonl.',
-    en = 'Preserved the local GroundCover refresh queue when later terrain patches arrive after postApply. Telemetry is written to settings/earthng_groundcover_diagnostics.jsonl.',
+    en = 'Build 23 preserved the local GroundCover refresh queue after postApply. Build 24 records live GroundCover object fields, TerrainBlock position, and camera position in settings/earthng_groundcover_diagnostics.jsonl.',
   },
   changes = {
     {
-      uk = 'Очередь локального обновления GroundCover после postApply теперь объединяется с последующими terrain-патчами, а не теряется при завершении очередного gather.',
+      uk = 'Локальная очередь после postApply сохраняется при объединении с последующими terrain-патчами (исправление build 23).',
       en = 'The local GroundCover refresh queue created after postApply is now merged into subsequent terrain patches instead of being discarded when a gather finishes.',
     },
     {
@@ -34,15 +34,15 @@ return {
   },
   checks = {
     {
-      uk = 'Оставьте MOD INFO открытым, проедьте участок с несколькими перемещениями TerrainBlock и остановитесь после появления проблемы. После выхода из игры отправьте settings/earthng_groundcover_diagnostics.jsonl.',
+      uk = 'Оставьте MOD INFO открытым, проедьте участок до нескольких исчезновений травы и остановитесь. После выхода из игры отправьте settings/earthng_groundcover_diagnostics.jsonl.',
       en = 'Keep MOD INFO open and drive the same stretch at 30, then 50, then 70+ km/h. Hold each speed for 10–15 seconds.',
     },
     {
-      uk = 'Проверьте в логе, что patchMoveRefresh остаётся true во время обработки объединённой очереди, а patchRemaining постепенно уменьшается.',
+      uk = 'Сравните camera, stepX/stepY, blockX/blockY и terrainObjectX/terrainObjectY; проверьте, что GroundCover-объекты существуют и их radius/gridSize/lockFrustum не меняются.',
       en = 'Check the log to confirm patchMoveRefresh stays true while the merged queue is processed and patchRemaining gradually decreases.',
     },
     {
-      uk = 'Счётчики renderedCells и renderedBillboards должны восстанавливаться не только после остановки, но и во время движения.',
+      uk = 'Счётчики renderedCells/renderedBillboards записываются каждые 0.25 с, чтобы сопоставить их с перемещением камеры и состоянием объектов.',
       en = 'The renderedCells and renderedBillboards counters should recover while driving, not only after stopping.',
     },
   },

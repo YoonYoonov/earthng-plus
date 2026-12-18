@@ -68,8 +68,12 @@ angular.module('beamng.apps')
       scope.info = null;
       scope.live = false;
       scope.value = function (v) { return v == null ? 'n/a' : v; };
-      scope.$on('EarthNGModInfoUpdate', function (event, payload) {
+      scope.$on('EarthNGGrassDebugUpdate', function (event, payload) {
         scope.$evalAsync(function () {
+          if (payload) {
+            payload.diag = payload.diag || {};
+            payload.groundCover = payload.groundCover || {};
+          }
           scope.info = payload || null;
           scope.live = !!payload;
         });

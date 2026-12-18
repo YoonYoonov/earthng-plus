@@ -379,6 +379,9 @@ FALLBACK.update(BUILDING_FALLBACK)
 KINDS['footway'] = ('paving', [.50, .48, .46, 1], 'ASPHALT', 2.0, 'plan')
 KINDS['footway_asphalt'] = ('road_city', [.20, .21, .22, 1], 'ASPHALT', 6.0, 'plan')
 KINDS['trodden'] = ('trodden', [.42, .36, .28, 1], 'DIRT', 3.0, 'plan')
+# Dedicated PBR material for unpaved mapped tracks and narrow forest paths.
+# Uses BeamNG's tileable crumbly-soil albedo, normal, roughness and AO maps.
+KINDS['path_track'] = ('dirt', [.58, .48, .34, 1], 'DIRT', 2.5, 'plan')
 KINDS['fence_wall'] = ('fence_po2', [.62, .62, .60, 1], 'ROCK', 2.5, 'wall')
 KINDS['fence_mesh'] = ('fence_mesh', [.30, .32, .30, 1], 'METAL', 2.0, 'wall')
 KINDS['car'] = ('car', [.6, .6, .62, 1], 'METAL', 1.0, 'wall')       # parked cars carry their own UVs
@@ -976,7 +979,7 @@ def path_kind(tags):
     """Material of a footpath: paving tiles in the city, trodden earth on paths and tracks."""
     surface = tags.get('surface')
     if surface in UNPAVED or (surface is None and tags.get('highway') in ('path', 'track', 'bridleway')):
-        return 'trodden'
+        return 'path_track'
     if surface == 'asphalt' or tags.get('highway') == 'cycleway':
         return 'footway_asphalt'
     return 'footway'
@@ -1190,29 +1193,6 @@ def real_stage(kind):
                          detailNormalMapStrength=.8, roughnessFactor=1.)
         return stage
     return dict(TEXTURES[tex]) if tex else {'diffuseColor': colour}
-
-
-# TEMPORARY road-material identification. Each visible road/path material gets a unique
-# saturated flat colour in every texture pack; fast_art.pack_fields clears its maps while this
-# map is present. Remove this mapping after the player identifies the target surface.
-ROAD_DEBUG_COLORS = {
-    'road': (255, 35, 35),
-    'road_major': (35, 90, 255),
-    'road_worn': (255, 135, 0),
-    'road_gravel': (205, 35, 255),
-    'road_dirt': (255, 35, 145),
-    'road_broken': (175, 255, 25),
-    'road_track': (0, 220, 180),
-    'road_lane': (255, 35, 35),
-    'road_major_lane': (35, 90, 255),
-    'road_worn_lane': (255, 135, 0),
-    'road_sett': (150, 85, 35),
-    'sidewalk': (245, 245, 245),
-    'paved': (135, 55, 230),
-    'footway': (255, 235, 0),
-    'footway_asphalt': (0, 225, 255),
-    'trodden': (35, 255, 55),
-}
 
 
 def material(kind):

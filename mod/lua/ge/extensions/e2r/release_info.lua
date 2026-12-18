@@ -1,13 +1,13 @@
 -- The text shown by the standalone BeamNG HUD app. Keep this synchronized with each test build.
 return {
   version = '0.2-dev',
-  build = 'dev-surface-probe-1',
+  build = 'DEV-INSTALL-CHECK-20261218-A',
   status = {
-    uk = 'Тестовая сборка: диагностика физического материала контакта каждого колеса.',
-    en = 'Development test build: live physics contact material probe for each wheel.',
+    uk = 'КОНТРОЛЬНАЯ DEV-СБОРКА: если видите эту надпись, новая версия действительно загружена.',
+    en = 'DEV INSTALL CHECK: seeing this message confirms the updated build is loaded.',
   },
   changes = {
-    {uk = 'Добавлено отдельное UI-приложение EarthNG Surface Probe.', en = 'Added the separate EarthNG Surface Probe UI app.'},
+    {uk = 'Добавен контрольный маркер установки DEV-INSTALL-CHECK-20261218-A.', en = 'Added unmistakable install marker DEV-INSTALL-CHECK-20261218-A.'},
     {uk = 'Старые Sun Debug файлы удаляются при сборке из установленного ZIP.', en = 'Obsolete Sun Debug files are purged when rebuilding from the installed ZIP baseline.'},
   },
   checks = {

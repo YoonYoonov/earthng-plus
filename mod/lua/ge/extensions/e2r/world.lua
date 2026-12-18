@@ -47,6 +47,8 @@ if type(M.maproads) ~= 'table' then M.maproads = nil end
 -- the game's own minimap on our level: a wider scale and the points of interest (minimap.lua)
 M.minimap = NATIVE and select(2, pcall(require, 'ge/extensions/e2r/minimap')) or nil
 if type(M.minimap) ~= 'table' or not M.minimap.install then M.minimap = nil end
+-- Release notes and the per-build in-game test reminder (release_info.lua).
+M.releaseInfo = require('ge/extensions/e2r/release_info')
 M.signals = NATIVE and require('ge/extensions/e2r/signals') or nil
 if M.signals and not M.signals.step then M.signals = nil end
 if M.navigator then M.navigator.source = native end
@@ -7480,6 +7482,54 @@ function LIMIT.notices()
 end
 
 
+-- A compact, expandable release note and test reminder. It stays separate from the radar.
+function LIMIT.drawModInfo()
+  if S.state ~= 'driving' then return end
+  local info = M.releaseInfo
+  if type(info) ~= 'table' then return end
+  local viewport = im.GetMainViewport and im.GetMainViewport()
+  if viewport and viewport.Size.x > 0 and viewport.Size.y > 0 then
+    im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 24, viewport.Pos.y + 72), im.Cond_FirstUseEver, im.ImVec2(1, 0))
+  end
+  local expanded = S.modInfoOpen == true
+  im.SetNextWindowSize(im.ImVec2(expanded and 430 or 230, 0), im.Cond_Always)
+  local flags = im.WindowFlags_NoTitleBar + im.WindowFlags_AlwaysAutoResize
+  if M.winguard.begin(im, 'EarthNG##modInfo', flags) then
+    if im.SetWindowFontScale then im.SetWindowFontScale(1.2) end
+    local version = tostring(info.version or '0.2')
+    local build = tostring(info.build or 'development')
+    if im.Button((expanded and 'MOD INFO  ▲' or 'MOD INFO  ▼') .. '  ·  ' .. version) then
+      S.modInfoOpen = not expanded
+    end
+    if expanded then
+      im.SameLine()
+      if im.SmallButton(L('Закрити', 'Close')) then S.modInfoOpen = false end
+      im.Separator()
+      im.TextColored(im.ImVec4(1, .62, .28, 1), L('Сборка', 'Build') .. ': ' .. build)
+      im.TextWrapped(L(info.status and info.status.uk or 'Текущая версия разработки.',
+        info.status and info.status.en or 'Current development build.'))
+      im.Separator()
+      im.TextColored(im.ImVec4(.45, .78, 1, 1), L('Что добавлено', 'What changed'))
+      for _, item in ipairs(info.changes or {}) do
+        local line = lang == 'en' and (item.en or item.uk) or (item.uk or item.en)
+        if line then im.BulletText(line) end
+      end
+      im.Separator()
+      im.TextColored(im.ImVec4(.45, .9, .58, 1), L('Проверить в этой версии', 'Check in this build'))
+      for i, item in ipairs(info.checks or {}) do
+        local line = lang == 'en' and (item.en or item.uk) or (item.uk or item.en)
+        if line then im.BulletText(tostring(i) .. '. ' .. line) end
+      end
+      if info.unchanged then
+        im.Separator()
+        im.TextWrapped(L(info.unchanged.uk or '', info.unchanged.en or ''))
+      end
+    end
+    if im.SetWindowFontScale then im.SetWindowFontScale(1.0) end
+  end
+  im.End()
+end
+
 -- A standalone movable driving radar. It depends only on the ordinary EarthNG
 -- navigator and map renderer; it has no dispatch or economy lifecycle.
 function LIMIT.drawRadar()
@@ -7610,6 +7660,7 @@ local function drawWindow()
   -- game's own minimap (minimap.lua adds to it) and the atlas on M, the settings are the EarthNG
   -- tab of the pause menu. What the driver must know is a line at the bottom (LIMIT.notices).
   if S.state == 'driving' and not S.pickerOpen then
+    LIMIT.drawModInfo()
     LIMIT.drawRadar()
     LIMIT.notices()
     return

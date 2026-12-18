@@ -379,9 +379,6 @@ FALLBACK.update(BUILDING_FALLBACK)
 KINDS['footway'] = ('paving', [.50, .48, .46, 1], 'ASPHALT', 2.0, 'plan')
 KINDS['footway_asphalt'] = ('road_city', [.20, .21, .22, 1], 'ASPHALT', 6.0, 'plan')
 KINDS['trodden'] = ('trodden', [.42, .36, .28, 1], 'DIRT', 3.0, 'plan')
-# Dedicated PBR material for unpaved mapped tracks and narrow forest paths.
-# Uses BeamNG's tileable crumbly-soil albedo, normal, roughness and AO maps.
-KINDS['path_track'] = ('dirt', [.58, .48, .34, 1], 'DIRT', 2.5, 'plan')
 KINDS['fence_wall'] = ('fence_po2', [.62, .62, .60, 1], 'ROCK', 2.5, 'wall')
 KINDS['fence_mesh'] = ('fence_mesh', [.30, .32, .30, 1], 'METAL', 2.0, 'wall')
 KINDS['car'] = ('car', [.6, .6, .62, 1], 'METAL', 1.0, 'wall')       # parked cars carry their own UVs
@@ -428,23 +425,19 @@ TEXTURES['track'] = {'baseColorMap': f'{ART}/real/track.color.png', 'normalMap':
 KINDS['track'] = ('track', [.44, .42, .39, 1], 'GRAVEL', 1.0, 'strip')
 EXTRA['track'] = {'alphaTest': True, 'alphaRef': 60, 'castShadows': False}
 TRACK_MIP_REF = 80
-# Field tracks in the real pack (generator.lua ROADS.ruts): the game's dirt-road decal (crown,
-# wheel ruts, dusty edges; its maps through the VFS) laid over the track's bed, u across and v
-# along. The opacity is our own (fast_art.ruts_art): solid over the middle RUTS_CORE of the width,
-# where the bed lies, and ragged outside it, on the verge. 'ruts_two' opens a ragged gap down the
-# middle where the bed's grass shows. The bed and its collision stay the carriageway they were:
-# every other pack hides these (fast_art.pack_fields) and keeps its old track.
-RUTS_STEM = '/assets/materials/decalroad/dirt/Dirt_road_variation_02/t_dirt_variation_02'
+# Field-track overlays (generator.lua ROADS.ruts): use the same crisp, tileable crumbly-soil
+# PBR maps as the dedicated dirt surface, rather than BeamNG's long-format Dirt_road_variation_02
+# decal, whose 16:1 UV repeat made the narrow overlays look smeared at driving distance.
 RUTS_CORE = 1 / 1.45          # the bed's share of the decal's width (generator.lua DECAL.rutsWide)
-_RUTS_MAPS = _maps('/assets/materials/decalroad/dirt/Dirt_road_variation_02', 't_dirt_variation_02', 'b', 'nm', 'r', 'ao')
+_RUTS_MAPS = dict(TEXTURES['dirt'])
 TEXTURES['ruts'] = {**_RUTS_MAPS, 'opacityMap': f'{ART}/real/ruts_o.data.png'}
 TEXTURES['ruts_two'] = {**_RUTS_MAPS, 'opacityMap': f'{ART}/real/ruts_two_o.data.png'}
 # tints over the map's sRGB mean (155 146 128): the dirt of the bed they cover, grey gravel, the
 # pale dry dirt of the map as it is. The dirt is matched in game to the bed (road_dirt) on the
 # far tiles, which have no ruts: at Vytachiv in sun the bed came out 159 134 93 and .78 .72 .68
 # ruts 178 153 124, pale pink sand (rural-ruts-20261117).
-RUTS = {'ruts_dirt': ('ruts', [.70, .63, .51, 1], 'DIRT'), 'ruts_two': ('ruts_two', [.70, .63, .51, 1], 'DIRT'),
-        'ruts_gravel': ('ruts', [.86, .88, .94, 1], 'GRAVEL'), 'ruts_dry': ('ruts', [1, 1, 1, 1], 'DIRT')}
+RUTS = {'ruts_dirt': ('ruts', [1, 1, 1, 1], 'DIRT'), 'ruts_two': ('ruts_two', [1, 1, 1, 1], 'DIRT'),
+        'ruts_gravel': ('ruts', [1, 1, 1, 1], 'DIRT'), 'ruts_dry': ('ruts', [1, 1, 1, 1], 'DIRT')}
 RUTS_REF = 100
 for _k, (_tex, _tint, _ground) in RUTS.items():
     KINDS[_k] = (_tex, _tint, _ground, 1.0, 'strip')
@@ -979,7 +972,7 @@ def path_kind(tags):
     """Material of a footpath: paving in town, dedicated PBR dirt on unpaved tracks."""
     surface = tags.get('surface')
     if surface in UNPAVED or (surface is None and tags.get('highway') in ('path', 'track', 'bridleway')):
-        return 'path_track'
+        return 'trodden'
     if surface == 'asphalt' or tags.get('highway') == 'cycleway':
         return 'footway_asphalt'
     return 'footway'

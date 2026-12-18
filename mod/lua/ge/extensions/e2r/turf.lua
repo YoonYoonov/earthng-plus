@@ -1370,9 +1370,8 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
   local tb = scenetree.findObject(M.NAME)
   local moved = block ~= nil
   if moved then
-    -- Arm the static fallback before the gathered block is committed; detail.lua gets time
-    -- to populate nearby TSStatic cells before TerrainBlock movement can invalidate billboards.
-    M.fallbackArmed = true
+    -- The fallback was armed as soon as the move became due. Keep it alive after commit so
+    -- the new GroundCover cells have time to become visible before the TSStatic safety layer leaves.
     M.fallbackUntil = math.max(M.fallbackUntil or 0, (M.now or 0) + M.HANDOFF_FALLBACK_SECONDS)
     M.fallbackArmed = nil
   end
@@ -1834,7 +1833,8 @@ function M.step(p, now, tune)
   -- a move due (M.LEAD)
   local due, mx, my = false, nil, nil
   if block then due, mx, my = M.moveFor(block.x0, block.y0, p.x, p.y, M.vx or 0, M.vy or 0) end
-  if due then M.fallbackArmed = true end
+  if due then M.fallbackArmed = true
+  elseif not (work and M.workMove) then M.fallbackArmed = nil end
   if patch then
     local ok, calls = pcall(patchStep)
     if not ok then

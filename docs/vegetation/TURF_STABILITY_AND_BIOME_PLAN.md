@@ -409,3 +409,11 @@ Important counter semantics: `renderedCells` is the number of cells rendered in 
 4. If they still collapse, capture the counters while moving and again after stopping. The next investigation must distinguish (a) frustum/culling, (b) terrainBlocks unavailable to `_generateCell`, and (c) render-pass statistics being reset without successful cell generation.
 
 This is a targeted fix for a documented freeze mode, not yet proof that every cause of disappearance is eliminated.
+
+## Диагностический вывод и исправление build 22
+
+В журнале `earthng_groundcover_diagnostics.jsonl` подтверждены четыре перемещения существующего TerrainBlock через `postApply()`. После таких перемещений счётчики GroundCover обнулялись; в первом случае скорость была около 52 км/ч. У всех четырёх перемещений `refresh` содержал 0 изменённых чанков. Старый `commit()` выставлял `M.stale`, но не создавал ни одного вызова `updateGrid()`, хотя `postApply()` уже инвалидировал ячейки GroundCover.
+
+В build `0.2-groundcover-local-refresh-22` после каждого перемещения TerrainBlock ставится локальная очередь обновления всех 32-метровых чанков в радиусе `M.STILL.leaveM` вокруг машины, независимо от результата terrain diff. Чанки сортируются по расстоянию до машины и обрабатываются существующим ограниченным `patchStep()` через `updateGrid()`. Это восстанавливает область вокруг камеры без глобального сброса всего GroundCover. Если позиции машины нет, используется защищённый глобальный flush. Флаг `M.stale` сохраняется для последующего отдельного восстановления still-only растительности после остановки.
+
+Это целевое исправление подтверждённой логической дыры, но его результат ещё требует внутриигрового теста. Скорость, дальность, плотность, CPU/GPU placement, `lockFrustum` и способ перемещения TerrainBlock не менялись.

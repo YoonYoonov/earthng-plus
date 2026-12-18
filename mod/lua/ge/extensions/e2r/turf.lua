@@ -84,9 +84,8 @@ M.PATCH_CALLS = 3000 -- engine calls (a sample's height and layer) a frame at mo
 -- one frame); a chunk's samples go on in the next frame, its updateGrid once they are all in
 M.PATCH_MS = 2
 M.PATCH_MAX = 60000  -- samples that differ: beyond, the block is written again
--- A move is a new file too, but without the flush (28.11, M.MOVE 'diff'): the flush itself was the
--- frame (~340 ms of Render at 34 definitions, the reload ~20 ms of Lua; out/perf probe-p3
--- p_turf2). The cells standing near the car were grown from the old block and stand where the
+-- A move in diff mode patches the existing TerrainBlock in place; a full .ter reload invalidates
+-- active GroundCover cells and causes the visible empty interval. The cells standing near the car
 -- lawn is; only those over lawn that changed are grown again, by updateGrid on their chunks
 -- (M.moveDiff), GROW_CHUNKS a frame, nearest the car first, within GROW_REACH m. 'flush': as before.
 -- updateGridMaterials is not called (GRID_MATERIALS): the hidden block's grass reads the layers
@@ -1339,6 +1338,8 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
   local seq = (block and block.seq or 0) + 1
   local tb = scenetree.findObject(M.NAME)
   local moved = block ~= nil
+  local oldX, oldY = block and block.x0, block and block.y0
+  local oldBase, oldRange = block and block.base, block and block.range
   local tWrite, tBlock = 0, 0
   local inPlaceMove = moved and M.MOVE == 'diff' and type(refresh) == 'table' and tb ~= nil
 
@@ -1394,7 +1395,7 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
     if moved and M.carP then
       stats.moveAt = stats.moveAt or {}
       stats.moveAt[#stats.moveAt + 1] = string.format('car %.0f,%.0f old %.0f,%.0f new %.0f,%.0f base %d>%d range %d>%d',
-        M.carP.x, M.carP.y, x0, y0, block.x0, block.y0, block.base, base, block.range, range)
+        M.carP.x, M.carP.y, oldX, oldY, x0, y0, oldBase, base, oldRange, range)
     end
   end
 

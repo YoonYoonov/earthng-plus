@@ -20,7 +20,7 @@ angular.module('beamng.apps')
       '<div class="e2rsp-head"><span>Surface under wheels</span><span class="e2rsp-state" ng-bind="state"></span></div>' +
       '<div ng-if="!data || !data.wheels || !data.wheels.length" class="e2rsp-empty">Waiting for wheel contact data…</div>' +
       '<div ng-repeat="wheel in data.wheels track by wheel.index" class="e2rsp-row">' +
-      '<span class="e2rsp-wheel">{{labels[wheel.index] || ("W" + wheel.index)}}</span>' +
+      '<span class="e2rsp-wheel">{{"W" + wheel.index}}</span>' +
       '<span class="e2rsp-name">{{wheel.grounded ? (wheel.name1 || "Unknown material") : "No contact"}}</span>' +
       '<span class="e2rsp-id">ID {{wheel.id1}}</span>' +
       '</div></div>',
@@ -30,8 +30,7 @@ angular.module('beamng.apps')
     link: function (scope) {
       scope.data = null;
       scope.state = 'waiting';
-      scope.labels = {0: 'FL', 1: 'FR', 2: 'RL', 3: 'RR'};
-      scope.$on('EarthNGSurfaceProbe', function (event, payload) {
+            scope.$on('EarthNGSurfaceProbe', function (event, payload) {
         scope.$evalAsync(function () {
           scope.data = payload || null;
           scope.state = payload && payload.wheels && payload.wheels.length ? 'live' : 'no data';

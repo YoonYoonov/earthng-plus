@@ -1981,6 +1981,7 @@ function M.setPlace(name)
     end
   else
     covers, coverSet, coverDefs, coverGen, coverRetry = {}, {}, {}, {}, {}
+    M.coverGeneration, M.qualitySwap, M.coversLeft = 0, nil, 0
   end
   return true
 end

@@ -2016,7 +2016,7 @@ M.PHYSICS_SINK = 20000
 function M.sinkForCollision()
   -- (also the block made ahead of its first lawn, M.warm: `block` is nil until then)
   if not M.PHYSICS_FREE or not scenetree then return nil end
-  local tb = scenetree.findObject(M.NAME)
+  local tb = activeBlock()
   if not tb then return nil end
   local pos = tb:getPosition()
   tb:setPosition(vec3(pos.x, pos.y, pos.z - M.PHYSICS_SINK))

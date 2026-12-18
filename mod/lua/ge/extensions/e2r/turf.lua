@@ -524,6 +524,7 @@ local pending = {}      -- NEAR_CELL squares that got lawn since the block was l
 local block             -- active terrain block and its source data
 local work              -- the next block being gathered (a coroutine)
 local patch             -- an in-place patch being put in: {chunks, i, heights, layers, n}
+local stats -- declared before the handoff helpers that update its telemetry
 local retiredBlocks = {} -- previous terrain blocks kept alive during visual handoff
 M.STAGED_HANDOFF = true
 M.HANDOFF_SECONDS = 4
@@ -568,7 +569,7 @@ local function coverName(d, generation)
   return generation > 0 and (base .. '_q' .. generation) or base
 end
 M.COVER_RETRY = 10      -- seconds: isolate a broken stock definition without retrying it every frame
-local stats = {moves = 0, patches = 0, squares = 0, ms = 0, error = nil}
+stats = {moves = 0, patches = 0, squares = 0, ms = 0, error = nil}
 -- What took the grass away or grew it again, and when (the report's turf.events and turf.eventLog:
 -- kind@clock/km/h): a flush regrows every cell, a set's covers made again too, a chunk's updateGrid
 -- its own cells (turf.nearGrid: those within NEAR_GRID m of the car, where it shows).
@@ -1929,7 +1930,7 @@ function M.step(p, now, tune)
     if not r or not r.heights then
       -- (the land itself with no tile in it: out of sight, and nothing held)
       if M.GROUND and block and not block.empty then
-        local tb = scenetree.findObject(M.NAME)
+        local tb = activeBlock()
         if tb and tb.setRenderEnabled then tb:setRenderEnabled(false) end
         block.empty, block.revision = true, M.gathered
         setHeld({})

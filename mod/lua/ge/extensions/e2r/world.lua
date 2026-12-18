@@ -9450,6 +9450,7 @@ local function publishModInfo()
       patchIndex = tonumber(turf.stats.diag.patchIndex) or 0,
       patchRemaining = tonumber(turf.stats.diag.patchRemaining) or 0,
       patchRefresh = turf.stats.diag.patchRefresh and true or false,
+      patchMoveRefresh = turf.stats.diag.patchMoveRefresh and true or false,
       updateGridCalls = tonumber(turf.stats.diag.updateGridCalls) or 0,
       patchChunksDone = tonumber(turf.stats.diag.patchChunksDone) or 0,
       postApplyCalls = tonumber(turf.stats.diag.postApplyCalls) or 0,

@@ -2708,7 +2708,7 @@ ROADS.unpaved = {unpaved = true, dirt = true, ground = true, earth = true, grass
 ROADS.earthPaths = {path = true, track = true, bridleway = true}
 function ROADS.pathMaterial(tags)
   local surface = tags.surface
-  if ROADS.unpaved[surface or ''] or (surface == nil and ROADS.earthPaths[tags.highway or '']) then return 'trodden' end
+  if ROADS.unpaved[surface or ''] or (surface == nil and ROADS.earthPaths[tags.highway or '']) then return 'path_track' end
   if surface == 'asphalt' or tags.highway == 'cycleway' then return 'footway_asphalt' end
   return 'footway'
 end

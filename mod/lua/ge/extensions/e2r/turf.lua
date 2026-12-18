@@ -1324,7 +1324,9 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
   block = {x0 = x0, y0 = y0, seq = seq, file = path, base = base, range = range, heights = heights, layers = layers}
   patch = nil
   local tBlock = timer and timer:stop()
-  if ensureCovers() then
+  local hasCovers, left = ensureCovers()
+  M.coversLeft = left
+  if hasCovers then
     if moved and refresh then
       -- (M.MOVE, see the top) the cells over what changed near the car, a few a frame; the still
       -- definitions wait for the car to stand
@@ -1337,7 +1339,6 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
       M.stale = false
     end
   end
-  M.coversLeft = 0
   stats.moves = stats.moves + 1
   if timer then
     stats.ms = timer:stop()
@@ -1801,7 +1802,9 @@ function M.set(density, distance)
   M.density, M.distance = d, r
   if #covers > 0 then
     removeCovers()
-    if ensureCovers() and flushGroundCoverGrids then flushGroundCoverGrids(); note('flush:quality'); M.stale = false end
+    local hasCovers, left = ensureCovers()
+    M.coversLeft = left
+    if hasCovers and flushGroundCoverGrids then flushGroundCoverGrids(); note('flush:quality'); M.stale = false end
   end
 end
 
@@ -1839,12 +1842,10 @@ local function reconcileCovers(defs)
   return changed
 end
 
--- The set of the place the car is in (M.SETS; world.lua says it every few seconds). A new set:
--- the covers of the old one go and the new one's are made, as after a move of the block.
--- (3.12, the user: the grass is drawn again all the time while driving.) Once the block has grass,
--- a new set is put in force only when the place has said it PLACE_AGREE times running: along the
--- edge of two climates' cells (the Köppen grid is coarse, a road runs along it for kilometres) the
--- set went back and forth every 5 s, and each change took every cover away and grew it again.
+-- The set of the place the car is in (M.SETS; world.lua says it every few seconds). A new set
+-- keeps identical GroundCover objects and replaces only definitions whose source/model/layer or
+-- placement fields differ. PLACE_AGREE prevents the coarse climate grid from switching back and
+-- forth along a border; only a real change that alters the active covers needs a grid flush.
 M.PLACE_AGREE = 4
 function M.setPlace(name)
   local defs = M.SETS[name] or M.SETS.temperate
@@ -1862,7 +1863,10 @@ function M.setPlace(name)
   if scenetree then
     note('place:' .. M.placeSet)
     local before = #covers
-    if block then ensureCovers() end
+    if block then
+      local _, left = ensureCovers()
+      M.coversLeft = left
+    end
     changed = changed or #covers ~= before
     if block and changed and #covers > 0 and flushGroundCoverGrids then
       flushGroundCoverGrids()

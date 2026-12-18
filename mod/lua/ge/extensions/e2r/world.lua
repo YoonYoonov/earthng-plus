@@ -1283,6 +1283,9 @@ end
 
 local function resetForests()
   detailStream = nil
+  if S.turfFallback and S.turfFallback.group then
+    pcall(function() S.turfFallback.group:deleteAllObjects(); S.turfFallback.group:delete() end)
+  end
   S.turfFallback = nil
   S.fill = nil
   sharedForestId, plantData, plantShape = nil, {}, {}

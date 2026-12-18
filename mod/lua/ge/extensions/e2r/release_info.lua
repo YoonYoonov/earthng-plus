@@ -1,13 +1,13 @@
 -- The text shown by the standalone BeamNG HUD app. Keep this synchronized with each test build.
 return {
   version = '0.2-dev',
-  build = 'DEV-INSTALL-CHECK-20261218-A',
+  build = 'DEV-INSTALL-CHECK-20261218-B',
   status = {
     uk = 'КОНТРОЛЬНАЯ DEV-СБОРКА: если видите эту надпись, новая версия действительно загружена.',
     en = 'DEV INSTALL CHECK: seeing this message confirms the updated build is loaded.',
   },
   changes = {
-    {uk = 'Добавен контрольный маркер установки DEV-INSTALL-CHECK-20261218-A.', en = 'Added unmistakable install marker DEV-INSTALL-CHECK-20261218-A.'},
+    {uk = 'Добавлен контрольный маркер установки DEV-INSTALL-CHECK-20261218-B.', en = 'Added unmistakable install marker DEV-INSTALL-CHECK-20261218-B.'},
     {uk = 'Старые Sun Debug файлы удаляются при сборке из установленного ZIP.', en = 'Obsolete Sun Debug files are purged when rebuilding from the installed ZIP baseline.'},
   },
   checks = {

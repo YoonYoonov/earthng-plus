@@ -9172,7 +9172,7 @@ local function profAdd(part, ms, kb)
   if kb and kb > 0 then P.kb[part] = (P.kb[part] or 0) + kb end
 end
 
--- A temporary surface probe for identifying the road ribbon under the player's wheels.
+-- Read-only wheel surface probe retained for future material diagnostics.
 -- Wheel contact IDs are physics ground materials, not guaranteed render/PBR material names.
 M.surfaceProbe = M.surfaceProbe or {nextAt = 0, data = nil}
 

@@ -1,12 +1,16 @@
 -- The text shown by the standalone BeamNG HUD app. Keep it synchronized with each test build.
 return {
   version = '0.2',
-  build = '0.2-groundcover-diagnostics-21',
+  build = '0.2-groundcover-local-refresh-22',
   status = {
-    uk = 'Диагностическая сборка: телеметрия GroundCover автоматически записывается в settings/earthng_groundcover_diagnostics.jsonl каждые 0,75 с. Алгоритм травы не менялся.',
-    en = 'Diagnostic build: GroundCover telemetry is automatically written to settings/earthng_groundcover_diagnostics.jsonl every 0.75 s. Grass behavior is unchanged.',
+    uk = 'Исправлено восстановление GroundCover после перемещения TerrainBlock: ячейки вокруг машины обновляются через updateGrid. Телеметрия продолжает записываться в settings/earthng_groundcover_diagnostics.jsonl.',
+    en = 'GroundCover recovery after TerrainBlock moves now refreshes camera-local cells through updateGrid. Telemetry continues to be written to settings/earthng_groundcover_diagnostics.jsonl.',
   },
   changes = {
+    {
+      uk = 'После postApply локально перестраиваются ячейки GroundCover в радиусе still.leaveM вокруг машины, даже если diff не нашёл изменившихся чанков; глобальный flush оставлен резервным путём при отсутствии позиции машины.',
+      en = 'After postApply, GroundCover cells within still.leaveM of the car are rebuilt locally even when the terrain diff contains no changed chunks; a global flush remains the fallback when the car position is unavailable.',
+    },
     {
       uk = 'Добавлена автоматическая запись телеметрии в JSONL-файл в папке settings игры; HUD остаётся дополнительным средством просмотра.',
       en = 'Added automatic telemetry recording to a JSONL file in the game settings folder; the HUD remains an optional viewer.',

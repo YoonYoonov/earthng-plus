@@ -16,8 +16,9 @@
 
 ## 2026-12-18 — Dedicated unpaved path material
 
-- The narrow mapped path surface is a separate generated ribbon: generator.lua builds a polygon with drape() and submits it to scene.polygon() above the underlying terrain road.
-- Unpaved path/track/bridleway ribbons now use one dedicated material ID, e2rf_path_track, instead of the generic e2rf_trodden.
-- The new material uses BeamNG's tileable crumbly-soil PBR set (albedo, normal, roughness and ambient occlusion) at a 2.5 m planar repeat. The physics ground model remains DIRT.
-- Removed the temporary road-colour diagnostic, its manifest overrides, installer backup handling, and related documentation. The installer now writes the normal manifest with the current material definitions.
+- The narrow rural carriageway overlay was traced to ROADS.ruts(), not the footpath ribbon pathMaterial(). It uses ruts_dirt/ruts_two/ruts_gravel/ruts_dry over a thin road bed.
+- Reverted the unrelated path_track material experiment; ordinary footpath mapping is back to trodden.
+- All field-track overlay variants now share the game's tileable dirt_crumbly PBR maps (albedo, normal, roughness, AO), with neutral tint so the source albedo is preserved. Distinct opacity masks remain for ragged edges and two-track centres.
+- Changed the overlay UV repeat from 16 track widths to one track width so the square tileable PBR soil is not stretched along the road.
+- The temporary road-colour diagnostic remains removed. The installer writes the normal manifest.
 - Requires in-game verification of the visual result and texture scale.

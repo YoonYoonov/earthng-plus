@@ -7751,7 +7751,6 @@ local function drawWindow()
   -- game's own minimap (minimap.lua adds to it) and the atlas on M, the settings are the EarthNG
   -- tab of the pause menu. What the driver must know is a line at the bottom (LIMIT.notices).
   if S.state == 'driving' and not S.pickerOpen then
-    LIMIT.drawModInfo()
     LIMIT.drawRadar()
     LIMIT.notices()
     return
@@ -9432,7 +9431,44 @@ function M.onUpdate(dtReal, dtSim)
   end
 end
 
+local modInfoPublishAt = 0
+local function publishModInfo()
+  local now = os.clock()
+  if now - modInfoPublishAt < 0.75 then return end
+  modInfoPublishAt = now
+  if type(guihooks) ~= 'table' or type(guihooks.trigger) ~= 'function' then return end
+  local info = M.releaseInfo or {}
+  local turf = detail and detail.turf
+  local stats = turf and turf.stats or {}
+  local move = stats and stats.lastMove or nil
+  local fallback = S.turfFallback
+  local fallbackActive = turf and turf.fallbackActive and turf.fallbackActive(S.now) or false
+  local payload = {
+    version = tostring(info.version or '0.2'),
+    build = tostring(info.build or 'development'),
+    status = info.status and (lang == 'en' and (info.status.en or info.status.uk) or (info.status.uk or info.status.en)) or '',
+    changes = {}, checks = {},
+    fallbackActive = fallbackActive == true,
+    fallbackTiles = fallback and type(fallback.tiles) == 'table' and #fallback.tiles or 0,
+    move = move and {
+      kind = tostring(move.kind or '?'), phase = tostring(move.phase or '?'),
+      completedChunks = tonumber(move.completedChunks) or 0, chunks = tonumber(move.chunks) or 0,
+      setPositionMs = tonumber(move.setPositionMs) or 0,
+      patchSeconds = tonumber(move.patchSeconds) or nil,
+    } or nil,
+    unchanged = info.unchanged and (lang == 'en' and (info.unchanged.en or info.unchanged.uk) or (info.unchanged.uk or info.unchanged.en)) or '',
+  }
+  for _, item in ipairs(info.changes or {}) do
+    payload.changes[#payload.changes + 1] = lang == 'en' and (item.en or item.uk) or (item.uk or item.en)
+  end
+  for _, item in ipairs(info.checks or {}) do
+    payload.checks[#payload.checks + 1] = lang == 'en' and (item.en or item.uk) or (item.uk or item.en)
+  end
+  pcall(guihooks.trigger, 'EarthNGModInfoUpdate', payload)
+end
+
 function M.tick(dt)
+  publishModInfo()
   S.pairsFrame = 0
   if (S.shapeWait or 0) > 0 then S.shapeWait = S.shapeWait - 1 end
   if NATIVE then

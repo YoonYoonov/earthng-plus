@@ -86,8 +86,10 @@ M.PATCH_CALLS = 3000 -- engine calls (a sample's height and layer) a frame at mo
 M.PATCH_MS = 2
 M.PATCH_MAX = 60000  -- samples that differ: beyond, the block is written again
 -- A move in diff mode patches the existing TerrainBlock in place; a full .ter reload invalidates
--- active GroundCover cells and causes the visible empty interval. The cells standing near the car
--- stay where they were; only changed nearby chunks are rewritten and regrown with updateGrid
+-- active GroundCover cells. The in-place path avoids that explicit reload, but the latest runtime
+-- test still showed the same visible empty interval. setPosition/maxHeight may invalidate cells
+-- internally; preserving old billboards across the move is not yet solved. Only changed nearby
+-- chunks are rewritten and regrown with updateGrid
 -- (M.moveDiff), GROW_CHUNKS a frame, nearest the car first, within GROW_REACH m. 'flush': as before.
 -- updateGridMaterials is not called (GRID_MATERIALS): the hidden block's grass reads the layers
 -- from the samples, and after it the grass regrew with part of the definitions only (no flowers,
@@ -1407,7 +1409,8 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
     if qualityFlushed then
       M.stale = false
     elseif inPlaceMove then
-      -- The old billboard cells stay alive; changed cells are repopulated incrementally.
+      -- No GroundCover object is explicitly deleted here, but the engine may still invalidate
+      -- its billboard cells on TerrainBlock transform changes (not yet resolved in runtime).
       M.stale, M.standSince = true, nil
       stats.moveRefreshChunks = (stats.moveRefreshChunks or 0) + #refresh
     elseif moved and refresh then

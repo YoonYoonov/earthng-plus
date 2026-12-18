@@ -148,45 +148,45 @@
 - Вывод пока предварительный: точный материал видимого в игре слоя нужно подтвердить по загруженному GroundCover definition и его `material` в BeamNG. Имена/наличие дополнительных моделей нельзя безопасно расширять только по названиям в коде без проверки файлов stock assets.
 ### Аудит переноса TerrainBlock и жизненного цикла
 
-- \`M.moveFor()\` заранее выбирает новую позицию блока по направлению и скорости машины (\`M.LEAD\`), чтобы не ждать, пока машина окажется за его краем.
-- Сбор нового блока идёт в coroutine; пока сбор не завершён, текущий TerrainBlock остаётся активным. В \`commit()\` новый terrain-файл записывается, существующий блок перемещается на новую позицию, получает новый файл через \`postApply()\`, после чего обновляется ссылка \`block\`.
-- При обычном переносе \`M.moveDiff()\` сравнивает старые и новые высоты/слои только в пределах \`M.GROW_REACH\` вокруг машины. Обновляются только изменившиеся чанки через \`updateGrid()\`, ближайшие чанки идут первыми. Это не требует полного flush всей сетки.
-- Если в момент переноса уже выполнялся patch, \`M.moveDiff()\` учитывает чанки из \`P.done\` и использует уже обновлённые строки patch для корректного сравнения. Refresh-only patch не помечает физику грязной.
-- После переноса still-only слои не возвращаются автоматически в клетках, куда камера приехала. Они обновляются локальными чанками после остановки в пределах \`M.STILL.leaveM\`. Если локальный \`updateGrid()\` падает, остаётся защищённый полный flush как аварийный fallback.
-- \`M.settle()\` всё ещё делает полный flush перед началом поездки, если после предыдущего переноса остался \`M.stale\`. Это отдельный сценарий подготовки к старту, не обычное движение.
-- Смена texture pack через \`M.setReal(false)\`, переключение режима \`M.GROUND\` и выключение \`M.setEnabled(false)\` намеренно очищают TerrainBlock/GroundCover. Это жизненный цикл режима/мира, а не штатный перенос блока. Повторное включение рассчитывает на последующее создание блока/покрытий.
-- Дополнительно исправлены два пути quality lifecycle: \`commit()\` теперь завершает ожидающую staged quality swap после создания недостающих покрытий; \`M.set()\` восстанавливает GroundCover, если предыдущая настройка плотности отключила и удалила весь набор (density 0), а затем плотность снова стала положительной.
+- `M.moveFor()` заранее выбирает новую позицию блока по направлению и скорости машины (`M.LEAD`), чтобы не ждать, пока машина окажется за его краем.
+- Сбор нового блока идёт в coroutine; пока сбор не завершён, текущий TerrainBlock остаётся активным. В `commit()` новый terrain-файл записывается, существующий блок перемещается на новую позицию, получает новый файл через `postApply()`, после чего обновляется ссылка `block`.
+- При обычном переносе `M.moveDiff()` сравнивает старые и новые высоты/слои только в пределах `M.GROW_REACH` вокруг машины. Обновляются только изменившиеся чанки через `updateGrid()`, ближайшие чанки идут первыми. Это не требует полного flush всей сетки.
+- Если в момент переноса уже выполнялся patch, `M.moveDiff()` учитывает чанки из `P.done` и использует уже обновлённые строки patch для корректного сравнения. Refresh-only patch не помечает физику грязной.
+- После переноса still-only слои не возвращаются автоматически в клетках, куда камера приехала. Они обновляются локальными чанками после остановки в пределах `M.STILL.leaveM`. Если локальный `updateGrid()` падает, остаётся защищённый полный flush как аварийный fallback.
+- `M.settle()` всё ещё делает полный flush перед началом поездки, если после предыдущего переноса остался `M.stale`. Это отдельный сценарий подготовки к старту, не обычное движение.
+- Смена texture pack через `M.setReal(false)`, переключение режима `M.GROUND` и выключение `M.setEnabled(false)` намеренно очищают TerrainBlock/GroundCover. Это жизненный цикл режима/мира, а не штатный перенос блока. Повторное включение рассчитывает на последующее создание блока/покрытий.
+- Дополнительно исправлены два пути quality lifecycle: `commit()` теперь завершает ожидающую staged quality swap после создания недостающих покрытий; `M.set()` восстанавливает GroundCover, если предыдущая настройка плотности отключила и удалила весь набор (density 0), а затем плотность снова стала положительной.
 
-**Ограничение вывода:** кодовая цепочка переноса теперь прослежена, но отсутствие видимого провала в момент \`TerrainBlock:postApply()\` и корректность \`updateGrid()\` для всех вариантов GroundCover можно подтвердить только в BeamNG. В репозитории нет самого движкового runtime.
+**Ограничение вывода:** кодовая цепочка переноса теперь прослежена, но отсутствие видимого провала в момент `TerrainBlock:postApply()` и корректность `updateGrid()` для всех вариантов GroundCover можно подтвердить только в BeamNG. В репозитории нет самого движкового runtime.
 
 ### Инвентаризация используемых травяных ресурсов (без включения новых наборов)
 
-\`M.SOURCES\` в \`turf.lua\` ссылается на штатные ресурсы уровней BeamNG. По текущим климатическим наборам найдено 20 источников и 76 уникальных пар source/definition. Это перечень имён, которые запрашивает код, а не подтверждение, что каждый файл присутствует в конкретной установке игры.
+`M.SOURCES` в `turf.lua` ссылается на штатные ресурсы уровней BeamNG. По текущим климатическим наборам найдено 20 источников и 76 уникальных пар source/definition. Это перечень имён, которые запрашивает код, а не подтверждение, что каждый файл присутствует в конкретной установке игры.
 
-| Источник | Штатный ресурс \`items.level.json\` | Запрашиваемые definitions |
+| Источник | Штатный ресурс `items.level.json` | Запрашиваемые definitions |
 |---|---|---|
-| \`hirochi\`, \`hirochi2\`, \`floor\`, \`forest\` | \`/levels/hirochi_raceway/main/MissionGroup/vegetation/...\` | \`small_grass_close\`, \`long_grass_distant\`, \`medium_grass_close\`, \`flowers_01\`, \`fern1\`, \`Forest_weed\`, \`Purple_flowers\`, \`Weed2\` |
-| \`wcusa\` | \`/levels/west_coast_usa/main/MissionGroup/vegetation/items.level.json\` | \`grass_dry_1\`, \`grass_dry_2\`, \`mown_grass_dry\`, \`forest_grass\`, \`weed1\`, \`weed2\`, \`weed3\`, \`shrubs_near\` |
-| \`eca\`, \`eca2\` | \`/levels/east_coast_usa/main/MissionGroup/Level_object/vegetation/terrain_grass*\` | \`Daisies\`, \`long_grass_clump_close_03\`, \`buttercups_close\`, \`buttercups_distant\` |
-| \`nettles\`, \`wet\` | \`/levels/driver_training/main/MissionGroup/Level_object/vegetation/...\` | \`Nettles_01\`, \`wet_weed_01\` |
-| \`italy\`, \`italy2\`, \`italy3\`, \`italy4\`, \`italyFloor\`, \`italyDusty\` | \`/levels/italy/main/MissionGroup/Level_objects/vegetation/...\` | \`small_grass_green_close\`, \`small_grass_dry_close\`, \`small_grass_dry_close_02\`, \`small_grass_green_close_03\`, \`long_grass_green_distant\`, \`long_dry_grass_distant\`, \`long_dry_grass\`, \`medium_grass_dry_close\`, \`shrub_grass\`, \`shrub_grass_02\`, \`shrubs\`, \`shrubs_02\`, \`weed_03\`, \`weed_04\`, \`flowers\`, \`flowers_02\`, \`flowers_03\`, \`flowers_04\` |
-| \`utah\` | \`/levels/Utah/main/MissionGroup/Level_objects/vegetation/items.level.json\` | \`Grass_green\`, \`Dry_grass_clump\`, \`Weed\`, \`grey_bush\`, \`pebbles\`, \`plants\` |
-| \`valley\` | \`/levels/johnson_valley/main/MissionGroup/level_object/vegetation/items.level.json\` | \`dirt_grass_dry\`, \`dirt_bush_dry\`, \`dirt_bush_dead\`, \`dirt_plant_dry\` |
-| \`jungle\` | \`/levels/jungle_rock_island/main/MissionGroup/Level_objects/vegetation/items.level.json\` | \`small_grass_close\`, \`small_grass_distant\`, \`medium_grass_close\`, \`long_grass_distant\`, \`Tall_grasses\`, \`Tall_grasses2\`, \`Forest_bushes\`, \`Forest_bushes2\`, \`forest_plants\`, \`Road_edges_grass\`, \`Road_edges_plants\`, \`Beach_grass\` |
-| \`island\` | \`/levels/small_island/main/MissionGroup/Level_objects/vegetation/items.level.json\` | \`small_grass_close\`, \`small_grass_distant\`, \`medium_grass_close\`, \`long_grass_01\`, \`weed_01\`, \`weed_02\`, \`white flowers\`, \`bush_close\`, \`spanish_bayonet\` |
-| \`cliff\` | \`/levels/Cliff/main/MissionGroup/Level_objects/vegetation/items.level.json\` | \`Buttercup1\`, \`Daisies\`, \`grass_dry_7\`, \`weed1\`, \`weed2\` |
+| `hirochi`, `hirochi2`, `floor`, `forest` | `/levels/hirochi_raceway/main/MissionGroup/vegetation/...` | `small_grass_close`, `long_grass_distant`, `medium_grass_close`, `flowers_01`, `fern1`, `Forest_weed`, `Purple_flowers`, `Weed2` |
+| `wcusa` | `/levels/west_coast_usa/main/MissionGroup/vegetation/items.level.json` | `grass_dry_1`, `grass_dry_2`, `mown_grass_dry`, `forest_grass`, `weed1`, `weed2`, `weed3`, `shrubs_near` |
+| `eca`, `eca2` | `/levels/east_coast_usa/main/MissionGroup/Level_object/vegetation/terrain_grass*` | `Daisies`, `long_grass_clump_close_03`, `buttercups_close`, `buttercups_distant` |
+| `nettles`, `wet` | `/levels/driver_training/main/MissionGroup/Level_object/vegetation/...` | `Nettles_01`, `wet_weed_01` |
+| `italy`, `italy2`, `italy3`, `italy4`, `italyFloor`, `italyDusty` | `/levels/italy/main/MissionGroup/Level_objects/vegetation/...` | `small_grass_green_close`, `small_grass_dry_close`, `small_grass_dry_close_02`, `small_grass_green_close_03`, `long_grass_green_distant`, `long_dry_grass_distant`, `long_dry_grass`, `medium_grass_dry_close`, `shrub_grass`, `shrub_grass_02`, `shrubs`, `shrubs_02`, `weed_03`, `weed_04`, `flowers`, `flowers_02`, `flowers_03`, `flowers_04` |
+| `utah` | `/levels/Utah/main/MissionGroup/Level_objects/vegetation/items.level.json` | `Grass_green`, `Dry_grass_clump`, `Weed`, `grey_bush`, `pebbles`, `plants` |
+| `valley` | `/levels/johnson_valley/main/MissionGroup/level_object/vegetation/items.level.json` | `dirt_grass_dry`, `dirt_bush_dry`, `dirt_bush_dead`, `dirt_plant_dry` |
+| `jungle` | `/levels/jungle_rock_island/main/MissionGroup/Level_objects/vegetation/items.level.json` | `small_grass_close`, `small_grass_distant`, `medium_grass_close`, `long_grass_distant`, `Tall_grasses`, `Tall_grasses2`, `Forest_bushes`, `Forest_bushes2`, `forest_plants`, `Road_edges_grass`, `Road_edges_plants`, `Beach_grass` |
+| `island` | `/levels/small_island/main/MissionGroup/Level_objects/vegetation/items.level.json` | `small_grass_close`, `small_grass_distant`, `medium_grass_close`, `long_grass_01`, `weed_01`, `weed_02`, `white flowers`, `bush_close`, `spanish_bayonet` |
+| `cliff` | `/levels/Cliff/main/MissionGroup/Level_objects/vegetation/items.level.json` | `Buttercup1`, `Daisies`, `grass_dry_7`, `weed1`, `weed2` |
 
-\`generator.lua\` использует ещё отдельную систему близких TSStatic-кустиков: пять DAE из East Coast USA \`3d_grass_test\` (\`s_grass_green_short_01..03\`, \`s_grass_green_long_01..02\`). \`detail.lua\` распределяет близкие tuft-объекты по четырём кольцам (\`grassNear\`, \`grassInner\`, \`grassMid\`, \`grass\`). Это не тот же механизм, что GroundCover на TerrainBlock. Именно эта общая ECA-пятёрка остаётся одинаковой независимо от выбранного региона, поэтому её нельзя путать с климатическими GroundCover наборами.
+`generator.lua` использует ещё отдельную систему близких TSStatic-кустиков: пять DAE из East Coast USA `3d_grass_test` (`s_grass_green_short_01..03`, `s_grass_green_long_01..02`). `detail.lua` распределяет близкие tuft-объекты по четырём кольцам (`grassNear`, `grassInner`, `grassMid`, `grass`). Это не тот же механизм, что GroundCover на TerrainBlock. Именно эта общая ECA-пятёрка остаётся одинаковой независимо от выбранного региона, поэтому её нельзя путать с климатическими GroundCover наборами.
 
-\`detail.lua\` также классифицирует как grass любые статические модели с \`/groundcover/\` в пути. Следовательно, визуально заметный короткий слой может состоять из нескольких систем одновременно: GroundCover, ближние TSStatic tufts и terrain layer. Без runtime-осмотра материала конкретного видимого объекта нельзя честно объявить один из них единственным источником желтоватого оттенка.
+`detail.lua` также классифицирует как grass любые статические модели с `/groundcover/` в пути. Следовательно, визуально заметный короткий слой может состоять из нескольких систем одновременно: GroundCover, ближние TSStatic tufts и terrain layer. Без runtime-осмотра материала конкретного видимого объекта нельзя честно объявить один из них единственным источником желтоватого оттенка.
 
 ### Аудит палитры
 
-- \`palette_lib.lua\` содержит базовую палитру \`ua-forest-steppe\` и 75 reference places. В ней есть отдельные ключи \`grass\`, \`lush\`, \`dry\`, \`meadow\`, \`blades\` и другие.
-- \`palette.lua\` рассчитывает региональные gains в linear RGB, применяет их к terrain layer materials, семействам \`e2rf_*\`/\`e2rfar_*\` и материалам с префиксом \`e2rTurf_\`.
-- \`e2rTurf_*\` сопоставляется с ключом \`blades\`; если ключ отсутствует, предусмотрен fallback на \`grass\`.
-- Но \`turf.lua\` создаёт tinted-копии только для двух точных stock material names: \`m_grass_green_short_01\` и \`m_grass_green_long_01\`. Остальные stock GroundCover материалы и общие ECA TSStatic grass materials не получают эту региональную перекраску автоматически.
-- \`M.TINT = {1.18, .96, 1.3}\` остаётся глобальным исходным tint для этих двух копий; региональный gain затем накладывается palette-системой. Это не регионально подобранная текстура и не замена модели.
+- `palette_lib.lua` содержит базовую палитру `ua-forest-steppe` и 75 reference places. В ней есть отдельные ключи `grass`, `lush`, `dry`, `meadow`, `blades` и другие.
+- `palette.lua` рассчитывает региональные gains в linear RGB, применяет их к terrain layer materials, семействам `e2rf_*`/`e2rfar_*` и материалам с префиксом `e2rTurf_`.
+- `e2rTurf_*` сопоставляется с ключом `blades`; если ключ отсутствует, предусмотрен fallback на `grass`.
+- Но `turf.lua` создаёт tinted-копии только для двух точных stock material names: `m_grass_green_short_01` и `m_grass_green_long_01`. Остальные stock GroundCover материалы и общие ECA TSStatic grass materials не получают эту региональную перекраску автоматически.
+- `M.TINT = {1.18, .96, 1.3}` остаётся глобальным исходным tint для этих двух копий; региональный gain затем накладывается palette-системой. Это не регионально подобранная текстура и не замена модели.
 - Палитра уже способна менять цвета существующих поддерживаемых материалов, но она не может превратить одну и ту же модель/текстуру в разные ботанические виды. Разнообразие моделей и материалов требует отдельного этапа после теста стабильности.
 
 **Граница текущей работы:** ни один климатический набор, модель, density/share, цветовой коэффициент или региональная палитра в этой работе не менялись. Инвентаризация и аудит выполнены только для подготовки следующего визуального этапа.

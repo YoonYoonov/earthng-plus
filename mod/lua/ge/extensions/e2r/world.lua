@@ -7486,8 +7486,8 @@ function LIMIT.notices()
 end
 
 
--- The release notes are a real driving HUD window, separate from the radar.
--- Visible by default; the player can collapse it or hide it to a small restore tab.
+-- Minimal build HUD. Grass streaming diagnostics live in the separate EarthNG Grass Debug app.
+-- Keep this panel deliberately boring: the build number is the only version confirmation.
 function LIMIT.drawModInfo()
   if S.state ~= 'driving' then return end
   local info = M.releaseInfo
@@ -7495,67 +7495,27 @@ function LIMIT.drawModInfo()
   local viewport = im.GetMainViewport and im.GetMainViewport()
   if not viewport or viewport.Size.x <= 0 or viewport.Size.y <= 0 then return end
   local flags = im.WindowFlags_AlwaysAutoResize
+  local build = tostring(info.build or '0.001')
+
   if S.modInfoHidden then
-    im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 190, viewport.Pos.y + 78), im.Cond_FirstUseEver)
-    im.SetNextWindowSize(im.ImVec2(180, 0), im.Cond_Always)
-    if M.winguard.begin(im, 'EarthNG · MOD INFO###earthngModInfoRestore', flags) then
-      if im.Button(L('Показать MOD INFO', 'Show MOD INFO')) then
-        S.modInfoHidden, S.modInfoOpen = false, true
-      end
+    im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 180, viewport.Pos.y + 78), im.Cond_FirstUseEver)
+    im.SetNextWindowSize(im.ImVec2(170, 0), im.Cond_Always)
+    if M.winguard.begin(im, 'EARTHNG BUILD###earthngBuildRestore', flags) then
+      im.Text(build)
+      im.SameLine()
+      if im.Button(L('Показать', 'Show')) then S.modInfoHidden = false end
     end
     im.End()
     return
   end
 
-  -- A new window ID avoids inheriting a stale position from the old invisible/no-titlebar panel.
-  im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 380, viewport.Pos.y + 78), im.Cond_FirstUseEver)
-  im.SetNextWindowSize(im.ImVec2(S.modInfoOpen and 360 or 260, 0), im.Cond_Always)
-  if M.winguard.begin(im, 'EARTHNG DEV INSTALL CHECK B-20261218 ###earthngDevInstallCheck', flags) then
+  im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 210, viewport.Pos.y + 78), im.Cond_FirstUseEver)
+  im.SetNextWindowSize(im.ImVec2(190, 0), im.Cond_Always)
+  if M.winguard.begin(im, 'EARTHNG BUILD###earthngBuildNumber', flags) then
     if im.SetWindowFontScale then im.SetWindowFontScale(1.05) end
-    local version = tostring(info.version or '0.2')
-    local build = tostring(info.build or 'development')
-    if S.modInfoOpen then
-      if im.Button(L('Свернуть ▲', 'Collapse ▲')) then S.modInfoOpen = false end
-    else
-      if im.Button(L('Показать изменения ▼', 'Show changes ▼')) then S.modInfoOpen = true end
-    end
+    im.TextColored(im.ImVec4(.45, .78, 1, 1), build)
     im.SameLine()
     if im.Button(L('Скрыть', 'Hide')) then S.modInfoHidden = true end
-    if S.modInfoOpen then
-      im.Separator()
-      im.TextColored(im.ImVec4(1, .62, .28, 1), L('Сборка', 'Build') .. ': ' .. build)
-      im.TextWrapped(L(info.status and info.status.uk or 'Текущая версия разработки.',
-        info.status and info.status.en or 'Current development build.'))
-      im.Separator()
-      im.TextColored(im.ImVec4(.45, .78, 1, 1), L('Что изменено', 'What changed'))
-      for _, item in ipairs(info.changes or {}) do
-        local line = lang == 'en' and (item.en or item.uk) or (item.uk or item.en)
-        if line then im.BulletText(line) end
-      end
-      im.Separator()
-      im.TextColored(im.ImVec4(.8, .72, .42, 1), L('Последний перенос TerrainBlock', 'Last TerrainBlock move'))
-      local turfStats = detail and detail.turf and detail.turf.stats
-      local move = turfStats and turfStats.lastMove
-      if move then
-        local patchTime = move.patchSeconds and string.format('%.2f s', move.patchSeconds)
-          or L('ещё выполняется', 'pending')
-        im.TextWrapped(string.format('%s · %s · %d/%d chunks · setPosition %.1f ms · patch %s',
-          tostring(move.kind or '?'), tostring(move.phase or '?'), tonumber(move.completedChunks) or 0,
-          tonumber(move.chunks) or 0, tonumber(move.setPositionMs) or 0, patchTime))
-      else
-        im.TextWrapped(L('Перенос ещё не записан в этой поездке.', 'No move recorded in this drive yet.'))
-      end
-      im.Separator()
-      im.TextColored(im.ImVec4(.45, .9, .58, 1), L('Что протестировать сейчас', 'What to test now'))
-      for i, item in ipairs(info.checks or {}) do
-        local line = lang == 'en' and (item.en or item.uk) or (item.uk or item.en)
-        if line then im.BulletText(tostring(i) .. '. ' .. line) end
-      end
-      if info.unchanged then
-        im.Separator()
-        im.TextWrapped(L(info.unchanged.uk or '', info.unchanged.en or ''))
-      end
-    end
     if im.SetWindowFontScale then im.SetWindowFontScale(1.0) end
   end
   im.End()

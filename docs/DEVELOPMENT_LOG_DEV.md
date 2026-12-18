@@ -30,3 +30,11 @@
 - Kept the wheel contact material probe as a separate UI app.
 - Confirmed the active fast-art material definitions contain no road debug colour override. The field-track PBR material fix remains in place.
 - Removed the old combined MOD INFO/grass app and its obsolete archive copy.
+
+## 2026-12-18 — Standalone build-number HUD
+
+- Removed the build-number panel from the world.lua ImGui overlay so it no longer appears as part of the driving debug UI.
+- Removed the build line from the Grass Debug app. Grass diagnostics remain unchanged and independently hideable.
+- Added a separate compact `EarthNG Build Number` UI app. It listens to the existing grass telemetry event only to read the current build ID; its visible content is just `BUILD <id>`, in larger type, and it can be hidden independently through the UI Apps manager.
+- Installer now installs the new app, and both the installer and planet ZIP builder keep UI apps out of the planet archive.
+- Incremented the dev build ID from `0.001` to `0.002` and synchronized installer verification.

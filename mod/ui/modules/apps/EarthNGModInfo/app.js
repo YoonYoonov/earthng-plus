@@ -55,14 +55,11 @@ angular.module('beamng.apps')
           '<h3>Что протестировать</h3><ol><li ng-repeat="line in info.checks track by $index">{{line}}</li></ol>' +
           '<h3>Диагностика травы</h3>' +
           '<div class="emi-metrics">' +
-            '<div>Страховочный слой: <b ng-class="info.fallbackActive ? \'emi-good\' : \'emi-muted\'">{{info.fallbackActive ? \'активен\' : \'ожидание\'}}</b></div>' +
-            '<div>Временных участков: {{info.fallbackTiles}}</div>' +
-            '<div>Загружено патчей в резерв: {{info.fallbackTrackedPatches}}</div>' +
-            '<div>Готовых патчей рядом: {{info.fallbackReadyPatches}}</div>' +
-            '<div>Создано ячеек страховки: {{info.fallbackLiveCells}}</div>' +
-            '<div>Радиус предварительной подготовки: {{info.fallbackPrefetchRadius}} м</div>' +
-            '<div>Всего исходных патчей в памяти: {{info.fallbackSourcePatches}}</div>' +
-            '<div>Скорость машины: {{info.fallbackSpeedKmh | number:0}} км/ч</div>' +
+            '<div class="emi-section">Штатный GroundCover (последний кадр)</div>' +
+            '<div>Ячеек: <b>{{info.groundCover.cells == null ? \'н/д\' : info.groundCover.cells}}</b></div>' +
+            '<div>Билбордов: <b>{{info.groundCover.billboards == null ? \'н/д\' : (info.groundCover.billboards | number:0)}}</b></div>' +
+            '<div>Пакетов отрисовки: {{info.groundCover.batches == null ? \'н/д\' : info.groundCover.batches}}</div>' +
+            '<div>Инстансных форм: {{info.groundCover.shapes == null ? \'н/д\' : info.groundCover.shapes}}</div>' +
             '<div ng-if="info.move">Перенос блока: {{moveKind(info.move.kind)}} / {{movePhase(info.move.phase)}}, участков {{info.move.completedChunks}} из {{info.move.chunks}}</div>' +
             '<div ng-if="!info.move">Перенос TerrainBlock ещё не записан.</div>' +
           '</div>' +
@@ -84,12 +81,11 @@ angular.module('beamng.apps')
     link: function (scope, element) {
       scope.info = {
         version: '0.2', build: 'Ожидание EarthNG…', status: 'Ожидание данных…',
-        changes: [], checks: [], fallbackActive: false, fallbackTiles: 0,
-        fallbackSourcePatches: 0, fallbackTrackedPatches: 0, fallbackReadyPatches: 0, fallbackLiveCells: 0, fallbackPrefetchRadius: 0, fallbackSpeedKmh: 0, move: null, unchanged: ''
+        changes: [], checks: [], groundCover: {cells: null, billboards: null, batches: null, shapes: null}, move: null, unchanged: ''
       };
       scope.hasData = false;
       scope.moveKind = function (value) {
-        return {'reload-with-fallback': 'перезагрузка с временной страховочной травой'}[value] || value || 'неизвестно';
+        return {'terrain-reload': 'перезагрузка TerrainBlock'}[value] || value || 'неизвестно';
       };
       scope.movePhase = function (value) {
         return {starting: 'начало', 'postApply-done': 'перестроение TerrainBlock завершено'}[value] || value || 'неизвестно';

@@ -2,7 +2,7 @@
 -- Keep the build id unique so the player can identify the exact package they installed.
 return {
   version = '0.2',
-  build = '0.2-turf-fallback-04',
+  build = '0.2-turf-fallback-05',
   status = {
     uk = 'Добавлен временный страховочный слой TSStatic: он подготавливается до переноса TerrainBlock и остаётся минимум на 4 секунды после него. Это экспериментальная реализация, требуется проверка в BeamNG.',
     en = 'A temporary TSStatic safety carpet is added: it is prepared before TerrainBlock moves and stays for 4 seconds after. This is experimental and needs an in-game BeamNG test.',
@@ -13,8 +13,8 @@ return {
       en = 'Before TerrainBlock moves, nearby grass patches are duplicated as collision-free TSStatic tufts. They do not depend on GroundCover and should survive its billboard-cell rebuild.',
     },
     {
-      uk = 'Временный слой обновляется вокруг машины каждые 0,3 секунды и сохраняется минимум 4 секунды после переноса.',
-      en = 'The temporary layer refreshes around the vehicle every 0.3 seconds and stays for at least 4 seconds after the move.',
+      uk = 'Временный слой обновляется вокруг машины каждые 0,75 секунды и сохраняется минимум 4 секунды после переноса.',
+      en = 'The temporary layer refreshes around the vehicle every 0.75 seconds and stays for at least 4 seconds after the move.',
     },
     {
       uk = 'В MOD INFO добавлена диагностика: активен ли страховочный слой и сколько временных участков он удерживает.',

@@ -523,8 +523,10 @@ local block             -- the block in the game: {x0, y0, seq, revision, file}
 local work              -- the next block being gathered (a coroutine)
 local patch             -- an in-place patch being put in: {chunks, i, heights, layers, n}
 local covers = {}       -- GroundCover object names made
-local coverSet = {}     -- name -> true
+local coverSet = {}     -- name -> true/false (false: stock definition absent)
+local coverRetry = {}   -- name -> next M.now at which a failed creation may be retried
 local defsCache, loadedMaterials = {}, {}
+M.COVER_RETRY = 10      -- seconds: isolate a broken stock definition without retrying it every frame
 local stats = {moves = 0, patches = 0, squares = 0, ms = 0, error = nil}
 -- What took the grass away or grew it again, and when (the report's turf.events and turf.eventLog:
 -- kind@clock/km/h): a flush regrows every cell, a set's covers made again too, a chunk's updateGrid
@@ -1109,7 +1111,7 @@ local function removeCovers()
     local o = scenetree.findObject(name)
     if o then pcall(function() o:delete() end) end
   end
-  covers, coverSet = {}, {}
+  covers, coverSet, coverRetry = {}, {}, {}
 end
 
 -- Pure: is a definition wanted now: always, or only standing still; a wood's when the planet
@@ -1187,32 +1189,45 @@ end
 -- are still to be made.
 local function ensureCovers(limit)
   local made, left = 0, 0
-  local ok, err = pcall(function()
-    for _, d in ipairs(M.DEFS) do
-      local name = M.PREFIX .. (d.name or d.src)
-      local want = M.wanted(d)
-      if want and coverSet[name] == nil then
-        if limit and made >= limit then
-          left = left + 1
+  local now = M.now or 0
+  for _, d in ipairs(M.DEFS) do
+    local name = M.PREFIX .. (d.name or d.src)
+    local want = M.wanted(d)
+    if want and coverSet[name] == nil then
+      if now < (coverRetry[name] or 0) then
+        left = left + 1
+      elseif limit and made >= limit then
+        left = left + 1
+      else
+        -- One bad stock definition must not tear down every working grass layer.
+        local ok, result = pcall(makeCover, d, name)
+        if ok then
+          coverSet[name] = result and true or false
+          coverRetry[name] = nil
+          if result then covers[#covers + 1] = name; made = made + 1 end
         else
-          -- false: the game has no such definition; not asked again
-          coverSet[name] = makeCover(d, name)
-          if coverSet[name] then covers[#covers + 1] = name; made = made + 1 end
-        end
-      elseif not want and coverSet[name] then
-        local o = scenetree.findObject(name)
-        if o then pcall(function() o:delete() end) end
-        coverSet[name] = nil
-        for k = #covers, 1, -1 do
-          if covers[k] == name then table.remove(covers, k) end
+          coverSet[name] = nil
+          coverRetry[name] = now + M.COVER_RETRY
+          stats.error = tostring(result)
+          stats.coverErrors = (stats.coverErrors or 0) + 1
+          stats.coverErrorLog = stats.coverErrorLog or {}
+          if #stats.coverErrorLog < 40 then
+            stats.coverErrorLog[#stats.coverErrorLog + 1] = string.format('%s (%s/%s): %s',
+              name, tostring(d.source), tostring(d.src), tostring(result))
+          end
+          log('W', 'e2r.turf', string.format('ground cover %s (%s/%s): %s',
+            name, tostring(d.source), tostring(d.src), tostring(result)))
+          left = left + 1
         end
       end
+    elseif not want and coverSet[name] then
+      local o = scenetree.findObject(name)
+      if o then pcall(function() o:delete() end) end
+      coverSet[name], coverRetry[name] = nil, nil
+      for k = #covers, 1, -1 do
+        if covers[k] == name then table.remove(covers, k) end
+      end
     end
-  end)
-  if not ok then
-    stats.error = tostring(err)
-    log('W', 'e2r.turf', 'ground cover: ' .. tostring(err))
-    removeCovers()
   end
   stats.covers = #covers
   return #covers > 0, left
@@ -1879,7 +1894,7 @@ end
 function M.reset()
   tiles, count, revision, block, work, pending, patch = {}, 0, 0, nil, nil, {}, nil
   land.grids, land.count, M.heldRevision = {}, 0, M.heldRevision + 1
-  covers, coverSet, defsCache, loadedMaterials = {}, {}, {}, {}
+  covers, coverSet, coverRetry, defsCache, loadedMaterials = {}, {}, {}, {}, {}
   M.readyState, M.at, M.failed, M.tune, M.off, M.woodLayers = nil, nil, nil, nil, nil, nil
   M.landState = nil
   M.still, M.speed, M.lastP, M.slowSince, M.fastSince, M.coversLeft, M.coverAt = nil, nil, nil, nil, nil, nil, nil

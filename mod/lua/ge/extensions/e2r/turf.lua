@@ -540,6 +540,9 @@ local function coverName(d, generation)
 end
 M.COVER_RETRY = 10      -- seconds: isolate a broken stock definition without retrying it every frame
 local stats = {moves = 0, patches = 0, squares = 0, ms = 0, error = nil}
+local diag = {stepCalls = 0, activeFrames = 0, movingFrames = 0, updateGridCalls = 0,
+  postApplyCalls = 0, patchChunksDone = 0, refreshQueued = 0}
+stats.diag = diag
 -- What took the grass away or grew it again, and when (the report's turf.events and turf.eventLog:
 -- kind@clock/km/h): a flush regrows every cell, a set's covers made again too, a chunk's updateGrid
 -- its own cells (turf.nearGrid: those within NEAR_GRID m of the car, where it shows).
@@ -556,6 +559,8 @@ function M.diag(x, y, px, py, why)
   end
 end
 local function note(kind)
+  diag.lastEvent = kind
+  diag.lastEventAt = M.now or 0
   stats.events = stats.events or {}
   stats.events[kind] = (stats.events[kind] or 0) + 1
   stats.eventLog = stats.eventLog or {}
@@ -1372,6 +1377,8 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
     tb:setPosition(vec3(x0, y0, base))
     tb:setField('maxHeight', 0, tostring(range))
     tb:setField('terrainFile', 0, '/' .. path)
+    diag.postApplyCalls = (diag.postApplyCalls or 0) + 1
+    diag.lastPostApplyAt = M.now or 0
     tb:postApply()
     if stats.lastMove then stats.lastMove.phase, stats.lastMove.reloadAt = 'postApply-done', M.now or 0 end
   end
@@ -1397,6 +1404,8 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
     elseif moved and refresh then
       if #refresh > 0 then patch = {chunks = refresh, i = 1, heights = heights, layers = layers, refresh = true} end
       stats.refreshChunks = (stats.refreshChunks or 0) + #refresh
+      diag.refreshQueued = (diag.refreshQueued or 0) + #refresh
+      diag.lastRefreshQueued = #refresh
       M.stale, M.standSince = true, nil
     elseif flushGroundCoverGrids then
       flushGroundCoverGrids()
@@ -1487,6 +1496,10 @@ end
 
 local function patchStep()
   local P = patch
+  diag.patchTotal = #P.chunks
+  diag.patchIndex = P.i or 1
+  diag.patchRemaining = math.max(0, #P.chunks - (P.i or 1) + 1)
+  diag.patchRefresh = P.refresh and true or false
   local tb = scenetree.findObject(M.NAME)
   if not tb or not block then patch = nil; return 0 end
   local q = M.carP
@@ -1547,6 +1560,10 @@ local function patchStep()
       if P.layersDirty and (M.GRID_MATERIALS or M.GROUND) then tb:updateGridMaterials(a, b) end
       local before = clock and clock:stop()
       tb:updateGrid(a, b)
+      diag.updateGridCalls = (diag.updateGridCalls or 0) + 1
+      diag.patchChunksDone = (diag.patchChunksDone or 0) + 1
+      diag.lastUpdateGridAt = M.now or 0
+      diag.lastGridRect = string.format('%d,%d-%d,%d', c[1], c[2], c[3], c[4])
       if NR then
         stats.nearGrid = (stats.nearGrid or 0) + 1
         stats.nearLog = stats.nearLog or {}
@@ -1697,9 +1714,25 @@ end
 function M.step(p, now, tune)
   -- (the land itself: its grids; a block left with none is emptied once)
   M.now = now
+  diag.stepCalls = (diag.stepCalls or 0) + 1
+  diag.lastStepAt = now
+  diag.blockPresent = block ~= nil
+  diag.workActive = work ~= nil
+  diag.patchActive = patch ~= nil
+  diag.patchTotal = patch and #patch.chunks or 0
+  diag.patchIndex = patch and (patch.i or 1) or 0
+  diag.patchRemaining = patch and math.max(0, #patch.chunks - (patch.i or 1) + 1) or 0
+  diag.covers = #covers
+  diag.coversLeft = M.coversLeft or 0
+  diag.stale = M.stale and true or false
+  diag.lastError = stats.error
   local held = M.GROUND and land.count or count
-  if not p or not M.active() or (held == 0 and not (M.GROUND and block and not block.empty)) then return false end
+  local isActive = p ~= nil and M.active()
+  diag.active = isActive and true or false
+  if not isActive or (held == 0 and not (M.GROUND and block and not block.empty)) then return false end
+  diag.activeFrames = (diag.activeFrames or 0) + 1
   M.carP = p
+  diag.x, diag.y = p.x, p.y
   M.track(p, now)
   if tune and tune ~= M.tune then
     -- a new quality: the grass thinner or thicker, nearer or farther (0: none)
@@ -1740,6 +1773,13 @@ function M.step(p, now, tune)
   -- (M.full, world.lua's extreme and screenshot modes: the full layers at any speed)
   if M.stillOn ~= false then M.motion(p, now) else M.still = false end
   if M.full and M.stillOn ~= false then M.still = true end
+  diag.speedKmh = (M.speed or 0) * 3.6
+  diag.moving = (M.speed or 0) > 1 and true or false
+  if diag.moving then diag.movingFrames = (diag.movingFrames or 0) + 1 end
+  diag.still = M.still and true or false
+  diag.blockX, diag.blockY = block and block.x0 or nil, block and block.y0 or nil
+  diag.covers, diag.coversLeft = #covers, M.coversLeft or 0
+  diag.stale = M.stale and true or false
   -- If the car leaves while a local stand refresh is queued, its still-only covers are no
   -- longer wanted; stop spending updateGrid calls on the area it has just left.
   if patch and patch.still and not M.still then patch, M.standSince = nil, nil end
@@ -2080,6 +2120,9 @@ function M.reset()
   M.vx, M.vy, M.tx, M.ty, M.tt, M.workMove, M.placeWant, M.placeSeen = nil, nil, nil, nil, nil, nil, nil, 0
   M.DEFS, M.placeSet, stats.set = M.SETS.temperate, nil, nil
   stats.moves, stats.patches, stats.squares, stats.error = 0, 0, 0, nil
+  for k in pairs(diag) do diag[k] = nil end
+  diag.stepCalls, diag.activeFrames, diag.movingFrames, diag.updateGridCalls = 0, 0, 0, 0
+  diag.postApplyCalls, diag.patchChunksDone, diag.refreshQueued = 0, 0, 0
 end
 
 return M

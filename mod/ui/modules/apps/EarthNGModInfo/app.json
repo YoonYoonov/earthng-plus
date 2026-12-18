@@ -2,17 +2,17 @@
   "name": "EarthNG MOD INFO",
   "author": "EarthNG",
   "version": "0.2",
-  "description": "EarthNG build notes, test checklist and terrain/grass diagnostics.",
+  "description": "EarthNG build notes, test checklist, grass streaming diagnostics. Scroll the app body to read all content.",
   "directive": "earthngModInfo",
   "domElement": "<earthng-mod-info></earthng-mod-info>",
   "types": [
     "ui.apps.categories.debug"
   ],
   "css": {
-    "width": "380px",
-    "height": "460px",
-    "min-width": "300px",
-    "min-height": "240px",
+    "width": "420px",
+    "height": "560px",
+    "min-width": "320px",
+    "min-height": "300px",
     "top": "80px",
     "right": "20px"
   },

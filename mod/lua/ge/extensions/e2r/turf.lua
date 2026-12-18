@@ -1896,7 +1896,7 @@ function M.sinkForCollision()
   return function() tb:setPosition(pos) end
 end
 
--- density ('low', 'normal', 'high' or a factor) and distance: the objects are made again
+-- density ('low', 'normal', 'high' or a factor) and distance: the new object generation is staged
 function M.set(density, distance)
   local d, r = tonumber(density) or M.density, tonumber(distance) or M.distance
   if d == M.density and r == M.distance then return end
@@ -1980,7 +1980,7 @@ function M.setPlace(name)
       M.stale = false
     end
   else
-    covers, coverSet, coverDefs, coverRetry = {}, {}, {}, {}
+    covers, coverSet, coverDefs, coverGen, coverRetry = {}, {}, {}, {}, {}
   end
   return true
 end

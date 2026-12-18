@@ -34,8 +34,8 @@ EXCLUDED_FILES = {"earthng/planet/guide.json"}
 EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/",)
 OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua")
 
-EXPECTED_BUILD_ID = "DEV-INSTALL-CHECK-20261218-A"
-EXPECTED_DEBUG_TITLE = "EARTHNG DEV INSTALL CHECK 2026-12-18"
+EXPECTED_BUILD_ID = "DEV-INSTALL-CHECK-20261218-B"
+EXPECTED_DEBUG_TITLE = "EARTHNG DEV INSTALL CHECK B-20261218"
 RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
 WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"
 

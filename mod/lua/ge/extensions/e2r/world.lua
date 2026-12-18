@@ -1667,13 +1667,20 @@ local function turfFallbackStep(p, now)
     if state then
       local stream = getDetailStream()
       for _, tile in ipairs(state.tiles) do stream:remove(tile) end
+      if state.group then pcall(function() state.group:deleteAllObjects(); state.group:delete() end) end
       S.turfFallback = nil
     end
     return
   end
   if not p then return end
   if not state then
-    state = {tiles = {}, patches = {}, nextAt = 0}
+    local oldGroup = scenetree.findObject('e2rTurfFallback')
+    if oldGroup then pcall(function() oldGroup:delete() end) end
+    local group = createObject('SimGroup')
+    group:setName('e2rTurfFallback')
+    group:registerObject('e2rTurfFallback')
+    scenetree.MissionGroup:addObject(group)
+    state = {tiles = {}, patches = {}, nextAt = 0, group = group}
     S.turfFallback = state
   end
   if now < state.nextAt then return end
@@ -1692,7 +1699,7 @@ local function turfFallbackStep(p, now)
   end
   for _, patch in ipairs(patches) do
     if not state.patches[patch] then
-      local tile = {dropped = false}
+      local tile = {dropped = false, decor = state.group}
       if stream.addFallback and stream:addFallback(tile, patch) then
         state.patches[patch] = tile
       end

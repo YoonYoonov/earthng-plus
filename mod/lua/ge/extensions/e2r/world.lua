@@ -2031,7 +2031,9 @@ function LIMIT.turfPlace(p)
   if S.turfPlaceAt and S.now - S.turfPlaceAt < 5 then return end
   S.turfPlaceAt = S.now
   local ok, place = pcall(native.placeAt, p.x, p.y)
-  if ok then
+  -- A temporarily unavailable climate lookup is not a temperate climate. Keep the last
+  -- confirmed set; otherwise nil -> setOf(nil) tears down and rebuilds every GroundCover.
+  if ok and type(place) == 'table' then
     T.setPlace(T.setOf(place))
     result.turfSet = T.placeSet or 'temperate'
   end

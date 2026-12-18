@@ -85,8 +85,10 @@ M.PATCH_CALLS = 3000 -- engine calls (a sample's height and layer) a frame at mo
 M.PATCH_MS = 2
 M.PATCH_MAX = 60000  -- samples that differ: beyond, the block is written again
 -- In diff mode, moveDiff computes which nearby chunks changed between the old and new block.
--- commit still uses the established .ter/postApply reload path. Changed nearby chunks are then refreshed with updateGrid
--- (M.moveDiff), GROW_CHUNKS a frame, nearest the car first, within GROW_REACH m. 'flush': as before.
+-- A moved block still uses the established .ter/postApply path. That path invalidates the complete
+-- camera-local GroundCover grid, so commit calls flushGroundCoverGrids after the final transform.
+-- Local updateGrid queues cannot rebuild a globally invalidated camera grid and previously grew
+-- into thousands of repeated chunks; updateGrid remains for ordinary in-place terrain patches.
 -- updateGridMaterials is not called (GRID_MATERIALS): the hidden block's grass reads the layers
 -- from the samples, and after it the grass regrew with part of the definitions only (no flowers,
 -- no tall tufts; probe-p4 p_turf3).
@@ -1438,48 +1440,32 @@ local function commit(x0, y0, heights, layers, base, range, refresh)
   if hasCovers then
     if qualityFlushed then
       M.stale = false
-    elseif moved then
-      -- postApply invalidates GroundCover cells globally, even when the terrain diff is empty.
-      -- Rebuild the camera-local area with updateGrid; changed-only chunks are not sufficient.
-      local localRefresh = {}
-      local p = M.carP
-      if p then
-        local C, S, N = M.PATCH_CHUNK, M.SQUARE, M.N
-        local width, last = C * S, floor((N - 1) / C)
-        local reach, originX, originY = M.STILL and M.STILL.leaveM or M.GROW_REACH, x0, y0
-        local cx0 = max(0, min(last, floor((p.x - reach - originX) / width)))
-        local cx1 = max(0, min(last, floor((p.x + reach - originX) / width)))
-        local cy0 = max(0, min(last, floor((p.y - reach - originY) / width)))
-        local cy1 = max(0, min(last, floor((p.y + reach - originY) / width)))
-        for cy = cy0, cy1 do
-          for cx = cx0, cx1 do
-            local ax, ay = cx * C, cy * C
-            local bx, by = min(N - 1, ax + C), min(N - 1, ay + C)
-            local dx, dy = originX + (ax + bx) * S / 2 - p.x, originY + (ay + by) * S / 2 - p.y
-            localRefresh[#localRefresh + 1] = {ax, ay, bx, by, false, dx * dx + dy * dy}
-          end
-        end
-        table.sort(localRefresh, function(a, b) return a[6] < b[6] end)
-        for i = 1, #localRefresh do localRefresh[i][6] = nil end
-      end
-      if #localRefresh > 0 then
-        patch = {chunks = localRefresh, i = 1, heights = heights, layers = layers, refresh = true,
-          moveRefresh = true, moveRefreshChunks = localRefresh, sx = p.x, sy = p.y}
-        stats.refreshChunks = (stats.refreshChunks or 0) + #localRefresh
-        diag.refreshQueued = (diag.refreshQueued or 0) + #localRefresh
-        diag.lastRefreshQueued = #localRefresh
+    elseif moved and type(flushGroundCoverGrids) == 'function' then
+      -- TerrainBlock movement/postApply invalidates the camera-local GroundCover grid globally.
+      -- updateGrid on nearby rectangles cannot restore that grid; lift the engine's regeneration
+      -- budget in this same frame, after the final setPosition, so the active covers rebuild now.
+      local ok, err = pcall(flushGroundCoverGrids)
+      if ok then
+        diag.moveFlushes = (diag.moveFlushes or 0) + 1
+        diag.lastMoveFlushAt = M.now or 0
+        note('flush:move')
+        M.stale, M.standSince = false, nil
+      else
+        stats.error = 'GroundCover move flush: ' .. tostring(err)
         M.stale, M.standSince = true, nil
-        note('refresh:move-queued')
-      elseif flushGroundCoverGrids then
-        -- No usable car position: preserve correctness with a guarded global fallback.
-        flushGroundCoverGrids()
-        note('flush:move-no-position')
+        note('flush:move-error')
+        log('W', 'e2r.turf', stats.error)
+      end
+    elseif moved then
+      -- Older engine builds without the flush hook still get the normal camera-driven rebuild.
+      M.stale, M.standSince = true, nil
+      note('flush:move-unavailable')
+    elseif type(flushGroundCoverGrids) == 'function' then
+      local ok = pcall(flushGroundCoverGrids)
+      if ok then
+        note('flush:commit')
         M.stale = false
       end
-    elseif flushGroundCoverGrids then
-      flushGroundCoverGrids()
-      note('flush:commit')
-      M.stale = false
     end
   end
   stats.moves = stats.moves + 1
@@ -1949,27 +1935,8 @@ function M.step(p, now, tune)
       if #r.chunks > 0 then
         local sx, sy = (p.x - x0) / M.SQUARE, (p.y - y0) / M.SQUARE
         local function d(c) return ((c[1] + c[3]) / 2 - sx) ^ 2 + ((c[2] + c[4]) / 2 - sy) ^ 2 end
-        local moveRefreshChunks = patch and patch.moveRefreshChunks
-        if moveRefreshChunks and #moveRefreshChunks > 0 then
-          -- A completed gather may arrive while the postApply camera-local refresh is still queued.
-          -- Merge those refresh-only rectangles into the terrain patch instead of replacing them.
-          local seen = {}
-          for i = 1, #r.chunks do
-            local c = r.chunks[i]
-            seen[c[1] .. ':' .. c[2] .. ':' .. c[3] .. ':' .. c[4]] = true
-          end
-          for i = 1, #moveRefreshChunks do
-            local c = moveRefreshChunks[i]
-            local key = c[1] .. ':' .. c[2] .. ':' .. c[3] .. ':' .. c[4]
-            if not seen[key] then
-              r.chunks[#r.chunks + 1] = c
-              seen[key] = true
-            end
-          end
-        end
         table.sort(r.chunks, function(a, b) return d(a) < d(b) end)
-        patch = {chunks = r.chunks, i = 1, heights = heights, layers = layers, n = r.changed, held = r.held,
-          moveRefresh = moveRefreshChunks and true or false, moveRefreshChunks = moveRefreshChunks}
+        patch = {chunks = r.chunks, i = 1, heights = heights, layers = layers, n = r.changed, held = r.held}
         note('patch' .. #r.chunks)
         stats.patchSamples = (stats.patchSamples or 0) + r.changed
       elseif r.held then

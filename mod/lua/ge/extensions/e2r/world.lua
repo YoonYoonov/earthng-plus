@@ -9345,6 +9345,33 @@ function M.onUpdate(dtReal, dtSim)
   end
 end
 
+local streamDiagLastAt = 0
+local streamDiagFileStarted = false
+local streamDiagFileError = false
+local function writeStreamDiagnostic(dtReal, dtSim)
+  local clock = os.clock()
+  if clock - streamDiagLastAt < 0.5 then return end
+  streamDiagLastAt = clock
+  if type(native.diagnosticsSnapshot) ~= 'function' then return end
+  local ok, err = pcall(function()
+    local snapshot = native.diagnosticsSnapshot()
+    if not snapshot then return end
+    local path = 'settings/earthng_stream_diagnostics.jsonl'
+    local file = assert(io.open(path, streamDiagFileStarted and 'a' or 'w'))
+    file:write(jsonEncode({
+      type = streamDiagFileStarted and 'sample' or 'session',
+      wallTime = os.time(), elapsed = S.now, dtReal = dtReal, dtSim = dtSim,
+      state = S.state, native = snapshot
+    }), '\n')
+    file:close()
+    streamDiagFileStarted = true
+  end)
+  if not ok and not streamDiagFileError then
+    streamDiagFileError = true
+    log('E', logTag, 'EarthNG stream diagnostic write failed: ' .. tostring(err))
+  end
+end
+
 local grassDebugPublishAt = 0
 local groundCoverDiagFileStarted = false
 local groundCoverDiagFileError = false
@@ -9532,6 +9559,7 @@ function M.tick(dt)
       profAdd('pool', poolMs)
     end
     native.update(dt, genBudget, test and test.genBudget or (S.shotBudget and LIMIT.shotNativeMs or nil), S.now)
+    writeStreamDiagnostic(dtReal, dtSim)
     S.nativeMs = t:stop()
     profAdd('native', S.nativeMs - poolMs, collectgarbage('count') - kb)
     -- (a frame of the generator over 100 ms: where native.lua was, for the report)

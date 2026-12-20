@@ -209,8 +209,8 @@ class PoolScheduleTests(unittest.TestCase):
         lua.globals().pool.every = every
         return lua, mod, cv
 
-    # (36 m/s: under native.lua PATH.sceneOff, 40, from which no scene is built with the pool, and
-    # over REMOTE.roadStopFrom, 20, so a job stops after its road and after its scene)
+    # (36 m/s: under native.lua PATH.sceneOff, 75, and over REMOTE.roadStopFrom, 20, so a job
+    # stops after its road and is resumed for its scene when the scheduler says it can finish on time)
     def drive(self, lua, mod, cv, frames=1500, speed=36.0, x=1250.0):
         pool = lua.globals().pool
         most = 0
@@ -268,16 +268,33 @@ class PoolScheduleTests(unittest.TestCase):
         parked = sum(w.parked for w in pool.workers.values())
         self.assertEqual(parked, 0)
 
+    def test_on_time_near_scenes_remain_enabled_above_198_kmh(self):
+        # At 60 m/s (216 km/h), an on-time near scene must still be built.
+        # PATH.sceneOff now suppresses only the faster, late-scene case.
+        lua, mod, cv = self.make(every=12)
+        pool = lua.globals().pool
+        x, speed = 1250.0, 60.0
+        for _ in range(1500):
+            x += speed / 60
+            mod.pose(cv(dict(x=x, y=4750, vx=speed, vy=0, state='driving')))
+            pool.tick()
+            mod.update(.016, 4)
+        stream = mod.status().stream
+        near = [key for key, due in stream.wanted.items() if due < 1e6 and key not in self.landed]
+        self.assertTrue(any(stream.scenes[key] for key in near), 'no on-time near scene was completed at 216 km/h')
+        self.assertEqual(len(list(stream.failed.keys())), 0)
+        self.assertEqual(mod.pool().fell, 0)
+
     def test_the_land_comes_with_every_road_at_speed(self):
         # (2.12, the user: with the engine's block the ground was often transparent or not there:
-        # the land rode the grass layer, which no fast car waits for. At 60 m/s, over PATH.sceneOff,
+        # the land rode the grass layer, which no fast car waits for. At 80 m/s, over PATH.sceneOff,
         # a job parks after its road and no scene is built: the land comes all the same, as soon as
         # its worker has made it, not at a scene's turn that never comes.)
         lua, mod, cv = self.make(every=12, ground=True)
         pool = lua.globals().pool
         frame, road_at, ground_at = [0], {}, {}
         mod.onGround = lambda key, grid: ground_at.setdefault(key, (frame[0], grid.key))
-        x, speed = 1250.0, 60.0
+        x, speed = 1250.0, 80.0
         for f in range(1500):
             frame[0] = f
             x += speed / 60

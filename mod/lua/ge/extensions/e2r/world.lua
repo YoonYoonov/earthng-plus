@@ -9559,7 +9559,7 @@ function M.tick(dt)
       profAdd('pool', poolMs)
     end
     native.update(dt, genBudget, test and test.genBudget or (S.shotBudget and LIMIT.shotNativeMs or nil), S.now)
-    writeStreamDiagnostic(dtReal, dtSim)
+    writeStreamDiagnostic(dt, nil)
     S.nativeMs = t:stop()
     profAdd('native', S.nativeMs - poolMs, collectgarbage('count') - kb)
     -- (a frame of the generator over 100 ms: where native.lua was, for the report)

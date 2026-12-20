@@ -529,6 +529,9 @@ function M.update(landing, need, noTick)
   for k, w in pairs(pool) do
     if w.state == 'respawning' then
       if now >= (w.respawnAt or now) then spawnOne(k) end
+    elseif w.state == 'loading' then
+      local age = now - (w.spawnedAt or now)
+      if age > M.HEARTBEAT_TIMEOUT then retireWorker(k, string.format('worker did not initialize in %.1f s', age)) end
     elseif w.state == 'idle' or w.state == 'busy' then
       local last = w.lastBeat or w.spawnedAt or now
       if now - last > M.HEARTBEAT_TIMEOUT then retireWorker(k, string.format('no reply for %.1f s', now - last)) end

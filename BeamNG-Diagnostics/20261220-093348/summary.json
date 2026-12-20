@@ -1,0 +1,8 @@
+﻿{
+    "finishedAt":  "2026-12-20T09:39:01.2315415+03:00",
+    "recordingStarted":  true,
+    "samples":  129,
+    "durationSeconds":  293.42,
+    "gameLogCopied":  true,
+    "note":  "GPU counters depend on Windows driver exposure. Missing gpu.jsonl rows do not mean zero GPU usage."
+}

@@ -1,0 +1,67 @@
+﻿{
+    "capturedAt":  "2026-12-20T09:33:48.4701535+03:00",
+    "computer":  "DESKTOP-0M0MTNI",
+    "os":  {
+               "Caption":  "Майкрософт Windows 10 Корпоративная LTSC",
+               "Version":  "10.0.19044",
+               "BuildNumber":  "19044",
+               "OSArchitecture":  "64-разрядная"
+           },
+    "cpu":  {
+                "Name":  "AMD Ryzen 7 5700X 8-Core Processor             ",
+                "NumberOfCores":  8,
+                "NumberOfLogicalProcessors":  16,
+                "MaxClockSpeed":  3401
+            },
+    "gpu":  [
+                {
+                    "Name":  "AMD Radeon RX 5700 XT",
+                    "DriverVersion":  "32.0.21045.35002",
+                    "DriverDate":  "\/Date(1796860800000)\/",
+                    "PNPDeviceID":  "PCI\\VEN_1002\u0026DEV_731F\u0026SUBSYS_05AD1043\u0026REV_C1\\6\u002623C4BD0C\u00260\u002600000019"
+                }
+            ],
+    "physicalDisks":  [
+                          {
+                              "FriendlyName":  "SSDPR-CX300-120",
+                              "MediaType":  "SSD",
+                              "BusType":  "SATA",
+                              "HealthStatus":  "Healthy",
+                              "OperationalStatus":  "OK",
+                              "Size":  120034123776
+                          },
+                          {
+                              "FriendlyName":  "WDC WD10EZEX-08WN4A0",
+                              "MediaType":  "HDD",
+                              "BusType":  "SATA",
+                              "HealthStatus":  "Healthy",
+                              "OperationalStatus":  "OK",
+                              "Size":  1000204886016
+                          },
+                          {
+                              "FriendlyName":  "NE-512 2280",
+                              "MediaType":  "SSD",
+                              "BusType":  "NVMe",
+                              "HealthStatus":  "Healthy",
+                              "OperationalStatus":  "OK",
+                              "Size":  512110190592
+                          },
+                          {
+                              "FriendlyName":  "General UDisk",
+                              "MediaType":  "Unspecified",
+                              "BusType":  "USB",
+                              "HealthStatus":  "Healthy",
+                              "OperationalStatus":  "OK",
+                              "Size":  8053063680
+                          }
+                      ],
+    "systemDrive":  {
+                        "Number":  2,
+                        "FriendlyName":  "NE-512 2280",
+                        "BusType":  "NVMe",
+                        "HealthStatus":  "Healthy",
+                        "Size":  512110190592
+                    },
+    "logicalProcessorCount":  16,
+    "sampleIntervalSeconds":  1
+}

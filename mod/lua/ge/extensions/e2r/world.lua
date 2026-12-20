@@ -9559,9 +9559,9 @@ function M.tick(dt)
       profAdd('pool', poolMs)
     end
     native.update(dt, genBudget, test and test.genBudget or (S.shotBudget and LIMIT.shotNativeMs or nil), S.now)
-    writeStreamDiagnostic(dt, nil)
     S.nativeMs = t:stop()
     profAdd('native', S.nativeMs - poolMs, collectgarbage('count') - kb)
+    writeStreamDiagnostic(dt, nil)
     -- (a frame of the generator over 100 ms: where native.lua was, for the report)
     -- and the heap across it: a fall of many MB is the collector's atomic step paid in there
     if S.nativeMs - poolMs > 100 then

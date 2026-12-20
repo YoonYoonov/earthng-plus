@@ -275,7 +275,9 @@ class PoolScheduleTests(unittest.TestCase):
         mod.pose(cv(dict(x=1250, y=4750, vx=60, vy=0, state='driving')))
         mod.update(.016, 4)
         stream = mod.status().stream
-        self.assertTrue(stream.nearWaiting or stream.nearOwed or stream.nearUrgent)
+        # nearWaiting/nearOwed/nearUrgent are scheduler diagnostics, not status.stream fields.
+        diag = mod.diagnosticsSnapshot()
+        self.assertTrue(diag.nearWaiting or diag.nearOwed or diag.nearUrgent)
         self.assertEqual(mod.poolNeed(), 2)
 
     def test_on_time_near_scenes_remain_enabled_above_198_kmh(self):

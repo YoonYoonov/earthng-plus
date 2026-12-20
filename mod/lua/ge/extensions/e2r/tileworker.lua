@@ -611,7 +611,15 @@ end
 local current
 local queue, parked, seen, saidFree = {}, {}, 0, nil
 local PARK = {}   -- a job's yield at the end of a stage
-local who         -- {notify, worker}: where "free" is said (from the first job)
+local who         -- {notify, worker}: where "free" and heartbeats are said
+local lastBeat = 0
+local function heartbeat()
+  if not who then return end
+  local now = clock()
+  if now - lastBeat < 2 then return end
+  lastBeat = now
+  obj:queueGameEngineLua(string.format('%s(%d, 0, "beat", %.3f)', who.notify, who.worker, now))
+end
 -- a slow slice or a heap fall said as it happens (workers.lua stats.tl, research/perf): 'what
 -- wall rest', the wall clock at its start
 local function tell(fmt, ...)
@@ -702,7 +710,10 @@ function M.tuneGC(t)
   end
 end
 -- the modules loaded before the first job (workers.lua, at the VM's spawn during a landing)
-function M.warm() modules(); gcArm() end
+function M.warm(notify, worker)
+  if type(notify) == 'string' and tonumber(worker) then who = {notify = notify, worker = tonumber(worker)} end
+  modules(); gcArm()
+end
 
 -- The developer's loop (earthng/dev, workers.lua M.reload): this VM's modules take their files
 -- anew, each over its own table (hotswap.lua), so the locals above keep pointing at them. A job
@@ -739,6 +750,7 @@ end
 function M.peek()
   if current then return end
   gcLook()
+  heartbeat()
   local t, kb = clock(), collectgarbage('count')
   if TL.lastKb and kb < TL.lastKb - 8192 then
     tell('fall %.3f gap=%.0f mb=%.0f heap=%.0f idle', t, (t - (TL.lastAt or t)) * 1000, (TL.lastKb - kb) / 1024, kb / 1024)
@@ -749,7 +761,7 @@ end
 -- Resume the job in hand for about `ms`.
 function M.tick(ms, queuedAt)
   local job = current
-  if not job then settle(); return end
+  if not job then settle(); heartbeat(); return end
   gcLook()
   local t = clock()
   if queuedAt then
@@ -832,6 +844,7 @@ function M.tick(ms, queuedAt)
     end
   end
   if not current then settle() end
+  heartbeat()
 end
 
 function M.idle() return current == nil and #queue == 0 end

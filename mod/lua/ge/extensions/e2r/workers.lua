@@ -43,6 +43,9 @@ M.SLICES = {[0] = 4, [1] = 5, [2] = 6, [3] = 10}
 M.FLOOR = {[0] = 2, [1] = 3}
 M.STEADY = {[2] = true, [3] = true}
 M.FOLDER = '/temp/e2r_tiles'
+-- A worker must answer periodically even when it has no job. A missing heartbeat means its
+-- vehicle VM stopped processing commands; retire it and let native.lua retry its failed tiles.
+M.HEARTBEAT_TIMEOUT, M.RESPAWN_DELAY = 30, 3
 
 -- [k] = {veh, id, state = 'loading' | 'idle' | 'busy', sent = the commands sent to it (a job, a
 -- go, a cancel), parked = the jobs it holds stopped after their scene}. A worker is idle from
@@ -85,21 +88,26 @@ local function spawnOne(k)
   stats.spawnMs = stats.spawnMs + t:stop()
   if not veh then
     stats.spawnError = tostring(ok and 'no vehicle' or veh)
+    local previous = pool[k]
+    if previous and previous.state == 'respawning' then previous.respawnAt = os.clock() + 5 end
     return false
   end
   pcall(function() veh.playerUsable = false end)
   pcall(function() veh:setHidden(true) end)
   local id = veh:getID()
-  pool[k] = {veh = veh, id = id, state = 'loading', sent = 0, parked = 0}
+  local previous = pool[k]
+  if previous and previous.id then byId[previous.id] = nil end
+  pool[k] = {veh = veh, id = id, state = 'loading', sent = 0, parked = 0,
+    spawnedAt = os.clock(), lastBeat = os.clock(), respawns = previous and previous.respawns or 0}
   byId[id] = k
   stats.spawned = stats.spawned + 1
   veh:queueLuaCommand(string.format(
     -- (and its modules at once: the generator's chunk is ~150 ms of a VM, and the first job paid
     -- it inside a slice while driving, out/perf p2-d1)
     "local ok, w = pcall(function() return assert(loadfile(%q))() end) e2rTileWorker = ok and w or nil "
-    .. "if ok and w.warm then pcall(w.warm) end "
+    .. "if ok and w.warm then pcall(w.warm, %q, %d) end "
     .. "obj:queueGameEngineLua(string.format('%s(%d, 0, %%q, %%q)', ok and 'ready' or 'broken', ok and '' or tostring(w)))",
-    SCRIPT, NOTIFY, k))
+    SCRIPT, NOTIFY, k, NOTIFY, k))
   return true
 end
 
@@ -149,7 +157,7 @@ function M.is(id) return byId[id] ~= nil end
 function M.count()
   local ready, free = 0, 0
   for _, w in pairs(pool) do
-    if w.state ~= 'loading' and w.state ~= 'broken' then ready = ready + 1 end
+    if w.state ~= 'loading' and w.state ~= 'broken' and w.state ~= 'respawning' then ready = ready + 1 end
     if w.state == 'idle' then free = free + 1 end
   end
   return ready, free
@@ -330,6 +338,27 @@ local function sweep()
   end
 end
 
+-- Retire a VM that stopped answering. Its in-flight jobs are returned through the same
+-- error path as a worker-side exception, so native.lua can schedule them again.
+local function retireWorker(k, reason)
+  local w = pool[k]
+  if not w or w.state == 'respawning' then return end
+  if w.id then byId[w.id] = nil end
+  pcall(function() if w.veh then w.veh:delete() end end)
+  for id, job in pairs(jobs) do
+    if job.worker == k and job.state == 'running' then
+      if job.parked then
+        w.parked = math.max(0, (w.parked or 0) - 1)
+        job.parked = false
+      end
+      inbox[#inbox + 1] = {worker = k, id = id, kind = 'error', a = 'worker heartbeat timeout: ' .. tostring(reason)}
+    end
+  end
+  w.state, w.respawnAt = 'respawning', os.clock() + M.RESPAWN_DELAY
+  w.respawns = (w.respawns or 0) + 1
+  stats.workerTimeouts = (stats.workerTimeouts or 0) + 1
+end
+
 -- Every frame: spawn what is owed and take what the workers said (update), then give the busy
 -- ones their slice (tick). A caller that never calls tick has update do both, as until 24.11.
 function M.update(landing, need, noTick)
@@ -362,11 +391,16 @@ function M.update(landing, need, noTick)
           if (tonumber(part.bytes) or 0) > 0 then reloads.failed = reloads.failed + 1 end
         end
       elseif part.id == 0 then
-        if part.kind == 'free' then
+        if part.kind == 'beat' then
+          if w then w.lastBeat = os.clock(); w.beats = (w.beats or 0) + 1 end
+        elseif part.kind == 'free' then
           -- nothing to run, as of the commands it had taken: idle unless one was sent since
           if w and w.state ~= 'loading' and w.state ~= 'broken' and tonumber(part.a) == w.sent then w.state = 'idle' end
         else
-          if w then w.state = part.kind == 'ready' and 'idle' or 'broken' end
+          if w then
+            w.state = part.kind == 'ready' and 'idle' or 'broken'
+            w.lastBeat = os.clock()
+          end
           if part.kind ~= 'ready' then stats.broken = tostring(part.a) end
           -- (an A/B of the VM's collector: test_world.py --workers '{"GC_TUNE": {...}}', tileworker.lua GC)
           if w and part.kind == 'ready' and type(M.GC_TUNE) == 'table' then
@@ -489,6 +523,17 @@ function M.update(landing, need, noTick)
       end
     end
   end
+  -- Respawn timed-out workers and watch both idle and busy VMs. The heartbeat is emitted by
+  -- tileworker.lua only after its command loop gets control back, not merely when GE queues a tick.
+  local now = os.clock()
+  for k, w in pairs(pool) do
+    if w.state == 'respawning' then
+      if now >= (w.respawnAt or now) then spawnOne(k) end
+    elseif w.state == 'idle' or w.state == 'busy' then
+      local last = w.lastBeat or w.spawnedAt or now
+      if now - last > M.HEARTBEAT_TIMEOUT then retireWorker(k, string.format('no reply for %.1f s', now - last)) end
+    end
+  end
   if not noTick then M.tick(landing, need) end
   if #owned > 0 then sweep() end
   for k = #doomed, 1, -1 do
@@ -575,7 +620,9 @@ end
 
 function M.stats()
   local ready, free = M.count()
-  local out = {workers = ready, free = free, wanted = wanted}
+  local respawning = 0
+  for _, w in pairs(pool) do if w.state == 'respawning' then respawning = respawning + 1 end end
+  local out = {workers = ready, free = free, wanted = wanted, respawning = respawning}
   out.parkedNow = 0
   for _, w in pairs(pool) do out.parkedNow = out.parkedNow + (w.parked or 0) end
   for k, v in pairs(stats) do out[k] = v end

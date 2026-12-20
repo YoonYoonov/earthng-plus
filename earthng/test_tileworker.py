@@ -158,7 +158,7 @@ class PoolTests(unittest.TestCase):
           workers.SLICE_LANDING = 0
           local id = job(0, 0)
           frame(true)
-          assert(workers.news(id), 'job should have started')
+          assert(steps['0_0:road'] == 1, 'job should have started in the worker VM')
           local now = os.clock()
           os.clock = function() return now end
           now = now + workers.HEARTBEAT_TIMEOUT + 1

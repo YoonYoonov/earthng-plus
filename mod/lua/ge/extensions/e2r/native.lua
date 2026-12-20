@@ -1024,7 +1024,10 @@ M.poolNeed = function()
   local pose = active.pose
   if PATH.skin and REMOTE.live() and MODE.name == 'auto' and pose
       and (pose.vx or 0) ^ 2 + (pose.vy or 0) ^ 2 >= PATH.sleeveFull ^ 2 then
-    return (active.nearUrgent or active.nearOwed or active.nearWaiting) and 1 or 0
+    -- The far skin makes a missing near road less urgent, not less important to build.
+    -- Need 2 is the steady 6 ms slice; need 1 adapts down under frame pressure and starves
+    -- the pool during sustained high-speed streaming.
+    return (active.nearUrgent or active.nearOwed or active.nearWaiting) and 2 or 0
   end
   if active.nearUrgent then return 3 end
   if active.nearOwed then return 2 end

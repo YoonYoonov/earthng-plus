@@ -268,6 +268,16 @@ class PoolScheduleTests(unittest.TestCase):
         parked = sum(w.parked for w in pool.workers.values())
         self.assertEqual(parked, 0)
 
+    def test_fast_skin_keeps_near_worker_budget_steady(self):
+        # At 60 m/s the far skin can cover missing roads, but near tiles still need
+        # a steady worker slice. Returning need=1 adapts the slice down and starves the pool.
+        _, mod, cv = self.make(every=12)
+        mod.pose(cv(dict(x=1250, y=4750, vx=60, vy=0, state='driving')))
+        mod.update(.016, 4)
+        stream = mod.status().stream
+        self.assertTrue(stream.nearWaiting or stream.nearOwed or stream.nearUrgent)
+        self.assertEqual(mod.poolNeed(), 2)
+
     def test_on_time_near_scenes_remain_enabled_above_198_kmh(self):
         # At 60 m/s (216 km/h), an on-time near scene must still be built.
         # PATH.sceneOff now suppresses only the faster, late-scene case.

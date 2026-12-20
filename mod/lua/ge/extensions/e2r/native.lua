@@ -3548,6 +3548,63 @@ end
 -- The routing graphs of the pack regions round a box (lat/lon), each with the move into the
 -- driven region's frame (nil for that region itself): the route goes as far as the land that
 -- foreignOf streams in.
+-- Read-only snapshot for the optional stream diagnostics recorder. Keep this cheap:
+-- called twice a second, never walks source geometry or touches the generator.
+function M.diagnosticsSnapshot()
+  if not active or not state or not state.stream then return nil end
+  local st, a = state.stream, active
+  local function count(t)
+    local n = 0
+    for _ in pairs(t or {}) do n = n + 1 end
+    return n
+  end
+  local function copy(t)
+    local out = {}
+    for k, v in pairs(t or {}) do
+      if type(v) == 'number' or type(v) == 'string' or type(v) == 'boolean' then out[k] = v end
+    end
+    return out
+  end
+  local roads, scenes, grass, far, horizon = 0, 0, 0, 0, 0
+  for _, e in pairs(a.tiles or {}) do
+    if e.road then roads = roads + 1 end
+    if e.scene then scenes = scenes + 1 end
+    if e.grass then grass = grass + 1 end
+    if e.far then far = far + 1 end
+  end
+  local pose = a.pose or {}
+  local speed = math.sqrt((pose.vx or 0)^2 + (pose.vy or 0)^2)
+  local slow = {}
+  local src = st.slowResumes or {}
+  for i = math.max(1, #src - 19), #src do
+    local x = src[i]
+    if type(x) == 'table' then
+      slow[#slow + 1] = {key = x[1], kind = x[2], ms = x[3], layer = x[4],
+        before = x[5], after = x[6], elapsed = x[7], readMs = x[8], concatMs = x[9], clock = x[10]}
+    end
+  end
+  return {
+    region = st.region, country = st.country, generator = st.generator, mode = st.mode,
+    elapsed = a.elapsed or 0, speedMps = speed, speedKmh = speed * 3.6,
+    budgetMs = st.budgetMs or 0, building = st.building or 0, workKey = a.workKey,
+    workLayer = a.workHorizon and 'horizon' or (a.workFar and 'far' or (a.workGrass and 'grass' or (a.workScene and 'scene' or 'road'))),
+    workStage = a.work and (STAGE[a.work] or 'unknown') or nil,
+    queued = st.queued or 0, parkedScenes = count(a.parked), parkedGrass = count(a.parkedGrass),
+    parkedFar = count(a.parkedFar), waitingWorkers = count(a.waiting), desired = count(a.desired),
+    cachedTiles = count(a.tiles), cachedRoads = roads, cachedScenes = scenes, cachedGrass = grass,
+    cachedFar = far, cachedHorizon = count(a.horizon), failed = count(a.failed),
+    nearWaiting = a.nearWaiting and true or false, nearUrgent = a.nearUrgent and true or false,
+    nearOwed = a.nearOwed and true or false, sceneOff = PATH.skin and REMOTE.live() and MODE.name == 'auto'
+      and speed >= PATH.sceneOff or false,
+    lost = copy(st.lost), spentMs = copy(st.spentMs), stageMs = copy(st.stageMs),
+    ioStats = copy(st.ioStats), spend = copy(st.spend), slowResumes = slow,
+    cachedTriangles = st.cachedTriangles, cachedVertices = st.cachedVertices,
+    cachedSpareTriangles = st.cachedSpareTriangles, cachedSpareVertices = st.cachedSpareVertices,
+    loadRadius = st.loadRadius, farRadius = st.farRadius, farFast = st.farFast,
+    treeFastThresholdMps = PATH.treesFast, sceneOffThresholdMps = PATH.sceneOff,
+    pose = {x = pose.x, y = pose.y, vx = pose.vx, vy = pose.vy}
+  }
+end
 M.routingRegions = function(south, west, north, east)
   if not active then return {} end
   local out, r0 = {}, active.region

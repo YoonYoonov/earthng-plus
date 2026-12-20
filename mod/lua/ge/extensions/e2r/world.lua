@@ -9348,7 +9348,7 @@ end
 local streamDiagLastAt = 0
 local streamDiagFileStarted = false
 local streamDiagFileError = false
-local function writeStreamDiagnostic(dt, nil)
+local function writeStreamDiagnostic(dt, dtSim)
   local clock = os.clock()
   if clock - streamDiagLastAt < 0.5 then return end
   streamDiagLastAt = clock
@@ -9360,7 +9360,7 @@ local function writeStreamDiagnostic(dt, nil)
     local file = assert(io.open(path, streamDiagFileStarted and 'a' or 'w'))
     file:write(jsonEncode({
       type = streamDiagFileStarted and 'sample' or 'session',
-      wallTime = os.time(), elapsed = S.now, dtReal = dtReal, dtSim = dtSim,
+      wallTime = os.time(), elapsed = S.now, dtReal = dt, dtSim = dtSim,
       state = S.state, native = snapshot
     }), '\n')
     file:close()

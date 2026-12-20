@@ -76,7 +76,7 @@ local function vehicle(name)
   v.obj = {queueGameEngineLua = function(_, source) toGame[#toGame + 1] = source end}
   function v:getID() return self.id end
   function v:setHidden() end
-  function v:delete() end
+  function v:delete() self.deleted = true end
   function v:queueLuaCommand(source) self.commands[#self.commands + 1] = source end
   vehicles[#vehicles + 1] = v
   return v
@@ -88,11 +88,13 @@ workers = assert(load(workersSource, '@workers.lua'))()
 function frame(landing, need)
   workers.update(landing, need)
   for _, v in ipairs(vehicles) do
-    local commands = v.commands
-    v.commands = {}
-    e2rTileWorker, obj = v.worker, v.obj
-    for _, source in ipairs(commands) do assert(load(source))() end
-    v.worker = e2rTileWorker
+    if not v.deleted then
+      local commands = v.commands
+      v.commands = {}
+      e2rTileWorker, obj = v.worker, v.obj
+      for _, source in ipairs(commands) do assert(load(source))() end
+      v.worker = e2rTileWorker
+    end
   end
   local said = toGame
   toGame = {}

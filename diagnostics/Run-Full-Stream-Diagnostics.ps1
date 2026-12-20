@@ -1,5 +1,5 @@
 # Full BeamNG + EarthNG diagnostics (read-only, Windows PowerShell 5.1+)
-param([int]$IntervalMs=500)
+param([ValidateRange(500,5000)][int]$IntervalMs=1000)
 $ErrorActionPreference='Continue'
 $root=Join-Path ([Environment]::GetFolderPath('Desktop')) 'BeamNG-Full-Diagnostics'
 $dir=Join-Path $root (Get-Date -Format 'yyyyMMdd-HHmmss')

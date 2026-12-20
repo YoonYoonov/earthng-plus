@@ -119,6 +119,59 @@ class PoolTests(unittest.TestCase):
         lua.execute(f'workers.SLICE_LANDING = 1000; workers.start({count}, 0, 0, 0); settle({count + 2})')
         return lua
 
+    def test_worker_heartbeat_prevents_false_timeout_and_stalled_worker_respawns(self):
+        lua = self.make(1)
+        lua.execute("""
+          local id = job(0, 0)
+          settle(12)
+          assert(kinds(id) == 'road scene final done')
+          local originalClock = os.clock
+          local now = originalClock()
+          os.clock = function() return now end
+          -- A worker heartbeat refreshes the watchdog even if the VM has been quiet.
+          e2rWorkerSays(1, 0, 'beat', now)
+          workers.update(true)
+          now = now + workers.HEARTBEAT_TIMEOUT - 5
+          workers.update(true)
+          local ready, free = workers.count()
+          assert(ready == 1 and free == 1, 'a recent heartbeat must keep the worker alive')
+          -- No more replies: retire the VM and queue a replacement.
+          now = now + 6
+          workers.update(true)
+          assert(workers.stats().workerTimeouts == 1, 'missing heartbeat was not detected')
+          ready, free = workers.count()
+          assert(ready == 0 and free == 0, 'a timed-out worker must not be available')
+          now = now + workers.RESPAWN_DELAY + 1
+          workers.update(true)
+          settle(5)
+          ready, free = workers.count()
+          assert(ready == 1 and free == 1, 'replacement worker did not become ready')
+          assert(workers.stats().spawned == 2, 'worker was not respawned')
+          os.clock = originalClock
+        """)
+
+    def test_timed_out_worker_returns_its_in_flight_job_as_an_error(self):
+        lua = self.make(1)
+        lua.execute("""
+          workers.SLICE_LANDING = 0
+          local id = job(0, 0)
+          frame(true)
+          assert(workers.news(id), 'job should have started')
+          local now = os.clock()
+          os.clock = function() return now end
+          now = now + workers.HEARTBEAT_TIMEOUT + 1
+          workers.update(true)
+          workers.update(true)
+          local parts = workers.parts(id)
+          assert(parts and #parts == 1 and parts[1].kind == 'error',
+            'the lost job must be returned through the normal error path')
+          os.clock = function() return now + workers.RESPAWN_DELAY + 1 end
+          workers.update(true)
+          settle(5)
+          local ready = workers.count()
+          assert(ready == 1, 'worker pool did not recover after a lost job')
+        """)
+
     def test_a_broken_worker_is_not_counted_as_available(self):
         lua = self.make(1)
         lua.execute("""

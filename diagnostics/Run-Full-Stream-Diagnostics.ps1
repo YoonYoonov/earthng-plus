@@ -12,13 +12,13 @@ function Add-Line($path,$value){if($null -ne $value){[IO.File]::AppendAllText($p
 function Safe-Cim($class){try{@(Get-CimInstance $class -ErrorAction Stop)}catch{@()}}
 $os=Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
 [ordered]@{
- capturedAt=(Get-Date).ToString('o');os=$os|Select-Object Caption,Version,BuildNumber,OSArchitecture,LastBootUpTime,TotalVisibleMemorySize,FreePhysicalMemory
- cpu=Safe-Cim Win32_Processor|Select-Object Name,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed
- gpu=Safe-Cim Win32_VideoController|Select-Object Name,AdapterRAM,DriverVersion,DriverDate,VideoProcessor,PNPDeviceID
- displayDrivers=Safe-Cim Win32_PnPSignedDriver|Where-Object DeviceClass -eq 'DISPLAY'|Select-Object DeviceName,DriverVersion,DriverDate,Manufacturer
- physicalDisks=Get-PhysicalDisk -ErrorAction SilentlyContinue|Select-Object FriendlyName,MediaType,BusType,HealthStatus,OperationalStatus,Size,FirmwareVersion
- diskDrives=Safe-Cim Win32_DiskDrive|Select-Object Model,MediaType,InterfaceType,Size,Status,DeviceID
- volumes=Safe-Cim Win32_LogicalDisk|Select-Object DeviceID,DriveType,FileSystem,Size,FreeSpace
+ capturedAt=(Get-Date).ToString('o');os=($os|Select-Object Caption,Version,BuildNumber,OSArchitecture,LastBootUpTime,TotalVisibleMemorySize,FreePhysicalMemory)
+ cpu=(Safe-Cim Win32_Processor|Select-Object Name,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed)
+ gpu=(Safe-Cim Win32_VideoController|Select-Object Name,AdapterRAM,DriverVersion,DriverDate,VideoProcessor,PNPDeviceID)
+ displayDrivers=(Safe-Cim Win32_PnPSignedDriver|Where-Object DeviceClass -eq 'DISPLAY'|Select-Object DeviceName,DriverVersion,DriverDate,Manufacturer)
+ physicalDisks=(Get-PhysicalDisk -ErrorAction SilentlyContinue|Select-Object FriendlyName,MediaType,BusType,HealthStatus,OperationalStatus,Size,FirmwareVersion)
+ diskDrives=(Safe-Cim Win32_DiskDrive|Select-Object Model,MediaType,InterfaceType,Size,Status,DeviceID)
+ volumes=(Safe-Cim Win32_LogicalDisk|Select-Object DeviceID,DriveType,FileSystem,Size,FreeSpace)
  powerPlan=(powercfg /getactivescheme|Out-String).Trim();intervalMs=$IntervalMs
 }|ConvertTo-Json -Depth 8|Set-Content (Join-Path $dir 'system.json') -Encoding UTF8
 Write-Host "Output: $dir" -ForegroundColor Cyan

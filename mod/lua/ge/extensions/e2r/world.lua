@@ -9348,7 +9348,7 @@ end
 local streamDiagLastAt = 0
 local streamDiagFileStarted = false
 local streamDiagFileError = false
-local function writeStreamDiagnostic(dtReal, dtSim)
+local function writeStreamDiagnostic(dt, nil)
   local clock = os.clock()
   if clock - streamDiagLastAt < 0.5 then return end
   streamDiagLastAt = clock

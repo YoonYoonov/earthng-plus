@@ -149,7 +149,7 @@ function M.is(id) return byId[id] ~= nil end
 function M.count()
   local ready, free = 0, 0
   for _, w in pairs(pool) do
-    if w.state ~= 'loading' then ready = ready + 1 end
+    if w.state ~= 'loading' and w.state ~= 'broken' then ready = ready + 1 end
     if w.state == 'idle' then free = free + 1 end
   end
   return ready, free

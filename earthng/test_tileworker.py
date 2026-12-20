@@ -119,6 +119,15 @@ class PoolTests(unittest.TestCase):
         lua.execute(f'workers.SLICE_LANDING = 1000; workers.start({count}, 0, 0, 0); settle({count + 2})')
         return lua
 
+    def test_a_broken_worker_is_not_counted_as_available(self):
+        lua = self.make(1)
+        lua.execute("""
+          e2rWorkerSays(1, 0, 'broken', 'worker failed to initialize')
+          workers.update(true)
+          local ready, free = workers.count()
+          assert(ready == 0 and free == 0, 'broken worker must not keep the remote pool live')
+        """)
+
     def test_a_job_without_a_stop_runs_to_its_end_and_frees_its_worker(self):
         lua = self.make(1)
         lua.execute('''

@@ -1,0 +1,345 @@
+{"time":"2026-12-20T09:53:55.5383686+03:00","elapsed":0,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:53:55.5383686+03:00","elapsed":0,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:53:55.5383686+03:00","elapsed":0,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:53:55.5383686+03:00","elapsed":0,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:53:55.5383686+03:00","elapsed":0,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:03.2231781+03:00","elapsed":7.6848095,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:03.2231781+03:00","elapsed":7.6848095,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:03.2231781+03:00","elapsed":7.6848095,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:03.2231781+03:00","elapsed":7.6848095,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:03.2231781+03:00","elapsed":7.6848095,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:06.0651695+03:00","elapsed":10.5268009,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:06.0651695+03:00","elapsed":10.5268009,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:06.0651695+03:00","elapsed":10.5268009,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:06.0651695+03:00","elapsed":10.5268009,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:06.0651695+03:00","elapsed":10.5268009,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:08.9056615+03:00","elapsed":13.367292899999999,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:08.9056615+03:00","elapsed":13.367292899999999,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:08.9056615+03:00","elapsed":13.367292899999999,"disk":"2 C:","readBps":0,"writeBps":228841,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:08.9056615+03:00","elapsed":13.367292899999999,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:08.9056615+03:00","elapsed":13.367292899999999,"disk":"_Total","readBps":0,"writeBps":228841,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:11.7330753+03:00","elapsed":16.194706699999998,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:11.7330753+03:00","elapsed":16.194706699999998,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:11.7330753+03:00","elapsed":16.194706699999998,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:11.7330753+03:00","elapsed":16.194706699999998,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:11.7330753+03:00","elapsed":16.194706699999998,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:14.5928539+03:00","elapsed":19.0544853,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:14.5928539+03:00","elapsed":19.0544853,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:14.5928539+03:00","elapsed":19.0544853,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:14.5928539+03:00","elapsed":19.0544853,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:14.5928539+03:00","elapsed":19.0544853,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"disk":"2 C:","readBps":0,"writeBps":6430942,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":42}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"disk":"_Total","readBps":0,"writeBps":6430942,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":10}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"disk":"2 C:","readBps":130919,"writeBps":6611458,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":84}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"disk":"_Total","readBps":130919,"writeBps":6611458,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":21}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"disk":"2 C:","readBps":0,"writeBps":301838,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"disk":"_Total","readBps":0,"writeBps":301838,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"disk":"2 C:","readBps":0,"writeBps":617913,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"disk":"_Total","readBps":0,"writeBps":617913,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"disk":"2 C:","readBps":0,"writeBps":62192,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"disk":"_Total","readBps":0,"writeBps":62192,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"disk":"2 C:","readBps":127398,"writeBps":318495,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"disk":"_Total","readBps":127398,"writeBps":318495,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"disk":"2 C:","readBps":0,"writeBps":3958439,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":3}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"disk":"_Total","readBps":0,"writeBps":3958439,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"disk":"2 C:","readBps":0,"writeBps":868331,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"disk":"_Total","readBps":0,"writeBps":868331,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"disk":"2 C:","readBps":0,"writeBps":15992,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"disk":"_Total","readBps":0,"writeBps":15992,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"disk":"2 C:","readBps":0,"writeBps":12157063,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":1}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"disk":"_Total","readBps":0,"writeBps":12157063,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"disk":"2 C:","readBps":126810,"writeBps":158512,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"disk":"_Total","readBps":126810,"writeBps":158512,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"disk":"2 C:","readBps":290619,"writeBps":96873,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"disk":"_Total","readBps":290619,"writeBps":96873,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"disk":"2 C:","readBps":0,"writeBps":276244,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"disk":"_Total","readBps":0,"writeBps":276244,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"disk":"2 C:","readBps":332259,"writeBps":237327,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"disk":"_Total","readBps":332259,"writeBps":237327,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"disk":"2 C:","readBps":0,"writeBps":2720232,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"disk":"_Total","readBps":0,"writeBps":2720232,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"disk":"2 C:","readBps":0,"writeBps":8674376,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":1}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"disk":"_Total","readBps":0,"writeBps":8674376,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"disk":"2 C:","readBps":0,"writeBps":3273777,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"disk":"_Total","readBps":0,"writeBps":3273777,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"disk":"2 C:","readBps":247171,"writeBps":339861,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"disk":"_Total","readBps":247171,"writeBps":339861,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"disk":"2 C:","readBps":0,"writeBps":2974204,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"disk":"_Total","readBps":0,"writeBps":2974204,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"disk":"2 C:","readBps":0,"writeBps":279371,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"disk":"_Total","readBps":0,"writeBps":279371,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"disk":"2 C:","readBps":1121208,"writeBps":389308,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"disk":"_Total","readBps":1121208,"writeBps":389308,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"disk":"2 C:","readBps":0,"writeBps":991316,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"disk":"_Total","readBps":0,"writeBps":991316,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"disk":"2 C:","readBps":223555,"writeBps":319365,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"disk":"_Total","readBps":223555,"writeBps":319365,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"disk":"2 C:","readBps":201722,"writeBps":155171,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"disk":"_Total","readBps":201722,"writeBps":155171,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"disk":"2 C:","readBps":0,"writeBps":2757412,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"disk":"_Total","readBps":0,"writeBps":2757412,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"disk":"2 C:","readBps":0,"writeBps":15836,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"disk":"_Total","readBps":0,"writeBps":15836,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"disk":"2 C:","readBps":0,"writeBps":15722,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"disk":"_Total","readBps":0,"writeBps":15722,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"disk":"2 C:","readBps":124684,"writeBps":31171,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"disk":"_Total","readBps":124684,"writeBps":31171,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"disk":"2 C:","readBps":175592,"writeBps":159629,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"disk":"_Total","readBps":175592,"writeBps":159629,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"disk":"2 C:","readBps":0,"writeBps":8689310,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":5}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"disk":"_Total","readBps":0,"writeBps":8689310,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":1}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"disk":"2 C:","readBps":0,"writeBps":7921876,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"disk":"_Total","readBps":0,"writeBps":7921876,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"disk":"2 C:","readBps":0,"writeBps":15443,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"disk":"_Total","readBps":0,"writeBps":15443,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"disk":"2 C:","readBps":0,"writeBps":896064,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"disk":"_Total","readBps":0,"writeBps":896064,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"disk":"2 C:","readBps":0,"writeBps":16315,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"disk":"_Total","readBps":0,"writeBps":16315,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"disk":"2 C:","readBps":390807,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"disk":"_Total","readBps":390807,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"disk":"2 C:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"disk":"_Total","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:25.9980791+03:00","elapsed":390.45971049999997,"disk":"0 D:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:25.9980791+03:00","elapsed":390.45971049999997,"disk":"1 E: F:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:25.9980791+03:00","elapsed":390.45971049999997,"disk":"2 C:","readBps":0,"writeBps":1309458,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:25.9980791+03:00","elapsed":390.45971049999997,"disk":"3 G: H:","readBps":0,"writeBps":0,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}
+{"time":"2026-12-20T10:00:25.9980791+03:00","elapsed":390.45971049999997,"disk":"_Total","readBps":0,"writeBps":1309458,"readLatencyMs":0,"writeLatencyMs":0,"queue":0,"active":0}

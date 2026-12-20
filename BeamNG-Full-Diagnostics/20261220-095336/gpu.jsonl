@@ -1,0 +1,930 @@
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":44}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":42}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":44}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":48}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":74}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":1}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":40}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":71}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":1}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":4}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":5}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":2}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":77}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":93}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":96}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":93}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":93}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":86}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":93}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":78}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":98}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":85}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":81}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":78}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":94}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":97}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":99}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":76}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":84}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":91}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":86}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":91}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":90}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":91}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":88}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":88}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":85}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":85}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":1}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":91}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":1}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":71}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":99}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":95}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":79}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":77}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":80}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":1}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":81}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":1}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":44}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":1}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":80}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":94}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_0_engtype_3D","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_10_engtype_High Priority 3D","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_11_engtype_Video JPEG 0","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_12_engtype_Video Decode 1","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_13_engtype_True Audio 1","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_14_engtype_Video Codec 0","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_1_engtype_Copy","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_2_engtype_Compute 0","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_3_engtype_Compute 1","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_4_engtype_Copy","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_5_engtype_Timer 0","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_6_engtype_Security 1","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_7_engtype_True Audio 0","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_8_engtype_Compute 3","utilization":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"pid":17100,"type":"engine","instance":"pid_17100_luid_0x00000000_0x0000E739_phys_0_eng_9_engtype_High Priority Compute","utilization":0}

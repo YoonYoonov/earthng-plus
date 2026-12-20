@@ -1,0 +1,276 @@
+{"time":"2026-12-20T09:53:55.5383686+03:00","elapsed":0,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:53:55.5383686+03:00","elapsed":0,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:53:55.5383686+03:00","elapsed":0,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:53:55.5383686+03:00","elapsed":0,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:03.2231781+03:00","elapsed":7.6848095,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:03.2231781+03:00","elapsed":7.6848095,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:03.2231781+03:00","elapsed":7.6848095,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:03.2231781+03:00","elapsed":7.6848095,"name":"TP-Link Gigabit PCI Express Adapter","rx":234,"tx":242,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:06.0651695+03:00","elapsed":10.5268009,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:06.0651695+03:00","elapsed":10.5268009,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:06.0651695+03:00","elapsed":10.5268009,"name":"Remote NDIS based Internet Sharing Device","rx":1366,"tx":7245,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:06.0651695+03:00","elapsed":10.5268009,"name":"TP-Link Gigabit PCI Express Adapter","rx":512,"tx":21678,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:08.9056615+03:00","elapsed":13.367292899999999,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:08.9056615+03:00","elapsed":13.367292899999999,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:08.9056615+03:00","elapsed":13.367292899999999,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:08.9056615+03:00","elapsed":13.367292899999999,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:11.7330753+03:00","elapsed":16.194706699999998,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:11.7330753+03:00","elapsed":16.194706699999998,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:11.7330753+03:00","elapsed":16.194706699999998,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:11.7330753+03:00","elapsed":16.194706699999998,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:14.5928539+03:00","elapsed":19.0544853,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:14.5928539+03:00","elapsed":19.0544853,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:14.5928539+03:00","elapsed":19.0544853,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:14.5928539+03:00","elapsed":19.0544853,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":708,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:17.4628947+03:00","elapsed":21.924526099999998,"name":"TP-Link Gigabit PCI Express Adapter","rx":3213,"tx":459,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:21.0119387+03:00","elapsed":25.4735701,"name":"TP-Link Gigabit PCI Express Adapter","rx":9613,"tx":1978,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:26.1489929+03:00","elapsed":30.610624299999998,"name":"TP-Link Gigabit PCI Express Adapter","rx":225,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:31.3111911+03:00","elapsed":35.7728225,"name":"TP-Link Gigabit PCI Express Adapter","rx":684,"tx":461,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:36.4666567+03:00","elapsed":40.928288099999996,"name":"TP-Link Gigabit PCI Express Adapter","rx":236,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:41.6069053+03:00","elapsed":46.068536699999996,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":240,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:50.2013092+03:00","elapsed":54.6629406,"name":"TP-Link Gigabit PCI Express Adapter","rx":700,"tx":1081,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:54:55.8159734+03:00","elapsed":60.2776048,"name":"TP-Link Gigabit PCI Express Adapter","rx":690,"tx":203,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:01.4007833+03:00","elapsed":65.8624147,"name":"TP-Link Gigabit PCI Express Adapter","rx":229,"tx":206,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:06.9187939+03:00","elapsed":71.3804253,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":234,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:16.3472221+03:00","elapsed":80.8088535,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:25.5884908+03:00","elapsed":90.05012219999999,"name":"TP-Link Gigabit PCI Express Adapter","rx":8315,"tx":2195,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:31.3370015+03:00","elapsed":95.7986329,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:37.0280491+03:00","elapsed":101.48968049999999,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:42.7214536+03:00","elapsed":107.18308499999999,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":245,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:48.3505476+03:00","elapsed":112.812179,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":1162,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:53.9191458+03:00","elapsed":118.3807772,"name":"TP-Link Gigabit PCI Express Adapter","rx":476,"tx":985,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:55:59.4724290+03:00","elapsed":123.93406039999999,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:05.0417269+03:00","elapsed":129.5033583,"name":"TP-Link Gigabit PCI Express Adapter","rx":7612,"tx":2153,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:10.9194207+03:00","elapsed":135.3810521,"name":"TP-Link Gigabit PCI Express Adapter","rx":491,"tx":210,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:16.6895304+03:00","elapsed":141.15116179999998,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":237,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:22.3645832+03:00","elapsed":146.8262146,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:28.1499830+03:00","elapsed":152.61161439999998,"name":"TP-Link Gigabit PCI Express Adapter","rx":2867,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:33.8572068+03:00","elapsed":158.3188382,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":447,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:39.4520095+03:00","elapsed":163.9136409,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:44.9841172+03:00","elapsed":169.4457486,"name":"TP-Link Gigabit PCI Express Adapter","rx":251,"tx":445,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:50.5951951+03:00","elapsed":175.0568265,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":829,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:56:55.8500979+03:00","elapsed":180.3117293,"name":"TP-Link Gigabit PCI Express Adapter","rx":985,"tx":7128,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:01.5279959+03:00","elapsed":185.9896273,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:07.1421978+03:00","elapsed":191.60382919999998,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:12.8024678+03:00","elapsed":197.2640992,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:18.3852089+03:00","elapsed":202.8468403,"name":"TP-Link Gigabit PCI Express Adapter","rx":237,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:24.4643581+03:00","elapsed":208.92598949999999,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:30.0634338+03:00","elapsed":214.5250652,"name":"TP-Link Gigabit PCI Express Adapter","rx":2796,"tx":240,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:35.7063325+03:00","elapsed":220.1679639,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:41.3354736+03:00","elapsed":225.797105,"name":"TP-Link Gigabit PCI Express Adapter","rx":1456,"tx":7131,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:46.9643092+03:00","elapsed":231.4259406,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:52.5433476+03:00","elapsed":237.004979,"name":"TP-Link Gigabit PCI Express Adapter","rx":423,"tx":438,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:57:58.0419405+03:00","elapsed":242.5035719,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":239,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:04.8015887+03:00","elapsed":249.26322009999998,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":243,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:10.8499352+03:00","elapsed":255.3115666,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":244,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:16.8663118+03:00","elapsed":261.3279432,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:22.9312815+03:00","elapsed":267.3929129,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:28.9484206+03:00","elapsed":273.410052,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":235,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:34.9659991+03:00","elapsed":279.42763049999996,"name":"TP-Link Gigabit PCI Express Adapter","rx":3420,"tx":444,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:40.9994662+03:00","elapsed":285.46109759999996,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:47.0171392+03:00","elapsed":291.47877059999996,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:53.0498454+03:00","elapsed":297.51147679999997,"name":"TP-Link Gigabit PCI Express Adapter","rx":8093,"tx":2408,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:58:59.1279756+03:00","elapsed":303.589607,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":246,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:10.0183554+03:00","elapsed":314.4799868,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":246,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:15.8513802+03:00","elapsed":320.3130116,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:21.6999177+03:00","elapsed":326.1615491,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:27.5484547+03:00","elapsed":332.01008609999997,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:33.3814789+03:00","elapsed":337.8431103,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:39.2300172+03:00","elapsed":343.6916486,"name":"TP-Link Gigabit PCI Express Adapter","rx":1421,"tx":240,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:45.0475280+03:00","elapsed":349.5091594,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":233,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:50.9115776+03:00","elapsed":355.373209,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T09:59:56.7601158+03:00","elapsed":361.2217472,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:02.5931400+03:00","elapsed":367.0547714,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:08.4251641+03:00","elapsed":372.8867955,"name":"TP-Link Gigabit PCI Express Adapter","rx":115111,"tx":150573,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:14.2727112+03:00","elapsed":378.7343426,"name":"TP-Link Gigabit PCI Express Adapter","rx":0,"tx":237,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:20.1212377+03:00","elapsed":384.5828691,"name":"TP-Link Gigabit PCI Express Adapter","rx":1946,"tx":202,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:25.9980791+03:00","elapsed":390.45971049999997,"name":"RZ616 Wi-Fi 6E 160MHz","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:25.9980791+03:00","elapsed":390.45971049999997,"name":"Realtek PCIe GbE Family Controller","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:25.9980791+03:00","elapsed":390.45971049999997,"name":"Remote NDIS based Internet Sharing Device","rx":0,"tx":0,"rxErrors":0,"txErrors":0}
+{"time":"2026-12-20T10:00:25.9980791+03:00","elapsed":390.45971049999997,"name":"TP-Link Gigabit PCI Express Adapter","rx":461,"tx":715,"rxErrors":0,"txErrors":0}

@@ -1,0 +1,50 @@
+﻿[
+    {
+        "TimeCreated":  "\/Date(1797750025448)\/",
+        "LogName":  "System",
+        "ProviderName":  "Microsoft-Windows-DistributedCOM",
+        "Id":  10010,
+        "LevelDisplayName":  "Ошибка",
+        "Message":  "Регистрация сервера Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter DCOM не выполнена за отведенное время ожидания."
+    },
+    {
+        "TimeCreated":  "\/Date(1797749660462)\/",
+        "LogName":  "System",
+        "ProviderName":  "Microsoft-Windows-DistributedCOM",
+        "Id":  10010,
+        "LevelDisplayName":  "Ошибка",
+        "Message":  "Регистрация сервера Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter DCOM не выполнена за отведенное время ожидания."
+    },
+    {
+        "TimeCreated":  "\/Date(1797749657402)\/",
+        "LogName":  "System",
+        "ProviderName":  "Microsoft-Windows-DistributedCOM",
+        "Id":  10010,
+        "LevelDisplayName":  "Ошибка",
+        "Message":  "Регистрация сервера Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter DCOM не выполнена за отведенное время ожидания."
+    },
+    {
+        "TimeCreated":  "\/Date(1797749653207)\/",
+        "LogName":  "System",
+        "ProviderName":  "Microsoft-Windows-DistributedCOM",
+        "Id":  10010,
+        "LevelDisplayName":  "Ошибка",
+        "Message":  "Регистрация сервера Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter DCOM не выполнена за отведенное время ожидания."
+    },
+    {
+        "TimeCreated":  "\/Date(1797749652306)\/",
+        "LogName":  "System",
+        "ProviderName":  "Microsoft-Windows-DistributedCOM",
+        "Id":  10010,
+        "LevelDisplayName":  "Ошибка",
+        "Message":  "Регистрация сервера Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter DCOM не выполнена за отведенное время ожидания."
+    },
+    {
+        "TimeCreated":  "\/Date(1797749635740)\/",
+        "LogName":  "System",
+        "ProviderName":  "Microsoft-Windows-DistributedCOM",
+        "Id":  10010,
+        "LevelDisplayName":  "Ошибка",
+        "Message":  "Регистрация сервера Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter DCOM не выполнена за отведенное время ожидания."
+    }
+]

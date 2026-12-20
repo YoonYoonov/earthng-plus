@@ -124,7 +124,7 @@ local AHEAD = {across = 3, back = 3, slow = 10, fast = 30, corridor = 18, half =
 -- bubble of 100 m, so the tile beside the street was asked for when the car was already at it.
 -- Now the bubble at speed is `bubbleFast` 260 m and the path is a corridor: the tiles within
 -- `side` m of a point of the path are near too, `sideCost` m of road later than the path's own.)
-local PATH = {seconds = 30, reach = 2500, minShare = .4, stopShare = .85, bubbleFast = 260, keep = 60,
+local PATH = {seconds = 24, reach = 2500, minShare = .4, stopShare = .85, bubbleFast = 260, keep = 60,
   side = 230, sideCost = 120, lateFrom = 40,
   half = 70, sleeveFrom = 15, sleeveFull = 45, sleeveHoldS = 20, farSleeve = 700, horizonSleeve = 1800,
   late = .5, grassLate = .15, sceneAfter = 2, grassAfter = 3, parked = 4,
@@ -133,7 +133,7 @@ local PATH = {seconds = 30, reach = 2500, minShare = .4, stopShare = .85, bubble
   treesFast = 45,
   -- the far tiles as the land's skin at speed (30.11): whole (buildings, tree cards) at any speed
   -- while the tile workers run, and wanted `skinS` s of driving ahead inside the sleeve
-  skin = true, skinS = 40, fastSeconds = 34, skinMaxSpeed = 110,
+  skin = true, skinS = 40, fastSeconds = 20, skinMaxSpeed = 110,
   -- m/s from which late scenes are not built (75 is 270 km/h). On-time near scenes remain
   -- eligible above 198 km/h; the far skin remains the fallback when a scene cannot finish in time.
   sceneOff = 75,
@@ -1117,8 +1117,6 @@ local function priorities()
   -- driver looks at and are asked for PATH.seconds ahead, 1.12)
   local skinSpeed = PATH.skin and REMOTE.live() and MODE.name == 'auto'
     and math.max(0, math.min(1, (speed - PATH.lateFrom) / math.max(1, PATH.sceneOff - PATH.lateFrom))) or 0
-  -- Keep full-detail near tiles ahead of the far-card skin for roughly 30-34 seconds of travel.
-  -- The previous 20-24 s window let a fast car reach a tile while its full scene was still being built.
   local nearSeconds = PATH.seconds + (PATH.fastSeconds - PATH.seconds) * skinSpeed
   local look = math.min(math.max(radius, PATH.reach), math.max(radius * PATH.minShare, speed * nearSeconds))
   local wb = math.max(0, math.min(1, (speed - AHEAD.slow) / (AHEAD.fast - AHEAD.slow)))

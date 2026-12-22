@@ -7,7 +7,7 @@
 - Добавлен collision-only DAE mod/earthng/planet/collision/tree_trunk.dae: капсула ColCapsule-1, диаметр 0.32 м, высота 3 м; видимых LOD нет.
 - world.lua ставит отдельные статичные proxy Forest items для подходящих деревьев; кусты, папоротники, декоративные растения, тонкие/очень маленькие варианты исключаются по имени и высоте.
 - knock.lua: деревья и кусты больше не переводятся в knockdown; разрушаемыми остаются только явно перечисленные уличные объекты.
-- Синхронизированы release_info.lua, Performance Monitor BUILD, install.py и документация.
+- Синхронизированы release_info.lua, Performance Monitor BUILD, install.py и документация. Установщик дополнительно проверяет XML коллайдера, иерархию collision-1/ColCapsule-1 и build marker Performance Monitor.
 - Важно: DAE импорт, отсутствие видимой геометрии, фактические столкновения и влияние на производительность ещё требуют проверки в BeamNG.
 
 ## Git promotion · 2026-12-22

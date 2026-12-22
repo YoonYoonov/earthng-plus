@@ -1,10 +1,9 @@
 -- EarthNG Performance Monitor.
 -- Samples the game-loop delta supplied by the GE onUpdate hook. This is not GPU frame time.
--- The extension is loaded only with the EarthNG world; sampling is idle unless the HUD is open
--- or a recording is running.
+-- The extension is loaded with the EarthNG world; frame sampling runs only during an active recording.
 local M = {}
 local EVENT = 'EarthNGPerformanceMonitorUpdate'
-local BUILD = '0.007'
+local BUILD = '0.008'
 local LIVE_LIMIT = 600
 local SERIES_PERIOD = 0.25
 local liveFrames = {}
@@ -210,7 +209,8 @@ function M.stop(metadataJson)
 end
 
 function M.onUpdate(dtReal)
-  if not (visible or recording) then return end
+  -- No frame sampling, statistics, sorting, or UI publishing while idle.
+  if not recording or not session then return end
   local dt = tonumber(dtReal)
   if not dt or dt <= 0 or dt > 10 then return end
   local frameMs = dt * 1000

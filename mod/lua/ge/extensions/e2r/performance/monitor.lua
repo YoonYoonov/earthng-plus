@@ -4,7 +4,7 @@
 -- or a recording is running.
 local M = {}
 local EVENT = 'EarthNGPerformanceMonitorUpdate'
-local BUILD = '0.006'
+local BUILD = '0.007'
 local LIVE_LIMIT = 600
 local SERIES_PERIOD = 0.25
 local liveFrames = {}
@@ -88,18 +88,11 @@ local function publish()
   pcall(guihooks.trigger, EVENT, payload)
 end
 
-local function outputDirectory(custom)
-  -- User-created directory: do not attempt to create folders from the game.
-  -- Forward slashes are accepted by Windows file APIs and avoid Lua escaping issues.
-  if type(custom) == 'string' and custom ~= '' then return custom end
-  return 'C:/Users/AlexeyB/Documents/Perfomance Tests BeamNG drive'
-end
+local OUTPUT_DIR = 'settings/earthng/performance/'
 
 local function fileExists(path)
-  local file = io.open(path, 'rb')
-  if not file then return false end
-  file:close()
-  return true
+  local ok, exists = pcall(function() return FS:fileExists(path) end)
+  return ok and exists == true
 end
 
 local function uniqueFile(directory, stamp)
@@ -114,10 +107,13 @@ end
 
 local function saveSession()
   if not session then return false, 'Нет активной записи для сохранения.' end
-  local directory = outputDirectory(session.metadata.outputDirectory)
-  if not directory then
-    return false, 'Не удалось определить пользовательскую папку BeamNG. Укажите путь вручную в поле «Папка для отчётов».'
+
+  local directory = OUTPUT_DIR
+  local made, makeResult = pcall(function() return FS:directoryCreate(directory, true) end)
+  if not made or makeResult == false then
+    return false, 'BeamNG не смог подготовить каталог отчётов: ' .. directory
   end
+
   local path = uniqueFile(directory, session.fileStamp)
   local payload = {
     schema = 'earthng-performance-monitor/v1',
@@ -137,19 +133,19 @@ local function saveSession()
     timeSeries = session.timeSeries,
     frameTimesMs = session.frameTimesMs
   }
-  local okEncode, encoded = pcall(jsonEncode, payload)
-  if not okEncode or type(encoded) ~= 'string' then
-    return false, 'Не удалось сформировать JSON-отчёт.'
+
+  local called, saved = pcall(jsonWriteFile, path, payload, true, nil, true)
+  if not called or saved == false then
+    return false, 'Штатная запись BeamNG завершилась ошибкой: ' .. tostring(saved) .. ' (' .. path .. ')'
   end
-  local file, err = io.open(path, 'wb')
-  if not file then
-    return false, 'Не удалось открыть файл для записи: ' .. tostring(err) .. ' (' .. path .. ')'
+  if not fileExists(path) then
+    return false, 'BeamNG не подтвердил создание JSON-файла: ' .. path
   end
-  local okWrite, writeErr = file:write(encoded)
-  file:close()
-  if not okWrite then
-    return false, 'Не удалось записать JSON: ' .. tostring(writeErr)
+  local sizeOk, size = pcall(function() return FS:fileSize(path) end)
+  if not sizeOk or type(size) ~= 'number' or size <= 0 then
+    return false, 'JSON-файл создан, но его размер не подтверждён: ' .. path
   end
+
   lastFile = path
   return true, path
 end

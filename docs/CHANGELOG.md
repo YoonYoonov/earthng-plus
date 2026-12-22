@@ -1,3 +1,7 @@
+## Build 0.017 · 2026-12-22
+- Corrected the legacy water-cover path: when real-style road rendering is disabled, the generic blocked-cell road mask no longer removes water over ordinary roads or turning circles. Tunnel spans remain separately masked and retain their shallow surface-water sheet.
+- Build ID synchronized across runtime metadata, installer and Performance Monitor. Targeted regression tests pending.
+
 ## Build 0.016 · 2026-12-22
 - Fixed the bore regression test's Lua chunk: it now returns and invokes the inspector function correctly instead of passing a bare function expression to LuaJIT.
 - Restored legacy water-over-road behaviour when real-style road rendering is disabled, while retaining tunnel-specific shallow surface water. Narrow-river clipping still checks ordinary roads through the legacy segment mask.

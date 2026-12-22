@@ -3,11 +3,6 @@
 -- The extension is loaded only with the EarthNG world; sampling is idle unless the HUD is open
 -- or a recording is running.
 local M = {}
-
--- Keep this extension alive while the EarthNG world is loaded.
-function M.onExtensionLoaded()
-  setExtensionUnloadMode(M, 'manual')
-end
 local EVENT = 'EarthNGPerformanceMonitorUpdate'
 local BUILD = '0.002'
 local LIVE_LIMIT = 600

@@ -4,7 +4,7 @@
 -- or a recording is running.
 local M = {}
 local EVENT = 'EarthNGPerformanceMonitorUpdate'
-local BUILD = '0.005'
+local BUILD = '0.006'
 local LIVE_LIMIT = 600
 local SERIES_PERIOD = 0.25
 local liveFrames = {}
@@ -89,30 +89,16 @@ local function publish()
 end
 
 local function outputDirectory(custom)
-  -- FS:getUserPath() is BeamNG's active user folder, including custom user-folder
-  -- locations selected in the launcher. Keep reports out of the game install dir.
-  if FS and type(FS.getUserPath) == 'function' then
-    local ok, root = pcall(function() return FS:getUserPath() end)
-    if ok and type(root) == 'string' and root ~= '' then
-      root = root:gsub('[\\/]+$', '')
-      return root .. '/EarthNG_Performance_Logs'
-    end
-  end
+  -- User-created directory: do not attempt to create folders from the game.
+  -- Forward slashes are accepted by Windows file APIs and avoid Lua escaping issues.
   if type(custom) == 'string' and custom ~= '' then return custom end
-  return nil
+  return 'C:/Users/AlexeyB/Documents/Perfomance Tests BeamNG drive'
 end
 
-local function makeDirectory(path)
-  if not path then return false end
-  local ok = pcall(function()
-    if FS and FS.directoryCreate then FS:directoryCreate(path) end
-  end)
-  if not ok then return false end
-  if FS and FS.directoryExists then
-    local exists, answer = pcall(function() return FS:directoryExists(path) end)
-    return exists and answer == true
-  end
-  return false
+local function directoryExists(path)
+  if not (FS and FS.directoryExists) then return false end
+  local ok, exists = pcall(function() return FS:directoryExists(path) end)
+  return ok and exists == true
 end
 
 local function fileExists(path)
@@ -138,8 +124,8 @@ local function saveSession()
   if not directory then
     return false, 'Не удалось определить пользовательскую папку BeamNG. Укажите путь вручную в поле «Папка для отчётов».'
   end
-  if not makeDirectory(directory) then
-    return false, 'Не удалось создать папку отчётов: ' .. directory .. '. Проверьте доступ к пользовательской папке BeamNG.'
+  if not directoryExists(directory) then
+    return false, 'Папка не найдена: ' .. directory .. '. Создайте её вручную и проверьте путь.'
   end
 
   local path = uniqueFile(directory, session.fileStamp)
@@ -184,7 +170,7 @@ function M.setVisible(value)
 end
 
 function M.start(metadataJson)
-  if recording then return false, 'A recording is already running.' end
+  if recording then return false, 'Запись уже выполняется.' end
   local metadata = {}
   if type(metadataJson) == 'string' and metadataJson ~= '' then
     local ok, decoded = pcall(jsonDecode, metadataJson)
@@ -212,7 +198,7 @@ function M.start(metadataJson)
 end
 
 function M.stop(metadataJson)
-  if not recording and not session then return false, 'No recording is running.' end
+  if not recording and not session then return false, 'Запись не запущена.' end
   if type(metadataJson) == 'string' and metadataJson ~= '' and session then
     local ok, decoded = pcall(jsonDecode, metadataJson)
     if ok and type(decoded) == 'table' then

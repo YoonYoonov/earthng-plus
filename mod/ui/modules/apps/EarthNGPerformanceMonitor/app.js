@@ -27,51 +27,51 @@ angular.module('beamng.apps')
 
   return {
     template: '<div class="bngApp epm"><style>' + CSS + '</style>' +
-      '<div class="epm-head"><span>EARTHNG PERFORMANCE MONITOR</span><span class="epm-status">{{statusText}}</span></div>' +
-      '<div class="epm-tabs"><button ng-class="{active:tab===\'test\'}" ng-click="tab=\'test\'">Testing</button>' +
-      '<button ng-class="{active:tab===\'guide\'}" ng-click="tab=\'guide\'">Instructions</button></div>' +
+      '<div class="epm-head"><span>МОНИТОР ПРОИЗВОДИТЕЛЬНОСТИ EARTHNG</span><span class="epm-status">{{statusText}}</span></div>' +
+      '<div class="epm-tabs"><button ng-class="{active:tab===\'test\'}" ng-click="tab=\'test\'">Тестирование</button>' +
+      '<button ng-class="{active:tab===\'guide\'}" ng-click="tab=\'guide\'">Инструкция</button></div>' +
       '<div ng-if="tab===\'test\'">' +
-        '<div class="epm-section">Live · game-loop timing</div>' +
+        '<div class="epm-section">Текущие показатели · время игрового цикла</div>' +
         '<div class="epm-grid">' +
-          '<div class="epm-stat"><small>Average FPS</small><b>{{number(live.averageFps,1)}}</b></div>' +
-          '<div class="epm-stat"><small>1% low</small><b>{{number(live.onePercentLow,1)}}</b></div>' +
-          '<div class="epm-stat"><small>Average frame</small><b>{{number(live.averageFrameMs,2)}} ms</b></div>' +
+          '<div class="epm-stat"><small>Средний FPS</small><b>{{number(live.averageFps,1)}}</b></div>' +
+          '<div class="epm-stat"><small>Минимум 1%</small><b>{{number(live.onePercentLow,1)}}</b></div>' +
+          '<div class="epm-stat"><small>Среднее время кадра</small><b>{{number(live.averageFrameMs,2)}} ms</b></div>' +
           '<div class="epm-stat"><small>P95 / P99</small><b>{{number(live.p95FrameMs,1)}} / {{number(live.p99FrameMs,1)}}</b></div>' +
-          '<div class="epm-stat"><small>Frames in window</small><b>{{live.frames || 0}}</b></div>' +
-          '<div class="epm-stat"><small>Stutters over 50 ms</small><b>{{live.stuttersOver50ms || 0}}</b></div>' +
+          '<div class="epm-stat"><small>Кадров в окне</small><b>{{live.frames || 0}}</b></div>' +
+          '<div class="epm-stat"><small>Задержки свыше 50 мс</small><b>{{live.stuttersOver50ms || 0}}</b></div>' +
         '</div>' +
-        '<div class="epm-section">Test metadata</div>' +
+        '<div class="epm-section">Параметры теста</div>' +
         '<div class="epm-form">' +
-          '<label>Route / test track<input ng-model="meta.route" placeholder="e.g. Kyiv ring road"></label>' +
-          '<label>Run mode<select ng-model="meta.mode"><option value="warm">Warm / primary</option><option value="cold">Cold / first load</option></select></label>' +
-          '<label>Repeat number<input ng-model="meta.repeat" placeholder="1 / 2 / 3"></label>' +
-          '<label>EarthNG version<input ng-model="meta.earthngVersion" placeholder="0.2"></label>' +
-          '<label>Git commit<input ng-model="meta.gitCommit" placeholder="commit hash, if known"></label>' +
-          '<label>BeamNG version<input ng-model="meta.beamngVersion" placeholder="e.g. 0.40.x"></label>' +
-          '<label>Vehicle<input ng-model="meta.vehicle" placeholder="vehicle / config"></label>' +
-          '<label>Location / map area<input ng-model="meta.location" placeholder="city / region"></label>' +
-          '<label>Resolution<input ng-model="meta.resolution" placeholder="1920x1080"></label>' +
-          '<label>Graphics preset<input ng-model="meta.graphics" placeholder="Ultra / custom"></label>' +
-          '<label>Weather / time<input ng-model="meta.weather" placeholder="clear / noon"></label>' +
-          '<label>Traffic<input ng-model="meta.traffic" placeholder="off / count"></label>' +
-          '<label>Output directory<input ng-model="meta.outputDirectory" placeholder="Default: Desktop\\EarthNG_Performance_Logs"></label>' +
+          '<label>Маршрут / участок теста<input ng-model="meta.route" placeholder="например, кольцевая дорога"></label>' +
+          '<label>Режим запуска<select ng-model="meta.mode"><option value="warm">Прогретый / основной</option><option value="cold">Холодный / первая загрузка</option></select></label>' +
+          '<label>Номер повтора<input ng-model="meta.repeat" placeholder="1 / 2 / 3"></label>' +
+          '<label>Версия EarthNG<input ng-model="meta.earthngVersion" placeholder="0.2"></label>' +
+          '<label>Коммит Git<input ng-model="meta.gitCommit" placeholder="хеш коммита, если известен"></label>' +
+          '<label>Версия BeamNG<input ng-model="meta.beamngVersion" placeholder="например, 0.40.x"></label>' +
+          '<label>Автомобиль<input ng-model="meta.vehicle" placeholder="модель / конфигурация"></label>' +
+          '<label>Место / область карты<input ng-model="meta.location" placeholder="город / регион"></label>' +
+          '<label>Разрешение<input ng-model="meta.resolution" placeholder="1920x1080"></label>' +
+          '<label>Настройки графики<input ng-model="meta.graphics" placeholder="Ультра / пользовательские"></label>' +
+          '<label>Погода / время суток<input ng-model="meta.weather" placeholder="ясно / полдень"></label>' +
+          '<label>Трафик<input ng-model="meta.traffic" placeholder="выключен / количество"></label>' +
+          '<label>Папка для отчётов<input ng-model="meta.outputDirectory" placeholder="По умолчанию: папка EarthNG_Performance_Logs в каталоге пользователя BeamNG"></label>' +
         '</div>' +
-        '<div class="epm-actions"><button class="start" ng-click="start()" ng-disabled="recording">Start recording</button>' +
-          '<button class="stop" ng-click="stop()" ng-disabled="!recording">Stop & save JSON</button></div>' +
-        '<div class="epm-note">The monitor measures BeamNG GE onUpdate timing. This is not GPU frame time. Leave unknown fields blank.</div>' +
-        '<div class="epm-file" ng-if="file">Saved: {{file}}</div>' +
+        '<div class="epm-actions"><button class="start" ng-click="start()" ng-disabled="recording">Начать запись</button>' +
+          '<button class="stop" ng-click="stop()" ng-disabled="!recording">Остановить и сохранить JSON</button></div>' +
+        '<div class="epm-note">Монитор измеряет время обновления игрового цикла BeamNG (GE onUpdate). Это не время рендеринга GPU. Неизвестные поля можно оставить пустыми.</div>' +
+        '<div class="epm-file" ng-if="file">Сохранено: {{file}}</div>' +
         '<div class="epm-note epm-warn" ng-if="error">{{error}}</div>' +
       '</div>' +
-      '<div class="epm-instructions" ng-if="tab===\'guide\'"><div class="epm-section">Repeatable warm test</div><ol>' +
-        '<li>Keep the same map area, route, vehicle/configuration, resolution, graphics, weather, time of day and traffic.</li>' +
-        '<li>Load the location and drive the route once without recording. This is the warm-up pass; keep the cache.</li>' +
-        '<li>Start recording immediately before the measured route. Stop after the route ends.</li>' +
-        '<li>Repeat three measured runs with the same conditions. Set repeat to 1, 2 and 3. Compare the median results.</li>' +
-        '<li>Do not clear the cache for the primary warm test. Cold first-load tests are separate and use mode Cold.</li>' +
-        '<li>Keep every JSON file. The monitor creates a new timestamped file and never overwrites an earlier run.</li>' +
-        '</ol><div class="epm-section">What is recorded</div><p>Average FPS, 1% low, average frame time, P50/P95/P99, maximum frame time, stutters above 33.3/50/100 ms, a 0.25-second time series and Lua heap samples.</p>' +
-        '<p class="epm-warn">GPU frame time, CPU/GPU utilization and system RAM are not claimed by this first version. FPS is derived from the game-loop update delta.</p>' +
-        '<p>Default output: Desktop\\EarthNG_Performance_Logs. If saving fails, the monitor tries available Documents folders. You can enter another writable folder in Output directory.</p></div>' +
+      '<div class="epm-instructions" ng-if="tab===\'guide\'"><div class="epm-section">Повторяемый тест на прогретой игре</div><ol>' +
+        '<li>Во всех запусках сохраняйте одинаковые область карты, маршрут, автомобиль и его конфигурацию, разрешение, настройки графики, погоду, время суток и трафик.</li>' +
+        '<li>Загрузите нужную область и один раз проедьте маршрут без записи. Это прогревочный заезд. Не очищайте кэш.</li>' +
+        '<li>Начать запись immediately before the measured route. Stop after the route ends.</li>' +
+        '<li>Выполните три измеряемых заезда в одинаковых условиях. Укажите номера повторов 1, 2 и 3. Для сравнения используйте медианные результаты.</li>' +
+        '<li>Для основного теста на прогретой игре не очищайте кэш. Тесты первой холодной загрузки проводите отдельно, выбрав режим «Холодный».</li>' +
+        '<li>Сохраняйте все JSON-файлы. Для каждого запуска создаётся новый файл с датой и временем, предыдущие отчёты не перезаписываются.</li>' +
+        '</ol><div class="epm-section">Какие данные записываются</div><p>Средний FPS, Минимум 1%, average frame time, P50/P95/P99, maximum frame time, stutters above 33.3/50/100 ms, a 0.25-second time series and Lua heap samples.</p>' +
+        '<p class="epm-warn">Эта версия не измеряет время кадра GPU, загрузку CPU/GPU и системную оперативную память. FPS рассчитывается по интервалу обновления игрового цикла.</p>' +
+        '<p>Default output: Desktop\\EarthNG_Performance_Logs. If saving fails, the monitor tries available Documents folders. You can enter another writable folder in Папка для отчётов.</p></div>' +
       '</div>',
     replace: true,
     restrict: 'EA',
@@ -91,7 +91,7 @@ angular.module('beamng.apps')
         var n = Number(value);
         return isFinite(n) ? n.toFixed(digits) : 'n/a';
       };
-      scope.statusText = 'WAITING';
+      scope.statusText = 'ОЖИДАНИЕ';
       scope.start = function () {
         scope.error = '';
         var payload = JSON.stringify(scope.meta);
@@ -107,7 +107,7 @@ angular.module('beamng.apps')
           payload = payload || {};
           scope.live = payload.live || {};
           scope.recording = payload.recording === true;
-          scope.statusText = (payload.status || 'waiting').toUpperCase();
+          scope.statusText = (payload.status || 'ожидание').toUpperCase();
           scope.file = payload.file || scope.file;
           if (payload.error) scope.error = payload.error;
         });

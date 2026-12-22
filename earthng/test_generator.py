@@ -1259,6 +1259,41 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(level, [])                                   # level with the ground: no box on it
         self.assertIsNotNone(self.surface_at(asphalt(road), 250, 250))
 
+    def test_intersecting_tunnels_open_their_shared_junction(self):
+        n = 26
+        flat = {'rect': [0, 0, 500, 500], 'nx': n, 'ny': n, 'heights': [20.] * (n * n)}
+        roads = [
+            {'id': 'east-west', 'nodes': ['a', 'b'], 'width': 8,
+             'points': line(100, 250, 400, 250, 15),
+             'tags': {'highway': 'secondary', 'tunnel': 'yes', 'layer': '-1'}},
+            {'id': 'north-south', 'nodes': ['c', 'd'], 'width': 8,
+             'points': line(250, 100, 250, 400, 15),
+             'tags': {'highway': 'secondary', 'tunnel': 'yes', 'layer': '-1'}},
+        ]
+        scene = self.build([{'roads': roads, 'terrain': flat}])[1]
+        lining = list(self.triangles(scene, 'e2rf_fence_wall'))
+        # At the crossing, neither tube's roof or side wall may remain across the other tube.
+        self.assertIsNone(self.surface_at(lining, 250, 250))
+
+    def test_tunnel_cuts_building_facade_and_collision_foundation(self):
+        n = 26
+        flat = {'rect': [0, 0, 500, 500], 'nx': n, 'ny': n, 'heights': [20.] * (n * n)}
+        tunnel = {'id': 'tunnel', 'nodes': ['a', 'b'], 'width': 8,
+                  'points': line(100, 250, 400, 250, 15),
+                  'tags': {'highway': 'secondary', 'tunnel': 'yes', 'layer': '-1'}}
+        house = {'id': 'house', 'height': 15, 'tags': {'building': 'apartments'},
+                 'rings': [[[240, 230], [260, 230], [260, 270], [240, 270]]]}
+        scene = self.build([{'roads': [tunnel], 'buildings': [house], 'terrain': flat}])[1]
+        # The west building wall crosses the tube. Its lower visible wall and col_bldg
+        # collision triangles must both be absent inside the tunnel's vertical clearance.
+        blocking = []
+        for tri in self.triangles(scene):
+            if all(abs(p[0] - 240) < .02 for p in tri):
+                if min(p[1] for p in tri) < 255 and max(p[1] for p in tri) > 245:
+                    if min(p[2] for p in tri) < 20.62 and max(p[2] for p in tri) > 19.69:
+                        blocking.append(tri)
+        self.assertEqual(blocking, [])
+
     def test_ground_block_cuts_tunnel_at_surface_height_and_around_cell_corners(self):
         # Regression for a tunnel below the DEM: the ground block must sample its own
         # seated surface as well as the raw DEM, then empty every square touching the tube.

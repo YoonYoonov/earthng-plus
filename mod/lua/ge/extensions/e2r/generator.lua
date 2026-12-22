@@ -2290,30 +2290,14 @@ end
 -- step: m between the samples of a road over the tube (across a portal, a quarter of it).
 ROADS.portal = {side = .6, head = 5.2, thick = .6, shell = .4, pier = 1.6, brow = 1.3, material = 'fence_wall',
   light = 'lens_yellow', lamp = 24, v = {.9, 1.6}, clear = .05, step = 2}
-function ROADS.portals(ctx)
-  local spec, strips, rect, face = ROADS.portal, ctx.strips or {}, ctx.rect, ctx.face
-  if not face or not rect then return end
-  local shared = {}
-  for _, strip in ipairs(strips) do
-    if ROADS.tunnel(strip.tags or {}) and strip.road and strip.road.nodes then
-      local nodes = strip.road.nodes
-      local a, b = nodes[1], nodes[#nodes]
-      if a ~= nil then shared[tostring(a)] = (shared[tostring(a)] or 0) + 1 end
-      if b ~= nil and b ~= a then shared[tostring(b)] = (shared[tostring(b)] or 0) + 1 end
-    end
-  end
-  local function inside(p)
-    return p and p[1] >= rect[1] and p[1] < rect[3] and p[2] >= rect[2] and p[2] < rect[4]
-  end
+-- Precompute the final roof of every tunnel before constructing any tunnel volume.
+-- A crossing tube must trim against the other tube's lowered roof too, not the default height.
+function ROADS.portalTops(ctx)
+  local spec, strips = ROADS.portal, ctx.strips or {}
   for _, strip in ipairs(strips) do
     local pts, edge = strip.points, strip.edge
     if ROADS.tunnel(strip.tags or {}) and edge and pts and #pts >= 2 then
-      local hw = (strip.hw or 4) + spec.side
-      local out = hw + spec.shell
-      local nodes = strip.road and strip.road.nodes or {}
-      -- the tube's top over its floor at each point, and its inside height: a road over a chord,
-      -- sampled every `step` m along it and five times across the tube, lowers both its ends
-      local tops, heads = {}, {}
+      local out, tops = (strip.hw or 4) + spec.side + spec.shell, {}
       for k = 1, #pts do tops[k] = spec.head + spec.shell end
       if ctx.over then
         for k = 1, #pts - 1 do
@@ -2334,8 +2318,53 @@ function ROADS.portals(ctx)
           end
         end
       end
-      for k = 1, #pts do heads[k] = math.max(0, tops[k] - spec.shell) end
       strip.tubeTops = tops
+    end
+  end
+end
+
+function ROADS.portals(ctx)
+  local spec, strips, rect, emitFace = ROADS.portal, ctx.strips or {}, ctx.rect, ctx.face
+  if not emitFace or not rect then return end
+  local shared = {}
+  for _, strip in ipairs(strips) do
+    if ROADS.tunnel(strip.tags or {}) and strip.road and strip.road.nodes then
+      local nodes = strip.road.nodes
+      local a, b = nodes[1], nodes[#nodes]
+      if a ~= nil then shared[tostring(a)] = (shared[tostring(a)] or 0) + 1 end
+      if b ~= nil and b ~= a then shared[tostring(b)] = (shared[tostring(b)] or 0) + 1 end
+    end
+  end
+  local function inside(p)
+    return p and p[1] >= rect[1] and p[1] < rect[3] and p[2] >= rect[2] and p[2] < rect[4]
+  end
+  for _, strip in ipairs(strips) do
+    local pts, edge = strip.points, strip.edge
+    if ROADS.tunnel(strip.tags or {}) and edge and pts and #pts >= 2 then
+      -- Trim this tube's shell against every other tunnel volume. Keeping the source strip
+      -- out of its own cutter preserves its floor, walls and roof.
+      local function face(poly, nx, ny, nz, material)
+        if not ctx.cut then emitFace(poly, nx, ny, nz, material); return end
+        for i = 2, #poly - 1 do
+          local a, b, c = poly[1], poly[i], poly[i + 1]
+          local pieces = ctx.cut(a, b, c, strip)
+          if pieces then
+            for _, piece in ipairs(pieces) do emitFace(piece, nx, ny, nz, material) end
+          else
+            emitFace({a, b, c}, nx, ny, nz, material)
+          end
+        end
+      end
+      local hw = (strip.hw or 4) + spec.side
+      local out = hw + spec.shell
+      local nodes = strip.road and strip.road.nodes or {}
+      -- ROADS.portalTops precomputes this for every tunnel before any tube is drawn,
+      -- so each shell can be cut against the final (including over-road) volume of its peers.
+      local tops, heads = strip.tubeTops or {}, {}
+      for k = 1, #pts do
+        tops[k] = tops[k] or spec.head + spec.shell
+        heads[k] = math.max(0, tops[k] - spec.shell)
+      end
       local function mouth(k)
         local id = k == 1 and nodes[1] or nodes[#nodes]
         return id == nil or (shared[tostring(id)] or 0) <= 1
@@ -2437,7 +2466,7 @@ end
 -- behind the shell. What is cut is the land and what lies on it (the collision's ground too),
 -- not what the road is made of: ROADS.BORE.keep names those by the start of their kind.
 ROADS.BORE = {under = .02, over = .02, inset = .05, near = 1,
-  keep = {'road', 'lane', 'sidewalk', 'curb', 'footway', 'trodden', 'mark', 'col_bldg', 'fence_', 'lens_', 'pipe', 'clad_'}}
+  keep = {'road', 'lane', 'sidewalk', 'curb', 'footway', 'trodden', 'mark', 'fence_', 'lens_', 'pipe'}}
 function ROADS.bore(strips)
   local spec, portal, volumes = ROADS.BORE, ROADS.portal, {}
   for _, strip in ipairs(strips or NONE) do
@@ -2465,7 +2494,7 @@ function ROADS.bore(strips)
               local nx, ny = (q[2] - r[2]) * sign, (r[1] - q[1]) * sign
               planes[#planes + 1] = {nx, ny, 0, -nx * q[1] - ny * q[2]}
             end
-            volumes[#volumes + 1] = {planes = planes, gx = gx, gy = gy, offset = offset, high = high,
+            volumes[#volumes + 1] = {planes = planes, strip = strip, gx = gx, gy = gy, offset = offset, high = high,
               x0 = math.min(a[1], b[1], c[1]), x1 = math.max(a[1], b[1], c[1]),
               y0 = math.min(a[2], b[2], c[2]), y1 = math.max(a[2], b[2], c[2]),
               z0 = math.min(a[3], b[3], c[3]) - spec.under, z1 = math.max(a[3], b[3], c[3]) + high}
@@ -2518,7 +2547,7 @@ function ROADS.bore(strips)
   -- volume whose bounds meet the triangle's is in a bin of the triangle's: a point of both lies in
   -- one. Wider than 4 x 4 bins, the whole list.
   local stamp, picked = 0, {}
-  return function(a, b, c)
+  return function(a, b, c, exclude)
     local ax, bx, cx, ay, by, cy = a[1], b[1], c[1], a[2], b[2], c[2]
     local tx0, tx1 = math.min(ax, bx, cx), math.max(ax, bx, cx)
     if tx1 < x0 or tx0 > x1 then return nil end
@@ -2550,7 +2579,7 @@ function ROADS.bore(strips)
       list = picked
     end
     for _, v in ipairs(list) do
-      if tx1 >= v.x0 and tx0 <= v.x1 and ty1 >= v.y0 and ty0 <= v.y1 and tz1 >= v.z0 and tz0 <= v.z1 then
+      if v.strip ~= exclude and tx1 >= v.x0 and tx0 <= v.x1 and ty1 >= v.y0 and ty0 <= v.y1 and tz1 >= v.z0 and tz0 <= v.z1 then
         pieces = pieces or {{a, b, c}}
         local rest = {}
         for _, piece in ipairs(pieces) do
@@ -22461,18 +22490,20 @@ local function build(cells, i, j, options)
       sidewalk = tune.sidewalk, lift = lift, asphaltBins = options.realStyle ~= false and asphaltBins, section = scene.railSection, free = structureFree,
       crowded = crowdedLevel})
     ROADS.structures(plans, {rect = rect, face = face, ground = ground, pause = pause})
-    ROADS.portals({strips = strips, rect = rect, face = face, pause = pause, over = surfaceOver})
-    -- the land is cut out of the tubes: what is drawn from here on (the ground's lattice, the
-    -- verges, the covers and the collision's ground)
+    -- Compute all final tunnel roofs first: the shared cutter must use the same volumes
+    -- that the portals draw, including roofs lowered under overpasses.
+    ROADS.portalTops({strips = strips, over = surfaceOver})
+    -- The land, portal shells, building walls and collision shells share this cutter.
     do
       local cut, within = ROADS.bore(strips)
       ROADS.tubeAt = within
+      ROADS.portals({strips = strips, rect = rect, face = face, pause = pause, over = surfaceOver, cut = cut})
       if cut then
         roads.hooks.bore, roads.verges.hooks.bore = ROADS.boreKinds(cut), ROADS.boreKinds(cut)
         roadDecor.hooks.bore = ROADS.boreKinds(cut, ROADS.wing.decals)
-        local covers = {paved = true, verge = true}
-        for kind in pairs(ROADS.wing.covers) do covers[kind] = true end
-        scene.hooks.bore = ROADS.boreKinds(cut, covers)
+        -- Cut ordinary scene geometry too, including building facades, foundations and
+        -- col_bldg collision walls. Protected road and tunnel materials stay intact.
+        scene.hooks.bore = ROADS.boreKinds(cut)
       end
     end
     ROADS.embankmentRails({strips = strips, rect = rect, dem = #terrain > 0 and demAt or nil, face = face, pause = pause, sidewalk = tune.sidewalk,

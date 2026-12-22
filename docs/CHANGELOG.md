@@ -47,6 +47,11 @@
 - Синхронизированы Lua build marker, release info и EXPECTED_BUILD_ID установщика.
 
 
+## Build 0.012 · 2026-12-22
+- Tunnel portal shells are clipped against intersecting tunnel volumes, removing internal concrete walls at junctions while keeping each tunnel's own shell.
+- Tunnel carving now also clips building facade and `col_bldg` collision geometry inside the tunnel clearance, so foundations no longer block the carriageway.
+- Added two focused regression tests for intersecting tunnels and building-wall/collision clearance.
+
 ## Build 0.011 · 2026-12-22
 - Исправлено объединение сеток соседних тайлов: пустой слой тоннеля теперь имеет приоритет над обычной землёй в общей точке, поэтому соседний тайл не может закрыть вход.
 - Добавлен регрессионный тест на конфликт пустой ячейки с обычной ячейкой соседнего тайла.

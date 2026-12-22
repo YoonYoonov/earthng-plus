@@ -24151,6 +24151,9 @@ local function build(cells, i, j, options)
     roadManifest.drivable = bestSpawn ~= nil
     -- the land for the engine's terrain block (VEG.groundGrid), with the road
     roadManifest.ground = tune.grid
+    -- Runtime recovery needs the same tunnel volume used to cut the ground and buildings.
+    -- This function is tile-local and remains valid for the lifetime of its manifest.
+    roadManifest.tube = ROADS.tubeAt
   end
   -- the pedestrians' map (WALK): the sidewalks drawn, the paths and driveways
   if not distant then

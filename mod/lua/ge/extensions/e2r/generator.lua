@@ -23849,7 +23849,7 @@ local function build(cells, i, j, options)
   WATER.fill(scene, key, rect, sea, seaQuads, lists.areas, distant, demAt, ROADS.level, inside, ringBounds, pause,
     (distant or options.realStyle == false) and function(x0, y0, x1, y1, z)
       return WATER.roadBlocked(segmentBins, x0, y0, x1, y1, z, lift)
-    end, ROADS.waters.levels, options.realStyle ~= false, visualRoads and options.realStyle ~= false and asphaltBins,
+    end, ROADS.waters.levels, options.realStyle ~= false, not distant and asphaltBins,
     bio.shore and not distant and {SH = ROADS.waters.shore, ground = ground} or nil)
   mark('groundsea')
   for _, area in ipairs(distant and NONE or lists.areas) do

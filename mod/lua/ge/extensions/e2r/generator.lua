@@ -89,7 +89,7 @@ local SEA_ABOVE = 0.3   -- the water surface over the DEM's flat sea / river sur
 -- Real engine water (world.lua): WaterBlock for seas/lakes, River for long channels. The bed mesh
 -- is carved WATER.carve under the surface so depth fog reads; one surface Z per body so blocks
 -- do not stack as shelves. Own functions: build() is at LuaJIT's 200-local limit.
-local WATER = {bed = 'bare_ground', lakeDepth = 10, seaDepth = 80, riverDepth = 5, carve = 2.5,
+local WATER = {bed = 'bare_ground', lakeDepth = 10, seaDepth = 80, riverDepth = 5, tunnelSurfaceDepth = .08, carve = 2.5,
   above = SEA_ABOVE, gridNear = 5, gridFar = 16, riverStep = 40, riverMaxW = 90, riverMinAspect = 2.5,
   -- rows of the wet cover (WATER.cover), m
   coverCell = 10}
@@ -175,7 +175,7 @@ function WATER.fill(scene, key, rect, sea, seaQuads, areas, distant, demAt, leve
     -- Horizon tiles can be 4 km wide: cap the grid at 50x50 rather than expanding a 10 m
     -- shoreline to 160,000 cells on a tile the player cannot reach.
     local seaCell = distant and math.max(WATER.coverCell, (rect[3] - rect[1]) / 50) or WATER.coverCell
-    local cover = WATER.cover(rings, rect[1], rect[2], rect[3], rect[4], seaCell,
+    local cover, _, surfaceCover = WATER.cover(rings, rect[1], rect[2], rect[3], rect[4], seaCell,
       function(a, b, c, d)
         -- (with shorelines: water where the drawn ground is under the sea, as a lake's cells are)
         if SH then return WATER.dry(shore.ground, a, b, c, d, sea) end
@@ -186,6 +186,7 @@ function WATER.fill(scene, key, rect, sea, seaQuads, areas, distant, demAt, leve
         return blocked and blocked(a, b, c, d, sea)
       end, pause, asphaltBins, sea)
     for _, r in ipairs(cover) do block(r[1], r[2], r[3], r[4], sea, WATER.seaDepth, 'sea') end
+    for _, r in ipairs(surfaceCover) do block(r[1], r[2], r[3], r[4], sea, WATER.tunnelSurfaceDepth, 'sea') end
     pause()
   end
   for _, area in ipairs(distant and {} or areas or {}) do
@@ -253,9 +254,9 @@ function WATER.fill(scene, key, rect, sea, seaQuads, areas, distant, demAt, leve
           local coverCell = realStyle and class == 'lake' and math.max(box[3]-box[1], box[4]-box[2]) <= 200 and 5 or WATER.coverCell
           local dry = blocked and function(a, b, c, d) return blocked(a, b, c, d, surface) end
           if SH then dry = function(a, b, c, d) return WATER.dry(shore.ground, a, b, c, d, surface) end end
-          local cover, clipped = WATER.cover(area.rings, x0, y0, x1, y1, coverCell,
+          local cover, clipped, surfaceCover = WATER.cover(area.rings, x0, y0, x1, y1, coverCell,
             dry, pause, asphaltBins, surface, realStyle, pad)
-          if SH then clipped = false end   -- (dry ground in a channel is not a road: a River may still do)
+          if SH and #surfaceCover == 0 then clipped = false end   -- (dry ground in a channel is not a road: a River may still do)
           if narrow and (blocked or asphaltBins) then
             local high = surface
             for _, node in ipairs(nodes) do high = math.max(high, node[3]) end
@@ -272,9 +273,12 @@ function WATER.fill(scene, key, rect, sea, seaQuads, areas, distant, demAt, leve
               kind = 'river', name = string.format('e2rl_%s_river_%d', key, n),
               nodes = nodes, look = 'river', decor = true, layer = 'scene'}
           else
+            local lakeFog = realStyle and class == 'lake' and math.max(box[3]-box[1], box[4]-box[2]) <= 600
             for _, r in ipairs(cover) do
-              block(r[1], r[2], r[3], r[4], surface, WATER.lakeDepth, 'lake',
-                realStyle and class == 'lake' and math.max(box[3]-box[1], box[4]-box[2]) <= 600)
+              block(r[1], r[2], r[3], r[4], surface, WATER.lakeDepth, 'lake', lakeFog)
+            end
+            for _, r in ipairs(surfaceCover) do
+              block(r[1], r[2], r[3], r[4], surface, WATER.tunnelSurfaceDepth, 'lake', lakeFog)
             end
           end
         end
@@ -321,11 +325,11 @@ function WATER.cover(rings, x0, y0, x1, y1, cell, blocked, pause, asphaltBins, s
       end
     end
   end
-  local blocks, open, clipped = {}, {}, false
+  local blocks, surfaceBlocks, open, surfaceOpen, clipped = {}, {}, {}, {}, false
   local function byStart(a, b) return a[1] < b[1] end
   for r = 0, ny - 1 do
     local rowY, nextY = y0 + r * h, y0 + (r + 1) * h
-    local wet, keep = {}, {}
+    local wet, keep, surfaceKeep = {}, {}, {}
     mark(rowY + .02 * h, wet)
     mark(rowY + .5 * h, wet)
     mark(rowY + .98 * h, wet)
@@ -334,7 +338,6 @@ function WATER.cover(rings, x0, y0, x1, y1, cell, blocked, pause, asphaltBins, s
       mark(rowY + h + pad * .5, wet); mark(rowY + h + pad, wet)
     end
     table.sort(wet, byStart)
-    -- Unite the three scans, retaining sub-cell islands and the actual X of a quay.
     local count = 0
     for _, span in ipairs(wet) do
       if count > 0 and span[1] <= wet[count][2] then
@@ -344,18 +347,74 @@ function WATER.cover(rings, x0, y0, x1, y1, cell, blocked, pause, asphaltBins, s
         wet[count] = span
       end
     end
-    local dry = asphaltBins and count > 0 and WATER.asphaltSpans(asphaltBins, x0, rowY, x1, nextY, surface) or {}
+    local dry, tunnelWet = {}, {}
+    if asphaltBins and count > 0 then
+      dry, tunnelWet = WATER.asphaltSpans(asphaltBins, x0, rowY, x1, nextY, surface)
+    end
     if blocked then
-      -- The sea DEM and the legacy road mask are sampled on whole grid cells.
       for i = 1, count do
         local first = math.max(0, floor((wet[i][1] - x0) / w + 1e-6))
         local last = math.min(nx, math.ceil((wet[i][2] - x0) / w - 1e-6))
-        for c = first, last - 1 do
-          local a, b = x0 + c * w, x0 + (c + 1) * w
+        for col = first, last - 1 do
+          local a, b = x0 + col * w, x0 + (col + 1) * w
           if blocked(a, rowY, b, nextY) then dry[#dry + 1] = {a, b} end
         end
       end
     end
+    table.sort(dry, byStart)
+    table.sort(tunnelWet, byStart)
+    local tunnels, tunnelCount = {}, 0
+    for _, span in ipairs(tunnelWet) do
+      if tunnelCount > 0 and span[1] <= tunnels[tunnelCount][2] then
+        tunnels[tunnelCount][2] = math.max(tunnels[tunnelCount][2], span[2])
+      else
+        tunnelCount = tunnelCount + 1
+        tunnels[tunnelCount] = {span[1], span[2]}
+      end
+    end
+    local shallow = {}
+    for i = 1, count do
+      for _, span in ipairs(tunnels) do
+        if span[1] >= wet[i][2] then break end
+        local a, b = math.max(wet[i][1], span[1]), math.min(wet[i][2], span[2])
+        if b > a then shallow[#shallow + 1] = {a, b} end
+      end
+    end
+    table.sort(shallow, byStart)
+    local shallowMerged, shallowCount = {}, 0
+    for _, span in ipairs(shallow) do
+      if shallowCount > 0 and span[1] <= shallowMerged[shallowCount][2] then
+        shallowMerged[shallowCount][2] = math.max(shallowMerged[shallowCount][2], span[2])
+      else
+        shallowCount = shallowCount + 1
+        shallowMerged[shallowCount] = {span[1], span[2]}
+      end
+    end
+    local function emitSurface(a, b)
+      if b <= a then return end
+      clipped = true
+      local block = surfaceOpen[a]
+      if block and block[3] == b then
+        block[4] = nextY
+      else
+        block = {a, rowY, b, nextY}
+        surfaceBlocks[#surfaceBlocks + 1] = block
+      end
+      surfaceKeep[a] = block
+    end
+    for _, interval in ipairs(shallowMerged) do
+      local a, b = interval[1], interval[2]
+      for _, span in ipairs(dry) do
+        if span[1] >= b then break end
+        if span[2] > a then
+          emitSurface(a, math.min(b, span[1]))
+          a = math.max(a, span[2])
+          if a >= b then break end
+        end
+      end
+      emitSurface(a, b)
+    end
+    for _, span in ipairs(tunnels) do dry[#dry + 1] = span end
     table.sort(dry, byStart)
     local function emit(a, b)
       if b <= a then return end
@@ -380,10 +439,10 @@ function WATER.cover(rings, x0, y0, x1, y1, cell, blocked, pause, asphaltBins, s
       end
       emit(a, b)
     end
-    open = keep
+    open, surfaceOpen = keep, surfaceKeep
     if pause and r % 4 == 0 then pause() end
   end
-  return blocks, clipped
+  return blocks, clipped, surfaceBlocks
 end
 -- Conservative intersection of an expanded road centreline with a water cell. The slab test
 -- finds the part of a road inside the cell, so a bridge above the water is kept wet below it;
@@ -1404,27 +1463,30 @@ end
 function WATER.asphaltSpans(bins, x0, y0, x1, y1, surface)
   local margin, high = .35, surface + .25
   local box = {x0 - margin, y0 - margin, x1 + margin, y1 + margin}
-  local spans, seen = {}, {}
+  local spans, tunnelSpans, seen = {}, {}, {}
   local function visit(entry)
-    if seen[entry] or entry.waterTunnel then return end
+    if seen[entry] then return end
     seen[entry] = true
     local bounds, poly = entry.bounds, entry.poly
     if bounds[3] < box[1] or bounds[1] > box[3] or bounds[4] < box[2] or bounds[2] > box[4] then return end
+    local target = entry.waterTunnel and tunnelSpans or spans
     for i = 2, #poly - 1 do
       local a, b, c = poly[1], poly[i], poly[i+1]
       if math.min(a[3], b[3], c[3]) <= high then
         local points = clip({a, b, c}, box)
-        local lo, hi = math.huge, -math.huge
-        local prev = points[#points]
-        for _, p in ipairs(points) do
-          if p[3] <= high then lo, hi = math.min(lo, p[1]), math.max(hi, p[1]) end
-          if (prev[3] <= high) ~= (p[3] <= high) then
-            local x = prev[1] + (p[1] - prev[1]) * (high - prev[3]) / (p[3] - prev[3])
-            lo, hi = math.min(lo, x), math.max(hi, x)
+        if #points > 0 then
+          local lo, hi = math.huge, -math.huge
+          local prev = points[#points]
+          for _, p in ipairs(points) do
+            if p[3] <= high then lo, hi = math.min(lo, p[1]), math.max(hi, p[1]) end
+            if (prev[3] <= high) ~= (p[3] <= high) then
+              local x = prev[1] + (p[1] - prev[1]) * (high - prev[3]) / (p[3] - prev[3])
+              lo, hi = math.min(lo, x), math.max(hi, x)
+            end
+            prev = p
           end
-          prev = p
+          if lo <= hi then target[#target + 1] = {lo - margin, hi + margin} end
         end
-        if lo <= hi then spans[#spans + 1] = {lo - margin, hi + margin} end
       end
     end
   end
@@ -1434,7 +1496,7 @@ function WATER.asphaltSpans(bins, x0, y0, x1, y1, surface)
     end
   end
   for _, entry in ipairs(bins.waterDecks or NONE) do visit(entry) end
-  return spans
+  return spans, tunnelSpans
 end
 
 -- The part of a polyline from distance a after its start to distance b before its end (z and
@@ -22216,7 +22278,7 @@ local function build(cells, i, j, options)
         local quad = {edge(k, hw), edge(k, -hw), edge(k + 1, -hw), edge(k + 1, hw)}
         local bx0, by0, bx1, by1 = BOX.of(quad)
         if BOX.hit(rect, bx0, by0, bx1, by1, stripReach) then
-          if surfaceRoad or ROADS.bridge(tags) then addAsphalt(quad, strip, k, not surfaceRoad) end
+          if surfaceRoad or ROADS.bridge(tags) or ROADS.tunnel(tags) then addAsphalt(quad, strip, k, not surfaceRoad, ROADS.tunnel(tags)) end
           if drawn(strip) and BOX.hit(rect, bx0, by0, bx1, by1, 0) then
             if bands then
               ROADS.laneQuads(roads.polygon, bands, edge, k, ups, laneKind, material,

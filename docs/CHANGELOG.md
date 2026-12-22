@@ -1,0 +1,54 @@
+# Development changelog
+
+Краткая хронология значимых изменений. Подробное текущее состояние — в [STATE.md](STATE.md).
+
+## 2026-12-22
+- Git: сохранён прежний development в `experiment/0.1` (commit `3710d8562765355664fd3e6d5bd83294fc4d9531`).
+- Git: `development` сброшена на кодовую базу `stable/0.2` (commit `640cbc97c565ec6f903174fdb2ed65f8bd45e3`).
+- Начата единая рабочая документация в `development/docs/`.
+- Следующий запланированный этап: расширение растительности на основе инвентаризации stock assets BeamNG.drive; новые травы/ground cover, деревья и региональные сообщества, включая Амазонию.
+- На момент записи реализация этого этапа ещё не начата.
+
+## Правило
+Добавлять сюда только изменения, важные для продолжения разработки: новые функции, существенные исправления, архитектурные решения, неудачные подходы, подтверждённые runtime-результаты и handoff.
+
+- Зафиксировано обязательное правило: каждый комплект runtime-изменений, который пользователь должен установить и запустить, получает новый build ID (+0.001), даже для самой мелкой правки. ID синхронизируется в release_info.lua, install.py, HUD/runtime/JSON и документации до выдачи команд на установку. Документационные правки без установки игры номер не меняют.
+
+
+## Build 0.003 · 2026-12-22
+- Bumped the in-game build/version marker from `0.002` to `0.003` so the updated development package is distinguishable after installation.
+- Synchronized `release_info.lua`, Performance Monitor JSON build metadata and `install.py` archive verification.
+
+## Build 0.004 · 2026-12-22\n- Изменён порядок сохранения Performance Monitor: пользовательский каталог, Desktop/EarthNG_Performance_Logs, затем доступные OneDrive/Documents и Documents.\n- Сохранение проверяет фактическое открытие файла и автоматически переходит к следующему каталогу при ошибке.\n- Синхронизированы runtime build marker, installer и документация.\n\n## Build 0.005 · 2026-12-22\n- Перенесено сохранение отчётов в активную пользовательскую папку BeamNG через `FS:getUserPath()`, в подкаталог `EarthNG_Performance_Logs`.\n- Полностью переведены на русский вкладка инструкции, подписи полей и пояснения Performance Monitor.\n- Синхронизированы build markers и установщик.\n\n## Unreleased · EarthNG Performance Monitor
+- Added a separate Performance Monitor Lua extension and HUD app.
+- Added game-loop timing capture, rolling live stats, percentile/stutter summaries, time-series samples, Lua heap samples and timestamped JSON export.
+- Added installer deployment and runtime loading on the EarthNG world.
+- Fixed the Lua extension path to BeamNG's nested `e2r/performance/monitor.lua` mapping and registered manual unload mode in `scripts/earth2road_world/modScript.lua` before loading EarthNG.
+- Runtime and filesystem behavior still require an in-game validation pass; GPU frame time is not measured.
+
+
+## Build 0.006 · 2026-12-22
+- Убрана попытка создавать каталоги из Performance Monitor: папка должна существовать заранее.
+- JSON сохраняется непосредственно в пользовательскую папку Documents: `C:/Users/AlexeyB/Documents/Perfomance Tests BeamNG drive`; путь можно переопределить в поле «Папка для отчётов».
+- Синхронизированы runtime build marker, installer и документация.
+- Проверка записи файла в BeamNG ожидает подтверждения пользователя.
+
+
+## Build 0.007 · 2026-12-22
+- Удалён прямой файловый ввод-вывод через `io.open` и абсолютный путь Windows.
+- Сохранение переведено на штатные API BeamNG: `FS:directoryCreate` и `jsonWriteFile`, по рабочему шаблону существующего `e2r/editstore.lua`.
+- JSON сохраняется в `settings/earthng/performance/` внутри активной пользовательской папки BeamNG; после записи проверяются существование и размер файла через FS.
+- Синхронизированы build markers и установщик. Требуется подтверждение runtime-записи в игре.
+
+
+## Build 0.008 · 2026-12-22
+- Отключён frame sampling и расчёт live-статистики, пока запись не запущена; `onUpdate` сразу выходит в idle-состоянии.
+- Добавлено сворачивание Performance Monitor до компактной строки заголовка с кнопкой разворачивания.
+- Синхронизированы Lua build marker, release info и EXPECTED_BUILD_ID установщика.
+
+
+## Build 0.009 · 2026-12-22
+- Исправлен fallback офлайн-карты: при ошибке загрузки PNG-тайла используется более грубый родительский тайл; ошибочный ресурс запоминается, чтобы не повторять неудачную загрузку каждый кадр.
+- Установщик проверяет все уникальные тайлы basemap по PNG signature, SHA-1-префиксу имени и фактическому декодированию Pillow; проблемы выводятся как предупреждения с путями.
+- Синхронизированы Performance Monitor BUILD, `release_info.lua` и `EXPECTED_BUILD_ID` установщика.
+- Проверка восстановления карты в BeamNG ожидает подтверждения пользователя.

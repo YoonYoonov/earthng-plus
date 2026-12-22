@@ -14,6 +14,9 @@ This is the normal source-editing workflow for a player checkout.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import io
+import json
 import os
 from pathlib import Path
 import shutil
@@ -31,10 +34,10 @@ EXCLUDED_PREFIXES = (
     "earthng/planet/far/",
 )
 EXCLUDED_FILES = {"earthng/planet/guide.json"}
-EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/", "ui/modules/apps/EarthNGBuildNumber/")
+EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/", "ui/modules/apps/EarthNGBuildNumber/", "ui/modules/apps/EarthNGPerformanceMonitor/")
 OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua", "ui/modules/apps/EarthNGModInfo/")
 
-EXPECTED_BUILD_ID = "0.002"
+EXPECTED_BUILD_ID = "0.009"
 EXPECTED_GRASS_EVENT = "EarthNGGrassDebugUpdate"
 RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
 WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"
@@ -136,6 +139,7 @@ def patch_installed_planet(base_zip: Path, output_zip: Path, lang: str) -> Path:
             names = set(check.namelist())
             required = (
                 "lua/ge/extensions/e2r/world.lua",
+                "lua/ge/extensions/e2r/performance/monitor.lua",
                 "lua/ge/extensions/e2r/planetMap.lua",
             )
             missing = [name for name in required if name not in names]
@@ -164,6 +168,43 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
     if missing:
         raise RuntimeError(f"{stage}: DEV marker verification failed: " + "; ".join(missing))
     say(f"{stage}: verified build marker {EXPECTED_BUILD_ID} and grass telemetry marker.")
+
+def inspect_basemap_images(archive_path: Path, stage: str) -> int:
+    """Check the picker's content-addressed PNG tiles, without rejecting recoverable bad tiles."""
+    from PIL import Image
+
+    index_path = "earthng/planet/basemap/index.json"
+    prefix = "earthng/planet/basemap/t/"
+    with zipfile.ZipFile(archive_path, "r") as archive:
+        try:
+            index = json.loads(archive.read(index_path))
+        except (KeyError, ValueError) as exc:
+            say(f"{stage}: WARNING: basemap index is unavailable or invalid ({exc}).")
+            return 1
+        tile_names = set(index.get("tiles", {}).values())
+        bad = []
+        for name in sorted(tile_names):
+            member = prefix + str(name) + ".png"
+            try:
+                data = archive.read(member)
+                if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+                    raise ValueError("invalid PNG signature")
+                if hashlib.sha1(data).hexdigest()[:16] != name:
+                    raise ValueError("content hash does not match tile filename")
+                with Image.open(io.BytesIO(data)) as image:
+                    image.verify()
+            except Exception as exc:
+                bad.append((member, str(exc)))
+    if bad:
+        say(f"{stage}: WARNING: {len(bad)} invalid basemap tile(s) detected; runtime will draw a coarser parent tile.")
+        for member, reason in bad[:5]:
+            say(f"  {member}: {reason}")
+        if len(bad) > 5:
+            say(f"  ... and {len(bad) - 5} more.")
+    else:
+        say(f"{stage}: all {len(tile_names)} referenced basemap PNG tiles passed signature, hash and image checks.")
+    return len(bad)
+
 
 def refresh_fast_art_manifest(game_dir: Path) -> None:
     """Refresh the live material manifest from the current, non-diagnostic style definitions."""
@@ -215,6 +256,18 @@ def install_grass_debug_app(game_dir: Path) -> None:
     if legacy.exists():
         shutil.rmtree(legacy)
     say(f"Installed Grass Debug UI app: {destination}")
+
+
+def install_performance_monitor_app(game_dir: Path) -> None:
+    """Install the standalone EarthNG Performance Monitor HUD app."""
+    source = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGPerformanceMonitor"
+    if not (source / "app.js").is_file() or not (source / "app.json").is_file():
+        raise RuntimeError("EarthNGPerformanceMonitor source files are missing.")
+    destination = game_dir / "ui" / "modules" / "apps" / "EarthNGPerformanceMonitor"
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in ("app.js", "app.json"):
+        shutil.copy2(source / name, destination / name)
+    say(f"Installed Performance Monitor UI app: {destination}")
 
 
 def install_ecoregion_artifacts(game_dir: Path) -> bool:
@@ -302,6 +355,7 @@ def main() -> int:
         if not built.is_file() or built.stat().st_size == 0:
             raise RuntimeError("The builder did not produce a non-empty planet ZIP.")
         verify_archive_markers(built, "Built archive")
+        inspect_basemap_images(built, "Built archive")
         with zipfile.ZipFile(built, "r") as archive:
             bad = archive.testzip()
             if bad:
@@ -310,6 +364,7 @@ def main() -> int:
             required = (
                 "scripts/earth2road_world/modScript.lua",
                 "lua/ge/extensions/e2r/world.lua",
+                "lua/ge/extensions/e2r/performance/monitor.lua",
             )
             missing = [name for name in required if name not in names]
             if missing:
@@ -330,6 +385,7 @@ def main() -> int:
 
         build_mod.install(built, installed_zip)
         verify_archive_markers(installed_zip, "Installed archive")
+        inspect_basemap_images(installed_zip, "Installed archive")
         with zipfile.ZipFile(installed_zip, "r") as archive:
             bad = archive.testzip()
             if bad:
@@ -338,6 +394,7 @@ def main() -> int:
             required = (
                 "scripts/earth2road_world/modScript.lua",
                 "lua/ge/extensions/e2r/world.lua",
+                "lua/ge/extensions/e2r/performance/monitor.lua",
             )
             missing = [name for name in required if name not in names]
             if missing:
@@ -352,6 +409,7 @@ def main() -> int:
         install_surface_probe_app(game_dir)
         install_grass_debug_app(game_dir)
         install_build_number_app(game_dir)
+        install_performance_monitor_app(game_dir)
         say("Restart BeamNG.drive to load the updated planet.")
         return 0
     except subprocess.CalledProcessError as exc:

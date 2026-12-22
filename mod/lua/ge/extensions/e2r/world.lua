@@ -11094,6 +11094,8 @@ end
 function M.onExtensionLoaded()
   setExtensionUnloadMode(M, 'manual')
   loadLang()
+  -- Keep the performance recorder isolated from the world generator; it is idle unless its HUD is open or a test is running.
+  if extensions and extensions.load then pcall(extensions.load, 'e2r_performance_monitor') end
   pcall(M.apiBind)
   if NATIVE then
     native.refresh()

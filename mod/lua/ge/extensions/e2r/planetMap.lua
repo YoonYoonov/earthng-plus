@@ -16,6 +16,7 @@ local labels       -- {places, countries} with buckets
 local baseLabels, labelRevision = nil, -1
 local guide
 local tex, texN, frame, loads = {}, 0, 0, 0
+local badTiles = {} -- invalid VFS images are remembered so they do not get retried every frame
 local coast
 local photoRoot = '/earthng/planet/photos/'
 local sheets, photoTex = nil, {}
@@ -43,12 +44,17 @@ function M.available() return loadIndex() and true or false end
 local function texture(z, x, y, load)
   local file = index.tiles[z .. '/' .. x .. '/' .. y]
   if not file then return false end
+  if badTiles[file] then return nil end
   local t = tex[file]
   if t then t.used = frame; return t end
   if not load or loads >= LOADS_PER_FRAME then return nil end
   loads = loads + 1
   local ok, obj = pcall(imguiUtils.texObj, ROOT .. 't/' .. file .. '.png')
-  if not ok or not obj then return false end
+  if not ok or not obj then
+    -- A broken tile must not blank the picker: let drawTiles use a coarser ancestor.
+    badTiles[file] = true
+    return nil
+  end
   obj.used = frame
   tex[file], texN = obj, texN + 1
   if texN > TEX_MAX then
@@ -89,7 +95,7 @@ local function drawTiles(im, dl, r0, width, height, x0, y0, z, white)
       elseif t == nil then
         for k = 1, zb do
           local f = 2 ^ k
-          local parent = texture(zb - k, floor(x / f), floor(ty / f), false)
+          local parent = texture(zb - k, floor(x / f), floor(ty / f), true)
           if parent then
             u.x, u.y = (x % f) / f, (ty % f) / f
             v.x, v.y = u.x + 1 / f, u.y + 1 / f

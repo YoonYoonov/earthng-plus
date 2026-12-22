@@ -1,29 +1,20 @@
-# EarthNG documentation
+# EarthNG docs
 
-Start with the [player README](../README.md). Repository instructions are in [AGENTS.md](../AGENTS.md).
+Основная рабочая память разработки. Поддерживается в ветке `development`.
 
-| Guide | Topic |
-| --- | --- |
-| [READY_MAPS.md](READY_MAPS.md) | Ready-to-install country packs |
-| [MAP.md](MAP.md) | Offline map, world map and search |
-| [WORLD_EDITOR.md](WORLD_EDITOR.md) | Placing and saving custom objects in BeamNG |
-| [PACK_EDITS.md](PACK_EDITS.md) | Editing packs: roads, buildings, ground, zones, own models, style packs, sharing |
-| [API.md](API.md) | The `earthng` extension for other mods: road, speed limit, place, route, places nearby, hooks |
-| [CROWDS_AND_PACKS.md](CROWDS_AND_PACKS.md) | Pedestrians and vehicle traffic |
-| [KNOCKDOWN.md](KNOCKDOWN.md) | Knockable street objects |
-| [FLORA.md](FLORA.md) | Real species by natural zone, the wood's layers, the FoliMesh flora pack |
-| [ESTONIA.md](ESTONIA.md) | Estonian data sources and credits |
-| [RELEASE_CHECK.md](RELEASE_CHECK.md) | Release verification and performance |
-| [NATIVE_MODS.md](NATIVE_MODS.md) | Planet and country packs |
-| [MAPBUILDER_APP.md](MAPBUILDER_APP.md) | EarthNG.exe and the pack builder UI |
-| [LINUX.md](LINUX.md) | EarthNG on Linux: the browser builder package, user folders, Proton |
-| [MAPBUILDER_RS.md](MAPBUILDER_RS.md) | Native pack-building stages and parity checks |
-| [BEAMMP.md](BEAMMP.md) | EarthNG and BeamMP: the same world on every client (not checked yet) |
-| [STOCK_ART.md](STOCK_ART.md) | Where the generator relies on stock BeamNG art (generated report); asset registry and `check` for new outputs |
-| [ADAPTERS.md](ADAPTERS.md) | Game adapter contract, the portable semantic snapshot and the technical GLB adapter |
-| [EDITS_HUB.md](EDITS_HUB.md) | Sharing edit layers: hub API, revisions, moderation, install, the layer on the web 3D preview |
-| [AREA_PACKS.md](AREA_PACKS.md) | A pack of the exact area chosen on earthng.com: release pin, request, release builder, readiness manifest, the Kyiv reference |
-| [COMMISSIONS.md](COMMISSIONS.md) | Custom assets made to order for a place: order flow, hub API, rights and the `commissioned` registry family |
-| [DEVELOPMENT_LOG_0.2.md](DEVELOPMENT_LOG_0.2.md) | Chronological development record for the `stable/0.2` branch |
+- [STATE.md](STATE.md) — читать первым: текущая задача, состояние кода, решения, ограничения и следующие шаги.
+- [CHANGELOG.md](CHANGELOG.md) — краткая хронология важных изменений.
+- [versions/stable-0.1.md](versions/stable-0.1.md) — рабочая сводка состава stable/0.1.
+- [versions/stable-0.2.md](versions/stable-0.2.md) — состав и незакрытые вопросы stable/0.2.
 
-Internal design notes, experiments, historical reports and the generation gaps register are maintained in the EarthNG Obsidian vault. See [AGENTS.md](../AGENTS.md) for local paths and Graphify commands. The [pre-migration index](https://github.com/Alezx311/earthng/blob/d45f2d13264ef5460a0631abd125eff0ec8b986b/docs/README.md) links to the Git snapshots.
+## Правила обновления
+
+- После существенной работы обновлять `STATE.md` и добавлять короткую запись в `CHANGELOG.md`. Файл версии обновлять при изменении состава/статуса соответствующей версии. Не вести дублирующие журналы.
+- **Каждое изменение в `development`, которое пользователь должен скачать, установить и запустить в BeamNG, обязательно увеличивает build ID на `0.001`, даже если это одна строка или мелкая правка.** Следующий ID после `0.008` — `0.009`. Один набор изменений для одной установки = один новый ID.
+- Синхронизировать `mod/lua/ge/extensions/e2r/release_info.lua`, `install.py` (`EXPECTED_BUILD_ID`), все UI/runtime/JSON build markers и документацию. Проверить отсутствие старого активного ID.
+- Не выдавать команды на установку такого изменения до обновления и проверки версии. Документационные изменения без новой игровой установки не требуют bump.
+- Рабочая ветка — только `development`; stable/experiment не менять без прямого разрешения.
+
+Существующие подробные документы и исследования в `docs/` (включая `docs/vegetation/`) — справочный архив. Не переписывать и не актуализировать их без необходимости конкретной задачи; при конфликте сверять сведения с текущим кодом и отмечать устаревшие выводы.
+
+Документация не переносится в stable/experiment/feature ветки. В stable-ветках могут оставаться старые файлы, унаследованные от прежней общей истории; актуальная рабочая память поддерживается только здесь, в `development`.

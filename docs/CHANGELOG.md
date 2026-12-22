@@ -47,6 +47,9 @@
 - Синхронизированы Lua build marker, release info и EXPECTED_BUILD_ID установщика.
 
 
+## Build 0.013 · 2026-12-22
+- Fixed tunnel clipping at partial polygon intersections: outside wall and foundation fragments are preserved when the remaining inside polygon collapses during plane clipping.
+
 ## Build 0.012 · 2026-12-22
 - Tunnel portal shells are clipped against intersecting tunnel volumes, removing internal concrete walls at junctions while keeping each tunnel's own shell.
 - Tunnel carving now also clips building facade and `col_bldg` collision geometry inside the tunnel clearance, so foundations no longer block the carriageway.

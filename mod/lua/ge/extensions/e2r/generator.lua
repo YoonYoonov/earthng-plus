@@ -3652,7 +3652,13 @@ function ROADS.cutVolume(poly, planes, outside, height)
       if db >= 0 then inside[#inside + 1] = b elseif off then off[#off + 1] = b end
       a, da = b, db
     end
-    if #inside < 3 then return false end
+    if #inside < 3 then
+      -- The remaining polygon no longer enters the volume, but the portion clipped
+      -- by this plane (and any portions clipped by earlier planes) is still outside
+      -- and must be returned. Dropping it here leaves whole wall triangles in tunnels.
+      if off and #off >= 3 then outside[#outside + 1] = off end
+      return outside and #outside > 0 or false
+    end
     if off and #off >= 3 then outside[#outside + 1] = off end
     rest = inside
   end

@@ -3,6 +3,17 @@
 Краткая хронология значимых изменений. Подробное текущее состояние — в [STATE.md](STATE.md).
 
 ## 2026-12-22
+## Build 0.010 · 2026-12-22
+- Добавлен collision-only DAE mod/earthng/planet/collision/tree_trunk.dae: капсула ColCapsule-1, диаметр 0.32 м, высота 3 м; видимых LOD нет.
+- world.lua ставит отдельные статичные proxy Forest items для подходящих деревьев; кусты, папоротники, декоративные растения, тонкие/очень маленькие варианты исключаются по имени и высоте.
+- knock.lua: деревья и кусты больше не переводятся в knockdown; разрушаемыми остаются только явно перечисленные уличные объекты.
+- Синхронизированы release_info.lua, Performance Monitor BUILD, install.py и документация.
+- Важно: DAE импорт, отсутствие видимой геометрии, фактические столкновения и влияние на производительность ещё требуют проверки в BeamNG.
+
+## Git promotion · 2026-12-22
+- PR #1: development → stable/0.2, 91 commits, 16 files; merge commit 568a496cdd46e20886939ae0ba0487a69f17c17a.
+- stable/0.2 закреплена на проверенном Build 0.009; дальнейшая работа с деревьями ведётся только в development.
+
 - Git: сохранён прежний development в `experiment/0.1` (commit `3710d8562765355664fd3e6d5bd83294fc4d9531`).
 - Git: `development` сброшена на кодовую базу `stable/0.2` (commit `640cbc97c565ec6f903174fdb2ed65f8bd45e3`).
 - Начата единая рабочая документация в `development/docs/`.

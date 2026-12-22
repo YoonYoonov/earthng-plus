@@ -22,12 +22,13 @@ angular.module('beamng.apps')
     '.epm-note{margin-top:7px;color:#9caaba;font-size:10px;overflow-wrap:anywhere}',
     '.epm-instructions{padding:3px 2px;color:#d4dde7}.epm-instructions li{margin:0 0 7px}',
     '.epm-file{margin-top:7px;padding:7px;background:rgba(255,255,255,.06);overflow-wrap:anywhere;color:#a9d9b2}',
-    '.epm-warn{color:#f0c27b}'
+    '.epm-warn{color:#f0c27b}.epm.epm-collapsed{height:auto!important;min-height:0!important;overflow:hidden}'
   ].join('');
 
   return {
-    template: '<div class="bngApp epm"><style>' + CSS + '</style>' +
-      '<div class="epm-head"><span>МОНИТОР ПРОИЗВОДИТЕЛЬНОСТИ EARTHNG</span><span class="epm-status">{{statusText}}</span></div>' +
+    template: '<div class="bngApp epm" ng-class="{\'epm-collapsed\':collapsed}"><style>' + CSS + '</style>' +
+      '<div class="epm-head"><span>МОНИТОР ПРОИЗВОДИТЕЛЬНОСТИ EARTHNG</span><span class="epm-status">{{statusText}}</span><button ng-click="collapsed=!collapsed">{{collapsed ? \'Развернуть\' : \'Свернуть\'}}</button></div>' +
+      '<div ng-if="!collapsed">' +
       '<div class="epm-tabs"><button ng-class="{active:tab===\'test\'}" ng-click="tab=\'test\'">Тестирование</button>' +
       '<button ng-class="{active:tab===\'guide\'}" ng-click="tab=\'guide\'">Инструкция</button></div>' +
       '<div ng-if="tab===\'test\'">' +
@@ -71,12 +72,14 @@ angular.module('beamng.apps')
         '</ol><div class="epm-section">Какие данные записываются</div><p>Средний FPS, показатель 1% low, среднее и максимальное время кадра, P50/P95/P99, задержки свыше 33,3/50/100 мс, временной ряд с интервалом 0,25 секунды и замеры памяти Lua.</p>' +
         '<p class="epm-warn">Эта версия не измеряет время кадра GPU, загрузку CPU/GPU и системную оперативную память. FPS рассчитывается по интервалу обновления игрового цикла.</p>' +
         '<p>Отчёты сохраняются через штатную систему файлов BeamNG в пользовательскую папку: settings/earthng/performance. Каталог создаётся средствами игры.</p></div>' +
+      '</div>' +
       '</div>',
     replace: true,
     restrict: 'EA',
     scope: true,
     link: function (scope) {
       scope.tab = 'test';
+      scope.collapsed = false;
       scope.live = {};
       scope.recording = false;
       scope.file = null;

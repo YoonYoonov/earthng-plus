@@ -140,7 +140,7 @@ function M.trunkCollisionScale(it)
       or (shape:find('/earthng/flora/', 1, true)
         and (base:find('tree', 1, true) or base:find('palm', 1, true)))
   if not treeAsset then return nil end
-  for _, word in ipairs({'bush', 'shrub', 'hedge', 'grass', 'plant', 'fern', 'groundcover',
+  for _, word in ipairs({'bush', 'shrub', 'hedge', 'grass', 'fern', 'groundcover',
       'flower', 'weed', 'vine', 'liana', 'stump'}) do
     if base:find(word, 1, true) then return nil end
   end

@@ -357,7 +357,7 @@ function WATER.cover(rings, x0, y0, x1, y1, cell, blocked, pause, asphaltBins, s
       -- Tunnel spans remain active so underwater tunnels still get a surface-only water sheet.
       if realStyle == false then dry = {} end
     end
-    if blocked then
+    if blocked and realStyle ~= false then
       for i = 1, count do
         local first = math.max(0, floor((wet[i][1] - x0) / w + 1e-6))
         local last = math.min(nx, math.ceil((wet[i][2] - x0) / w - 1e-6))

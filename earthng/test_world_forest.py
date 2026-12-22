@@ -17,6 +17,9 @@ class TreeTrunkQueueRetryTest(unittest.TestCase):
         self.assertIn("q.retryAt = (S.now or 0)", source)
         self.assertIn("not candidate.retryAt or (S.now or 0) >= candidate.retryAt", source)
         self.assertIn("q.retryCount, q.retryAt = 0, nil", source)
+        self.assertIn("M.TREE_TRUNK_CELL, M.TREE_TRUNK_VARIANTS = 250, 3", source)
+        self.assertIn("local trunkShape = treeTrunkShapeAt(it.pos[1], it.pos[2])", source)
+        self.assertIn("Tree trunk collision queue is spatially sharded into nine local Forest kinds", source)
         self.assertNotIn("if not trunkQueue.failed then", source)
 
 

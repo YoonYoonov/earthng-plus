@@ -124,9 +124,9 @@ function M.specOf(it)
   return M.kindOf(it.shape)
 end
 
--- The collision proxy is a 3 m tall, 0.16 m radius capsule. Trees with explicit foliage/shrub
--- names are excluded. Small trees use their actual manifest height, so the capsule covers the
--- whole tree when it is shorter than 3 m. Very small saplings and filler variants are skipped.
+-- The collision proxy is a 3 m tall, 0.16 m radius capsule. The generator has no trunk-diameter
+-- field, so eligibility is a name/height heuristic: obvious foliage/shrub/thin/sapling assets are
+-- excluded. Small trees use their manifest height, so the capsule covers the whole tree below 3 m.
 function M.trunkCollisionScale(it)
   if type(it) ~= 'table' or type(it.shape) ~= 'string' then return nil end
   local shape = it.shape:lower()

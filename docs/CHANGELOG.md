@@ -1,3 +1,8 @@
+## Build 0.016 · 2026-12-22
+- Fixed the bore regression test's Lua chunk: it now returns and invokes the inspector function correctly instead of passing a bare function expression to LuaJIT.
+- Restored legacy water-over-road behaviour when real-style road rendering is disabled, while retaining tunnel-specific shallow surface water. Narrow-river clipping still checks ordinary roads through the legacy segment mask.
+- Synchronized runtime build markers. Targeted test verification is pending.
+
 ## Build 0.015 · 2026-12-22
 - Fixed the water-cover road mask to share the generator's forward-declared road table; water generation and tunnel-bore tests no longer resolve `ROADS` as a missing global.
 - Build ID synchronized across release metadata, installer and Performance Monitor. Full test-suite verification is still pending.

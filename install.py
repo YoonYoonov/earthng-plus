@@ -180,7 +180,7 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
         missing.append(f"{PERFORMANCE_MONITOR_PATH} does not contain {EXPECTED_BUILD_ID}")
     if missing:
         raise RuntimeError(f"{stage}: DEV marker verification failed: " + "; ".join(missing))
-    say(f"{stage}: verified build marker {EXPECTED_BUILD_ID} and grass telemetry marker.")
+    say(f"{stage}: verified build {EXPECTED_BUILD_ID}, grass telemetry, Performance Monitor marker and tree trunk collision DAE.")
 
 def inspect_basemap_images(archive_path: Path, stage: str) -> int:
     """Check the picker's content-addressed PNG tiles, without rejecting recoverable bad tiles."""

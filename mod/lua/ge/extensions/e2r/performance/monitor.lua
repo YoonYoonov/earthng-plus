@@ -88,7 +88,7 @@ local function publish()
   pcall(guihooks.trigger, EVENT, payload)
 end
 
-local OUTPUT_DIR = 'settings/earthng/performance/'
+local OUTPUT_DIR = 'settings/earthng/performance'
 
 local function fileExists(path)
   local ok, exists = pcall(function() return FS:fileExists(path) end)
@@ -109,8 +109,9 @@ local function saveSession()
   if not session then return false, 'Нет активной записи для сохранения.' end
 
   local directory = OUTPUT_DIR
-  local made, makeResult = pcall(function() return FS:directoryCreate(directory, true) end)
-  if not made or makeResult == false then
+  local made = pcall(function() FS:directoryCreate(directory, true) end)
+  local dirOk, dirExists = pcall(function() return FS:directoryExists(directory) end)
+  if not made or not dirOk or dirExists ~= true then
     return false, 'BeamNG не смог подготовить каталог отчётов: ' .. directory
   end
 

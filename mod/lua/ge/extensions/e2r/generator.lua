@@ -2467,12 +2467,12 @@ end
 -- not what the road is made of: ROADS.BORE.keep names those by the start of their kind.
 ROADS.BORE = {under = .02, over = .02, inset = .05, near = 1,
   keep = {'road', 'lane', 'sidewalk', 'curb', 'footway', 'trodden', 'mark', 'fence_', 'lens_', 'pipe'}}
-function ROADS.bore(strips)
+function ROADS.bore(strips, shell)
   local spec, portal, volumes = ROADS.BORE, ROADS.portal, {}
   for _, strip in ipairs(strips or NONE) do
     local pts, edge = strip.points, strip.edge
     if ROADS.tunnel(strip.tags or NONE) and edge and pts and #pts >= 2 then
-      local w = (strip.hw or 4) + portal.side + portal.shell - spec.inset
+      local w = (strip.hw or 4) + portal.side + portal.shell + (shell and spec.over or -spec.inset)
       local tops = strip.tubeTops
       for k = 1, #pts - 1 do
         -- (the tube's own top, under a road over it: ROADS.portals)
@@ -22496,14 +22496,15 @@ local function build(cells, i, j, options)
     -- The land, portal shells, building walls and collision shells share this cutter.
     do
       local cut, within = ROADS.bore(strips)
+      local shellCut = ROADS.bore(strips, true)
       ROADS.tubeAt = within
-      ROADS.portals({strips = strips, rect = rect, face = face, pause = pause, over = surfaceOver, cut = cut})
+      ROADS.portals({strips = strips, rect = rect, face = face, pause = pause, over = surfaceOver, cut = shellCut})
       if cut then
         roads.hooks.bore, roads.verges.hooks.bore = ROADS.boreKinds(cut), ROADS.boreKinds(cut)
         roadDecor.hooks.bore = ROADS.boreKinds(cut, ROADS.wing.decals)
         -- Cut ordinary scene geometry too, including building facades, foundations and
         -- col_bldg collision walls. Protected road and tunnel materials stay intact.
-        scene.hooks.bore = ROADS.boreKinds(cut)
+        scene.hooks.bore = ROADS.boreKinds(shellCut)
       end
     end
     ROADS.embankmentRails({strips = strips, rect = rect, dem = #terrain > 0 and demAt or nil, face = face, pause = pause, sidewalk = tune.sidewalk,

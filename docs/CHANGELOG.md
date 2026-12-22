@@ -25,3 +25,10 @@
 - Added installer deployment and runtime loading on the EarthNG world.
 - Fixed the Lua extension path to BeamNG's nested `e2r/performance/monitor.lua` mapping and registered manual unload mode in `scripts/earth2road_world/modScript.lua` before loading EarthNG.
 - Runtime and filesystem behavior still require an in-game validation pass; GPU frame time is not measured.
+
+
+## Build 0.006 · 2026-12-22
+- Убрана попытка создавать каталоги из Performance Monitor: папка должна существовать заранее.
+- JSON сохраняется непосредственно в пользовательскую папку Documents: `C:/Users/AlexeyB/Documents/Perfomance Tests BeamNG drive`; путь можно переопределить в поле «Папка для отчётов».
+- Синхронизированы runtime build marker, installer и документация.
+- Проверка записи файла в BeamNG ожидает подтверждения пользователя.

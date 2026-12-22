@@ -31,7 +31,7 @@ EXCLUDED_PREFIXES = (
     "earthng/planet/far/",
 )
 EXCLUDED_FILES = {"earthng/planet/guide.json"}
-EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/", "ui/modules/apps/EarthNGBuildNumber/")
+EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/", "ui/modules/apps/EarthNGBuildNumber/", "ui/modules/apps/EarthNGPerformanceMonitor/")
 OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua", "ui/modules/apps/EarthNGModInfo/")
 
 EXPECTED_BUILD_ID = "0.002"
@@ -217,6 +217,18 @@ def install_grass_debug_app(game_dir: Path) -> None:
     say(f"Installed Grass Debug UI app: {destination}")
 
 
+def install_performance_monitor_app(game_dir: Path) -> None:
+    """Install the standalone EarthNG Performance Monitor HUD app."""
+    source = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGPerformanceMonitor"
+    if not (source / "app.js").is_file() or not (source / "app.json").is_file():
+        raise RuntimeError("EarthNGPerformanceMonitor source files are missing.")
+    destination = game_dir / "ui" / "modules" / "apps" / "EarthNGPerformanceMonitor"
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in ("app.js", "app.json"):
+        shutil.copy2(source / name, destination / name)
+    say(f"Installed Performance Monitor UI app: {destination}")
+
+
 def install_ecoregion_artifacts(game_dir: Path) -> bool:
     """Install optional RESOLVE query artifacts as a separate unpacked BeamNG mod."""
     sources = {
@@ -352,6 +364,7 @@ def main() -> int:
         install_surface_probe_app(game_dir)
         install_grass_debug_app(game_dir)
         install_build_number_app(game_dir)
+        install_performance_monitor_app(game_dir)
         say("Restart BeamNG.drive to load the updated planet.")
         return 0
     except subprocess.CalledProcessError as exc:

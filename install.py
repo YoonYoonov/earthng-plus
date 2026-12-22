@@ -136,6 +136,7 @@ def patch_installed_planet(base_zip: Path, output_zip: Path, lang: str) -> Path:
             names = set(check.namelist())
             required = (
                 "lua/ge/extensions/e2r/world.lua",
+                "lua/ge/extensions/e2r_performance_monitor.lua",
                 "lua/ge/extensions/e2r/planetMap.lua",
             )
             missing = [name for name in required if name not in names]
@@ -322,6 +323,7 @@ def main() -> int:
             required = (
                 "scripts/earth2road_world/modScript.lua",
                 "lua/ge/extensions/e2r/world.lua",
+                "lua/ge/extensions/e2r_performance_monitor.lua",
             )
             missing = [name for name in required if name not in names]
             if missing:
@@ -350,6 +352,7 @@ def main() -> int:
             required = (
                 "scripts/earth2road_world/modScript.lua",
                 "lua/ge/extensions/e2r/world.lua",
+                "lua/ge/extensions/e2r_performance_monitor.lua",
             )
             missing = [name for name in required if name not in names]
             if missing:

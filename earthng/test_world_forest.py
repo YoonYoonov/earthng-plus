@@ -12,7 +12,7 @@ class TreeTrunkQueueRetryTest(unittest.TestCase):
             "Tree trunk collision queue retries transient Forest insertion failures",
             source,
         )
-        self.assertIn("if name == M.TREE_TRUNK_KEY then", source)
+        self.assertIn("if isTreeTrunkKey(name) then", source)
         self.assertIn("M.fifo.push(adds, entry)", source)
         self.assertIn("q.retryAt = (S.now or 0)", source)
         self.assertIn("not candidate.retryAt or (S.now or 0) >= candidate.retryAt", source)

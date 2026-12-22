@@ -121,7 +121,7 @@ local function fileExists(path)
 end
 
 local function uniqueFile(directory, stamp)
-  local base = directory .. '\\\\' .. stamp
+  local base = directory .. '/' .. stamp
   local path, suffix = base .. '.json', 1
   while fileExists(path) do
     path = base .. '-' .. suffix .. '.json'

@@ -745,14 +745,18 @@ local function spawnForestItem(it, tile)
   if not kind then return false end
   -- the far crowns of this kind that stood here go in the commit this one comes in (M.farSwap)
   if tile.farItems then M.farSwap(tile, key) end
-  local adds = forestQueue(key).adds
-  M.fifo.push(adds, {it, tile, tile.forestGen or 0})
+  local queue = forestQueue(key)
+  if queue.failed then return false end
+  M.fifo.push(queue.adds, {it, tile, tile.forestGen or 0})
   -- A second Forest item carries only a collision capsule: no visible mesh, no knockdown, and no
   -- collision on bushes. The engine's Forest cells activate physics near the vehicle as needed.
   local trunkScale = not it.prop and M.knock and M.knock.trunkCollisionScale and M.knock.trunkCollisionScale(it)
   if trunkScale then
-    local proxy = {shape = M.TREE_TRUNK_SHAPE, pos = it.pos, rot = it.rot, pitch = it.pitch, scale = trunkScale}
-    M.fifo.push(forestQueue(M.TREE_TRUNK_KEY).adds, {proxy, tile, tile.forestGen or 0})
+    local trunkQueue = forestQueue(M.TREE_TRUNK_KEY)
+    if not trunkQueue.failed then
+      local proxy = {shape = M.TREE_TRUNK_SHAPE, pos = it.pos, rot = it.rot, pitch = it.pitch, scale = trunkScale}
+      M.fifo.push(trunkQueue.adds, {proxy, tile, tile.forestGen or 0})
+    end
   end
   return true
 end
@@ -890,6 +894,8 @@ function M.commitKind(name, q, data, limit)
       if ok and item then
         tile.forestId = sharedForestId
         added = added + 1
+        local failures = S.forestKindFails
+        if failures and failures[name] then failures[name] = 0 end
         -- knock.lua finds it again by its tile, place and kind (no ForestItem kept in Lua)
         if knockKind then M.knockRegister(tile, it.shape, at, m, it.scale, M.knock.specOf and M.knock.specOf(it) or nil) end
         -- a traffic light's pole (breakaway.lua): where it stands and its phase group, for its lenses
@@ -902,11 +908,17 @@ function M.commitKind(name, q, data, limit)
           S.lamps[string.format('%d_%d', math.floor(at.x), math.floor(at.y))] = {at.x, at.y, at.z}
         end
       else
+        -- A bad/missing shape must not disable every Forest kind in every later tile.
+        -- Count consecutive failures per queue key; only quarantine that one kind after
+        -- repeated failures. A successful item resets its own counter above.
         S.forestFails = (S.forestFails or 0) + 1
-        if S.forestFails >= 3 and not S.forestOff then
-          S.forestOff = true
-          result.forest = 'off'
-          log('W', logTag, 'Forest item create failed, vegetation stays TSStatic')
+        local failures = S.forestKindFails
+        if not failures then failures = {}; S.forestKindFails = failures end
+        failures[name] = (failures[name] or 0) + 1
+        if failures[name] >= 3 and not q.failed then
+          q.failed = true
+          while M.fifo.size(q.adds) > 0 do M.fifo.pop(q.adds) end
+          log('W', logTag, string.format('Forest kind quarantined after 3 consecutive createNewItem failures: %s', name))
         end
       end
     end
@@ -1294,7 +1306,8 @@ local function resetForests()
   detailStream = nil
   S.fill = nil
   sharedForestId, plantData, plantShape = nil, {}, {}
-  S.forestQ, S.forestOff, S.forestFails, S.forestCommitAt, S.forestKeepers, S.forestSeen = nil, nil, nil, nil, nil, nil
+  S.forestQ, S.forestOff, S.forestFails, S.forestKindFails, S.forestCommitAt, S.forestKeepers, S.forestSeen =
+    nil, nil, nil, nil, nil, nil, nil
   S.forestKinds, S.warm = nil, nil
 end
 

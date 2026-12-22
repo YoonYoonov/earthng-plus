@@ -54,7 +54,7 @@ angular.module('beamng.apps')
           '<label>Настройки графики<input ng-model="meta.graphics" placeholder="Ультра / пользовательские"></label>' +
           '<label>Погода / время суток<input ng-model="meta.weather" placeholder="ясно / полдень"></label>' +
           '<label>Трафик<input ng-model="meta.traffic" placeholder="выключен / количество"></label>' +
-          '<label>Папка для отчётов<input ng-model="meta.outputDirectory" placeholder="По умолчанию: папка EarthNG_Performance_Logs в каталоге пользователя BeamNG"></label>' +
+          '<label>Папка для отчётов<input ng-model="meta.outputDirectory" placeholder="C:\\Users\\AlexeyB\\Documents\\Perfomance Tests BeamNG drive"></label>' +
         '</div>' +
         '<div class="epm-actions"><button class="start" ng-click="start()" ng-disabled="recording">Начать запись</button>' +
           '<button class="stop" ng-click="stop()" ng-disabled="!recording">Остановить и сохранить JSON</button></div>' +
@@ -71,7 +71,7 @@ angular.module('beamng.apps')
         '<li>Сохраняйте все JSON-файлы. Для каждого запуска создаётся новый файл с датой и временем, предыдущие отчёты не перезаписываются.</li>' +
         '</ol><div class="epm-section">Какие данные записываются</div><p>Средний FPS, показатель 1% low, среднее и максимальное время кадра, P50/P95/P99, задержки свыше 33,3/50/100 мс, временной ряд с интервалом 0,25 секунды и замеры памяти Lua.</p>' +
         '<p class="epm-warn">Эта версия не измеряет время кадра GPU, загрузку CPU/GPU и системную оперативную память. FPS рассчитывается по интервалу обновления игрового цикла.</p>' +
-        '<p>Отчёты сохраняются в папку EarthNG_Performance_Logs внутри активной пользовательской папки BeamNG.drive. Обычно это %LOCALAPPDATA%\\BeamNG\\BeamNG.drive\\current. Если в настройках Launcher выбран другой каталог пользователя, игра использует его автоматически.</p></div>' +
+        '<p>Отчёты сохраняются в заранее созданную папку: C:\\Users\\AlexeyB\\Documents\\Perfomance Tests BeamNG drive. Монитор не создаёт каталоги, а записывает JSON непосредственно в указанную папку.</p></div>' +
       '</div>',
     replace: true,
     restrict: 'EA',

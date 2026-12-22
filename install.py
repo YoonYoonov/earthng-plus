@@ -187,7 +187,7 @@ def inspect_basemap_images(archive_path: Path, stage: str) -> int:
             member = prefix + str(name) + ".png"
             try:
                 data = archive.read(member)
-                if not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+                if not data.startswith(b"\x89PNG\r\n\x1a\n"):
                     raise ValueError("invalid PNG signature")
                 if hashlib.sha1(data).hexdigest()[:16] != name:
                     raise ValueError("content hash does not match tile filename")

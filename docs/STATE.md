@@ -5,7 +5,7 @@
 Кодовая база: бывший HEAD `stable/0.2` — `640cbc97c565ec6f903174fdb2ed65f8bd45e3`.
 
 ## Сейчас
-Текущая задача: EarthNG Performance Monitor, отдельная подсистема для повторяемых тестов производительности. Текущий development build ID: `0.005` (версия и build в `release_info.lua`, ожидаемый маркер установщика синхронизирован).
+Текущая задача: EarthNG Performance Monitor, отдельная подсистема для повторяемых тестов производительности. Текущий development build ID: `0.007` (версия и build в `release_info.lua`, ожидаемый маркер установщика синхронизирован).
 - Реализован первый runtime/UI слой: отдельное Lua extension и HUD app.
 - Сэмплируется GE onUpdate dtReal; метрика обозначена как game-loop frame time, не GPU frame time.
 - Записываются average FPS, 1% low, P50/P95/P99, max frame time, stutters >33.3/50/100 ms, 0.25 s time series и Lua heap samples.
@@ -13,7 +13,7 @@
 - Режимы warm/cold, маршрут, повтор и окружение вводятся в HUD вручную.
 - UI app устанавливается через install.py; runtime extension загружается из e2r/world.lua.
 - Исправлен путь Lua extension: BeamNG разрешает `e2r_performance_monitor` как `lua/ge/extensions/e2r/performance/monitor.lua`; manual unload mode зарегистрирован в `scripts/earth2road_world/modScript.lua` до загрузки EarthNG. Исправление внесено в development, ожидает повторной проверки в игре.
-- Пока не проверено в самой игре: фактический frame delta, доступность абсолютных путей через BeamNG FS, корректность сохранения JSON и overhead.
+- Пока не проверено в самой игре: фактический frame delta, корректность сохранения JSON через штатные API BeamNG и overhead.
 - Не заявлять GPU time, CPU/GPU utilization, system RAM или автоматическое считывание версии/машины/графики. Эти поля пока ручные или отсутствуют.
 
 Build 0.004: добавлен перебор пользовательского и резервных каталогов сохранения JSON. Runtime-проверка показала, что создание каталога всё ещё не работает.

@@ -132,28 +132,21 @@ end
 function M.trunkCollisionScale(it)
   if type(it) ~= 'table' or type(it.shape) ~= 'string' then return nil end
   local shape = it.shape:lower()
-  local base = shape
-  for part in shape:gmatch('[^/]+') do base = part end
-  if not (shape:find('/trees/', 1, true) or shape:find('trees_library', 1, true)
-      or shape:find('scots_pine', 1, true)
-      or (shape:find('/earthng/flora/', 1, true) and (base:find('tree', 1, true) or base:find('palm', 1, true)))) then
-    return nil
-  end
-  for _, word in ipairs({'bush', 'shrub', 'hedge', 'grass', 'plant', 'fern', 'groundcover', 'flower', 'weed',
-      'vine', 'liana', 'sapling', 'stump', 'thin', 'slim', 'tiny'}) do
+  local base = shape:match('([^/]+)$') or shape
+  -- Forest tree assets are not consistently named by species. Treat every asset in a
+  -- tree asset family as a tree; only clearly non-tree vegetation families are excluded.
+  local treeAsset = shape:find('/trees/', 1, true) or shape:find('trees_library', 1, true)
+      or shape:find('/earthng/flora/', 1, true)
+  if not treeAsset then return nil end
+  for _, word in ipairs({'bush', 'shrub', 'hedge', 'grass', 'plant', 'fern', 'groundcover',
+      'flower', 'weed', 'vine', 'liana', 'stump'}) do
     if base:find(word, 1, true) then return nil end
   end
-  local treeName = false
-  for _, word in ipairs({'tree', 'palm', 'pine', 'oak', 'beech', 'aspen', 'birch', 'fir', 'poplar', 'eucalyptus',
-      'juniper', 'olive', 'cypress', 'maple', 'willow', 'cedar', 'spruce'}) do
-    if base:find(word, 1, true) then treeName = true; break end
-  end
-  if not treeName then return nil end
+  -- Do not infer species or reject trees by labels such as birch, sapling, thin or tiny.
+  -- The source asset family is the authoritative tree signal; placed height only scales
+  -- the shared trunk capsule and never makes a tree ineligible.
   local height = tonumber(it.small)
-  if height then
-    if height < 1.8 then return nil end
-    return math.min(1, height / 3)
-  end
+  if height and height > 0 then return math.min(1, math.max(0.25, height / 3)) end
   return 1
 end
 do

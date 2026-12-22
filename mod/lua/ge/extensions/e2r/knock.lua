@@ -125,8 +125,10 @@ function M.specOf(it)
 end
 
 -- The collision proxy is a 3 m tall, 0.16 m radius capsule. The generator has no trunk-diameter
--- field, so eligibility is a name/height heuristic: obvious foliage/shrub/thin/sapling assets are
--- excluded. Small trees use their manifest height, so the capsule covers the whole tree below 3 m.
+-- field, so eligibility uses the asset family/name and the actual placed height when available.
+-- Render scale is deliberately NOT a size filter: full-size street trees are placed at 0.65,
+-- and model scale is relative to each source asset, not a measure of trunk thickness.
+-- Full-size tree eligibility is independent of render scale.
 function M.trunkCollisionScale(it)
   if type(it) ~= 'table' or type(it.shape) ~= 'string' then return nil end
   local shape = it.shape:lower()
@@ -138,7 +140,7 @@ function M.trunkCollisionScale(it)
     return nil
   end
   for _, word in ipairs({'bush', 'shrub', 'hedge', 'grass', 'plant', 'fern', 'groundcover', 'flower', 'weed',
-      'vine', 'liana', 'filler', 'sapling', 'stump', 'thin', 'slim', 'tiny'}) do
+      'vine', 'liana', 'sapling', 'stump', 'thin', 'slim', 'tiny'}) do
     if base:find(word, 1, true) then return nil end
   end
   local treeName = false
@@ -152,8 +154,6 @@ function M.trunkCollisionScale(it)
     if height < 1.8 then return nil end
     return math.min(1, height / 3)
   end
-  local scale = tonumber(it.scale) or 1
-  if scale < .75 then return nil end
   return 1
 end
 do

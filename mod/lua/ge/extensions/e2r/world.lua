@@ -5307,7 +5307,7 @@ function LIMIT.unbury()
           if plane[1] * p.x + plane[2] * p.y + plane[4] < 0 then inside = false break end
         end
         local floor = v.gx * p.x + v.gy * p.y + v.offset
-        if inside and p.z > floor - 1.5 and p.z < floor + v.high + 1.5 then return end
+        if inside and p.z > floor - (v.near or 1) and p.z < floor + v.high + (v.near or 1) then return end
       end
     end
   end

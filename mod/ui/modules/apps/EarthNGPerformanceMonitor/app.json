@@ -1,0 +1,20 @@
+{
+  "name": "EarthNG Performance Monitor",
+  "author": "EarthNG",
+  "version": "0.1",
+  "description": "Repeatable game-loop performance recording and JSON export for EarthNG.",
+  "directive": "earthngPerformanceMonitor",
+  "domElement": "<earthng-performance-monitor></earthng-performance-monitor>",
+  "css": {
+    "width": "430px",
+    "height": "570px",
+    "min-width": "360px",
+    "min-height": "400px",
+    "top": "90px",
+    "right": "20px"
+  },
+  "types": [
+    "ui.apps.categories.debug"
+  ],
+  "preserveAspectRatio": false
+}

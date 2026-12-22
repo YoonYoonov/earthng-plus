@@ -2,5 +2,5 @@
 -- Keep install.py's EXPECTED_BUILD_ID in sync so the installer verifies the exact build.
 return {
   version = '0.015',
-  build = '0.014',
+  build = '0.015',
 }

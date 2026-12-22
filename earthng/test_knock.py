@@ -96,6 +96,7 @@ class KnockTest(unittest.TestCase):
           local sapling = "/levels/east_coast_usa/art/shapes/trees/trees_oak/tree_oak_sml_a.dae"
           local birch = "/levels/europe/art/shapes/trees/trees_europe/betula_pendula_young.dae"
           local unknownTree = "/levels/europe/art/shapes/trees/trees_europe/tx_07_a.dae"
+          local plantationTree = "/levels/europe/art/shapes/trees/trees_europe/plantation_tree_01.dae"
           return knock.specOf({shape = oak, small = 3.2}) == nil,
             knock.specOf({shape = big}) == nil,
             knock.trunkCollisionScale({shape = big, scale = 1}) or -1,
@@ -110,7 +111,8 @@ class KnockTest(unittest.TestCase):
             knock.trunkCollisionScale({shape = cypress, scale = .65}) or -1,
             knock.trunkCollisionScale({shape = pineFiller, scale = .65}) or -1,
             knock.trunkCollisionScale({shape = birch, small = 1.5}) or -1,
-            knock.trunkCollisionScale({shape = unknownTree, small = 2.1}) or -1
+            knock.trunkCollisionScale({shape = unknownTree, small = 2.1}) or -1,
+            knock.trunkCollisionScale({shape = plantationTree, small = 3}) or -1
         ''')
         self.assertEqual(r[0:2], (True, True))
         self.assertAlmostEqual(r[2], 1.0)
@@ -120,6 +122,7 @@ class KnockTest(unittest.TestCase):
         self.assertEqual(r[10:13], (1.0, 1.0, 1.0))
         self.assertAlmostEqual(r[13], .5)
         self.assertAlmostEqual(r[14], .7)
+        self.assertAlmostEqual(r[15], 1.0)
 
 
     def test_every_kind_complete(self):

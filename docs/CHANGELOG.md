@@ -19,7 +19,7 @@
 - Bumped the in-game build/version marker from `0.002` to `0.003` so the updated development package is distinguishable after installation.
 - Synchronized `release_info.lua`, Performance Monitor JSON build metadata and `install.py` archive verification.
 
-## Build 0.004 · 2026-12-22\n- Изменён порядок сохранения Performance Monitor: пользовательский каталог, Desktop/EarthNG_Performance_Logs, затем доступные OneDrive/Documents и Documents.\n- Сохранение проверяет фактическое открытие файла и автоматически переходит к следующему каталогу при ошибке.\n- Синхронизированы runtime build marker, installer и документация.\n\n## Unreleased · EarthNG Performance Monitor
+## Build 0.004 · 2026-12-22\n- Изменён порядок сохранения Performance Monitor: пользовательский каталог, Desktop/EarthNG_Performance_Logs, затем доступные OneDrive/Documents и Documents.\n- Сохранение проверяет фактическое открытие файла и автоматически переходит к следующему каталогу при ошибке.\n- Синхронизированы runtime build marker, installer и документация.\n\n## Build 0.005 · 2026-12-22\n- Перенесено сохранение отчётов в активную пользовательскую папку BeamNG через `FS:getUserPath()`, в подкаталог `EarthNG_Performance_Logs`.\n- Полностью переведены на русский вкладка инструкции, подписи полей и пояснения Performance Monitor.\n- Синхронизированы build markers и установщик.\n\n## Unreleased · EarthNG Performance Monitor
 - Added a separate Performance Monitor Lua extension and HUD app.
 - Added game-loop timing capture, rolling live stats, percentile/stutter summaries, time-series samples, Lua heap samples and timestamped JSON export.
 - Added installer deployment and runtime loading on the EarthNG world.

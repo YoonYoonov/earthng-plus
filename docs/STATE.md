@@ -41,7 +41,7 @@ Build 0.011: в `world.lua` устранено глобальное отключ
 - `stable/0.2` — сохранённый стабильный snapshot Build 0.009; PR #1 из `development` влит merge-коммитом `568a496cdd46e20886939ae0ba0487a69f17c17a`.
 - `stable/0.1` — предыдущий зафиксированный snapshot.
 - `experiment/0.1` — сохранённый прежний development, HEAD `3710d8562765355664fd3e6d5bd83294fc4d9531`.
-- После promotion `stable/0.2` содержит все файлы development на commit `0b7b50206649185dac74175114b45af095f0047f`; текущие изменения Build 0.010 существуют только в `development`.
+- После promotion `stable/0.2` содержит все файлы development на commit `0b7b50206649185dac74175114b45af095f0047f`; текущие изменения Build 0.010–0.011 существуют только в `development`.
 
 Не делать force-reset stable-веток. Не писать в `master` без прямого разрешения.
 

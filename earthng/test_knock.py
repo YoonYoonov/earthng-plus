@@ -99,12 +99,14 @@ class KnockTest(unittest.TestCase):
             knock.trunkCollisionScale({shape = sapling, scale = .8, small = 1.5}) == nil,
             knock.trunkCollisionScale({shape = bush, scale = 1, small = 2.5}) == nil,
             knock.trunkCollisionScale({shape = hedge, scale = 1, small = 3}) == nil,
+            knock.kindOf(hedge) == nil,
+            knock.specOf({shape = hedge, scale = 1, small = 3}) == nil,
             knock.trunkCollisionScale({shape = "/art/shapes/earthng/flora/hazel/hazel_a.cdae", small = 3.2}) == nil
         ''')
         self.assertEqual(r[0:2], (True, True))
         self.assertAlmostEqual(r[2], 1.0)
         self.assertAlmostEqual(r[3], .8)
-        self.assertEqual(r[4:], (True, True, True, True))
+        self.assertEqual(r[4:], (True, True, True, True, True, True))
 
 
     def test_every_kind_complete(self):

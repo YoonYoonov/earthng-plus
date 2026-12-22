@@ -62,6 +62,15 @@ class City3DTests(unittest.TestCase):
         self.assertEqual(models[0].city3dRole, 'pavilion')
         self.assertEqual(changed[1].city3d.pavilions, 1)
 
+    def test_tunnel_intersection_falls_back_to_clippable_building_geometry(self):
+        ctx = self.context(self.building())
+        ctx.tube = self.lua.eval(
+            "function(x, y, z) return x >= 95 and x <= 105 and y >= 95 and y <= 105 and z >= 17 and z <= 20 end")
+        plan = self.city.plan(ctx)
+        self.assertTrue(plan.tunnelBlocked['641265722:0'])
+        self.assertFalse(plan.replaced['641265722:0'])
+        self.assertEqual(len(plan['items']), 0)
+
     def test_missing_shape_or_material_keeps_original_complete_building(self):
         baseline = self.build([self.building()], city3d=False)
         for missing in ('.dae', 'main.materials.json'):

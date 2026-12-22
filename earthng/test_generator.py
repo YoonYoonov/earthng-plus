@@ -1294,6 +1294,27 @@ class GeneratorTests(unittest.TestCase):
                         blocking.append(tri)
         self.assertEqual(blocking, [])
 
+    def test_tunnel_bore_cuts_foundation_material_below_the_road_floor(self):
+        under, pieces = self.lua.execute('''function(buildCore)
+          local roads
+          for i = 1, 256 do
+            local name, value = debug.getupvalue(buildCore, i)
+            if not name then break end
+            if name == 'ROADS' then roads = value; break end
+          end
+          assert(roads, 'ROADS upvalue not found')
+          local strip = {points = {{0, 0, 10}, {10, 0, 10}}, hw = 4,
+            tags = {highway = 'secondary', tunnel = 'yes'},
+            edge = function(k, offset, dz)
+              return {k == 1 and 0 or 10, offset, 10 + (dz or 0)}
+            end}
+          local cut = roads.bore({strip})
+          return roads.BORE.under, cut({4, -1, 9}, {6, -1, 9}, {5, 1, 9})
+        end''', self.generator.buildCore)
+        self.assertGreaterEqual(float(under), 1.5)
+        self.assertIsNotNone(pieces)
+        self.assertEqual(len(pieces), 0)
+
     def test_ground_block_cuts_tunnel_at_surface_height_and_around_cell_corners(self):
         # Regression for a tunnel below the DEM: the ground block must sample its own
         # seated surface as well as the raw DEM, then empty every square touching the tube.

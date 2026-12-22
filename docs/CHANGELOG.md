@@ -13,6 +13,10 @@
 Добавлять сюда только изменения, важные для продолжения разработки: новые функции, существенные исправления, архитектурные решения, неудачные подходы, подтверждённые runtime-результаты и handoff.
 
 
+## Build 0.003 · 2026-12-22
+- Bumped the in-game build/version marker from `0.002` to `0.003` so the updated development package is distinguishable after installation.
+- Synchronized `release_info.lua`, Performance Monitor JSON build metadata and `install.py` archive verification.
+
 ## Unreleased · EarthNG Performance Monitor
 - Added a separate Performance Monitor Lua extension and HUD app.
 - Added game-loop timing capture, rolling live stats, percentile/stutter summaries, time-series samples, Lua heap samples and timestamped JSON export.

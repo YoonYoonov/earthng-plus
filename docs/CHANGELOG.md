@@ -1,3 +1,7 @@
+## Build 0.015 · 2026-12-22
+- Fixed the water-cover road mask to share the generator's forward-declared road table; water generation and tunnel-bore tests no longer resolve `ROADS` as a missing global.
+- Build ID synchronized across release metadata, installer and Performance Monitor. Full test-suite verification is still pending.
+
 # Development changelog
 
 Краткая хронология значимых изменений. Подробное текущее состояние — в [STATE.md](STATE.md).

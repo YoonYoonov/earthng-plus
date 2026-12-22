@@ -919,6 +919,7 @@ function M.commitKind(name, q, data, limit)
           q.failed = true
           while M.fifo.size(q.adds) > 0 do M.fifo.pop(q.adds) end
           log('W', logTag, string.format('Forest kind quarantined after 3 consecutive createNewItem failures: %s', name))
+          break
         end
       end
     end

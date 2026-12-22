@@ -95,12 +95,6 @@ local function outputDirectory(custom)
   return 'C:/Users/AlexeyB/Documents/Perfomance Tests BeamNG drive'
 end
 
-local function directoryExists(path)
-  if not (FS and FS.directoryExists) then return false end
-  local ok, exists = pcall(function() return FS:directoryExists(path) end)
-  return ok and exists == true
-end
-
 local function fileExists(path)
   local file = io.open(path, 'rb')
   if not file then return false end
@@ -124,10 +118,6 @@ local function saveSession()
   if not directory then
     return false, 'Не удалось определить пользовательскую папку BeamNG. Укажите путь вручную в поле «Папка для отчётов».'
   end
-  if not directoryExists(directory) then
-    return false, 'Папка не найдена: ' .. directory .. '. Создайте её вручную и проверьте путь.'
-  end
-
   local path = uniqueFile(directory, session.fileStamp)
   local payload = {
     schema = 'earthng-performance-monitor/v1',

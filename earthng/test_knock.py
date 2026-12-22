@@ -85,7 +85,7 @@ class KnockTest(unittest.TestCase):
         ''')
         self.assertEqual(r, ('light', 'heavy', True, 'light', True, 'heavy'))
 
-    def test_trees_and_shrubs_stay_static_with_selective_trunk_proxies(self):
+    def test_all_tree_asset_families_get_trunk_proxies_but_shrubs_do_not(self):
         r = self.run_lua('''
           local oak = "/levels/east_coast_usa/art/shapes/trees/trees_oak/tree_oak_sml_a.dae"
           local big = "/levels/east_coast_usa/art/shapes/trees/trees_oak/tree_oak_large_a.dae"

@@ -33,11 +33,10 @@
   <library_visual_scenes>
     <visual_scene id="Scene" name="Scene">
       <node id="base00" name="base00" type="NODE">
-        <node id="start01" name="start01" type="NODE">
-          <node id="Collision-1" name="Collision-1" type="NODE">
-            <node id="ColCapsule-1" name="ColCapsule-1" type="NODE">
-              <instance_geometry url="#TreeTrunkCapsule"/>
-            </node>
+        <node id="start01" name="start01" type="NODE"/>
+        <node id="collision-1" name="collision-1" type="NODE">
+          <node id="ColCapsule-1" name="ColCapsule-1" type="NODE">
+            <instance_geometry url="#TreeTrunkCapsule"/>
           </node>
         </node>
       </node>

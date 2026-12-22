@@ -129,7 +129,8 @@ function M.plan(ctx)
   table.sort(buildings, function(a, b) return tostring(a.id) < tostring(b.id) end)
   for _, building in ipairs(buildings) do
     local id, spec = tostring(building.id), M.shops[tostring(building.id)]
-    local tunnelBlocked = intersectsTunnel(ctx, building)
+    local asset = id == '617382424:0' and 'produce' or id == '617382430:0' and 'flower_display'
+    local tunnelBlocked = (spec or asset) and intersectsTunnel(ctx, building) or false
     if tunnelBlocked then plan.tunnelBlocked[id] = true end
     if spec and M.available(spec.asset) and not tunnelBlocked then
       local frame = M.frame(building, spec.front)
@@ -149,7 +150,6 @@ function M.plan(ctx)
       end
     end
     -- Loose displays are attached to mapped retail frontages, not random scatter.
-    local asset = id == '617382424:0' and 'produce' or id == '617382430:0' and 'flower_display'
     if asset and M.available(asset) and not tunnelBlocked then
       local frame = plan.frames[id] or M.frame(building, {-1, 0})
       if frame then

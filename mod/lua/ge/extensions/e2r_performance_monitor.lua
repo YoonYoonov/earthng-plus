@@ -93,10 +93,10 @@ local function documentsDirectory()
   if not profile or profile == '' then return nil end
   local oneDrive = os.getenv('OneDriveCommercial') or os.getenv('OneDrive')
   if oneDrive and oneDrive ~= '' then
-    local candidate = oneDrive .. '\\Documents\\Performance Logs'
-    if FS and FS.directoryExists and FS:directoryExists(oneDrive .. '\\Documents') then return candidate end
+    local candidate = oneDrive .. '/Documents/Performance Logs'
+    if FS and FS.directoryExists and FS:directoryExists(oneDrive .. '/Documents') then return candidate end
   end
-  return profile .. '\\Documents\\Performance Logs'
+  return profile .. '/Documents/Performance Logs'
 end
 
 local function makeDirectory(path)

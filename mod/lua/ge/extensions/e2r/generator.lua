@@ -89,6 +89,7 @@ local SEA_ABOVE = 0.3   -- the water surface over the DEM's flat sea / river sur
 -- Real engine water (world.lua): WaterBlock for seas/lakes, River for long channels. The bed mesh
 -- is carved WATER.carve under the surface so depth fog reads; one surface Z per body so blocks
 -- do not stack as shelves. Own functions: build() is at LuaJIT's 200-local limit.
+local ROADS -- forward declaration: WATER helpers are defined before the road table
 local WATER = {bed = 'bare_ground', lakeDepth = 10, seaDepth = 80, riverDepth = 5, tunnelSurfaceDepth = .08, carve = 2.5,
   above = SEA_ABOVE, gridNear = 5, gridFar = 16, riverStep = 40, riverMaxW = 90, riverMinAspect = 2.5,
   -- rows of the wet cover (WATER.cover), m
@@ -2153,7 +2154,7 @@ end
 
 -- Road semantics shared by the strips, junctions, markings, sidewalks and navgraph (one table:
 -- build() is near LuaJIT's 60 upvalues).
-local ROADS = {
+ROADS = {
   newList = newList,
   noOneway = {no = true, ['false'] = true, ['0'] = true, reversible = true, alternating = true},
   -- importance of a class; a link a little under its road

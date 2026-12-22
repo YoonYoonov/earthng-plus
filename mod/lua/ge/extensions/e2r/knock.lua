@@ -156,6 +156,7 @@ function M.trunkCollisionScale(it)
   if scale < .75 then return nil end
   return 1
 end
+do
   -- the sections of what was mesh until 1.12 (breakaway.lua: guard rails)
   local ok, module = pcall(require, 'ge/extensions/e2r/breakaway')
   if ok and type(module) == 'table' and type(module.KINDS) == 'table' then
@@ -166,9 +167,8 @@ end
 M.PREFIXES = {
   {'italy_traf_sign_', {class = L, mass = 22, r = .2, hx = .3, hy = .1, hz = 1.3, e = 0.1, lift = .15, spin = .3}},
 }
--- What is solid on purpose, for the report and the doc (not used by the step): the trees over
--- TREE_MAX m and every prop shape not named above.
-M.SOLID = {'trees over 7 m'}
+-- What is solid on purpose: unlisted props and tree trunks represented by static capsule proxies.
+M.SOLID = {'unlisted props', 'eligible tree trunks'}
 
 -- The paths the generator places these shapes at, for world.lua's load-time warm-up: a shape's first
 -- TSStatic costs ~10 ms to create and ~26 ms in the next frame (p24b); later ones ~11 us and nothing.

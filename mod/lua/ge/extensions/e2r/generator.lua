@@ -264,7 +264,8 @@ function WATER.fill(scene, key, rect, sea, seaQuads, areas, distant, demAt, leve
             -- low road is near its bounds, even if the sampled wet cells did not touch it.
             local pad = asphaltBins and WATER.riverMaxW / 2 or WATER.coverCell
             if asphaltBins then
-              clipped = clipped or #WATER.asphaltSpans(asphaltBins, x0-pad, y0-pad, x1+pad, y1+pad, high) > 0
+              local roadSpans, tunnelSpans = WATER.asphaltSpans(asphaltBins, x0-pad, y0-pad, x1+pad, y1+pad, high)
+              clipped = clipped or #roadSpans > 0 or #tunnelSpans > 0
             elseif blocked(x0-pad, y0-pad, x1+pad, y1+pad, high) then clipped = true end
           end
           if narrow and not clipped then

@@ -47,6 +47,12 @@
 - Синхронизированы Lua build marker, release info и EXPECTED_BUILD_ID установщика.
 
 
+## Build 0.014 · 2026-12-22
+- Tunnel roads are registered in the water-cover mask. Deep WaterBlock volumes stop at tunnel corridors, while thin 0.08 m surface-only blocks preserve an uninterrupted lake/sea surface above them.
+- The tunnel cutter reaches 1.5 m below the road floor to remove shallow foundation intrusions.
+- city3d static DAE replacements, facade accessories and loose displays are suppressed when a tunnel intersects the building footprint or lies within the 3 m foundation probe; the normal building geometry remains and is clipped by the tunnel cutter.
+- Added regression coverage for tunnel-safe city3d fallback and shallow water above submerged tunnels. BeamNG runtime validation is still required.
+
 ## Build 0.013 · 2026-12-22
 - Fixed tunnel clipping at partial polygon intersections: outside wall and foundation fragments are preserved when the remaining inside polygon collapses during plane clipping.
 

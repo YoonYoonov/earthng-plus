@@ -5,7 +5,7 @@
 Кодовая база: бывший HEAD `stable/0.2` — `640cbc97c565ec6f903174fdb2ed65f8bd45e3`.
 
 ## Сейчас
-Build 0.019: `LIMIT.unbury()` now skips vehicles inside the generated tunnel volume; the predicate is carried by each road manifest. Static/runtime validation pending.
+Build 0.019: `generator.lua` exports compact serializable tunnel-volume planes in each road manifest; `LIMIT.unbury()` evaluates them before terrain-height recovery. No in-game runtime test yet; user will verify in BeamNG.
 Текущая задача: исправление тоннелей — пересечения, фундаменты зданий и затопление подводных проездов. Текущий development build ID: `0.019` (версия синхронизирована в `release_info.lua`, `install.py` и Performance Monitor Lua extension).
 - Реализован первый runtime/UI слой: отдельное Lua extension и HUD app.
 - Сэмплируется GE onUpdate dtReal; метрика обозначена как game-loop frame time, не GPU frame time.

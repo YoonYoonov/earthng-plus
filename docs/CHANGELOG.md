@@ -17,5 +17,5 @@
 - Added a separate Performance Monitor Lua extension and HUD app.
 - Added game-loop timing capture, rolling live stats, percentile/stutter summaries, time-series samples, Lua heap samples and timestamped JSON export.
 - Added installer deployment and runtime loading on the EarthNG world.
-- Fixed the Lua extension path to BeamNG's nested `e2r/performance/monitor.lua` mapping and added manual unload-mode registration.
+- Fixed the Lua extension path to BeamNG's nested `e2r/performance/monitor.lua` mapping and registered manual unload mode in `scripts/earth2road_world/modScript.lua` before loading EarthNG.
 - Runtime and filesystem behavior still require an in-game validation pass; GPU frame time is not measured.

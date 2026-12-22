@@ -113,12 +113,17 @@ local function makeDirectory(path)
   return result == true
 end
 
+local function fileExists(path)
+  local file = io.open(path, 'rb')
+  if not file then return false end
+  file:close()
+  return true
+end
+
 local function uniqueFile(directory, stamp)
-  local base = directory .. '\\' .. stamp
+  local base = directory .. '\\\\' .. stamp
   local path, suffix = base .. '.json', 1
-  while io.open(path, 'rb') do
-    local probe = io.open(path, 'rb')
-    if probe then probe:close() end
+  while fileExists(path) do
     path = base .. '-' .. suffix .. '.json'
     suffix = suffix + 1
   end

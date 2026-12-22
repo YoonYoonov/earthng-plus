@@ -77,7 +77,7 @@ local function publish()
     values[i] = liveFrames[index]
   end
   local payload = {
-    status = recording and 'recording' or lastStatus,
+    status = lastError and lastStatus or (recording and 'recording' or lastStatus),
     recording = recording,
     file = lastFile,
     live = stats(values),
@@ -149,6 +149,7 @@ local function saveSession()
     endedAt = endedAt,
     durationSeconds = session.elapsed,
     metadata = session.metadata,
+    output = {directory = directory, file = path},
     measurement = {
       source = 'BeamNG GE onUpdate dtReal',
       frameTimeMeaning = 'Game-loop update delta; not GPU frame time.',

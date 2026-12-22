@@ -600,7 +600,13 @@ local function treeTrunkShapeAt(x, y)
   return dir .. string.rep('./', v) .. 'tree_trunk.dae'
 end
 local function isTreeTrunkKey(name)
-  return name:gsub('/%./', '/') == M.TREE_TRUNK_KEY
+  local normalized = name
+  while true do
+    local clean = normalized:gsub('/%./', '/')
+    if clean == normalized then break end
+    normalized = clean
+  end
+  return normalized == M.TREE_TRUNK_KEY
 end
 -- Tree trunk collision queue is spatially sharded into nine local Forest kinds.
 

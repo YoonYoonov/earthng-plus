@@ -85,34 +85,27 @@ class KnockTest(unittest.TestCase):
         ''')
         self.assertEqual(r, ('light', 'heavy', True, 'light', True, 'heavy'))
 
-    def test_small_trees_give_way_and_tall_ones_stand(self):
-        # 1.12: everything but the buildings is knocked down; a tree by its height, to TREE_MAX m
+    def test_trees_and_shrubs_stay_static_with_selective_trunk_proxies(self):
         r = self.run_lua('''
           local oak = "/levels/east_coast_usa/art/shapes/trees/trees_oak/tree_oak_sml_a.dae"
           local big = "/levels/east_coast_usa/art/shapes/trees/trees_oak/tree_oak_large_a.dae"
-          local flora = "/art/shapes/earthng/flora/hazel/hazel_a.cdae"
-          local street = knock.specOf({shape = oak, scale = .65, prop = true})
-          local young = knock.specOf({shape = flora, scale = .8, small = 3.2})
-          return street ~= nil and street.tree, street.hz * .65 * 2, knock.specOf({shape = oak, scale = 1}) == nil,
-            knock.specOf({shape = big, scale = .65}) == nil, young.hz * .8 * 2, knock.specOf({shape = flora, scale = 1}) == nil,
-            knock.specOf({shape = flora, scale = 1, small = 12}) == nil,
-            knock.specOf({shape = "/levels/x/art/shapes/trees/a/tree_beech_bush_b.dae", scale = .6}).class
+          local bush = "/levels/east_coast_usa/art/shapes/trees/trees_oak/tree_oak_bush_c.dae"
+          local hedge = "/levels/italy/art/shapes/trees/trees_italy/cypress_hedge_3m.dae"
+          local sapling = "/levels/east_coast_usa/art/shapes/trees/trees_oak/tree_oak_sml_a.dae"
+          return knock.specOf({shape = oak, small = 3.2}) == nil,
+            knock.specOf({shape = big}) == nil,
+            knock.trunkCollisionScale({shape = big, scale = 1}) or -1,
+            knock.trunkCollisionScale({shape = oak, scale = .8, small = 2.4}) or -1,
+            knock.trunkCollisionScale({shape = sapling, scale = .8, small = 1.5}) == nil,
+            knock.trunkCollisionScale({shape = bush, scale = 1, small = 2.5}) == nil,
+            knock.trunkCollisionScale({shape = hedge, scale = 1, small = 3}) == nil,
+            knock.trunkCollisionScale({shape = "/art/shapes/earthng/flora/hazel/hazel_a.cdae", small = 3.2}) == nil
         ''')
-        self.assertEqual(r[0], True)
-        self.assertAlmostEqual(r[1], 5.85, delta=.3)    # the street oak stands ~6 m
-        self.assertEqual(r[2:4], (True, True))          # at full size it is 9 m: solid; a large oak too
-        self.assertAlmostEqual(r[4], 3.2, delta=.3)
-        self.assertEqual(r[5:], (True, True, 'heavy'))
+        self.assertEqual(r[0:2], (True, True))
+        self.assertAlmostEqual(r[2], 1.0)
+        self.assertAlmostEqual(r[3], .8)
+        self.assertEqual(r[4:], (True, True, True, True))
 
-    def test_a_small_tree_registers_with_its_own_spec(self):
-        r = self.run_lua('''
-          local K = knock.new{}
-          local shape = "/art/shapes/earthng/flora/hazel/hazel_a.cdae"
-          local none = knock.register(K, {}, shape, 0, 0, 0, 0, 1, 1)
-          local id = knock.register(K, {}, shape, 0, 0, 0, 0, 1, .8, knock.specOf({shape = shape, scale = .8, small = 3.2}))
-          return none == nil, id ~= nil, K.SPEC[id].tree
-        ''')
-        self.assertEqual(r, (True, True, True))
 
     def test_every_kind_complete(self):
         bad = self.run_lua('''

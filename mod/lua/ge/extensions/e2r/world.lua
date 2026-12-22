@@ -590,6 +590,7 @@ end
 -- in cells near the active collision area; distant tree cards never receive a proxy.
 M.TREE_TRUNK_SHAPE = '/earthng/planet/collision/tree_trunk.dae'
 M.TREE_TRUNK_KEY = M.TREE_TRUNK_SHAPE .. '#solid'
+-- Tree trunk collision queue retries transient Forest insertion failures.
 M.TREE_TRUNK_CELL, M.TREE_TRUNK_VARIANTS = 250, 3
 local function treeTrunkShapeAt(x, y)
   local k = M.TREE_TRUNK_VARIANTS

@@ -99,7 +99,8 @@ angular.module('beamng.apps')
       };
       scope.stop = function () {
         scope.error = '';
-        bngApi.engineLua('extensions.e2r_performance_monitor.stop()');
+        var payload = JSON.stringify(scope.meta);
+        bngApi.engineLua('extensions.e2r_performance_monitor.stop(' + JSON.stringify(payload) + ')');
       };
       scope.$on('EarthNGPerformanceMonitorUpdate', function (event, payload) {
         scope.$evalAsync(function () {

@@ -586,33 +586,8 @@ local function setPlantField(obj, field, value)
   obj:setField(field, 0, value)
 end
 
--- One shared collision-only Forest shape for eligible tree trunks. The Forest builds physics only
--- in cells near the active collision area; distant tree cards never receive a proxy.
-M.TREE_TRUNK_SHAPE = '/earthng/planet/collision/tree_trunk.dae'
--- Disabled for the controlled no-tree-collision performance baseline.
-M.TREE_TRUNK_COLLISION_ENABLED = false
-M.TREE_TRUNK_KEY = M.TREE_TRUNK_SHAPE .. '#solid'
--- Tree trunk collision queue retries transient Forest insertion failures.
-M.TREE_TRUNK_CELL, M.TREE_TRUNK_VARIANTS = 250, 3
-local function treeTrunkShapeAt(x, y)
-  local k = M.TREE_TRUNK_VARIANTS
-  local v = math.floor(x / M.TREE_TRUNK_CELL) % k + k * (math.floor(y / M.TREE_TRUNK_CELL) % k)
-  if v == 0 then return M.TREE_TRUNK_SHAPE end
-  local dir = M.TREE_TRUNK_SHAPE:sub(1, #M.TREE_TRUNK_SHAPE - 14)
-  return dir .. string.rep('./', v) .. 'tree_trunk.dae'
-end
-local function isTreeTrunkKey(name)
-  local normalized = name
-  while true do
-    local clean = normalized:gsub('/%./', '/')
-    if clean == normalized then break end
-    normalized = clean
-  end
-  return normalized == M.TREE_TRUNK_KEY
-end
--- Tree trunk collision queue is spatially sharded into nine local Forest kinds.
-
--- shape .. '#solid': a street prop or the shared trunk proxy, using a collidable ForestItemData.
+-- shape .. '#solid': a street prop, the same shape as a collidable kind (a rebuild takes 6000 of
+-- them for ~1 ms, out/overnight/props)
 local function plantDataFor(shape)
   if S.forestOff then return nil end
   local known = plantData[shape]
@@ -750,8 +725,9 @@ local function spawnForestItem(it, tile)
   if kitDir and it.shape:sub(1, #kitDir) == kitDir and not M.breakaway.ready then return true end
   -- a wood's fill waits for a car that stands near it (M.fillStep)
   if it.fill and not it.filled then return M.fillTake(it, tile) end
-  -- Only explicitly listed street furniture is knockable. Trees and shrubs stay static;
-  -- eligible trees receive a separate invisible trunk capsule below.
+  -- a knockable prop (knock.lua's table) has no static collision while knocking is on
+  -- (and a small tree or a shrub, a prop or a wood's own: knock.lua specOf; one kind a shape,
+  -- no spelling by cells, so knock.lua's hide finds the item by its shape)
   local spec = not S.knockOff and (M.knock.specOf and M.knock.specOf(it) or (it.prop and M.knock.kindOf(it.shape)))
   local key = it.prop and it.shape .. (spec and '#knock' or '#solid')
     or (spec and it.shape .. '#knock')
@@ -766,21 +742,8 @@ local function spawnForestItem(it, tile)
   if not kind then return false end
   -- the far crowns of this kind that stood here go in the commit this one comes in (M.farSwap)
   if tile.farItems then M.farSwap(tile, key) end
-  local queue = forestQueue(key)
-  if queue.failed then return false end
-  M.fifo.push(queue.adds, {it, tile, tile.forestGen or 0})
-  -- A second Forest item carries only a collision capsule: no visible mesh, no knockdown, and no
-  -- collision on bushes. The engine's Forest cells activate physics near the vehicle as needed.
-  local trunkScale = not it.prop and M.knock and M.knock.trunkCollisionScale and M.knock.trunkCollisionScale(it)
-  if M.TREE_TRUNK_COLLISION_ENABLED and trunkScale then
-    -- Split the high-volume proxy population by 250 m spatial cells into nine shared
-    -- Forest kinds. This prevents one global queue from falling behind a fast drive.
-    local trunkShape = treeTrunkShapeAt(it.pos[1], it.pos[2])
-    local trunkQueue = forestQueue(trunkShape .. '#solid')
-    trunkQueue.failed = nil
-    local proxy = {shape = trunkShape, pos = it.pos, rot = it.rot, pitch = it.pitch, scale = trunkScale}
-    M.fifo.push(trunkQueue.adds, {proxy, tile, tile.forestGen or 0})
-  end
+  local adds = forestQueue(key).adds
+  M.fifo.push(adds, {it, tile, tile.forestGen or 0})
   return true
 end
 
@@ -917,9 +880,6 @@ function M.commitKind(name, q, data, limit)
       if ok and item then
         tile.forestId = sharedForestId
         added = added + 1
-        local failures = S.forestKindFails
-        if failures and failures[name] then failures[name] = 0 end
-        if isTreeTrunkKey(name) then q.retryCount, q.retryAt = 0, nil end
         -- knock.lua finds it again by its tile, place and kind (no ForestItem kept in Lua)
         if knockKind then M.knockRegister(tile, it.shape, at, m, it.scale, M.knock.specOf and M.knock.specOf(it) or nil) end
         -- a traffic light's pole (breakaway.lua): where it stands and its phase group, for its lenses
@@ -932,30 +892,11 @@ function M.commitKind(name, q, data, limit)
           S.lamps[string.format('%d_%d', math.floor(at.x), math.floor(at.y))] = {at.x, at.y, at.z}
         end
       else
-        -- A bad/missing shape must not disable every Forest kind in every later tile.
-        -- Count consecutive failures per queue key; only quarantine that one kind after
-        -- repeated failures. A successful item resets its own counter above.
         S.forestFails = (S.forestFails or 0) + 1
-        local failures = S.forestKindFails
-        if not failures then failures = {}; S.forestKindFails = failures end
-        failures[name] = (failures[name] or 0) + 1
-        if isTreeTrunkKey(name) then
-          -- A shared spatial trunk kind serves many streamed tiles. A short run of engine-side
-          -- failures must not poison it for the rest of the drive. Retry this entry at the tail
-          -- so other trees can still be committed; stale entries are skipped after tile unload.
-          q.retryCount = (q.retryCount or 0) + 1
-          q.retryAt = (S.now or 0) + math.min(2, 0.2 * (2 ^ math.min(q.retryCount - 1, 4)))
-          M.fifo.push(adds, entry)
-          if q.retryCount == 1 or q.retryCount % 5 == 0 then
-            log('W', logTag, string.format('Tree trunk Forest insertion failed; queue will retry (attempt %d): %s',
-              q.retryCount, name))
-          end
-          break
-        elseif failures[name] >= 3 and not q.failed then
-          q.failed = true
-          while M.fifo.size(q.adds) > 0 do M.fifo.pop(q.adds) end
-          log('W', logTag, string.format('Forest kind quarantined after 3 consecutive createNewItem failures: %s', name))
-          break
+        if S.forestFails >= 3 and not S.forestOff then
+          S.forestOff = true
+          result.forest = 'off'
+          log('W', logTag, 'Forest item create failed, vegetation stays TSStatic')
         end
       end
     end
@@ -993,7 +934,7 @@ function M.commitKind(name, q, data, limit)
     end
   end
   q.live = math.max(0, (q.live or 0) + added - removed)
-  q.since = (M.fifo.size(adds) > 0 or M.fifo.size(q.removes) > 0) and (q.retryAt or S.now) or nil
+  q.since = (M.fifo.size(adds) > 0 or M.fifo.size(q.removes) > 0) and S.now or nil
   return added, removed, retireCount + count
 end
 
@@ -1179,8 +1120,7 @@ local function forestCommit()
   -- the kinds that waited, longest first, if their last commit was long enough ago
   local ready = {}
   for shape, candidate in pairs(queues) do
-    if candidate.since and (not candidate.retryAt or (S.now or 0) >= candidate.retryAt)
-        and (S.now or 0) - candidate.at >= LIMIT.forestKind then
+    if candidate.since and (S.now or 0) - candidate.at >= LIMIT.forestKind then
       ready[#ready + 1] = shape
     end
   end
@@ -1229,7 +1169,7 @@ local function forestCommit()
   end
   if added > 0 then result.forest = 'on' end
   result.forestItems = math.max(0, (result.forestItems or 0) + added - removed)
-  if first:find('#solid', 1, true) and not isTreeTrunkKey(first) then
+  if first:find('#solid', 1, true) then
     result.forestProps = math.max(0, (result.forestProps or 0) + added - removed)
   end
   result.forestCommits = (result.forestCommits or 0) + 1
@@ -1344,8 +1284,7 @@ local function resetForests()
   detailStream = nil
   S.fill = nil
   sharedForestId, plantData, plantShape = nil, {}, {}
-  S.forestQ, S.forestOff, S.forestFails, S.forestKindFails, S.forestCommitAt, S.forestKeepers, S.forestSeen =
-    nil, nil, nil, nil, nil, nil, nil
+  S.forestQ, S.forestOff, S.forestFails, S.forestCommitAt, S.forestKeepers, S.forestSeen = nil, nil, nil, nil, nil, nil
   S.forestKinds, S.warm = nil, nil
 end
 

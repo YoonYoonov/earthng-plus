@@ -93,9 +93,11 @@ M.KINDS = {
   ['ind_dumpster_full.dae'] = {class = H, mass = 380, r = 1.5, hx = 1.5, hy = .82, hz = .7, e = 0.05, lift = .02, spin = 0.1, keep = .3},
   ['ind_dumpster_empty.dae'] = {class = H, mass = 220, r = 1.5, hx = 1.5, hy = .82, hz = .7, e = 0.08, lift = .03, spin = 0.14, keep = .4},
   ['electric_pole_wood_old_01.dae'] = {class = H, mass = 280, r = .2, hx = .2, hy = .2, hz = 4.5, e = 0.05, lift = .02, spin = 0.12, keep = .4},
+  ['cypress_hedge_3m.dae'] = {class = H, mass = 70, r = .9, hx = 1.5, hy = .45, hz = 1.5, e = 0.05, lift = .04, spin = 0.15, keep = .5},
 }
--- Legacy tree knockdown sizing helpers retained for compatibility with diagnostics. Runtime
--- tree placement no longer calls them: trees and shrubs remain standing and use static trunk proxies.
+-- A small tree or a shrub gives way too: its trunk snaps and it goes over as one piece. Up to
+-- TREE_MAX m of height (a taller one stands as it did). The spec is the model's, by its own height
+-- (an item's scale multiplies the box as it does a prop's): a thin tall box that tips onto its side.
 M.TREE_MAX, M.TREE_MIN = 7, 1.2
 local treeSpecs = {}
 function M.treeSpec(height)
@@ -117,39 +119,21 @@ function M.plantHeight(shape)
   if base:find('_sml', 1, true) or base:find('_small', 1, true) or base:find('small_', 1, true) then return 9 end
   return nil
 end
--- Only explicitly listed street furniture is knockable. Trees and all shrubs stay standing;
--- the world adds a separate static capsule for eligible tree trunks.
+-- The spec of an item of a manifest (a table with shape, scale and, a plant of the flora, small =
+-- its height in m), or nil: a prop of the table, a small tree, a shrub.
 function M.specOf(it)
-  if type(it) ~= 'table' or type(it.shape) ~= 'string' then return nil end
-  return M.kindOf(it.shape)
-end
-
--- The collision proxy is a 3 m tall, 0.16 m radius capsule. The generator has no trunk-diameter
--- field, so eligibility uses the asset family/name and the actual placed height when available.
--- Render scale is deliberately NOT a size filter: full-size street trees are placed at 0.65,
--- and model scale is relative to each source asset, not a measure of trunk thickness.
--- Full-size tree eligibility is independent of render scale.
-function M.trunkCollisionScale(it)
-  if type(it) ~= 'table' or type(it.shape) ~= 'string' then return nil end
-  local shape = it.shape:lower()
-  local base = shape:match('([^/]+)$') or shape
-  -- Every asset in a tree asset family is eligible for a trunk collider.
-  -- Forest tree assets are not consistently named by species. Treat every asset in a
-  -- tree asset family as a tree; only clearly non-tree vegetation families are excluded.
-  local treeAsset = shape:find('/trees/', 1, true) or shape:find('trees_library', 1, true)
-      or (shape:find('/earthng/flora/', 1, true)
-        and (base:find('tree', 1, true) or base:find('palm', 1, true)))
-  if not treeAsset then return nil end
-  for _, word in ipairs({'bush', 'shrub', 'hedge', 'grass', 'fern', 'groundcover',
-      'flower', 'weed', 'vine', 'liana', 'stump'}) do
-    if base:find(word, 1, true) then return nil end
+  local shape = it.shape
+  local k = M.kindOf(shape)
+  if k then return k end
+  if type(shape) ~= 'string' then return nil end
+  local scale = type(it.scale) == 'number' and it.scale > 0 and it.scale or 1
+  local h = type(it.small) == 'number' and it.small or nil
+  if not h and (shape:find('/trees/', 1, true) or shape:find('/earthng/flora/', 1, true)) then
+    local nominal = M.plantHeight(shape)
+    h = nominal and nominal * scale
   end
-  -- Do not infer species or reject trees by labels such as birch, sapling, thin or tiny.
-  -- The source asset family is the authoritative tree signal; placed height only scales
-  -- the shared trunk capsule and never makes a tree ineligible.
-  local height = tonumber(it.small)
-  if height and height > 0 then return math.min(1, math.max(0.25, height / 3)) end
-  return 1
+  if h and h >= M.TREE_MIN and h <= M.TREE_MAX then return M.treeSpec(h / scale) end
+  return nil
 end
 do
   -- the sections of what was mesh until 1.12 (breakaway.lua: guard rails)
@@ -162,8 +146,9 @@ end
 M.PREFIXES = {
   {'italy_traf_sign_', {class = L, mass = 22, r = .2, hx = .3, hy = .1, hz = 1.3, e = 0.1, lift = .15, spin = .3}},
 }
--- What is solid on purpose: unlisted props and tree trunks represented by static capsule proxies.
-M.SOLID = {'unlisted props', 'eligible tree trunks'}
+-- What is solid on purpose, for the report and the doc (not used by the step): the trees over
+-- TREE_MAX m and every prop shape not named above.
+M.SOLID = {'trees over 7 m'}
 
 -- The paths the generator places these shapes at, for world.lua's load-time warm-up: a shape's first
 -- TSStatic costs ~10 ms to create and ~26 ms in the next frame (p24b); later ones ~11 us and nothing.

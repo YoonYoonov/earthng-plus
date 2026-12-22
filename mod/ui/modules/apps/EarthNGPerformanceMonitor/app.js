@@ -54,7 +54,7 @@ angular.module('beamng.apps')
           '<label>Graphics preset<input ng-model="meta.graphics" placeholder="Ultra / custom"></label>' +
           '<label>Weather / time<input ng-model="meta.weather" placeholder="clear / noon"></label>' +
           '<label>Traffic<input ng-model="meta.traffic" placeholder="off / count"></label>' +
-          '<label>Output directory<input ng-model="meta.outputDirectory" placeholder="Default: Documents\\Performance Logs"></label>' +
+          '<label>Output directory<input ng-model="meta.outputDirectory" placeholder="Default: Desktop\\EarthNG_Performance_Logs"></label>' +
         '</div>' +
         '<div class="epm-actions"><button class="start" ng-click="start()" ng-disabled="recording">Start recording</button>' +
           '<button class="stop" ng-click="stop()" ng-disabled="!recording">Stop & save JSON</button></div>' +
@@ -71,7 +71,7 @@ angular.module('beamng.apps')
         '<li>Keep every JSON file. The monitor creates a new timestamped file and never overwrites an earlier run.</li>' +
         '</ol><div class="epm-section">What is recorded</div><p>Average FPS, 1% low, average frame time, P50/P95/P99, maximum frame time, stutters above 33.3/50/100 ms, a 0.25-second time series and Lua heap samples.</p>' +
         '<p class="epm-warn">GPU frame time, CPU/GPU utilization and system RAM are not claimed by this first version. FPS is derived from the game-loop update delta.</p>' +
-        '<p>Default output: Documents\\Performance Logs. If Documents is redirected, enter its actual folder in Output directory.</p></div>' +
+        '<p>Default output: Desktop\\EarthNG_Performance_Logs. If saving fails, the monitor tries available Documents folders. You can enter another writable folder in Output directory.</p></div>' +
       '</div>',
     replace: true,
     restrict: 'EA',

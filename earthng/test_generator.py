@@ -1282,13 +1282,13 @@ class GeneratorTests(unittest.TestCase):
                   'points': line(100, 250, 400, 250, 15),
                   'tags': {'highway': 'secondary', 'tunnel': 'yes', 'layer': '-1'}}
         house = {'id': 'house', 'height': 15, 'tags': {'building': 'apartments'},
-                 'rings': [[[240, 230], [260, 230], [260, 270], [240, 270]]]}
+                 'rings': [[[245, 230], [255, 230], [255, 270], [245, 270]]]}
         scene = self.build([{'roads': [tunnel], 'buildings': [house], 'terrain': flat}])[1]
         # The west building wall crosses the tube. Its lower visible wall and col_bldg
         # collision triangles must both be absent inside the tunnel's vertical clearance.
         blocking = []
         for tri in self.triangles(scene):
-            if all(abs(p[0] - 240) < .02 for p in tri):
+            if all(abs(p[0] - 245) < .02 for p in tri):
                 if min(p[1] for p in tri) < 255 and max(p[1] for p in tri) > 245:
                     if min(p[2] for p in tri) < 20.62 and max(p[2] for p in tri) > 19.69:
                         blocking.append(tri)

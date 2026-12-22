@@ -88,29 +88,43 @@ local function publish()
   pcall(guihooks.trigger, EVENT, payload)
 end
 
-local function documentsDirectory()
-  local profile = os.getenv('USERPROFILE')
-  if not profile or profile == '' then return nil end
-  local oneDrive = os.getenv('OneDriveCommercial') or os.getenv('OneDrive')
-  if oneDrive and oneDrive ~= '' then
-    local candidate = oneDrive .. '/Documents/Performance Logs'
-    if FS and FS.directoryExists and FS:directoryExists(oneDrive .. '/Documents') then return candidate end
+local function outputDirectories(custom)
+  local paths, seen = {}, {}
+  local function add(path)
+    if type(path) == 'string' and path ~= '' and not seen[path] then
+      seen[path] = true
+      paths[#paths + 1] = path
+    end
   end
-  return profile .. '/Documents/Performance Logs'
+
+  -- Prefer a simple user-writable Desktop folder. Documents may be redirected
+  -- to OneDrive or protected by Windows folder access controls.
+  if type(custom) == 'string' and custom ~= '' then add(custom) end
+  local profile = os.getenv('USERPROFILE')
+  local oneDrive = os.getenv('OneDriveCommercial') or os.getenv('OneDrive')
+  if profile and profile ~= '' then
+    add(profile .. '/Desktop/EarthNG_Performance_Logs')
+  end
+  if oneDrive and oneDrive ~= '' then
+    add(oneDrive .. '/Desktop/EarthNG_Performance_Logs')
+    add(oneDrive .. '/Documents/Performance Logs')
+  end
+  if profile and profile ~= '' then
+    add(profile .. '/Documents/Performance Logs')
+  end
+  return paths
 end
 
 local function makeDirectory(path)
   if not path then return false end
-  local ok, result = pcall(function()
-    if FS and FS.directoryCreate then return FS:directoryCreate(path) end
-    return false
+  pcall(function()
+    if FS and FS.directoryCreate then FS:directoryCreate(path) end
   end)
-  if not ok then return false end
   if FS and FS.directoryExists then
     local exists, answer = pcall(function() return FS:directoryExists(path) end)
     return exists and answer == true
   end
-  return result == true
+  return false
 end
 
 local function fileExists(path)
@@ -121,7 +135,7 @@ local function fileExists(path)
 end
 
 local function uniqueFile(directory, stamp)
-  local base = directory .. '/' .. stamp
+  local base = directory .. '/EarthNG_' .. stamp
   local path, suffix = base .. '.json', 1
   while fileExists(path) do
     path = base .. '-' .. suffix .. '.json'
@@ -134,40 +148,52 @@ local function saveSession()
   if not session then return false, 'No recording exists.' end
   local endedAt = os.date('%Y-%m-%dT%H:%M:%S%z')
   local summary = stats(session.frameTimesMs)
-  local directory = session.metadata.outputDirectory
-  if type(directory) ~= 'string' or directory == '' then directory = documentsDirectory() end
-  if not directory or not makeDirectory(directory) then
-    return false, 'Could not create Documents\\Performance Logs. Check the folder or set a custom output directory.'
+  local directories = outputDirectories(session.metadata.outputDirectory)
+  local lastFailure = 'No writable output directory was available.'
+
+  for _, directory in ipairs(directories) do
+    if makeDirectory(directory) then
+      local path = uniqueFile(directory, session.fileStamp)
+      local payload = {
+        schema = 'earthng-performance-monitor/v1',
+        product = 'EarthNG Performance Monitor',
+        earthngBuild = BUILD,
+        startedAt = session.startedAt,
+        endedAt = endedAt,
+        durationSeconds = session.elapsed,
+        metadata = session.metadata,
+        output = {directory = directory, file = path},
+        measurement = {
+          source = 'BeamNG GE onUpdate dtReal',
+          frameTimeMeaning = 'Game-loop update delta; not GPU frame time.',
+          summary = summary,
+          luaHeap = session.luaHeap
+        },
+        timeSeries = session.timeSeries,
+        frameTimesMs = session.frameTimesMs
+      }
+      local okEncode, encoded = pcall(jsonEncode, payload)
+      if not okEncode or type(encoded) ~= 'string' then
+        return false, 'Could not encode the performance report as JSON.'
+      end
+      local file, err = io.open(path, 'wb')
+      if file then
+        local okWrite, writeErr = file:write(encoded)
+        file:close()
+        if okWrite then
+          lastFile = path
+          return true, path
+        end
+        lastFailure = 'Could not write to ' .. directory .. ': ' .. tostring(writeErr)
+      else
+        lastFailure = 'Could not open a file in ' .. directory .. ': ' .. tostring(err)
+      end
+    else
+      lastFailure = 'Could not create output folder: ' .. directory
+    end
   end
-  local stamp = session.fileStamp
-  local path = uniqueFile(directory, stamp)
-  local payload = {
-    schema = 'earthng-performance-monitor/v1',
-    product = 'EarthNG Performance Monitor',
-    earthngBuild = BUILD,
-    startedAt = session.startedAt,
-    endedAt = endedAt,
-    durationSeconds = session.elapsed,
-    metadata = session.metadata,
-    output = {directory = directory, file = path},
-    measurement = {
-      source = 'BeamNG GE onUpdate dtReal',
-      frameTimeMeaning = 'Game-loop update delta; not GPU frame time.',
-      summary = summary,
-      luaHeap = session.luaHeap
-    },
-    timeSeries = session.timeSeries,
-    frameTimesMs = session.frameTimesMs
-  }
-  local okEncode, encoded = pcall(jsonEncode, payload)
-  if not okEncode or type(encoded) ~= 'string' then return false, 'Could not encode the performance report as JSON.' end
-  local file, err = io.open(path, 'wb')
-  if not file then return false, 'Could not open report file: ' .. tostring(err) end
-  local okWrite, writeErr = file:write(encoded)
-  file:close()
-  if not okWrite then return false, 'Could not write report file: ' .. tostring(writeErr) end
-  lastFile = path
-  return true, path
+
+  return false, lastFailure .. ' Tried the custom folder, Desktop/EarthNG_Performance_Logs and Documents/Performance Logs. You can enter another writable folder in Output directory and retry.'
 end
 
 function M.setVisible(value)

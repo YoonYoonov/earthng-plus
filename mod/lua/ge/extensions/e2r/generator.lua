@@ -2666,7 +2666,7 @@ function ROADS.bore(strips, shell)
       end
     end
     return cut and pieces or nil
-  end, within
+  end, within, volumes
 end
 -- cut for a collector: everything but what a road is made of (ROADS.BORE.keep), or, with
 -- `only` (a set of kinds), those kinds alone
@@ -20693,7 +20693,7 @@ local function build(cells, i, j, options)
   end
   -- a tunnel that is an arch through a house, or level with the ground, is a ground road
   ROADS.span.open(lists.roads, lists.buildings, terrain)
-  ROADS.tubeAt = nil
+  ROADS.tubeAt, ROADS.tunnelVolumes = nil, nil
   -- Old country packs store bridge profiles with about a metre under the soffit. Raise those
   -- decks, and the roads that run up to them, before any mesh or junction reads the points.
   do
@@ -22572,9 +22572,9 @@ local function build(cells, i, j, options)
     ROADS.portalTops({strips = strips, over = surfaceOver})
     -- The land, portal shells, building walls and collision shells share this cutter.
     do
-      local cut, within = ROADS.bore(strips)
+      local cut, within, volumes = ROADS.bore(strips)
       local shellCut = ROADS.bore(strips, true)
-      ROADS.tubeAt = within
+      ROADS.tubeAt, ROADS.tunnelVolumes = within, volumes
       ROADS.portals({strips = strips, rect = rect, face = face, pause = pause, over = surfaceOver, cut = shellCut})
       if cut then
         roads.hooks.bore, roads.verges.hooks.bore = ROADS.boreKinds(cut), ROADS.boreKinds(cut)
@@ -24151,9 +24151,9 @@ local function build(cells, i, j, options)
     roadManifest.drivable = bestSpawn ~= nil
     -- the land for the engine's terrain block (VEG.groundGrid), with the road
     roadManifest.ground = tune.grid
-    -- Runtime recovery needs the same tunnel volume used to cut the ground and buildings.
-    -- This function is tile-local and remains valid for the lifetime of its manifest.
-    roadManifest.tube = ROADS.tubeAt
+    -- Keep tunnel geometry serializable across the worker bridge; closures cannot be encoded.
+    -- Runtime recovery evaluates these same convex volumes as the ground/building cutter.
+    roadManifest.tunnels = ROADS.tunnelVolumes
   end
   -- the pedestrians' map (WALK): the sidewalks drawn, the paths and driveways
   if not distant then

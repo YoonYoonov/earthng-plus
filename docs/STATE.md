@@ -5,7 +5,7 @@
 Кодовая база: бывший HEAD `stable/0.2` — `640cbc97c565ec6f903174fdb2ed65f8bd45e3`.
 
 ## Сейчас
-Текущая задача: исправление тоннелей — пересечения, фундаменты зданий и затопление подводных проездов. Текущий development build ID: `0.015` (версия синхронизирована в `release_info.lua`, `install.py` и Performance Monitor Lua extension).
+Текущая задача: исправление тоннелей — пересечения, фундаменты зданий и затопление подводных проездов. Текущий development build ID: `0.016` (версия синхронизирована в `release_info.lua`, `install.py` и Performance Monitor Lua extension).
 - Реализован первый runtime/UI слой: отдельное Lua extension и HUD app.
 - Сэмплируется GE onUpdate dtReal; метрика обозначена как game-loop frame time, не GPU frame time.
 - Записываются average FPS, 1% low, P50/P95/P99, max frame time, stutters >33.3/50/100 ms, 0.25 s time series и Lua heap samples.

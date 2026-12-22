@@ -65,13 +65,13 @@ angular.module('beamng.apps')
       '<div class="epm-instructions" ng-if="tab===\'guide\'"><div class="epm-section">Повторяемый тест на прогретой игре</div><ol>' +
         '<li>Во всех запусках сохраняйте одинаковые область карты, маршрут, автомобиль и его конфигурацию, разрешение, настройки графики, погоду, время суток и трафик.</li>' +
         '<li>Загрузите нужную область и один раз проедьте маршрут без записи. Это прогревочный заезд. Не очищайте кэш.</li>' +
-        '<li>Начать запись immediately before the measured route. Stop after the route ends.</li>' +
+        '<li>Включите запись непосредственно перед измеряемым заездом. Остановите её сразу после завершения маршрута.</li>' +
         '<li>Выполните три измеряемых заезда в одинаковых условиях. Укажите номера повторов 1, 2 и 3. Для сравнения используйте медианные результаты.</li>' +
         '<li>Для основного теста на прогретой игре не очищайте кэш. Тесты первой холодной загрузки проводите отдельно, выбрав режим «Холодный».</li>' +
         '<li>Сохраняйте все JSON-файлы. Для каждого запуска создаётся новый файл с датой и временем, предыдущие отчёты не перезаписываются.</li>' +
-        '</ol><div class="epm-section">Какие данные записываются</div><p>Средний FPS, Минимум 1%, average frame time, P50/P95/P99, maximum frame time, stutters above 33.3/50/100 ms, a 0.25-second time series and Lua heap samples.</p>' +
+        '</ol><div class="epm-section">Какие данные записываются</div><p>Средний FPS, показатель 1% low, среднее и максимальное время кадра, P50/P95/P99, задержки свыше 33,3/50/100 мс, временной ряд с интервалом 0,25 секунды и замеры памяти Lua.</p>' +
         '<p class="epm-warn">Эта версия не измеряет время кадра GPU, загрузку CPU/GPU и системную оперативную память. FPS рассчитывается по интервалу обновления игрового цикла.</p>' +
-        '<p>Default output: Desktop\\EarthNG_Performance_Logs. If saving fails, the monitor tries available Documents folders. You can enter another writable folder in Папка для отчётов.</p></div>' +
+        '<p>Отчёты сохраняются в папку EarthNG_Performance_Logs внутри активной пользовательской папки BeamNG.drive. Обычно это %LOCALAPPDATA%\\BeamNG\\BeamNG.drive\\current. Если в настройках Launcher выбран другой каталог пользователя, игра использует его автоматически.</p></div>' +
       '</div>',
     replace: true,
     restrict: 'EA',
@@ -107,7 +107,7 @@ angular.module('beamng.apps')
           payload = payload || {};
           scope.live = payload.live || {};
           scope.recording = payload.recording === true;
-          scope.statusText = (payload.status || 'ожидание').toUpperCase();
+          scope.statusText = ({ready: 'ГОТОВ', recording: 'ИДЁТ ЗАПИСЬ', saving: 'СОХРАНЕНИЕ', saved: 'СОХРАНЕНО', 'save failed': 'ОШИБКА СОХРАНЕНИЯ'})[payload.status] || 'ОЖИДАНИЕ';
           scope.file = payload.file || scope.file;
           if (payload.error) scope.error = payload.error;
         });

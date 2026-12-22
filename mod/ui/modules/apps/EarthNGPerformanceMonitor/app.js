@@ -54,11 +54,10 @@ angular.module('beamng.apps')
           '<label>Настройки графики<input ng-model="meta.graphics" placeholder="Ультра / пользовательские"></label>' +
           '<label>Погода / время суток<input ng-model="meta.weather" placeholder="ясно / полдень"></label>' +
           '<label>Трафик<input ng-model="meta.traffic" placeholder="выключен / количество"></label>' +
-          '<label>Папка для отчётов<input ng-model="meta.outputDirectory" placeholder="C:\\Users\\AlexeyB\\Documents\\Perfomance Tests BeamNG drive"></label>' +
         '</div>' +
         '<div class="epm-actions"><button class="start" ng-click="start()" ng-disabled="recording">Начать запись</button>' +
           '<button class="stop" ng-click="stop()" ng-disabled="!recording">Остановить и сохранить JSON</button></div>' +
-        '<div class="epm-note">Монитор измеряет время обновления игрового цикла BeamNG (GE onUpdate). Это не время рендеринга GPU. Неизвестные поля можно оставить пустыми.</div>' +
+        '<div class="epm-note">Монитор измеряет время обновления игрового цикла BeamNG (GE onUpdate). Это не время рендеринга GPU. Неизвестные поля можно оставить пустыми. JSON сохраняется в settings/earthng/performance внутри пользовательской папки BeamNG.</div>' +
         '<div class="epm-file" ng-if="file">Сохранено: {{file}}</div>' +
         '<div class="epm-note epm-warn" ng-if="error">{{error}}</div>' +
       '</div>' +
@@ -71,7 +70,7 @@ angular.module('beamng.apps')
         '<li>Сохраняйте все JSON-файлы. Для каждого запуска создаётся новый файл с датой и временем, предыдущие отчёты не перезаписываются.</li>' +
         '</ol><div class="epm-section">Какие данные записываются</div><p>Средний FPS, показатель 1% low, среднее и максимальное время кадра, P50/P95/P99, задержки свыше 33,3/50/100 мс, временной ряд с интервалом 0,25 секунды и замеры памяти Lua.</p>' +
         '<p class="epm-warn">Эта версия не измеряет время кадра GPU, загрузку CPU/GPU и системную оперативную память. FPS рассчитывается по интервалу обновления игрового цикла.</p>' +
-        '<p>Отчёты сохраняются в заранее созданную папку: C:\\Users\\AlexeyB\\Documents\\Perfomance Tests BeamNG drive. Монитор не создаёт каталоги, а записывает JSON непосредственно в указанную папку.</p></div>' +
+        '<p>Отчёты сохраняются через штатную систему файлов BeamNG в пользовательскую папку: settings/earthng/performance. Каталог создаётся средствами игры.</p></div>' +
       '</div>',
     replace: true,
     restrict: 'EA',
@@ -85,7 +84,7 @@ angular.module('beamng.apps')
       scope.meta = {
         route: '', mode: 'warm', repeat: '', earthngVersion: '0.2', gitCommit: '',
         beamngVersion: '', vehicle: '', location: '', resolution: '', graphics: '',
-        weather: '', traffic: '', outputDirectory: ''
+        weather: '', traffic: ''
       };
       scope.number = function (value, digits) {
         var n = Number(value);

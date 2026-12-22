@@ -729,9 +729,8 @@ local function spawnForestItem(it, tile)
   if kitDir and it.shape:sub(1, #kitDir) == kitDir and not M.breakaway.ready then return true end
   -- a wood's fill waits for a car that stands near it (M.fillStep)
   if it.fill and not it.filled then return M.fillTake(it, tile) end
-  -- a knockable prop (knock.lua's table) has no static collision while knocking is on
-  -- (and a small tree or a shrub, a prop or a wood's own: knock.lua specOf; one kind a shape,
-  -- no spelling by cells, so knock.lua's hide finds the item by its shape)
+  -- Only explicitly listed street furniture is knockable. Trees and shrubs stay static;
+  -- eligible trees receive a separate invisible trunk capsule below.
   local spec = not S.knockOff and (M.knock.specOf and M.knock.specOf(it) or (it.prop and M.knock.kindOf(it.shape)))
   local key = it.prop and it.shape .. (spec and '#knock' or '#solid')
     or (spec and it.shape .. '#knock')

@@ -1259,6 +1259,37 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(level, [])                                   # level with the ground: no box on it
         self.assertIsNotNone(self.surface_at(asphalt(road), 250, 250))
 
+    def test_ground_block_cuts_tunnel_at_surface_height_and_around_cell_corners(self):
+        # Regression for a tunnel below the DEM: the ground block must sample its own
+        # seated surface as well as the raw DEM, then empty every square touching the tube.
+        cell = {'terrain': {'rect': [0, 0, 500, 500], 'nx': 2, 'ny': 2, 'heights': [27.] * 4}, 'roads': [
+            {'id': 'w', 'nodes': ['w', 'a'], 'width': 8,
+             'tags': {'highway': 'secondary'}, 'points': [[0, 250, 20], [150, 250, 20]]},
+            {'id': 't', 'nodes': ['a', 'b'], 'width': 8,
+             'tags': {'highway': 'secondary', 'tunnel': 'yes', 'layer': '-1'},
+             'points': [[150, 250, 20], [350, 250, 20]]},
+            {'id': 'e', 'nodes': ['b', 'e'], 'width': 8,
+             'tags': {'highway': 'secondary'}, 'points': [[350, 250, 20], [500, 250, 20]]}]}
+        road = self.build([cell], groundBlock=True, maxTrees=0, maxGrass=0)[0]
+        grid = road.ground
+        self.assertIsNotNone(grid)
+        layer_at = self.lua.eval("""function(g, x, y)
+          local ix = math.floor((x - g.x0) / g.step + .5)
+          local iy = math.floor((y - g.y0) / g.step + .5)
+          if ix < 0 or iy < 0 or ix >= g.n or iy >= g.n then return nil end
+          return string.byte(g.layers, iy * g.n + ix + 1)
+        end""")
+        hole = int(grid.hole)
+        self.assertEqual(layer_at(grid, 200, 250), hole)
+        self.assertNotEqual(layer_at(grid, 250, 400), hole)
+        # A cell is assigned to its north-east sample. Its south-west corner may
+        # therefore be outside the tube while the square still has to be empty.
+        wall = 4 + .6 + .4 - .05
+        tube_rows = [y for y in range(230, 272, 2) if abs(y - 250) <= wall]
+        expected = [tube_rows[0] - 2] + tube_rows
+        actual = [y for y in range(230, 272, 2) if layer_at(grid, 200, y) == hole]
+        self.assertEqual(actual, expected)
+
     def test_no_land_lies_inside_a_tunnels_tube(self):
         # the ground is one lattice over the tile and a tunnel does not pull it: where the road
         # walks into a hill off the ground, the land's triangles (and the collision's) ran

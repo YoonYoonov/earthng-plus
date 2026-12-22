@@ -38,8 +38,9 @@ EXCLUDED_FILES = {"earthng/planet/guide.json"}
 EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/", "ui/modules/apps/EarthNGBuildNumber/", "ui/modules/apps/EarthNGPerformanceMonitor/")
 OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua", "ui/modules/apps/EarthNGModInfo/")
 
-EXPECTED_BUILD_ID = "0.010"
+EXPECTED_BUILD_ID = "0.011"
 EXPECTED_GRASS_EVENT = "EarthNGGrassDebugUpdate"
+EXPECTED_FOREST_GUARD = "Forest kind quarantined after 3 consecutive createNewItem failures"
 RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
 WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"
 PERFORMANCE_MONITOR_PATH = "lua/ge/extensions/e2r/performance/monitor.lua"
@@ -176,11 +177,13 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
         missing.append(f"{RELEASE_INFO_PATH} does not contain {EXPECTED_BUILD_ID}")
     if EXPECTED_GRASS_EVENT not in world_lua:
         missing.append(f"{WORLD_LUA_PATH} does not contain {EXPECTED_GRASS_EVENT}")
+    if EXPECTED_FOREST_GUARD not in world_lua:
+        missing.append(f"{WORLD_LUA_PATH} does not contain per-kind Forest failure isolation")
     if EXPECTED_BUILD_ID not in monitor_lua:
         missing.append(f"{PERFORMANCE_MONITOR_PATH} does not contain {EXPECTED_BUILD_ID}")
     if missing:
         raise RuntimeError(f"{stage}: DEV marker verification failed: " + "; ".join(missing))
-    say(f"{stage}: verified build {EXPECTED_BUILD_ID}, grass telemetry, Performance Monitor marker and tree trunk collision DAE.")
+    say(f"{stage}: verified build {EXPECTED_BUILD_ID}, grass telemetry, per-kind Forest failure isolation, Performance Monitor marker and tree trunk collision DAE.")
 
 def inspect_basemap_images(archive_path: Path, stage: str) -> int:
     """Check the picker's content-addressed PNG tiles, without rejecting recoverable bad tiles."""

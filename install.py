@@ -42,6 +42,7 @@ EXPECTED_BUILD_ID = "0.010"
 EXPECTED_GRASS_EVENT = "EarthNGGrassDebugUpdate"
 RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
 WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"
+PERFORMANCE_MONITOR_PATH = "lua/ge/extensions/e2r/performance/monitor.lua"
 
 
 def say(message: str) -> None:
@@ -159,6 +160,7 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
         try:
             release_info = archive.read(RELEASE_INFO_PATH).decode("utf-8")
             world_lua = archive.read(WORLD_LUA_PATH).decode("utf-8")
+            monitor_lua = archive.read(PERFORMANCE_MONITOR_PATH).decode("utf-8")
             tree_collider = archive.read("earthng/planet/collision/tree_trunk.dae")
         except KeyError as exc:
             raise RuntimeError(f"{stage}: archive is missing {exc.args[0]}") from exc
@@ -174,6 +176,8 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
         missing.append(f"{RELEASE_INFO_PATH} does not contain {EXPECTED_BUILD_ID}")
     if EXPECTED_GRASS_EVENT not in world_lua:
         missing.append(f"{WORLD_LUA_PATH} does not contain {EXPECTED_GRASS_EVENT}")
+    if EXPECTED_BUILD_ID not in monitor_lua:
+        missing.append(f"{PERFORMANCE_MONITOR_PATH} does not contain {EXPECTED_BUILD_ID}")
     if missing:
         raise RuntimeError(f"{stage}: DEV marker verification failed: " + "; ".join(missing))
     say(f"{stage}: verified build marker {EXPECTED_BUILD_ID} and grass telemetry marker.")

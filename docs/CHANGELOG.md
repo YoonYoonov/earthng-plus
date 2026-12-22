@@ -11,3 +11,10 @@
 
 ## Правило
 Добавлять сюда только изменения, важные для продолжения разработки: новые функции, существенные исправления, архитектурные решения, неудачные подходы, подтверждённые runtime-результаты и handoff.
+
+
+## Unreleased · EarthNG Performance Monitor
+- Added a separate Performance Monitor Lua extension and HUD app.
+- Added game-loop timing capture, rolling live stats, percentile/stutter summaries, time-series samples, Lua heap samples and timestamped JSON export.
+- Added installer deployment and runtime loading on the EarthNG world.
+- Runtime and filesystem behavior still require an in-game validation pass; GPU frame time is not measured.

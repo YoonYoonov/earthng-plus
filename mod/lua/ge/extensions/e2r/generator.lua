@@ -14357,7 +14357,7 @@ function VEG.groundGridSample(o, R, x, y, k)
   -- (o.heightIsGround: the raster's height is o.ground's wherever it has one, at this very x, y:
   -- VEG.groundGrid's x is groundRasters' for this k, and nothing presses the ground in between)
   local z = o.heightIsGround and R.hz[k] == 1 and R.z[k] or o.ground(x, y)
-  if o.tube and o.tube(x, y, o.raw(x, y)) then return z, GR.hole, 0 end
+  if o.tube and (o.tube(x, y, o.raw(x, y)) or o.tube(x, y, z)) then return z, GR.hole, 0 end
   -- (the lawn first, the normal after it: the normal's numbers live in this frame through
   -- groundLawn were more than the 16 XMM registers at its exits, and the side traces there
   -- never compiled, abort 34, AGENTS.md)
@@ -14665,6 +14665,25 @@ function VEG.groundGrid(o, rect, pause)
       if pause and ix % 64 == 63 then pause() end
     end
     if pause then pause() end
+  end
+  -- The engine assigns each sample's layer to the square north-east of it.
+  -- A square touching the tunnel tube at any corner must be empty too, including across tile edges.
+  if o.tube then
+    local hole = GR.hole
+    local function inTube(ix, iy)
+      if ix < n and iy < n then return codes[iy * n + ix] == hole end
+      local x, y = rect[1] + ix * step, rect[2] + iy * step
+      return o.tube(x, y, o.raw(x, y)) or o.tube(x, y, o.ground(x, y))
+    end
+    for iy = 0, n - 1 do
+      for ix = 0, n - 1 do
+        local k = iy * n + ix
+        if codes[k] ~= hole and (inTube(ix + 1, iy) or inTube(ix, iy + 1) or inTube(ix + 1, iy + 1)) then
+          codes[k] = hole
+        end
+      end
+      if pause and iy % 32 == 31 then pause() end
+    end
   end
   -- the 16 bits over the tile's own heights: a power of two of metres, so most tiles share one
   local base = floor(low) - 1

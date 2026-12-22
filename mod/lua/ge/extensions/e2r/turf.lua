@@ -60,6 +60,7 @@ M.DIR = 'e2r_stream/turf'
 M.N = 512            -- samples a side: with SQUARE 2 m, 1022 m of land
 M.SQUARE = 2         -- m: the lawn's own squares (detail.lua, generator.lua lawnCarpet)
 M.SINK = .07         -- m under the drawn ground
+M.EMPTY = 255        -- TerrainBlock's empty layer: no ground drawn or collided with
 M.DEEP = 30          -- m under the lowest lawn: the block where there is none
 M.EDGE = 190         -- m: the block follows when the car is this near its edge
 M.PERIOD = 1.5       -- s between two moves at the least
@@ -857,6 +858,15 @@ function M.gatherGround(x0, y0, pause, keep)
           if z > high then high = z end
           layers[b] = lut[code] or 0
           squares = squares + 1
+        else
+          -- Keep the corner at the ground's height while making the square itself empty.
+          -- Sinking this sample under the TerrainBlock creates a cliff across the tunnel mouth.
+          local z = g.base + (byte(H, 2 * k + 1) + byte(H, 2 * k + 2) * 256) * scale - M.SINK
+          local b = row + ix + 1
+          if z < zs[b] then zs[b] = z end
+          if z < low then low = z end
+          if z > high then high = z end
+          layers[b] = M.EMPTY
         end
       end
       if pause then pause() end

@@ -7,7 +7,7 @@ angular.module('beamng.apps')
     'font:12px/1.4 Roboto,Arial,sans-serif;overflow:auto}',
     '.epm *{box-sizing:border-box}.epm-head{display:flex;align-items:center;gap:8px;',
     'padding-bottom:8px;border-bottom:2px solid #ff8b42;font-weight:800;letter-spacing:.06em}',
-    '.epm-status{margin-left:auto;color:#9bd7a8;font-size:10px}.epm-tabs{display:flex;gap:5px;margin:8px 0}',
+    '.epm-status{margin-left:auto;color:#9bd7a8;font-size:10px}.epm-head button{border:1px solid #566170;border-radius:3px;padding:4px 8px;background:#202b38;color:#edf2f7;font:inherit;cursor:pointer;white-space:nowrap}.epm-tabs{display:flex;gap:5px;margin:8px 0}',
     '.epm-tabs button,.epm-actions button{border:1px solid #566170;border-radius:3px;padding:5px 9px;',
     'background:#202b38;color:#edf2f7;font:inherit;cursor:pointer}.epm-tabs button.active{border-color:#ff8b42}',
     '.epm-section{margin:8px 0 5px;color:#91b9df;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}',

@@ -185,7 +185,7 @@ function WATER.fill(scene, key, rect, sea, seaQuads, areas, distant, demAt, leve
           if z and z >= sea then return true end
         end
         return blocked and blocked(a, b, c, d, sea)
-      end, pause, asphaltBins, sea)
+      end, pause, asphaltBins, sea, nil, nil, realStyle)
     for _, r in ipairs(cover) do block(r[1], r[2], r[3], r[4], sea, WATER.seaDepth, 'sea') end
     for _, r in ipairs(surfaceCover) do block(r[1], r[2], r[3], r[4], sea, WATER.tunnelSurfaceDepth, 'sea') end
     pause()
@@ -256,7 +256,7 @@ function WATER.fill(scene, key, rect, sea, seaQuads, areas, distant, demAt, leve
           local dry = blocked and function(a, b, c, d) return blocked(a, b, c, d, surface) end
           if SH then dry = function(a, b, c, d) return WATER.dry(shore.ground, a, b, c, d, surface) end end
           local cover, clipped, surfaceCover = WATER.cover(area.rings, x0, y0, x1, y1, coverCell,
-            dry, pause, asphaltBins, surface, realStyle, pad)
+            dry, pause, asphaltBins, surface, realStyle, pad, realStyle)
           if SH and #surfaceCover == 0 then clipped = false end   -- (dry ground in a channel is not a road: a River may still do)
           if narrow and (blocked or asphaltBins) then
             local high = surface
@@ -298,7 +298,7 @@ end
 -- runs that repeat on the next row grow one block.
 -- pad: the runs reach this far past the rings, along a row and across it (shorelines: the cells
 -- of dry ground are then taken out by `blocked`).
-function WATER.cover(rings, x0, y0, x1, y1, cell, blocked, pause, asphaltBins, surface, trimBanks, pad)
+function WATER.cover(rings, x0, y0, x1, y1, cell, blocked, pause, asphaltBins, surface, trimBanks, pad, realStyle)
   local nx = math.max(1, math.ceil((x1 - x0) / cell - 1e-6))
   local ny = math.max(1, math.ceil((y1 - y0) / cell - 1e-6))
   local w, h = (x1 - x0) / nx, (y1 - y0) / ny

@@ -39,3 +39,9 @@
 - Сохранение переведено на штатные API BeamNG: `FS:directoryCreate` и `jsonWriteFile`, по рабочему шаблону существующего `e2r/editstore.lua`.
 - JSON сохраняется в `settings/earthng/performance/` внутри активной пользовательской папки BeamNG; после записи проверяются существование и размер файла через FS.
 - Синхронизированы build markers и установщик. Требуется подтверждение runtime-записи в игре.
+
+
+## Build 0.008 · 2026-12-22
+- Отключён frame sampling и расчёт live-статистики, пока запись не запущена; `onUpdate` сразу выходит в idle-состоянии.
+- Добавлено сворачивание Performance Monitor до компактной строки заголовка с кнопкой разворачивания.
+- Синхронизированы Lua build marker, release info и EXPECTED_BUILD_ID установщика.

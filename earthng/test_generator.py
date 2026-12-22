@@ -3805,7 +3805,12 @@ class GeneratorTests(unittest.TestCase):
         self.assertFalse(wet(ordinary, 250, 250))
         self.assertTrue(wet(ordinary, 250, 220))
         self.assertTrue(wet(water({'bridge': 'yes'}, 20), 250, 250))
-        self.assertTrue(wet(water({'tunnel': 'yes'}, 5), 250, 250))
+        tunnel = water({'tunnel': 'yes'}, 5)
+        self.assertTrue(wet(tunnel, 250, 250))  # visible surface remains over the tunnel
+        depths = [it.scale[3] for it in tunnel if wet([it], 250, 250)]
+        self.assertTrue(depths)
+        self.assertLessEqual(max(depths), .1)  # only a thin surface volume remains over the tube
+        self.assertTrue(wet(tunnel, 250, 220))  # surrounding sea retains normal depth
 
     def test_real_sea_cover_follows_dem_inside_coarse_coastal_quad(self):
         grid = {'rect': [0, 0, 500, 500], 'nx': 2, 'ny': 2,

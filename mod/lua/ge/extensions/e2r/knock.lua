@@ -133,6 +133,7 @@ function M.trunkCollisionScale(it)
   if type(it) ~= 'table' or type(it.shape) ~= 'string' then return nil end
   local shape = it.shape:lower()
   local base = shape:match('([^/]+)$') or shape
+  -- Every asset in a tree asset family is eligible for a trunk collider.
   -- Forest tree assets are not consistently named by species. Treat every asset in a
   -- tree asset family as a tree; only clearly non-tree vegetation families are excluded.
   local treeAsset = shape:find('/trees/', 1, true) or shape:find('trees_library', 1, true)

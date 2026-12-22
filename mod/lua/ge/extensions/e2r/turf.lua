@@ -856,7 +856,9 @@ function M.gatherGround(x0, y0, pause, keep)
           if z < zs[b] then zs[b] = z end
           if z < low then low = z end
           if z > high then high = z end
-          layers[b] = lut[code] or 0
+          -- An empty sample from any overlapping tile wins over ordinary ground.
+          -- Otherwise a later neighbour can silently close a tunnel mouth.
+          if layers[b] ~= M.EMPTY then layers[b] = lut[code] or 0 end
           squares = squares + 1
         else
           -- Keep the corner at the ground's height while making the square itself empty.

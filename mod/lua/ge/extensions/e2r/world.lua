@@ -5294,6 +5294,13 @@ function LIMIT.unbury()
   local veh = getPlayerVehicle(0)
   if not veh then return end
   local p = veh:getPosition()
+  -- Terrain height is the surface above a tunnel, not the driving floor. The
+  -- generator keeps the exact tunnel-volume predicate on each loaded road manifest.
+  -- Never "rescue" a vehicle whose position is valid inside one of those volumes.
+  for _, tile in pairs(S.tiles or NONE) do
+    local manifest = tile and tile.manifest
+    if manifest and type(manifest.tube) == 'function' and manifest.tube(p.x, p.y, p.z) then return end
+  end
   local h = core_terrain.getTerrainHeight(vec3(p.x, p.y, 0))
   if not h or p.z >= h - LIMIT.buried or h - p.z > 30 then return end
   local q = quat(veh:getRotation())

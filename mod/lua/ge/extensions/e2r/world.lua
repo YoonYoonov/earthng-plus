@@ -586,6 +586,7 @@ local function setPlantField(obj, field, value)
   obj:setField(field, 0, value)
 end
 
+-- Tree trunk collision queue retries transient Forest insertion failures.
 -- One shared collision-only Forest shape for eligible tree trunks. The Forest builds physics only
 -- in cells near the active collision area; distant tree cards never receive a proxy.
 M.TREE_TRUNK_SHAPE = '/earthng/planet/collision/tree_trunk.dae'
@@ -753,10 +754,12 @@ local function spawnForestItem(it, tile)
   local trunkScale = not it.prop and M.knock and M.knock.trunkCollisionScale and M.knock.trunkCollisionScale(it)
   if trunkScale then
     local trunkQueue = forestQueue(M.TREE_TRUNK_KEY)
-    if not trunkQueue.failed then
-      local proxy = {shape = M.TREE_TRUNK_SHAPE, pos = it.pos, rot = it.rot, pitch = it.pitch, scale = trunkScale}
-      M.fifo.push(trunkQueue.adds, {proxy, tile, tile.forestGen or 0})
-    end
+    -- The trunk proxy is one shared Forest kind for the whole streamed world. Unlike a
+    -- stock tree kind, it must never be permanently quarantined after a transient engine
+    -- insertion failure: that would silently remove every later tree collider.
+    trunkQueue.failed = nil
+    local proxy = {shape = M.TREE_TRUNK_SHAPE, pos = it.pos, rot = it.rot, pitch = it.pitch, scale = trunkScale}
+    M.fifo.push(trunkQueue.adds, {proxy, tile, tile.forestGen or 0})
   end
   return true
 end
@@ -896,6 +899,7 @@ function M.commitKind(name, q, data, limit)
         added = added + 1
         local failures = S.forestKindFails
         if failures and failures[name] then failures[name] = 0 end
+        if name == M.TREE_TRUNK_KEY then q.retryCount, q.retryAt = 0, nil end
         -- knock.lua finds it again by its tile, place and kind (no ForestItem kept in Lua)
         if knockKind then M.knockRegister(tile, it.shape, at, m, it.scale, M.knock.specOf and M.knock.specOf(it) or nil) end
         -- a traffic light's pole (breakaway.lua): where it stands and its phase group, for its lenses
@@ -915,7 +919,20 @@ function M.commitKind(name, q, data, limit)
         local failures = S.forestKindFails
         if not failures then failures = {}; S.forestKindFails = failures end
         failures[name] = (failures[name] or 0) + 1
-        if failures[name] >= 3 and not q.failed then
+        if name == M.TREE_TRUNK_KEY then
+          -- A shared trunk kind serves every tile. A short run of engine-side failures must
+          -- not poison it for the rest of the drive. Retry this entry at the tail so other
+          -- trees can still be committed; back off briefly, and discard it naturally if its
+          -- owning tile unloads before the retry. A later successful insertion resets backoff.
+          q.retryCount = (q.retryCount or 0) + 1
+          q.retryAt = (S.now or 0) + math.min(2, 0.2 * (2 ^ math.min(q.retryCount - 1, 4)))
+          M.fifo.push(adds, entry)
+          if q.retryCount == 1 or q.retryCount % 5 == 0 then
+            log('W', logTag, string.format('Tree trunk Forest insertion failed; queue will retry (attempt %d): %s',
+              q.retryCount, name))
+          end
+          break
+        elseif failures[name] >= 3 and not q.failed then
           q.failed = true
           while M.fifo.size(q.adds) > 0 do M.fifo.pop(q.adds) end
           log('W', logTag, string.format('Forest kind quarantined after 3 consecutive createNewItem failures: %s', name))
@@ -957,7 +974,7 @@ function M.commitKind(name, q, data, limit)
     end
   end
   q.live = math.max(0, (q.live or 0) + added - removed)
-  q.since = (M.fifo.size(adds) > 0 or M.fifo.size(q.removes) > 0) and S.now or nil
+  q.since = (M.fifo.size(adds) > 0 or M.fifo.size(q.removes) > 0) and (q.retryAt or S.now) or nil
   return added, removed, retireCount + count
 end
 
@@ -1143,7 +1160,8 @@ local function forestCommit()
   -- the kinds that waited, longest first, if their last commit was long enough ago
   local ready = {}
   for shape, candidate in pairs(queues) do
-    if candidate.since and (S.now or 0) - candidate.at >= LIMIT.forestKind then
+    if candidate.since and (not candidate.retryAt or (S.now or 0) >= candidate.retryAt)
+        and (S.now or 0) - candidate.at >= LIMIT.forestKind then
       ready[#ready + 1] = shape
     end
   end

@@ -589,6 +589,8 @@ end
 -- One shared collision-only Forest shape for eligible tree trunks. The Forest builds physics only
 -- in cells near the active collision area; distant tree cards never receive a proxy.
 M.TREE_TRUNK_SHAPE = '/earthng/planet/collision/tree_trunk.dae'
+-- Disabled for the controlled no-tree-collision performance baseline.
+M.TREE_TRUNK_COLLISION_ENABLED = false
 M.TREE_TRUNK_KEY = M.TREE_TRUNK_SHAPE .. '#solid'
 -- Tree trunk collision queue retries transient Forest insertion failures.
 M.TREE_TRUNK_CELL, M.TREE_TRUNK_VARIANTS = 250, 3
@@ -770,7 +772,7 @@ local function spawnForestItem(it, tile)
   -- A second Forest item carries only a collision capsule: no visible mesh, no knockdown, and no
   -- collision on bushes. The engine's Forest cells activate physics near the vehicle as needed.
   local trunkScale = not it.prop and M.knock and M.knock.trunkCollisionScale and M.knock.trunkCollisionScale(it)
-  if trunkScale then
+  if M.TREE_TRUNK_COLLISION_ENABLED and trunkScale then
     -- Split the high-volume proxy population by 250 m spatial cells into nine shared
     -- Forest kinds. This prevents one global queue from falling behind a fast drive.
     local trunkShape = treeTrunkShapeAt(it.pos[1], it.pos[2])

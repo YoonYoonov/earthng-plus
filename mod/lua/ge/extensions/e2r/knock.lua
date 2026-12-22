@@ -94,9 +94,8 @@ M.KINDS = {
   ['ind_dumpster_empty.dae'] = {class = H, mass = 220, r = 1.5, hx = 1.5, hy = .82, hz = .7, e = 0.08, lift = .03, spin = 0.14, keep = .4},
   ['electric_pole_wood_old_01.dae'] = {class = H, mass = 280, r = .2, hx = .2, hy = .2, hz = 4.5, e = 0.05, lift = .02, spin = 0.12, keep = .4},
 }
--- A small tree or a shrub gives way too: its trunk snaps and it goes over as one piece. Up to
--- TREE_MAX m of height (a taller one stands as it did). The spec is the model's, by its own height
--- (an item's scale multiplies the box as it does a prop's): a thin tall box that tips onto its side.
+-- Legacy tree knockdown sizing helpers retained for compatibility with diagnostics. Runtime
+-- tree placement no longer calls them: trees and shrubs remain standing and use static trunk proxies.
 M.TREE_MAX, M.TREE_MIN = 7, 1.2
 local treeSpecs = {}
 function M.treeSpec(height)

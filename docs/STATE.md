@@ -5,7 +5,8 @@
 Кодовая база: бывший HEAD `stable/0.2` — `640cbc97c565ec6f903174fdb2ed65f8bd45e3`.
 
 ## Сейчас
-Текущая задача: исправление тоннелей — пересечения, фундаменты зданий и затопление подводных проездов. Текущий development build ID: `0.018` (версия синхронизирована в `release_info.lua`, `install.py` и Performance Monitor Lua extension).
+Build 0.019: `LIMIT.unbury()` now skips vehicles inside the generated tunnel volume; the predicate is carried by each road manifest. Static/runtime validation pending.
+Текущая задача: исправление тоннелей — пересечения, фундаменты зданий и затопление подводных проездов. Текущий development build ID: `0.019` (версия синхронизирована в `release_info.lua`, `install.py` и Performance Monitor Lua extension).
 - Реализован первый runtime/UI слой: отдельное Lua extension и HUD app.
 - Сэмплируется GE onUpdate dtReal; метрика обозначена как game-loop frame time, не GPU frame time.
 - Записываются average FPS, 1% low, P50/P95/P99, max frame time, stutters >33.3/50/100 ms, 0.25 s time series и Lua heap samples.

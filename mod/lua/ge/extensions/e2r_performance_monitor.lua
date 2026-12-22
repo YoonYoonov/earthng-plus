@@ -21,6 +21,7 @@ local seriesMax = 0
 local heapTimer = 0
 local lastStatus = 'ready'
 local lastFile = nil
+local lastError = nil
 
 local function copyArray(source)
   local out = {}
@@ -81,7 +82,8 @@ local function publish()
     file = lastFile,
     live = stats(values),
     elapsed = session and session.elapsed or 0,
-    frameCount = session and #session.frameTimesMs or 0
+    frameCount = session and #session.frameTimesMs or 0,
+    error = lastError
   }
   pcall(guihooks.trigger, EVENT, payload)
 end
@@ -189,23 +191,33 @@ function M.start(metadataJson)
   recording = true
   lastStatus = 'recording'
   lastFile = nil
+  lastError = nil
   seriesTimer, seriesSum, seriesCount, seriesMax, heapTimer = 0, 0, 0, 0, 0
   publish()
   return true
 end
 
-function M.stop()
-  if not recording then return false, 'No recording is running.' end
+function M.stop(metadataJson)
+  if not recording and not session then return false, 'No recording is running.' end
+  if type(metadataJson) == 'string' and metadataJson ~= '' and session then
+    local ok, decoded = pcall(jsonDecode, metadataJson)
+    if ok and type(decoded) == 'table' then
+      session.metadata.outputDirectory = decoded.outputDirectory
+    end
+  end
   recording = false
   lastStatus = 'saving'
   local ok, result = saveSession()
   if ok then
     lastStatus = 'saved'
+    lastError = nil
     session = nil
     publish()
     return true, result
   end
   lastStatus = 'save failed'
+  lastError = tostring(result)
+  recording = true -- keep the report available; the user can correct the output folder and retry
   publish()
   return false, result
 end

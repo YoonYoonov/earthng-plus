@@ -2465,7 +2465,7 @@ end
 -- down and up to the outside of its roof, `inset` m inside its outer walls, so the cut's edge is
 -- behind the shell. What is cut is the land and what lies on it (the collision's ground too),
 -- not what the road is made of: ROADS.BORE.keep names those by the start of their kind.
-ROADS.BORE = {under = .02, over = .02, inset = .05, near = 1,
+ROADS.BORE = {under = 1.5, over = .02, inset = .05, near = 1,
   keep = {'road', 'lane', 'sidewalk', 'curb', 'footway', 'trodden', 'mark', 'fence_', 'lens_', 'pipe'}}
 function ROADS.bore(strips, shell)
   local spec, portal, volumes = ROADS.BORE, ROADS.portal, {}
@@ -24425,7 +24425,7 @@ local function build(cells, i, j, options)
   -- Kept in `shops`: build() is at Lua's 200 locals.
   shops.cover = decor and not options.far and BLD.cover(lists.buildings, ground, false) or nil
   shops.city3d = decor and not distant and VEG.city3d and VEG.city3d.plan(
-    {options = options, rect = rect, lists = lists, ground = ground}) or nil
+    {options = options, rect = rect, lists = lists, ground = ground, tube = ROADS.tubeAt}) or nil
   scene.city3d = shops.city3d
   if shops.city3d then
     for _, item in ipairs(shops.city3d.items) do scene.items[#scene.items + 1] = item end

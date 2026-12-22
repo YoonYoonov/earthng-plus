@@ -266,7 +266,8 @@ function WATER.fill(scene, key, rect, sea, seaQuads, areas, distant, demAt, leve
             local pad = asphaltBins and WATER.riverMaxW / 2 or WATER.coverCell
             if asphaltBins then
               local roadSpans, tunnelSpans = WATER.asphaltSpans(asphaltBins, x0-pad, y0-pad, x1+pad, y1+pad, high)
-              clipped = clipped or #roadSpans > 0 or #tunnelSpans > 0
+              clipped = clipped or (realStyle ~= false and #roadSpans > 0) or #tunnelSpans > 0
+                or (realStyle == false and blocked and blocked(x0-pad, y0-pad, x1+pad, y1+pad, high))
             elseif blocked(x0-pad, y0-pad, x1+pad, y1+pad, high) then clipped = true end
           end
           if narrow and not clipped then
@@ -352,6 +353,9 @@ function WATER.cover(rings, x0, y0, x1, y1, cell, blocked, pause, asphaltBins, s
     local dry, tunnelWet = {}, {}
     if asphaltBins and count > 0 then
       dry, tunnelWet = WATER.asphaltSpans(asphaltBins, x0, rowY, x1, nextY, surface)
+      -- Legacy/non-real road rendering keeps the historical water-over-road behaviour.
+      -- Tunnel spans remain active so underwater tunnels still get a surface-only water sheet.
+      if realStyle == false then dry = {} end
     end
     if blocked then
       for i = 1, count do

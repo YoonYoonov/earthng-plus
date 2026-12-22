@@ -1462,19 +1462,22 @@ end
 -- Clip each road triangle in XY and at the water height so a sloping deck keeps
 -- water beneath its high end. Leave a small clearance for waves and rounded vertices.
 function WATER.asphaltSpans(bins, x0, y0, x1, y1, surface)
-  local margin, high = .35, surface + .25
-  local box = {x0 - margin, y0 - margin, x1 + margin, y1 + margin}
+  local margin, tunnelMargin, high = .35, .35 + ROADS.portal.side + ROADS.portal.shell, surface + .25
+  local box = {x0 - tunnelMargin, y0 - tunnelMargin, x1 + tunnelMargin, y1 + tunnelMargin}
+  local normalBox = {x0 - margin, y0 - margin, x1 + margin, y1 + margin}
   local spans, tunnelSpans, seen = {}, {}, {}
   local function visit(entry)
     if seen[entry] then return end
     seen[entry] = true
     local bounds, poly = entry.bounds, entry.poly
     if bounds[3] < box[1] or bounds[1] > box[3] or bounds[4] < box[2] or bounds[2] > box[4] then return end
-    local target = entry.waterTunnel and tunnelSpans or spans
+    local isTunnel = entry.waterTunnel and true or false
+    local target, clipBox, pad = isTunnel and tunnelSpans or spans, isTunnel and box or normalBox,
+      isTunnel and tunnelMargin or margin
     for i = 2, #poly - 1 do
       local a, b, c = poly[1], poly[i], poly[i+1]
       if math.min(a[3], b[3], c[3]) <= high then
-        local points = clip({a, b, c}, box)
+        local points = clip({a, b, c}, clipBox)
         if #points > 0 then
           local lo, hi = math.huge, -math.huge
           local prev = points[#points]
@@ -1486,7 +1489,7 @@ function WATER.asphaltSpans(bins, x0, y0, x1, y1, surface)
             end
             prev = p
           end
-          if lo <= hi then target[#target + 1] = {lo - margin, hi + margin} end
+          if lo <= hi then target[#target + 1] = {lo - pad, hi + pad} end
         end
       end
     end

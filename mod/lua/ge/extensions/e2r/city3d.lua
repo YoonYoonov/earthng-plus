@@ -90,12 +90,38 @@ local function count(plan, asset, role)
   plan.report.assets[asset] = (plan.report.assets[asset] or 0) + 1
 end
 
+-- Static DAE substitutions bypass scene.hooks.bore. Keep ordinary clipped geometry where
+-- a tunnel intersects the footprint or lies within the shallow foundation probe.
+local function intersectsTunnel(ctx, building)
+  local tube, ground = ctx.tube, ctx.ground
+  if type(tube) ~= 'function' or type(ground) ~= 'function' then return false end
+  local ring = (building.rings or NONE)[1]
+  if not ring or #ring < 3 then return false end
+  local samples, cx, cy = {}, 0, 0
+  for k, a in ipairs(ring) do
+    local b = ring[k % #ring + 1]
+    samples[#samples + 1] = a
+    samples[#samples + 1] = {(a[1] + b[1]) * .5, (a[2] + b[2]) * .5}
+    cx, cy = cx + a[1], cy + a[2]
+  end
+  samples[#samples + 1] = {cx / #ring, cy / #ring}
+  for _, p in ipairs(samples) do
+    local z = ground(p[1], p[2])
+    if type(z) == 'number' then
+      for depth = 0, 3 do
+        if tube(p[1], p[2], z - depth) then return true end
+      end
+    end
+  end
+  return false
+end
+
 -- Replacement requires the complete model set, so a missing file always leaves the
 -- original building and collision intact. The footprint stays in every occupancy list.
 function M.plan(ctx)
   local options = ctx.options or NONE
   if options.city3d == false or options.realStyle == false or options.far or options.horizon then return nil end
-  local plan = {replaced = {}, items = {}, candidates = {}, frames = {}, rect = ctx.rect,
+  local plan = {replaced = {}, items = {}, candidates = {}, frames = {}, tunnelBlocked = {}, rect = ctx.rect,
     ground = ctx.ground, ac = M.available('aircon'),
     report = {pavilions = 0, aircon = 0, displays = 0, reservations = 0, rejected = 0, assets = {}, rejections = {}}}
   local buildings = {}
@@ -103,7 +129,9 @@ function M.plan(ctx)
   table.sort(buildings, function(a, b) return tostring(a.id) < tostring(b.id) end)
   for _, building in ipairs(buildings) do
     local id, spec = tostring(building.id), M.shops[tostring(building.id)]
-    if spec and M.available(spec.asset) then
+    local tunnelBlocked = intersectsTunnel(ctx, building)
+    if tunnelBlocked then plan.tunnelBlocked[id] = true end
+    if spec and M.available(spec.asset) and not tunnelBlocked then
       local frame = M.frame(building, spec.front)
       if frame and frame.width > .5 and frame.depth > .5 then
         local source, count = M.assets[spec.asset], spec.count
@@ -122,7 +150,7 @@ function M.plan(ctx)
     end
     -- Loose displays are attached to mapped retail frontages, not random scatter.
     local asset = id == '617382424:0' and 'produce' or id == '617382430:0' and 'flower_display'
-    if asset and M.available(asset) then
+    if asset and M.available(asset) and not tunnelBlocked then
       local frame = plan.frames[id] or M.frame(building, {-1, 0})
       if frame then
         local source, count = M.assets[asset], asset == 'produce' and 6 or 5
@@ -152,6 +180,7 @@ end
 -- facade grid, balcony exclusions, deterministic density and storefront clearance.
 function M.aircon(plan, scene, a, b, length, s, z)
   if not plan or not plan.ac or not plan.currentAC then return false end
+  if plan.tunnelBlocked and plan.tunnelBlocked[plan.currentAC] then return false end
   local ux, uy = (b[1]-a[1])/length, (b[2]-a[2])/length
   local x, y = a[1] + ux*s + uy*.20, a[2] + uy*s - ux*.20
   if owned(plan.rect, x, y) then

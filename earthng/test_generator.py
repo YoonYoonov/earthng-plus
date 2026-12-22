@@ -1295,7 +1295,7 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(blocking, [])
 
     def test_tunnel_bore_cuts_foundation_material_below_the_road_floor(self):
-        under, pieces = self.lua.execute('''function(buildCore)
+        inspect_bore = self.lua.execute('''return function(buildCore)
           local roads
           for i = 1, 256 do
             local name, value = debug.getupvalue(buildCore, i)
@@ -1310,7 +1310,8 @@ class GeneratorTests(unittest.TestCase):
             end}
           local cut = roads.bore({strip})
           return roads.BORE.under, cut({4, -1, 9}, {6, -1, 9}, {5, 1, 9})
-        end''', self.generator.buildCore)
+        end''')
+        under, pieces = inspect_bore(self.generator.buildCore)
         self.assertGreaterEqual(float(under), 1.5)
         self.assertIsNotNone(pieces)
         self.assertEqual(len(pieces), 0)

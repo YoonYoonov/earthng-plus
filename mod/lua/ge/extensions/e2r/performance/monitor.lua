@@ -4,7 +4,7 @@
 -- or a recording is running.
 local M = {}
 local EVENT = 'EarthNGPerformanceMonitorUpdate'
-local BUILD = '0.002'
+local BUILD = '0.003'
 local LIVE_LIMIT = 600
 local SERIES_PERIOD = 0.25
 local liveFrames = {}

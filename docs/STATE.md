@@ -5,7 +5,7 @@
 Кодовая база: бывший HEAD `stable/0.2` — `640cbc97c565ec6f903174fdb2ed65f8bd45e3`.
 
 ## Сейчас
-Текущая задача: EarthNG Performance Monitor, отдельная подсистема для повторяемых тестов производительности.
+Текущая задача: EarthNG Performance Monitor, отдельная подсистема для повторяемых тестов производительности. Текущий development build ID: `0.003` (версия и build в `release_info.lua`, ожидаемый маркер установщика синхронизирован).
 - Реализован первый runtime/UI слой: отдельное Lua extension и HUD app.
 - Сэмплируется GE onUpdate dtReal; метрика обозначена как game-loop frame time, не GPU frame time.
 - Записываются average FPS, 1% low, P50/P95/P99, max frame time, stutters >33.3/50/100 ms, 0.25 s time series и Lua heap samples.

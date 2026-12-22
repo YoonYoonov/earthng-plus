@@ -12,7 +12,7 @@
 - Результат сохраняется отдельным timestamped JSON; имя файла не перезаписывается.
 - Режимы warm/cold, маршрут, повтор и окружение вводятся в HUD вручную.
 - UI app устанавливается через install.py; runtime extension загружается из e2r/world.lua.
-- Исправлен путь Lua extension: BeamNG разрешает `e2r_performance_monitor` как `lua/ge/extensions/e2r/performance/monitor.lua`; добавлен `onExtensionLoaded()` с `setExtensionUnloadMode(M, 'manual')`. Исправление внесено в development, ожидает повторной проверки в игре.
+- Исправлен путь Lua extension: BeamNG разрешает `e2r_performance_monitor` как `lua/ge/extensions/e2r/performance/monitor.lua`; manual unload mode зарегистрирован в `scripts/earth2road_world/modScript.lua` до загрузки EarthNG. Исправление внесено в development, ожидает повторной проверки в игре.
 - Пока не проверено в самой игре: фактический frame delta, доступность абсолютного Documents path через BeamNG FS, корректность сохранения JSON и overhead.
 - Не заявлять GPU time, CPU/GPU utilization, system RAM или автоматическое считывание версии/машины/графики. Эти поля пока ручные или отсутствуют.
 

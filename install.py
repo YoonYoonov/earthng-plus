@@ -38,10 +38,11 @@ EXCLUDED_FILES = {"earthng/planet/guide.json"}
 EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/", "ui/modules/apps/EarthNGBuildNumber/", "ui/modules/apps/EarthNGPerformanceMonitor/")
 OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua", "ui/modules/apps/EarthNGModInfo/")
 
-EXPECTED_BUILD_ID = "0.012"
+EXPECTED_BUILD_ID = "0.013"
 EXPECTED_GRASS_EVENT = "EarthNGGrassDebugUpdate"
 EXPECTED_FOREST_GUARD = "Forest kind quarantined after 3 consecutive createNewItem failures"
 EXPECTED_TREE_SCALE_POLICY = "Full-size tree eligibility is independent of render scale"
+EXPECTED_TRUNK_RETRY = "Tree trunk collision queue retries transient Forest insertion failures"
 RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
 WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"
 PERFORMANCE_MONITOR_PATH = "lua/ge/extensions/e2r/performance/monitor.lua"
@@ -183,11 +184,13 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
         missing.append(f"{WORLD_LUA_PATH} does not contain per-kind Forest failure isolation")
     if EXPECTED_TREE_SCALE_POLICY not in knock_lua:
         missing.append("lua/ge/extensions/e2r/knock.lua does not contain the full-size tree scale policy")
+    if EXPECTED_TRUNK_RETRY not in world_lua:
+        missing.append("lua/ge/extensions/e2r/world.lua does not contain recoverable tree trunk queue retries")
     if EXPECTED_BUILD_ID not in monitor_lua:
         missing.append(f"{PERFORMANCE_MONITOR_PATH} does not contain {EXPECTED_BUILD_ID}")
     if missing:
         raise RuntimeError(f"{stage}: DEV marker verification failed: " + "; ".join(missing))
-    say(f"{stage}: verified build {EXPECTED_BUILD_ID}, grass telemetry, per-kind Forest failure isolation, Performance Monitor marker and tree trunk collision DAE.")
+    say(f"{stage}: verified build {EXPECTED_BUILD_ID}, grass telemetry, per-kind Forest isolation, recoverable tree trunk retries, Performance Monitor marker and tree trunk collision DAE.")
 
 def inspect_basemap_images(archive_path: Path, stage: str) -> int:
     """Check the picker's content-addressed PNG tiles, without rejecting recoverable bad tiles."""

@@ -91,6 +91,8 @@ class KnockTest(unittest.TestCase):
           local big = "/levels/east_coast_usa/art/shapes/trees/trees_oak/tree_oak_large_a.dae"
           local bush = "/levels/east_coast_usa/art/shapes/trees/trees_oak/tree_oak_bush_c.dae"
           local hedge = "/levels/italy/art/shapes/trees/trees_italy/cypress_hedge_3m.dae"
+          local pineFiller = "/levels/italy/art/shapes/trees/trees_italy/scots_pine_filler.dae"
+          local cypress = "/levels/italy/art/shapes/trees/trees_italy/cypress_tree.dae"
           local sapling = "/levels/east_coast_usa/art/shapes/trees/trees_oak/tree_oak_sml_a.dae"
           return knock.specOf({shape = oak, small = 3.2}) == nil,
             knock.specOf({shape = big}) == nil,
@@ -101,12 +103,16 @@ class KnockTest(unittest.TestCase):
             knock.trunkCollisionScale({shape = hedge, scale = 1, small = 3}) == nil,
             knock.kindOf(hedge) == nil,
             knock.specOf({shape = hedge, scale = 1, small = 3}) == nil,
-            knock.trunkCollisionScale({shape = "/art/shapes/earthng/flora/hazel/hazel_a.cdae", small = 3.2}) == nil
+            knock.trunkCollisionScale({shape = "/art/shapes/earthng/flora/hazel/hazel_a.cdae", small = 3.2}) == nil,
+            knock.trunkCollisionScale({shape = big, scale = .65}) or -1,
+            knock.trunkCollisionScale({shape = cypress, scale = .65}) or -1,
+            knock.trunkCollisionScale({shape = pineFiller, scale = .65}) or -1
         ''')
         self.assertEqual(r[0:2], (True, True))
         self.assertAlmostEqual(r[2], 1.0)
         self.assertAlmostEqual(r[3], .8)
-        self.assertEqual(r[4:], (True, True, True, True, True, True))
+        self.assertEqual(r[4:10], (True, True, True, True, True, True))
+        self.assertEqual(r[10:13], (1.0, 1.0, 1.0))
 
 
     def test_every_kind_complete(self):

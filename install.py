@@ -23,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
@@ -153,13 +154,21 @@ def patch_installed_planet(base_zip: Path, output_zip: Path, lang: str) -> Path:
 
 
 def verify_archive_markers(archive_path: Path, stage: str) -> None:
-    """Fail unless the exact dev marker files are present in this ZIP."""
+    """Fail unless the exact dev markers and the tree collision asset are present in this ZIP."""
     with zipfile.ZipFile(archive_path, "r") as archive:
         try:
             release_info = archive.read(RELEASE_INFO_PATH).decode("utf-8")
             world_lua = archive.read(WORLD_LUA_PATH).decode("utf-8")
+            tree_collider = archive.read("earthng/planet/collision/tree_trunk.dae")
         except KeyError as exc:
             raise RuntimeError(f"{stage}: archive is missing {exc.args[0]}") from exc
+    try:
+        collider_root = ET.fromstring(tree_collider)
+    except ET.ParseError as exc:
+        raise RuntimeError(f"{stage}: tree trunk collision DAE is invalid XML: {exc}") from exc
+    collider_names = {node.attrib.get("name") for node in collider_root.iter()}
+    if not {"Collision-1", "ColCapsule-1"}.issubset(collider_names):
+        raise RuntimeError(f"{stage}: tree trunk DAE is missing Collision-1 or ColCapsule-1.")
     missing = []
     if EXPECTED_BUILD_ID not in release_info:
         missing.append(f"{RELEASE_INFO_PATH} does not contain {EXPECTED_BUILD_ID}")

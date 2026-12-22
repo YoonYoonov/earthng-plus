@@ -169,8 +169,8 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
     except ET.ParseError as exc:
         raise RuntimeError(f"{stage}: tree trunk collision DAE is invalid XML: {exc}") from exc
     collider_names = {node.attrib.get("name") for node in collider_root.iter()}
-    if not {"Collision-1", "ColCapsule-1"}.issubset(collider_names):
-        raise RuntimeError(f"{stage}: tree trunk DAE is missing Collision-1 or ColCapsule-1.")
+    if not {"collision-1", "ColCapsule-1"}.issubset(collider_names):
+        raise RuntimeError(f"{stage}: tree trunk DAE is missing collision-1 or ColCapsule-1.")
     missing = []
     if EXPECTED_BUILD_ID not in release_info:
         missing.append(f"{RELEASE_INFO_PATH} does not contain {EXPECTED_BUILD_ID}")

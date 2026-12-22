@@ -586,8 +586,12 @@ local function setPlantField(obj, field, value)
   obj:setField(field, 0, value)
 end
 
--- shape .. '#solid': a street prop, the same shape as a collidable kind (a rebuild takes 6000 of
--- them for ~1 ms, out/overnight/props)
+-- One shared collision-only Forest shape for eligible tree trunks. The Forest builds physics only
+-- in cells near the active collision area; distant tree cards never receive a proxy.
+M.TREE_TRUNK_SHAPE = '/earthng/planet/collision/tree_trunk.dae'
+M.TREE_TRUNK_KEY = M.TREE_TRUNK_SHAPE .. '#solid'
+
+-- shape .. '#solid': a street prop or the shared trunk proxy, using a collidable ForestItemData.
 local function plantDataFor(shape)
   if S.forestOff then return nil end
   local known = plantData[shape]
@@ -744,6 +748,13 @@ local function spawnForestItem(it, tile)
   if tile.farItems then M.farSwap(tile, key) end
   local adds = forestQueue(key).adds
   M.fifo.push(adds, {it, tile, tile.forestGen or 0})
+  -- A second Forest item carries only a collision capsule: no visible mesh, no knockdown, and no
+  -- collision on bushes. The engine's Forest cells activate physics near the vehicle as needed.
+  local trunkScale = not it.prop and M.knock and M.knock.trunkCollisionScale and M.knock.trunkCollisionScale(it)
+  if trunkScale then
+    local proxy = {shape = M.TREE_TRUNK_SHAPE, pos = it.pos, rot = it.rot, pitch = it.pitch, scale = trunkScale}
+    M.fifo.push(forestQueue(M.TREE_TRUNK_KEY).adds, {proxy, tile, tile.forestGen or 0})
+  end
   return true
 end
 
@@ -1169,7 +1180,7 @@ local function forestCommit()
   end
   if added > 0 then result.forest = 'on' end
   result.forestItems = math.max(0, (result.forestItems or 0) + added - removed)
-  if first:find('#solid', 1, true) then
+  if first:find('#solid', 1, true) and first ~= M.TREE_TRUNK_KEY then
     result.forestProps = math.max(0, (result.forestProps or 0) + added - removed)
   end
   result.forestCommits = (result.forestCommits or 0) + 1

@@ -1,3 +1,6 @@
+## Build 0.018
+- Fix water cover mode propagation: legacy non-real rendering no longer clips ordinary road/turning-circle water, while tunnel-specific masking remains active.
+
 ## Build 0.017 · 2026-12-22
 - Corrected the legacy water-cover path: when real-style road rendering is disabled, the generic blocked-cell road mask no longer removes water over ordinary roads or turning circles. Tunnel spans remain separately masked and retain their shallow surface-water sheet.
 - Build ID synchronized across runtime metadata, installer and Performance Monitor. Targeted regression tests pending.

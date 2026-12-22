@@ -35,7 +35,7 @@
     <geometry id="TreeTrunkDetail" name="trunk_detail2">
       <mesh>
         <source id="TreeTrunkDetail-positions">
-          <float_array id="TreeTrunkDetail-positions-array" count="12">0 0 0.02  0.0001 0 0.02  0 0.0001 0.02  0 0 0.0201</float_array>
+          <float_array id="TreeTrunkDetail-positions-array" count="12">0 0 1.5  0.0001 0 1.5  0 0.0001 1.5  0 0 1.5001</float_array>
           <technique_common>
             <accessor source="#TreeTrunkDetail-positions-array" count="4" stride="3">
               <param name="X" type="float"/>

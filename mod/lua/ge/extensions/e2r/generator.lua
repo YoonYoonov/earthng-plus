@@ -24151,9 +24151,19 @@ local function build(cells, i, j, options)
     roadManifest.drivable = bestSpawn ~= nil
     -- the land for the engine's terrain block (VEG.groundGrid), with the road
     roadManifest.ground = tune.grid
-    -- Keep tunnel geometry serializable across the worker bridge; closures cannot be encoded.
-    -- Runtime recovery evaluates these same convex volumes as the ground/building cutter.
-    roadManifest.tunnels = ROADS.tunnelVolumes
+    -- Keep only the compact, serializable part of each volume. The cutter's records also
+    -- retain source strips, which must not cross the worker bridge or remain in the manifest.
+    local tunnels = {}
+    for _, v in ipairs(ROADS.tunnelVolumes or NONE) do
+      local planes = {}
+      for n = 1, #v.planes do
+        local p = v.planes[n]
+        planes[n] = {p[1], p[2], p[3], p[4]}
+      end
+      tunnels[#tunnels + 1] = {x0 = v.x0, x1 = v.x1, y0 = v.y0, y1 = v.y1,
+        gx = v.gx, gy = v.gy, offset = v.offset, high = v.high, near = ROADS.BORE.near, planes = planes}
+    end
+    roadManifest.tunnels = #tunnels > 0 and tunnels or nil
   end
   -- the pedestrians' map (WALK): the sidewalks drawn, the paths and driveways
   if not distant then

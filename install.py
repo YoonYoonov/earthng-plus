@@ -38,7 +38,7 @@ EXCLUDED_FILES = {"earthng/planet/guide.json"}
 EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/", "ui/modules/apps/EarthNGBuildNumber/", "ui/modules/apps/EarthNGPerformanceMonitor/")
 OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua", "ui/modules/apps/EarthNGModInfo/")
 
-EXPECTED_BUILD_ID = "0.014"
+EXPECTED_BUILD_ID = "0.015"
 EXPECTED_GRASS_EVENT = "EarthNGGrassDebugUpdate"
 EXPECTED_FOREST_GUARD = "Forest kind quarantined after 3 consecutive createNewItem failures"
 EXPECTED_TREE_SCALE_POLICY = "Full-size tree eligibility is independent of render scale"
@@ -175,8 +175,8 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
     except ET.ParseError as exc:
         raise RuntimeError(f"{stage}: tree trunk collision DAE is invalid XML: {exc}") from exc
     collider_names = {node.attrib.get("name") for node in collider_root.iter()}
-    if not {"collision-1", "ColCapsule-1"}.issubset(collider_names):
-        raise RuntimeError(f"{stage}: tree trunk DAE is missing collision-1 or ColCapsule-1.")
+    if not {"collision-1", "ColCapsule-1", "trunk_detail2"}.issubset(collider_names):
+        raise RuntimeError(f"{stage}: tree trunk DAE is missing collision-1, ColCapsule-1 or its positive detail level.")
     missing = []
     if EXPECTED_BUILD_ID not in release_info:
         missing.append(f"{RELEASE_INFO_PATH} does not contain {EXPECTED_BUILD_ID}")
@@ -196,7 +196,9 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
         missing.append(f"{PERFORMANCE_MONITOR_PATH} does not contain {EXPECTED_BUILD_ID}")
     if missing:
         raise RuntimeError(f"{stage}: DEV marker verification failed: " + "; ".join(missing))
-    say(f"{stage}: verified build {EXPECTED_BUILD_ID}, grass telemetry, per-kind Forest isolation, recoverable, spatially sharded all-tree trunk retries, Performance Monitor marker and tree trunk collision DAE.")
+    if "TreeTrunkDetail" not in tree_collider.decode("utf-8") or "TreeTrunkCapsule" not in tree_collider.decode("utf-8"):
+        raise RuntimeError(f"{stage}: tree trunk DAE is missing its visual-detail or collision geometry.")
+    say(f"{stage}: verified build {EXPECTED_BUILD_ID}, grass telemetry, per-kind Forest isolation, recoverable, spatially sharded all-tree trunk retries, Performance Monitor marker and positive/collision DAE details.")
 
 def inspect_basemap_images(archive_path: Path, stage: str) -> int:
     """Check the picker's content-addressed PNG tiles, without rejecting recoverable bad tiles."""
@@ -297,6 +299,39 @@ def install_performance_monitor_app(game_dir: Path) -> None:
     for name in ("app.js", "app.json"):
         shutil.copy2(source / name, destination / name)
     say(f"Installed Performance Monitor UI app: {destination}")
+
+
+def verify_installed_ui_apps(game_dir: Path) -> None:
+    """Verify all standalone EarthNG HUD apps landed in the active BeamNG user folder."""
+    apps = (
+        "EarthNGSurfaceProbe",
+        "EarthNGGrassDebug",
+        "EarthNGBuildNumber",
+        "EarthNGPerformanceMonitor",
+    )
+    root = game_dir / "ui" / "modules" / "apps"
+    failures = []
+    for app in apps:
+        source = ROOT / "mod" / "ui" / "modules" / "apps" / app
+        destination = root / app
+        for filename in ("app.json", "app.js"):
+            src = source / filename
+            dst = destination / filename
+            if not src.is_file():
+                failures.append(f"missing repository source: {src}")
+            elif not dst.is_file():
+                failures.append(f"not installed: {dst}")
+            elif src.read_bytes() != dst.read_bytes():
+                failures.append(f"installed file differs from source: {dst}")
+        config = destination / "app.json"
+        if config.is_file():
+            try:
+                json.loads(config.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                failures.append(f"invalid app.json for {app}: {exc}")
+    if failures:
+        raise RuntimeError("HUD app installation verification failed: " + "; ".join(failures))
+    say(f"Verified all four EarthNG HUD apps (app.json + app.js) in {root}")
 
 
 def install_ecoregion_artifacts(game_dir: Path) -> bool:
@@ -439,6 +474,7 @@ def main() -> int:
         install_grass_debug_app(game_dir)
         install_build_number_app(game_dir)
         install_performance_monitor_app(game_dir)
+        verify_installed_ui_apps(game_dir)
         say("Restart BeamNG.drive to load the updated planet.")
         return 0
     except subprocess.CalledProcessError as exc:

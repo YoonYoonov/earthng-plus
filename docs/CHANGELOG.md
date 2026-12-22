@@ -1,5 +1,5 @@
 ## Build 0.019
-- Prevented the buried-vehicle recovery from teleporting vehicles to the terrain surface while they are inside generated tunnel volumes. The runtime recovery checks the loaded tile's tunnel-volume predicate before moving the vehicle.
+- Fixed tunnel-aware buried-vehicle recovery: the generator exports compact, serializable convex tunnel volumes in each road manifest, and `LIMIT.unbury()` checks those volumes before moving the vehicle. This avoids relying on a Lua closure that cannot cross the worker bridge. Ordinary buried-vehicle recovery remains enabled outside tunnels.
 
 ## Build 0.018
 - Fix water cover mode propagation: legacy non-real rendering no longer clips ordinary road/turning-circle water, while tunnel-specific masking remains active.

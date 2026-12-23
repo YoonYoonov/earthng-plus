@@ -26178,6 +26178,7 @@ local function build(cells, i, j, options)
     -- candidate: true when it stands (false without the flora pack: the layers are its own).
     -- fill: planted as a wood's fill is, round a car slow enough to see it (world.lua fillStep).
     function bio.herb(layer, prefix, c, x, y, z, fill)
+      if tune.walkBlocked and tune.walkBlocked(x, y) then return false end
       local F = bio.flora
       local species, height = F.layer(layer, keyHash(31, c.key) % 1000 / 1000, keyHash(212, c.key) % 1000 / 1000)
       if not species then return false end

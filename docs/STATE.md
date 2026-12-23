@@ -4,8 +4,8 @@
 Рабочая ветка: `development`
 Кодовая база: бывший HEAD `stable/0.2` — `640cbc97c565ec6f903174fdb2ed65f8bd45e3`.
 
-## Сейчас
-Build 0.022: near road surfaces emitted before tunnel-volume finalisation are queued and clipped after the collector hook is installed; later surfaces go directly through the configured collector. The tunnel's own floor is preserved. Fixed the empty tunnel-manifest fallback in world.lua. Generator regression tests and BeamNG runtime verification are pending.
+Build 0.023: reverted the tunnel-crossing road experiments and restored `generator.lua` and `earthng/test_generator.py` to the Build 0.019 baseline. Retained the `world.lua` empty-manifest fallback fix. The dirt-road crossing issue is intentionally not addressed in this rollback.
+Текущая задача: вернуть подтверждённую пользователем стабильную реализацию тоннелей. Текущий development build ID: `0.023` (маркеры синхронизированы в `release_info.lua`, `install.py` и Performance Monitor). Build 0.023 ещё не установлен и не проверен в игре.
 Текущая задача: проверка пересечения грунтовых дорог с тоннелями и поведения защиты машины. Текущий development build ID: `0.022` (версия синхронизирована в `release_info.lua`, `install.py` и Performance Monitor Lua extension).
 - Реализован первый runtime/UI слой: отдельное Lua extension и HUD app.
 - Сэмплируется GE onUpdate dtReal; метрика обозначена как game-loop frame time, не GPU frame time.

@@ -4022,6 +4022,35 @@ class GeneratorTests(unittest.TestCase):
                 self.assertEqual(layer_at(grid, centre, 250), bare, (kind, centre))
                 self.assertNotEqual(layer_at(grid, centre - 8, 250), bare, (kind, centre))
 
+    def test_pedestrian_exclusion_covers_lines_areas_and_road_sidewalks(self):
+        lines = [{'kind': 'path', 'tags': {'highway': 'footway', 'width': '2'},
+                  'points': [[50, 0, 40], [50, 100, 40]]}]
+        roads = [{'tags': {'highway': 'pedestrian', 'width': '4'},
+                  'points': [[100, 0, 40], [100, 100, 40]]}]
+        areas = [
+            {'kind': 'paved', 'tags': {'area:highway': 'footway'},
+             'rings': [[[70, 20], [90, 20], [90, 80], [70, 80]]]},
+            {'kind': 'park', 'tags': {'highway': 'pedestrian', 'area': 'yes'},
+             'rings': [[[120, 20], [140, 20], [140, 80], [120, 80]]]},
+        ]
+        strip = self.lua.execute('''
+          local points = {{150, 0, 40}, {150, 100, 40}}
+          return {points = points, hw = 4, walk = {[1] = {[-1] = true}},
+            edge = function(k, offset, z)
+              return {points[k][1] + offset, points[k][2], z}
+            end}
+        ''')
+        strips = self.lua.table_from([strip])
+        bins = self.generator.walkBins(
+            self.table(lines), self.table(roads), self.table(areas), strips,
+            self.table([0, 0, 200, 100]), self.table({'sidewalk': 2}),
+            self.lua.eval('function() end'))
+        blocked = self.generator.walkBlocked
+        for x, y in [(50, 50), (100, 50), (80, 50), (130, 50), (145, 50)]:
+            self.assertTrue(blocked(bins, x, y), (x, y))
+        for x, y in [(55, 50), (65, 50), (95, 50), (115, 50), (155, 50)]:
+            self.assertFalse(blocked(bins, x, y), (x, y))
+
     def test_the_lawn_reaches_both_edges_of_a_tile_off_its_8_m_cells(self):
         # tile 1_0 starts at 500 m, not a multiple of the lawn's 8 m cells: its first 4 m were bare
         cell = {'terrain': {'rect': [0, 0, 1000, 500], 'nx': 2, 'ny': 2, 'heights': [40] * 4}}

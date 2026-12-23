@@ -14423,32 +14423,38 @@ VEG.GRID = {step = 2, hole = 255, relief = .02, margin = 6, far = 1e9, ffi = fal
 -- not the carriageway strips, so the road-edge mask alone never sees them. Bin expanded
 -- segments once per tile; the 1.5 m sample margin keeps the 2 m lawn lattice from bridging
 -- a narrow path between two otherwise grassy samples.
-function VEG.walkBins(lines, rect, pause)
+function VEG.walkBins(lines, roads, rect, pause)
   local bins, size, margin, count = {}, 10, 1.5, 0
-  for _, line in ipairs(lines or NONE) do
-    local tags, points = line.tags or NONE, line.points or NONE
-    if line.kind == 'path' and ROADS.feet[tags.highway or ''] and tags.area ~= 'yes'
-        and tags.access ~= 'no' and pathOnGround(tags) and #points >= 2 then
-      local half = math.max(.25, number(tags.width, 2) / 2) + margin
-      for k = 1, #points - 1 do
-        local a, b = points[k], points[k + 1]
-        local dx, dy = b[1] - a[1], b[2] - a[2]
-        local len2 = dx * dx + dy * dy
-        if len2 > EPS and BOX.segment(rect, a, b, half) then
-          local entry = {a[1], a[2], dx, dy, len2, half * half}
-          for gx = floor((math.min(a[1], b[1]) - half) / size), floor((math.max(a[1], b[1]) + half) / size) do
-            for gy = floor((math.min(a[2], b[2]) - half) / size), floor((math.max(a[2], b[2]) + half) / size) do
-              local key = (gx + 32768) * 65536 + gy + 32768
-              local bin = bins[key]
-              if not bin then bin = {}; bins[key] = bin end
-              bin[#bin + 1] = entry
-            end
+  local function add(points, tags, width)
+    if tags.area == 'yes' or tags.access == 'no' or not pathOnGround(tags) or #points < 2 then return end
+    local half = math.max(.25, number(width, 2) / 2) + margin
+    for k = 1, #points - 1 do
+      local a, b = points[k], points[k + 1]
+      local dx, dy = b[1] - a[1], b[2] - a[2]
+      local len2 = dx * dx + dy * dy
+      if len2 > EPS and BOX.segment(rect, a, b, half) then
+        local entry = {a[1], a[2], dx, dy, len2, half * half}
+        for gx = floor((math.min(a[1], b[1]) - half) / size), floor((math.max(a[1], b[1]) + half) / size) do
+          for gy = floor((math.min(a[2], b[2]) - half) / size), floor((math.max(a[2], b[2]) + half) / size) do
+            local key = (gx + 32768) * 65536 + gy + 32768
+            local bin = bins[key]
+            if not bin then bin = {}; bins[key] = bin end
+            bin[#bin + 1] = entry
           end
-          count = count + 1
-          if pause and count % 64 == 0 then pause() end
         end
+        count = count + 1
+        if pause and count % 64 == 0 then pause() end
       end
     end
+  end
+  for _, line in ipairs(lines or NONE) do
+    local tags = line.tags or NONE
+    if line.kind == 'path' and ROADS.feet[tags.highway or ''] then add(line.points or NONE, tags, tags.width) end
+  end
+  -- Some source packs classify footways as road features rather than standalone path lines.
+  for _, road in ipairs(roads or NONE) do
+    local tags = road.tags or NONE
+    if ROADS.foot(tags) then add(road.points or NONE, tags, road.width or tags.width) end
   end
   return bins
 end
@@ -24226,7 +24232,7 @@ local function build(cells, i, j, options)
   -- Kept in `tune`: build() is at LuaJIT's 200 locals.
   tune.walkBins, tune.walkBlocked = nil, nil
   if not distant and (options.groundBlock or options.maxGrass == nil or options.maxGrass > 0) then
-    tune.walkBins = VEG.walkBins(lists.lines, rect, pause)
+    tune.walkBins = VEG.walkBins(lists.lines, lists.roads, rect, pause)
     tune.walkBlocked = function(x, y) return VEG.walkBlocked(tune.walkBins, x, y) end
   end
   if not distant and options.groundBlock then
@@ -24235,7 +24241,7 @@ local function build(cells, i, j, options)
       bio = bio, options = options, surfaceKind = surfaceKind, natural = NATURAL_GROUND, tube = ROADS.tubeAt,
       walkBlocked = tune.walkBlocked,
       onAsphalt = function(x, y) return ROADS.onAsphaltIn(asphaltBins, x, y) end, asphaltPieces = asphalt, segments = segments,
-      edges = options.turf and VEG.roadEdges(strips, rect, tune, pause) or nil, fine = tune.fine, seat = tune.seat ~= 0,
+      edges = VEG.roadEdges(strips, rect, tune, pause), fine = tune.fine, seat = tune.seat ~= 0,
       sea = sea}, rect, pause)
     mark('groundgrid')
   end
@@ -26906,7 +26912,7 @@ local function build(cells, i, j, options)
         return rawHeight(x, y) - bio.sea < bio.treeline(p) - 80, g
       end
       -- the paving's edges, for the lawn that comes up to the road (VEG.verge): with the turf only
-      local V, edges = VEG.verge, options.turf and VEG.roadEdges(strips, rect, tune, pause) or nil
+      local V, edges = VEG.verge, VEG.roadEdges(strips, rect, tune, pause)
       local shapes = {VEG.grass[1], VEG.grass[2], VEG.grass[3]}
       local mesh = VEG.grassMesh
       local spans = {mesh[shapes[1]].span, mesh[shapes[2]].span, mesh[shapes[3]].span}

@@ -24286,7 +24286,7 @@ local function build(cells, i, j, options)
   -- out before the scene's turn). A build without the road early has it in the road (finishRoad).
   -- Kept in `tune`: build() is at LuaJIT's 200 locals.
   tune.walkBins, tune.walkBlocked = nil, nil
-  if not options.horizon then
+  if not options.horizon and not distant and options.groundBlock then
     tune.walkBins = VEG.walkBins(lists.lines, lists.roads, lists.areas, strips, rect, tune, pause)
     tune.walkBlocked = function(x, y) return VEG.walkBlocked(tune.walkBins, x, y) end
   end
@@ -26183,7 +26183,6 @@ local function build(cells, i, j, options)
     -- candidate: true when it stands (false without the flora pack: the layers are its own).
     -- fill: planted as a wood's fill is, round a car slow enough to see it (world.lua fillStep).
     function bio.herb(layer, prefix, c, x, y, z, fill)
-      if tune.walkBlocked and tune.walkBlocked(x, y) then return false end
       local F = bio.flora
       local species, height = F.layer(layer, keyHash(31, c.key) % 1000 / 1000, keyHash(212, c.key) % 1000 / 1000)
       if not species then return false end
@@ -26222,7 +26221,7 @@ local function build(cells, i, j, options)
                   x, y = x + (h % 100 / 100 - .5) * .8, y + (floor(h / 100) % 100 / 100 - .5) * .8
                   if planted < cap and x >= rect[1] and x < rect[3] and y >= rect[2] and y < rect[4]
                       and select(2, coverAt(x, y)) == area and not blocked(x, y, 1.6)
-                      and not (tune.walkBlocked and tune.walkBlocked(x, y)) then
+ then
                     local z = ground(x, y)
                     if (not sea or z > sea) and bio.herb(layer, 'crop', {key = key, hash = h}, x, y, z, true) then
                       planted = planted + 1
@@ -26270,7 +26269,6 @@ local function build(cells, i, j, options)
     bio.ROW_CONIFERS = {{'spruce', 45}, {'pine', 35}, {'thuja', 20}}
     function bio.plantRow(x, y, z, h, position, needle, line)
       -- true means the row position was handled: do not fall back to the stock tree model.
-      if tune.walkBlocked and tune.walkBlocked(x, y) then return true end
       local F = bio.flora
       local zone = F and bio.zone(x, y)
       if not zone then return false end
@@ -26728,7 +26726,6 @@ local function build(cells, i, j, options)
       end
       -- a crown's radius from walls (4.5 m) and roads (4 m) where people live: it stood 3 m off a wall.
       -- A garden's small fruit-sized trees keep 3 m.
-      if tune.walkBlocked and tune.walkBlocked(x, y) then return false end
       if not (nz >= (bush and .64 or .72) and elevation < line + (bush and shrubLine or 0)
           and (not sea or z > sea) and not blocked(x, y, settled and (kind == 'garden' and 3 or 4) or nil,
             bush and 1.5 or (settled and (kind == 'garden' and 3 or 4.5) or WALL))) then return false end
@@ -26848,7 +26845,6 @@ local function build(cells, i, j, options)
                 if type(chance) == 'function' then chance = chance(x, y, where) end
                 -- (chanceOf.thin[kind]: the share of the kind's points kept, VEG.kept)
                 if chance > 0 and VEG.kept(keyHash(seed + 100, position), chance, chanceOf.thin and chanceOf.thin[kind] or 1)
-                    and not (prefix ~= 'rock' and tune.walkBlocked and tune.walkBlocked(x, y))
                     and not (where and VEG.fields[(where.tags or NONE).leisure]) then
                   positions[position] = true
                   candidates[#candidates + 1] = {x = x, y = y, hash = h, key = position, kind = kind, tags = where and where.tags}
@@ -26873,7 +26869,7 @@ local function build(cells, i, j, options)
             local position = latticeKey(1, gx, gy, code)
             if x >= rect[1] and x < rect[3] and y >= rect[2] and y < rect[4] and not positions[position] then
               if coverAt(x, y) == 'ground' and keyHash(seed + 100, position) % 1000 / 1000 < (chanceOf.ground or 0)
-                  and not (prefix ~= 'rock' and tune.walkBlocked and tune.walkBlocked(x, y)) then
+ then
                 positions[position] = true
                 candidates[#candidates + 1] = {x = x, y = y, hash = h, key = position, kind = 'ground'}
               end
@@ -26890,7 +26886,7 @@ local function build(cells, i, j, options)
         local elevationCap = elevationOf and elevationOf[candidate.kind]
         local clearance = prefix == 'grass' and 2.2 or 3.5
         if not (nz >= minNz and (not elevationCap or elevation < elevationCap) and (not sea or z > sea) and not blocked(x, y, clearance)
-            and not (prefix ~= 'rock' and tune.walkBlocked and tune.walkBlocked(x, y))) then
+) then
           return false
         end
         if pick then return pick(candidate, x, y, z, elevation) end
@@ -26939,8 +26935,7 @@ local function build(cells, i, j, options)
       -- as a flag detail.lua reads (64 wheat, 128 rows, 256 their rows along y)
       local CROP = {farmland_wheat = 64, farmland_wheat_y = 64, farmland_rows = 128, farmland_rows_y = 384}
       local function lawnAt(x, y)
-        if tune.walkBlocked and tune.walkBlocked(x, y) then return false end
-        -- (no lawn on land that is cut out of a tunnel's tube: ROADS.bore)
+          -- (no lawn on land that is cut out of a tunnel's tube: ROADS.bore)
         if ROADS.tubeAt and ROADS.tubeAt(x, y, rawHeight(x, y)) then return false end
         local kind, where = coverAt(x, y)
         if kind == 'farmland' then return CROP[FIELD.of(where, kind)] or false end
@@ -27262,7 +27257,7 @@ local function build(cells, i, j, options)
     -- along the shorelines (WATER.plants): reed and cattail in the shallows of a grown bank (the
     -- flora pack's bank layer), loose stone on shingle and rock
     if bio.shore and not distant and ROADS.waters.index.count > 0 then
-      bio.shore.blocked = function(x, y) return blocked(x, y, 1.5) or (tune.walkBlocked and tune.walkBlocked(x, y)) end
+      bio.shore.blocked = function(x, y) return blocked(x, y, 1.5) end
       bio.shore.reed = bio.flora and bio.flora.layer and options.fill ~= false and maxGrass > 0
         and bio.zone((rect[1] + rect[3]) / 2, (rect[2] + rect[4]) / 2) and bio.flora.layer('bank', 0, 0)
         and function(key, h, x, y, z) return bio.herb('bank', 'shore', {key = key, hash = h}, x, y, z, true) end or nil

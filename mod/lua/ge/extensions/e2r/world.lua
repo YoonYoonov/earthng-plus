@@ -9405,7 +9405,7 @@ local function publishGrassDebug()
   end
   local function groundCoverStat(name)
     local readers = {}
-    -- getConsoleVariable is deprecated by the engine; use the variable registry API.
+    -- The legacy console-variable getter is deprecated; use the variable registry API.
     if variableRegistry and type(variableRegistry.get) == 'function' then
       readers[#readers + 1] = variableRegistry.get
     end

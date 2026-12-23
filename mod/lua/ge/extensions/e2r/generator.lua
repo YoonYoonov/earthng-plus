@@ -14493,7 +14493,7 @@ function VEG.walkBins(lines, roads, areas, strips, rect, tune, pause)
       for k = 1, #points - 1 do
         local walk, kerb = walkOf[k] or NONE, (walkOf.kerb or NONE)[k] or NONE
         for _, sign in ipairs({-1, 1}) do
-          local width = walk[sign] and (tune.sidewalk or 0) or (kerb[sign] or 0)
+          local width = walk[sign] and (tune.sidewalk or 0) or 0
           if width > .05 then
             local a = strip.edge(k, sign * (hw + width / 2), 0)
             local b = strip.edge(k + 1, sign * (hw + width / 2), 0)

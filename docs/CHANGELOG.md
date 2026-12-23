@@ -1,3 +1,7 @@
+## Build 0.026 · 2026-12-23
+- Corrected sidewalk exclusion: only actual sidewalk metadata contributes to the pedestrian mask. Kerbs without sidewalks no longer suppress grass on the road verge.
+- Added regression coverage for both a real sidewalk and a kerb-only road with `sidewalk=no`. Automated and in-game verification pending.
+
 ## Build 0.025 · 2026-12-23
 - Replaced the grass-only path check with a shared pedestrian-surface exclusion mask used by all ground vegetation scatter: stock grass, shrubs/ferns, flowers, climate flora, forest-floor herbs, understory and tree placements. Rock scatter remains unaffected.
 - The mask now covers mapped footway/path/pedestrian lines and road features, pedestrian/paved area polygons, and sidewalks generated from each road strip's walk/kerb metadata. It keeps a 1.5 m margin for the 2 m lawn grid.

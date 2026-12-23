@@ -1,3 +1,8 @@
+## Build 0.024 · 2026-12-23
+- Grass generation now builds a spatial exclusion mask from mapped pedestrian ways (`footway`, `path`, `pedestrian`, `cycleway`, `steps`, `bridleway`) and applies it to lawn patches, grass scatter and the optional TerrainBlock lawn. The mask includes a 1.5 m sampling margin so the 2 m lawn grid cannot bridge narrow paths.
+- Elevated, tunnelled, covered and access-restricted paths are excluded from the mask; road sidewalks continue to use the existing road-edge handling.
+- Added regression coverage for all six pedestrian-way classes in both lawn patches and TerrainBlock ground layers. Automated test execution and in-game verification are pending.
+
 ## Build 0.023 · 2026-12-23
 - Reverted all tunnel-crossing road experiments to the Build 0.019 generator baseline. The attempted dirt/track-road clipping is removed, including its unverified regression test.
 - Kept the Build 0.019 tunnel-aware buried-vehicle recovery and the later empty-manifest fallback fix in world.lua.

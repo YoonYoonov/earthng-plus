@@ -4040,7 +4040,15 @@ class GeneratorTests(unittest.TestCase):
               return {points[k][1] + offset, points[k][2], z}
             end}
         ''')
-        strips = self.lua.table_from([strip])
+        no_sidewalk = self.lua.execute('''
+          local points = {{180, 0, 40}, {180, 100, 40}}
+          return {points = points, hw = 4,
+            walk = {[1] = {}, kerb = {[1] = {[-1] = 3, [1] = 3}}},
+            edge = function(k, offset, z)
+              return {points[k][1] + offset, points[k][2], z}
+            end}
+        ''')
+        strips = self.lua.table_from([strip, no_sidewalk])
         bins = self.generator.walkBins(
             self.table(lines), self.table(roads), self.table(areas), strips,
             self.table([0, 0, 200, 100]), self.table({'sidewalk': 2}),
@@ -4048,7 +4056,7 @@ class GeneratorTests(unittest.TestCase):
         blocked = self.generator.walkBlocked
         for x, y in [(50, 50), (100, 50), (80, 50), (130, 50), (145, 50)]:
             self.assertTrue(blocked(bins, x, y), (x, y))
-        for x, y in [(55, 50), (65, 50), (95, 50), (115, 50), (155, 50)]:
+        for x, y in [(55, 50), (65, 50), (95, 50), (115, 50), (155, 50), (177, 50), (183, 50)]:
             self.assertFalse(blocked(bins, x, y), (x, y))
 
     def test_the_lawn_reaches_both_edges_of_a_tile_off_its_8_m_cells(self):

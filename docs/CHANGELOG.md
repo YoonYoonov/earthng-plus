@@ -1,3 +1,7 @@
+## Build 0.027 · 2026-12-23
+- Fixed stock BeamNG GroundCover growing over mapped pedestrian surfaces. The hidden Turf TerrainBlock now retains ground height but assigns its no-cover `None` layer on footways, pedestrian paved areas and generated sidewalks, preventing the bare-ground fallback from re-enabling grass.
+- Added a TerrainBlock layer-map regression test for park footways, pedestrian plazas, both generated sidewalks and adjacent grass. Automated verification pending.
+
 ## Build 0.026 · 2026-12-23
 - Corrected sidewalk exclusion: only actual sidewalk metadata contributes to the pedestrian mask. Kerbs without sidewalks no longer suppress grass on the road verge.
 - Added regression coverage for both a real sidewalk and a kerb-only road with `sidewalk=no`. Automated and in-game verification pending.

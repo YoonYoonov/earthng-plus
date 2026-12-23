@@ -20787,8 +20787,15 @@ local function build(cells, i, j, options)
   -- a far road's surfaces wait for the far ground to exist: they are lifted over its triangles where
   -- the coarse terrain would hide them (before the collectors finish)
   local farQuads, farTris = {}, {}
-  local function emitSurface(material, poly)
-    if farRoads then farQuads[#farQuads + 1] = {material, poly} else roads.polygon(material, poly, 'flat') end
+  -- Near road surfaces are queued until the tunnel volumes are finalised below.
+  -- Their collector hook must be installed before triangles are emitted.
+  roads.pendingSurfaces = {}
+  local function emitSurface(material, poly, up)
+    if farRoads then
+      farQuads[#farQuads + 1] = {material, poly}
+    else
+      roads.pendingSurfaces[#roads.pendingSurfaces + 1] = {material, poly, up}
+    end
   end
   -- mark(name): the stage that just ended (the road quality bench times them)
   local mark = options.mark or function() end
@@ -22325,17 +22332,17 @@ local function build(cells, i, j, options)
           if surfaceRoad or ROADS.bridge(tags) or ROADS.tunnel(tags) then addAsphalt(quad, strip, k, not surfaceRoad, ROADS.tunnel(tags)) end
           if drawn(strip) and BOX.hit(rect, bx0, by0, bx1, by1, 0) then
             if bands then
-              ROADS.laneQuads(roads.polygon, bands, edge, k, ups, laneKind, material,
+              ROADS.laneQuads(emitSurface, bands, edge, k, ups, laneKind, material,
                 (strip.start + dist[k]) / ROADS.LANE.metres, (strip.start + dist[k + 1]) / ROADS.LANE.metres,
                 strip.shape and strip.shape.crown)
             elseif strip.shape then
               -- row by row across: the crown's two halves, a rutted bed's ruts and humps (ROADS.SHAPE)
               local rows = strip.shape.rows
               for r = 1, #rows - 1 do
-                emitSurface(strip.material, {edge(k, rows[r]), edge(k, rows[r + 1]), edge(k + 1, rows[r + 1]), edge(k + 1, rows[r])})
+                emitSurface(strip.material, {edge(k, rows[r]), edge(k, rows[r + 1]), edge(k + 1, rows[r + 1]), edge(k + 1, rows[r])}, 'flat')
               end
             else
-              emitSurface(strip.material, quad)
+              emitSurface(strip.material, quad, 'flat')
             end
           end
           local dx, dy = b[1] - a[1], b[2] - a[2]
@@ -22618,6 +22625,11 @@ local function build(cells, i, j, options)
         -- col_bldg collision walls. Protected road and tunnel materials stay intact.
         scene.hooks.bore = ROADS.boreKinds(shellCut)
       end
+      -- Flush only after the final tube volumes and the road collector's cutter are ready.
+      for _, pending in ipairs(roads.pendingSurfaces) do
+        roads.polygon(pending[1], pending[2], pending[3])
+      end
+      roads.pendingSurfaces = nil
     end
     ROADS.embankmentRails({strips = strips, rect = rect, dem = #terrain > 0 and demAt or nil, face = face, pause = pause, sidewalk = tune.sidewalk,
       section = scene.railSection, approached = approached,

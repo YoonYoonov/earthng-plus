@@ -1,8 +1,8 @@
 # EarthNG Plus — рабочее состояние
 
 Обновлено: 2026-12-23
-Рабочая ветка: `development`
-Кодовая база: бывший HEAD `stable/0.2` — `640cbc97c565ec6f903174fdb2ed65f8bd45e3`.
+Build 0.025: replaced the grass-only mask with a shared pedestrian-surface exclusion for all ground vegetation scatter and tree placements. It covers pedestrian ways, paved/pedestrian polygons and road-generated sidewalks. Regression tests added; execution and in-game verification are pending.
+Текущая задача: проверить отсутствие любых видов растительности на пешеходных покрытиях парков и городских улиц. Текущий development build ID: `0.025` (маркеры синхронизированы в `release_info.lua`, `install.py` и Performance Monitor). Не устанавливать до прохождения тестов; runtime-проверка потребуется отдельно.
 
 Build 0.024: added a spatial exclusion mask for mapped pedestrian paths. It covers lawn patches, grass scatter and the optional TerrainBlock lawn; supported ways are footway, path, pedestrian, cycleway, steps and bridleway. The 1.5 m margin accounts for the 2 m lawn sampling grid. Automated tests and in-game verification are pending.
 Текущая задача: проверить отсутствие травы на всех пешеходных покрытиях, включая тропинки в парках и отдельные городские тротуары. Текущий development build ID: `0.024` (маркеры синхронизированы в `release_info.lua`, `install.py` и Performance Monitor). Не устанавливать до прохождения тестов; runtime-проверка потребуется отдельно.

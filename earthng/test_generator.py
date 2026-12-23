@@ -3981,8 +3981,11 @@ class GeneratorTests(unittest.TestCase):
         lines = [{'id': kind, 'kind': 'path', 'tags': {'highway': kind, 'width': '2', 'surface': 'asphalt'},
                   'points': [[70 + i * 70, 50, 40], [70 + i * 70, 450, 40]]}
                  for i, kind in enumerate(kinds)]
+        roads = [{'id': 'road-' + kind, 'width': 2, 'tags': {'highway': kind, 'surface': 'asphalt'},
+                  'points': [[35 + i * 70, 50, 40], [35 + i * 70, 450, 40]]}
+                 for i, kind in enumerate(kinds)]
         terrain = {'rect': [0, 0, 500, 500], 'nx': 2, 'ny': 2, 'heights': [40] * 4}
-        cells = [{'areas': [park], 'lines': lines, 'terrain': terrain}]
+        cells = [{'areas': [park], 'lines': lines, 'roads': roads, 'terrain': terrain}]
 
         # Streamed lawn patches must not contain a grass sample in the path or its
         # anti-alias margin (2 m lattice, path half-width 1 m + 1.5 m margin).
@@ -3998,9 +4001,9 @@ class GeneratorTests(unittest.TestCase):
                 sx, sy = code % 4, code // 4
                 x, y = patch.x + sx * 2 + 1, patch.y + sy * 2 + 1
                 for i, kind in enumerate(kinds):
-                    centre = 70 + i * 70
-                    if 100 <= y <= 400:
-                        self.assertGreater(abs(x - centre), 2.5, (kind, x, y))
+                    for centre in (70 + i * 70, 35 + i * 70):
+                        if 100 <= y <= 400:
+                            self.assertGreater(abs(x - centre), 2.5, (kind, x, y))
                 samples_seen += 1
         self.assertGreater(samples_seen, 0)
 
@@ -4015,9 +4018,9 @@ class GeneratorTests(unittest.TestCase):
           return string.byte(g.layers, iy * g.n + ix + 1)
         end""")
         for i, kind in enumerate(kinds):
-            centre = 70 + i * 70
-            self.assertEqual(layer_at(grid, centre, 250), bare, kind)
-            self.assertNotEqual(layer_at(grid, centre - 8, 250), bare, kind)
+            for centre in (70 + i * 70, 35 + i * 70):
+                self.assertEqual(layer_at(grid, centre, 250), bare, (kind, centre))
+                self.assertNotEqual(layer_at(grid, centre - 8, 250), bare, (kind, centre))
 
     def test_the_lawn_reaches_both_edges_of_a_tile_off_its_8_m_cells(self):
         # tile 1_0 starts at 500 m, not a multiple of the lawn's 8 m cells: its first 4 m were bare

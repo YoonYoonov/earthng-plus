@@ -14566,6 +14566,10 @@ function VEG.groundGridSample(o, R, x, y, k)
   -- VEG.groundGrid's x is groundRasters' for this k, and nothing presses the ground in between)
   local z = o.heightIsGround and R.hz[k] == 1 and R.z[k] or o.ground(x, y)
   if o.tube and (o.tube(x, y, o.raw(x, y)) or o.tube(x, y, z)) then return z, GR.hole, 0 end
+  -- A pedestrian surface must keep the ground height but use the no-cover layer. Merely
+  -- returning no lawn from groundLawn is not enough: the bare-ground fallback below can assign
+  -- dry grass (or another GroundCover layer) again. G.flag is 4096, mapped by turf.lua to None.
+  if o.walkBlocked and o.walkBlocked(x, y) then return z, GR.index[G.flag], 0 end
   -- (the lawn first, the normal after it: the normal's numbers live in this frame through
   -- groundLawn were more than the 16 XMM registers at its exits, and the side traces there
   -- never compiled, abort 34, AGENTS.md)

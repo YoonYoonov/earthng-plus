@@ -96,7 +96,7 @@ local function spawnOne(k)
   veh:queueLuaCommand(string.format(
     -- (and its modules at once: the generator's chunk is ~150 ms of a VM, and the first job paid
     -- it inside a slice while driving, out/perf p2-d1)
-    "local ok, w = pcall(function() return assert(loadfile(%q))() end) e2rTileWorker = ok and w or nil "
+    "local ok, w = pcall(function() return assert(loadfile(%q))() end) rawset(_G, 'e2rTileWorker', ok and w or nil) "
     .. "if ok and w.warm then pcall(w.warm) end "
     .. "obj:queueGameEngineLua(string.format('%s(%d, 0, %%q, %%q)', ok and 'ready' or 'broken', ok and '' or tostring(w)))",
     SCRIPT, NOTIFY, k))

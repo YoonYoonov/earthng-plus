@@ -1380,6 +1380,27 @@ class GeneratorTests(unittest.TestCase):
         drive = [t for material in ('e2rf_road', 'e2rf_road_major', 'e2rf_road_worn') for t in self.triangles(scene, material)]
         self.assertAlmostEqual(self.surface_at(drive, 250, 250), floor, delta=.05)
 
+    def test_a_dirt_road_crossing_inside_a_tunnel_is_cut_but_tunnel_floor_remains(self):
+        flat = {'rect': [0, 0, 500, 500], 'nx': 26, 'ny': 26, 'heights': [20.] * 676}
+        roads = [
+            {'id': 'w', 'nodes': ['w', 'a'], 'width': 8,
+             'points': line(0, 250, 150, 250, 20), 'tags': {'highway': 'secondary'}},
+            {'id': 't', 'nodes': ['a', 'b'], 'width': 8,
+             'points': [[150, 250, 20], [200, 250, 15], [300, 250, 15], [350, 250, 20]],
+             'tags': {'highway': 'secondary', 'tunnel': 'yes', 'layer': '-1'}},
+            {'id': 'e', 'nodes': ['b', 'e'], 'width': 8,
+             'points': line(350, 250, 500, 250, 20), 'tags': {'highway': 'secondary'}},
+            {'id': 'dirt', 'nodes': ['s', 'n'], 'width': 6,
+             'points': line(250, 0, 250, 500, 18),
+             'tags': {'highway': 'track', 'surface': 'dirt'}},
+        ]
+        road = self.build([{'roads': roads, 'terrain': flat}])[0]
+        dirt = list(self.triangles(road, 'e2rf_road_dirt'))
+        tunnel_floor = list(self.triangles(road, 'e2rf_road'))
+        self.assertIsNone(self.surface_at(dirt, 250, 250), 'the crossing dirt road must not remain inside the tube')
+        self.assertAlmostEqual(self.surface_at(tunnel_floor, 250, 250), 15.1, delta=.05,
+                               msg='the tunnel carriageway itself must remain intact')
+
     def test_a_tunnels_tube_stops_under_a_road_over_it(self):
         # Pearl City, 21.3980, -157.9907: a link's tunnel 3 m under the H1 junction stood the roof of
         # its 5.6 m tube out of the freeway, a concrete block across six lanes. The tube and its

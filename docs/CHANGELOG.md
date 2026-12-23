@@ -1,3 +1,8 @@
+## Build 0.021 · 2026-12-23
+- Road surface triangles are queued until tunnel volumes are finalised and the road collector's bore hook is installed. This ensures crossing dirt/track roads are clipped inside the tunnel clearance while the tunnel's own floor remains.
+- Fixed the buried-vehicle recovery guard's empty-collection fallback in world.lua, which previously raised repeated ipairs errors when a tile had no tunnel manifest.
+- Automated tests and BeamNG runtime verification are pending.
+
 ## Build 0.020
 - Tunnel road meshes are now clipped when a different road crosses through the tunnel's clear interior; the tunnel's own floor surface is preserved. Added a regression test for a dirt-track crossing.
 

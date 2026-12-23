@@ -26220,8 +26220,7 @@ local function build(cells, i, j, options)
                   local h = keyHash(97, key)
                   x, y = x + (h % 100 / 100 - .5) * .8, y + (floor(h / 100) % 100 / 100 - .5) * .8
                   if planted < cap and x >= rect[1] and x < rect[3] and y >= rect[2] and y < rect[4]
-                      and select(2, coverAt(x, y)) == area and not blocked(x, y, 1.6)
- then
+                      and select(2, coverAt(x, y)) == area and not blocked(x, y, 1.6) then
                     local z = ground(x, y)
                     if (not sea or z > sea) and bio.herb(layer, 'crop', {key = key, hash = h}, x, y, z, true) then
                       planted = planted + 1
@@ -26868,8 +26867,7 @@ local function build(cells, i, j, options)
             local y = (gy + .5 + (floor(h / 1000) % 1000 / 1000 - .5) * .55) * openSpacing
             local position = latticeKey(1, gx, gy, code)
             if x >= rect[1] and x < rect[3] and y >= rect[2] and y < rect[4] and not positions[position] then
-              if coverAt(x, y) == 'ground' and keyHash(seed + 100, position) % 1000 / 1000 < (chanceOf.ground or 0)
- then
+              if coverAt(x, y) == 'ground' and keyHash(seed + 100, position) % 1000 / 1000 < (chanceOf.ground or 0) then
                 positions[position] = true
                 candidates[#candidates + 1] = {x = x, y = y, hash = h, key = position, kind = 'ground'}
               end
@@ -26885,8 +26883,7 @@ local function build(cells, i, j, options)
         local _, _, nz = groundNormal(x, y)
         local elevationCap = elevationOf and elevationOf[candidate.kind]
         local clearance = prefix == 'grass' and 2.2 or 3.5
-        if not (nz >= minNz and (not elevationCap or elevation < elevationCap) and (not sea or z > sea) and not blocked(x, y, clearance)
-) then
+        if not (nz >= minNz and (not elevationCap or elevation < elevationCap) and (not sea or z > sea) and not blocked(x, y, clearance)) then
           return false
         end
         if pick then return pick(candidate, x, y, z, elevation) end

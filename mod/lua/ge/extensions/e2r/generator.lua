@@ -2695,6 +2695,7 @@ end
 -- by the same tunnel volume as terrain and buildings.
 function ROADS.boreRoads(cut)
   local volumes, keep = ROADS.tunnelVolumes or NONE, {'road', 'lane', 'sidewalk', 'curb', 'footway', 'trodden', 'mark'}
+  local alwaysKeep = {'fence_', 'lens_', 'pipe'}
   local function isTunnelFloor(a, b, c)
     local x, y = (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3
     local z = ((a[3] or 0) + (b[3] or 0) + (c[3] or 0)) / 3
@@ -2714,6 +2715,9 @@ function ROADS.boreRoads(cut)
     return false
   end
   return function(kind, a, b, c)
+    for _, prefix in ipairs(alwaysKeep) do
+      if kind:sub(1, #prefix) == prefix then return nil end
+    end
     for _, prefix in ipairs(keep) do
       if kind:sub(1, #prefix) == prefix and isTunnelFloor(a, b, c) then return nil end
     end

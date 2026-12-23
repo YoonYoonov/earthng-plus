@@ -1,3 +1,6 @@
+## Build 0.020
+- Tunnel road meshes are now clipped when a different road crosses through the tunnel's clear interior; the tunnel's own floor surface is preserved. Added a regression test for a dirt-track crossing.
+
 ## Build 0.019
 - Fixed tunnel-aware buried-vehicle recovery: the generator exports compact, serializable convex tunnel volumes in each road manifest, and `LIMIT.unbury()` checks those volumes before moving the vehicle. This avoids relying on a Lua closure that cannot cross the worker bridge. Ordinary buried-vehicle recovery remains enabled outside tunnels.
 

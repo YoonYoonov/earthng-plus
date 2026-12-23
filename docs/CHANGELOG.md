@@ -1,3 +1,7 @@
+## Build 0.022 · 2026-12-23
+- Road surfaces emitted before tunnel-volume finalisation are queued and clipped once the road collector's tunnel hook is ready. Surfaces emitted later go directly through the already-configured collector, avoiding nil queue access.
+- Preserves the tunnel's own floor while clipping intersecting road/track surfaces. Candidate fix pending generator regression tests and in-game verification.
+
 ## Build 0.021 · 2026-12-23
 - Road surface triangles are queued until tunnel volumes are finalised and the road collector's bore hook is installed. This ensures crossing dirt/track roads are clipped inside the tunnel clearance while the tunnel's own floor remains.
 - Fixed the buried-vehicle recovery guard's empty-collection fallback in world.lua, which previously raised repeated ipairs errors when a tile had no tunnel manifest.

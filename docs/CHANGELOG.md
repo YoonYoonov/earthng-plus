@@ -1,3 +1,8 @@
+## Build 0.023 · 2026-12-23
+- Reverted all tunnel-crossing road experiments to the Build 0.019 generator baseline. The attempted dirt/track-road clipping is removed, including its unverified regression test.
+- Kept the Build 0.019 tunnel-aware buried-vehicle recovery and the later empty-manifest fallback fix in world.lua.
+- This is a rollback build, not a fix for crossing roads.
+
 ## Build 0.022 · 2026-12-23
 - Road surfaces emitted before tunnel-volume finalisation are queued and clipped once the road collector's tunnel hook is ready. Surfaces emitted later go directly through the already-configured collector, avoiding nil queue access.
 - Preserves the tunnel's own floor while clipping intersecting road/track surfaces. Candidate fix pending generator regression tests and in-game verification.

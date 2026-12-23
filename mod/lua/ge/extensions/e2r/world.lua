@@ -9405,7 +9405,10 @@ local function publishGrassDebug()
   end
   local function groundCoverStat(name)
     local readers = {}
-    if type(getConsoleVariable) == 'function' then readers[#readers + 1] = getConsoleVariable end
+    -- getConsoleVariable is deprecated by the engine; use the variable registry API.
+    if variableRegistry and type(variableRegistry.get) == 'function' then
+      readers[#readers + 1] = variableRegistry.get
+    end
     if type(getVariable) == 'function' then readers[#readers + 1] = getVariable end
     for _, reader in ipairs(readers) do
       local ok, value = pcall(reader, '$GroundCover::' .. name)

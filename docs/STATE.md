@@ -1,10 +1,10 @@
 # EarthNG Plus — рабочее состояние
 
 Обновлено: 2026-12-23
-Build 0.025: replaced the grass-only mask with a shared pedestrian-surface exclusion for all ground vegetation scatter and tree placements. It covers pedestrian ways, paved/pedestrian polygons and road-generated sidewalks. Regression tests added; execution and in-game verification are pending.
-Текущая задача: проверить отсутствие любых видов растительности на пешеходных покрытиях парков и городских улиц. Текущий development build ID: `0.025` (маркеры синхронизированы в `release_info.lua`, `install.py` и Performance Monitor). Не устанавливать до прохождения тестов; runtime-проверка потребуется отдельно.
+Build 0.026: corrected the sidewalk mask so kerbs without sidewalks do not suppress verge vegetation. Added a regression test for `sidewalk=no` alongside a real sidewalk case. Full tests and in-game verification pending.
+Текущая задача: проверить отсутствие любых видов растительности на пешеходных покрытиях парков и городских улиц. Текущий development build ID: `0.026` (маркеры синхронизированы в `release_info.lua`, `install.py` и Performance Monitor). Не устанавливать до прохождения тестов; runtime-проверка потребуется отдельно.
 
-Build 0.024 was tested by the user and failed to remove all vegetation from parks and sidewalks; it is superseded by 0.025. The new build uses one pedestrian-surface mask for every vegetation placement path. Automated tests and in-game verification are pending.
+Build 0.024 was tested by the user and failed to remove all vegetation from parks and sidewalks; it is superseded by 0.026. Build 0.025 exposed an overbroad kerb mask and is also superseded. The new build uses one pedestrian-surface mask for every vegetation placement path. Automated tests and in-game verification are pending.
 - Реализован первый runtime/UI слой: отдельное Lua extension и HUD app.
 - Сэмплируется GE onUpdate dtReal; метрика обозначена как game-loop frame time, не GPU frame time.
 - Записываются average FPS, 1% low, P50/P95/P99, max frame time, stutters >33.3/50/100 ms, 0.25 s time series и Lua heap samples.

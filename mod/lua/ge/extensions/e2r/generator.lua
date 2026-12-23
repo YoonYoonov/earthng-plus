@@ -89,7 +89,8 @@ local SEA_ABOVE = 0.3   -- the water surface over the DEM's flat sea / river sur
 -- Real engine water (world.lua): WaterBlock for seas/lakes, River for long channels. The bed mesh
 -- is carved WATER.carve under the surface so depth fog reads; one surface Z per body so blocks
 -- do not stack as shelves. Own functions: build() is at LuaJIT's 200-local limit.
-local WATER = {bed = 'bare_ground', lakeDepth = 10, seaDepth = 80, riverDepth = 5, carve = 2.5,
+local ROADS -- forward declaration: WATER helpers are defined before the road table
+local WATER = {bed = 'bare_ground', lakeDepth = 10, seaDepth = 80, riverDepth = 5, tunnelSurfaceDepth = .08, carve = 2.5,
   above = SEA_ABOVE, gridNear = 5, gridFar = 16, riverStep = 40, riverMaxW = 90, riverMinAspect = 2.5,
   -- rows of the wet cover (WATER.cover), m
   coverCell = 10}
@@ -175,7 +176,7 @@ function WATER.fill(scene, key, rect, sea, seaQuads, areas, distant, demAt, leve
     -- Horizon tiles can be 4 km wide: cap the grid at 50x50 rather than expanding a 10 m
     -- shoreline to 160,000 cells on a tile the player cannot reach.
     local seaCell = distant and math.max(WATER.coverCell, (rect[3] - rect[1]) / 50) or WATER.coverCell
-    local cover = WATER.cover(rings, rect[1], rect[2], rect[3], rect[4], seaCell,
+    local cover, _, surfaceCover = WATER.cover(rings, rect[1], rect[2], rect[3], rect[4], seaCell,
       function(a, b, c, d)
         -- (with shorelines: water where the drawn ground is under the sea, as a lake's cells are)
         if SH then return WATER.dry(shore.ground, a, b, c, d, sea) end
@@ -184,8 +185,9 @@ function WATER.fill(scene, key, rect, sea, seaQuads, areas, distant, demAt, leve
           if z and z >= sea then return true end
         end
         return blocked and blocked(a, b, c, d, sea)
-      end, pause, asphaltBins, sea)
+      end, pause, asphaltBins, sea, nil, nil, realStyle)
     for _, r in ipairs(cover) do block(r[1], r[2], r[3], r[4], sea, WATER.seaDepth, 'sea') end
+    for _, r in ipairs(surfaceCover) do block(r[1], r[2], r[3], r[4], sea, WATER.tunnelSurfaceDepth, 'sea') end
     pause()
   end
   for _, area in ipairs(distant and {} or areas or {}) do
@@ -253,9 +255,9 @@ function WATER.fill(scene, key, rect, sea, seaQuads, areas, distant, demAt, leve
           local coverCell = realStyle and class == 'lake' and math.max(box[3]-box[1], box[4]-box[2]) <= 200 and 5 or WATER.coverCell
           local dry = blocked and function(a, b, c, d) return blocked(a, b, c, d, surface) end
           if SH then dry = function(a, b, c, d) return WATER.dry(shore.ground, a, b, c, d, surface) end end
-          local cover, clipped = WATER.cover(area.rings, x0, y0, x1, y1, coverCell,
-            dry, pause, asphaltBins, surface, realStyle, pad)
-          if SH then clipped = false end   -- (dry ground in a channel is not a road: a River may still do)
+          local cover, clipped, surfaceCover = WATER.cover(area.rings, x0, y0, x1, y1, coverCell,
+            dry, pause, asphaltBins, surface, realStyle, pad, realStyle)
+          if SH and #surfaceCover == 0 then clipped = false end   -- (dry ground in a channel is not a road: a River may still do)
           if narrow and (blocked or asphaltBins) then
             local high = surface
             for _, node in ipairs(nodes) do high = math.max(high, node[3]) end
@@ -263,7 +265,9 @@ function WATER.fill(scene, key, rect, sea, seaQuads, areas, distant, demAt, leve
             -- low road is near its bounds, even if the sampled wet cells did not touch it.
             local pad = asphaltBins and WATER.riverMaxW / 2 or WATER.coverCell
             if asphaltBins then
-              clipped = clipped or #WATER.asphaltSpans(asphaltBins, x0-pad, y0-pad, x1+pad, y1+pad, high) > 0
+              local roadSpans, tunnelSpans = WATER.asphaltSpans(asphaltBins, x0-pad, y0-pad, x1+pad, y1+pad, high)
+              clipped = clipped or (realStyle ~= false and #roadSpans > 0) or #tunnelSpans > 0
+                or (realStyle == false and blocked and blocked(x0-pad, y0-pad, x1+pad, y1+pad, high))
             elseif blocked(x0-pad, y0-pad, x1+pad, y1+pad, high) then clipped = true end
           end
           if narrow and not clipped then
@@ -272,9 +276,12 @@ function WATER.fill(scene, key, rect, sea, seaQuads, areas, distant, demAt, leve
               kind = 'river', name = string.format('e2rl_%s_river_%d', key, n),
               nodes = nodes, look = 'river', decor = true, layer = 'scene'}
           else
+            local lakeFog = realStyle and class == 'lake' and math.max(box[3]-box[1], box[4]-box[2]) <= 600
             for _, r in ipairs(cover) do
-              block(r[1], r[2], r[3], r[4], surface, WATER.lakeDepth, 'lake',
-                realStyle and class == 'lake' and math.max(box[3]-box[1], box[4]-box[2]) <= 600)
+              block(r[1], r[2], r[3], r[4], surface, WATER.lakeDepth, 'lake', lakeFog)
+            end
+            for _, r in ipairs(surfaceCover) do
+              block(r[1], r[2], r[3], r[4], surface, WATER.tunnelSurfaceDepth, 'lake', lakeFog)
             end
           end
         end
@@ -291,7 +298,7 @@ end
 -- runs that repeat on the next row grow one block.
 -- pad: the runs reach this far past the rings, along a row and across it (shorelines: the cells
 -- of dry ground are then taken out by `blocked`).
-function WATER.cover(rings, x0, y0, x1, y1, cell, blocked, pause, asphaltBins, surface, trimBanks, pad)
+function WATER.cover(rings, x0, y0, x1, y1, cell, blocked, pause, asphaltBins, surface, trimBanks, pad, realStyle)
   local nx = math.max(1, math.ceil((x1 - x0) / cell - 1e-6))
   local ny = math.max(1, math.ceil((y1 - y0) / cell - 1e-6))
   local w, h = (x1 - x0) / nx, (y1 - y0) / ny
@@ -321,11 +328,11 @@ function WATER.cover(rings, x0, y0, x1, y1, cell, blocked, pause, asphaltBins, s
       end
     end
   end
-  local blocks, open, clipped = {}, {}, false
+  local blocks, surfaceBlocks, open, surfaceOpen, clipped = {}, {}, {}, {}, false
   local function byStart(a, b) return a[1] < b[1] end
   for r = 0, ny - 1 do
     local rowY, nextY = y0 + r * h, y0 + (r + 1) * h
-    local wet, keep = {}, {}
+    local wet, keep, surfaceKeep = {}, {}, {}
     mark(rowY + .02 * h, wet)
     mark(rowY + .5 * h, wet)
     mark(rowY + .98 * h, wet)
@@ -334,7 +341,6 @@ function WATER.cover(rings, x0, y0, x1, y1, cell, blocked, pause, asphaltBins, s
       mark(rowY + h + pad * .5, wet); mark(rowY + h + pad, wet)
     end
     table.sort(wet, byStart)
-    -- Unite the three scans, retaining sub-cell islands and the actual X of a quay.
     local count = 0
     for _, span in ipairs(wet) do
       if count > 0 and span[1] <= wet[count][2] then
@@ -344,18 +350,77 @@ function WATER.cover(rings, x0, y0, x1, y1, cell, blocked, pause, asphaltBins, s
         wet[count] = span
       end
     end
-    local dry = asphaltBins and count > 0 and WATER.asphaltSpans(asphaltBins, x0, rowY, x1, nextY, surface) or {}
-    if blocked then
-      -- The sea DEM and the legacy road mask are sampled on whole grid cells.
+    local dry, tunnelWet = {}, {}
+    if asphaltBins and count > 0 then
+      dry, tunnelWet = WATER.asphaltSpans(asphaltBins, x0, rowY, x1, nextY, surface)
+      -- Legacy/non-real road rendering keeps the historical water-over-road behaviour.
+      -- Tunnel spans remain active so underwater tunnels still get a surface-only water sheet.
+      if realStyle == false then dry = {} end
+    end
+    if blocked and realStyle ~= false then
       for i = 1, count do
         local first = math.max(0, floor((wet[i][1] - x0) / w + 1e-6))
         local last = math.min(nx, math.ceil((wet[i][2] - x0) / w - 1e-6))
-        for c = first, last - 1 do
-          local a, b = x0 + c * w, x0 + (c + 1) * w
+        for col = first, last - 1 do
+          local a, b = x0 + col * w, x0 + (col + 1) * w
           if blocked(a, rowY, b, nextY) then dry[#dry + 1] = {a, b} end
         end
       end
     end
+    table.sort(dry, byStart)
+    table.sort(tunnelWet, byStart)
+    local tunnels, tunnelCount = {}, 0
+    for _, span in ipairs(tunnelWet) do
+      if tunnelCount > 0 and span[1] <= tunnels[tunnelCount][2] then
+        tunnels[tunnelCount][2] = math.max(tunnels[tunnelCount][2], span[2])
+      else
+        tunnelCount = tunnelCount + 1
+        tunnels[tunnelCount] = {span[1], span[2]}
+      end
+    end
+    local shallow = {}
+    for i = 1, count do
+      for _, span in ipairs(tunnels) do
+        if span[1] >= wet[i][2] then break end
+        local a, b = math.max(wet[i][1], span[1]), math.min(wet[i][2], span[2])
+        if b > a then shallow[#shallow + 1] = {a, b} end
+      end
+    end
+    table.sort(shallow, byStart)
+    local shallowMerged, shallowCount = {}, 0
+    for _, span in ipairs(shallow) do
+      if shallowCount > 0 and span[1] <= shallowMerged[shallowCount][2] then
+        shallowMerged[shallowCount][2] = math.max(shallowMerged[shallowCount][2], span[2])
+      else
+        shallowCount = shallowCount + 1
+        shallowMerged[shallowCount] = {span[1], span[2]}
+      end
+    end
+    local function emitSurface(a, b)
+      if b <= a then return end
+      clipped = true
+      local block = surfaceOpen[a]
+      if block and block[3] == b then
+        block[4] = nextY
+      else
+        block = {a, rowY, b, nextY}
+        surfaceBlocks[#surfaceBlocks + 1] = block
+      end
+      surfaceKeep[a] = block
+    end
+    for _, interval in ipairs(shallowMerged) do
+      local a, b = interval[1], interval[2]
+      for _, span in ipairs(dry) do
+        if span[1] >= b then break end
+        if span[2] > a then
+          emitSurface(a, math.min(b, span[1]))
+          a = math.max(a, span[2])
+          if a >= b then break end
+        end
+      end
+      emitSurface(a, b)
+    end
+    for _, span in ipairs(tunnels) do dry[#dry + 1] = span end
     table.sort(dry, byStart)
     local function emit(a, b)
       if b <= a then return end
@@ -380,10 +445,10 @@ function WATER.cover(rings, x0, y0, x1, y1, cell, blocked, pause, asphaltBins, s
       end
       emit(a, b)
     end
-    open = keep
+    open, surfaceOpen = keep, surfaceKeep
     if pause and r % 4 == 0 then pause() end
   end
-  return blocks, clipped
+  return blocks, clipped, surfaceBlocks
 end
 -- Conservative intersection of an expanded road centreline with a water cell. The slab test
 -- finds the part of a road inside the cell, so a bridge above the water is kept wet below it;
@@ -1402,29 +1467,35 @@ end
 -- Clip each road triangle in XY and at the water height so a sloping deck keeps
 -- water beneath its high end. Leave a small clearance for waves and rounded vertices.
 function WATER.asphaltSpans(bins, x0, y0, x1, y1, surface)
-  local margin, high = .35, surface + .25
-  local box = {x0 - margin, y0 - margin, x1 + margin, y1 + margin}
-  local spans, seen = {}, {}
+  local margin, tunnelMargin, high = .35, .35 + ROADS.portal.side + ROADS.portal.shell, surface + .25
+  local box = {x0 - tunnelMargin, y0 - tunnelMargin, x1 + tunnelMargin, y1 + tunnelMargin}
+  local normalBox = {x0 - margin, y0 - margin, x1 + margin, y1 + margin}
+  local spans, tunnelSpans, seen = {}, {}, {}
   local function visit(entry)
-    if seen[entry] or entry.waterTunnel then return end
+    if seen[entry] then return end
     seen[entry] = true
     local bounds, poly = entry.bounds, entry.poly
     if bounds[3] < box[1] or bounds[1] > box[3] or bounds[4] < box[2] or bounds[2] > box[4] then return end
+    local isTunnel = entry.waterTunnel and true or false
+    local target, clipBox, pad = isTunnel and tunnelSpans or spans, isTunnel and box or normalBox,
+      isTunnel and tunnelMargin or margin
     for i = 2, #poly - 1 do
       local a, b, c = poly[1], poly[i], poly[i+1]
       if math.min(a[3], b[3], c[3]) <= high then
-        local points = clip({a, b, c}, box)
-        local lo, hi = math.huge, -math.huge
-        local prev = points[#points]
-        for _, p in ipairs(points) do
-          if p[3] <= high then lo, hi = math.min(lo, p[1]), math.max(hi, p[1]) end
-          if (prev[3] <= high) ~= (p[3] <= high) then
-            local x = prev[1] + (p[1] - prev[1]) * (high - prev[3]) / (p[3] - prev[3])
-            lo, hi = math.min(lo, x), math.max(hi, x)
+        local points = clip({a, b, c}, clipBox)
+        if #points > 0 then
+          local lo, hi = math.huge, -math.huge
+          local prev = points[#points]
+          for _, p in ipairs(points) do
+            if p[3] <= high then lo, hi = math.min(lo, p[1]), math.max(hi, p[1]) end
+            if (prev[3] <= high) ~= (p[3] <= high) then
+              local x = prev[1] + (p[1] - prev[1]) * (high - prev[3]) / (p[3] - prev[3])
+              lo, hi = math.min(lo, x), math.max(hi, x)
+            end
+            prev = p
           end
-          prev = p
+          if lo <= hi then target[#target + 1] = {lo - pad, hi + pad} end
         end
-        if lo <= hi then spans[#spans + 1] = {lo - margin, hi + margin} end
       end
     end
   end
@@ -1434,7 +1505,7 @@ function WATER.asphaltSpans(bins, x0, y0, x1, y1, surface)
     end
   end
   for _, entry in ipairs(bins.waterDecks or NONE) do visit(entry) end
-  return spans
+  return spans, tunnelSpans
 end
 
 -- The part of a polyline from distance a after its start to distance b before its end (z and
@@ -2087,7 +2158,7 @@ end
 
 -- Road semantics shared by the strips, junctions, markings, sidewalks and navgraph (one table:
 -- build() is near LuaJIT's 60 upvalues).
-local ROADS = {
+ROADS = {
   newList = newList,
   noOneway = {no = true, ['false'] = true, ['0'] = true, reversible = true, alternating = true},
   -- importance of a class; a link a little under its road
@@ -2290,30 +2361,14 @@ end
 -- step: m between the samples of a road over the tube (across a portal, a quarter of it).
 ROADS.portal = {side = .6, head = 5.2, thick = .6, shell = .4, pier = 1.6, brow = 1.3, material = 'fence_wall',
   light = 'lens_yellow', lamp = 24, v = {.9, 1.6}, clear = .05, step = 2}
-function ROADS.portals(ctx)
-  local spec, strips, rect, face = ROADS.portal, ctx.strips or {}, ctx.rect, ctx.face
-  if not face or not rect then return end
-  local shared = {}
-  for _, strip in ipairs(strips) do
-    if ROADS.tunnel(strip.tags or {}) and strip.road and strip.road.nodes then
-      local nodes = strip.road.nodes
-      local a, b = nodes[1], nodes[#nodes]
-      if a ~= nil then shared[tostring(a)] = (shared[tostring(a)] or 0) + 1 end
-      if b ~= nil and b ~= a then shared[tostring(b)] = (shared[tostring(b)] or 0) + 1 end
-    end
-  end
-  local function inside(p)
-    return p and p[1] >= rect[1] and p[1] < rect[3] and p[2] >= rect[2] and p[2] < rect[4]
-  end
+-- Precompute the final roof of every tunnel before constructing any tunnel volume.
+-- A crossing tube must trim against the other tube's lowered roof too, not the default height.
+function ROADS.portalTops(ctx)
+  local spec, strips = ROADS.portal, ctx.strips or {}
   for _, strip in ipairs(strips) do
     local pts, edge = strip.points, strip.edge
     if ROADS.tunnel(strip.tags or {}) and edge and pts and #pts >= 2 then
-      local hw = (strip.hw or 4) + spec.side
-      local out = hw + spec.shell
-      local nodes = strip.road and strip.road.nodes or {}
-      -- the tube's top over its floor at each point, and its inside height: a road over a chord,
-      -- sampled every `step` m along it and five times across the tube, lowers both its ends
-      local tops, heads = {}, {}
+      local out, tops = (strip.hw or 4) + spec.side + spec.shell, {}
       for k = 1, #pts do tops[k] = spec.head + spec.shell end
       if ctx.over then
         for k = 1, #pts - 1 do
@@ -2334,8 +2389,53 @@ function ROADS.portals(ctx)
           end
         end
       end
-      for k = 1, #pts do heads[k] = math.max(0, tops[k] - spec.shell) end
       strip.tubeTops = tops
+    end
+  end
+end
+
+function ROADS.portals(ctx)
+  local spec, strips, rect, emitFace = ROADS.portal, ctx.strips or {}, ctx.rect, ctx.face
+  if not emitFace or not rect then return end
+  local shared = {}
+  for _, strip in ipairs(strips) do
+    if ROADS.tunnel(strip.tags or {}) and strip.road and strip.road.nodes then
+      local nodes = strip.road.nodes
+      local a, b = nodes[1], nodes[#nodes]
+      if a ~= nil then shared[tostring(a)] = (shared[tostring(a)] or 0) + 1 end
+      if b ~= nil and b ~= a then shared[tostring(b)] = (shared[tostring(b)] or 0) + 1 end
+    end
+  end
+  local function inside(p)
+    return p and p[1] >= rect[1] and p[1] < rect[3] and p[2] >= rect[2] and p[2] < rect[4]
+  end
+  for _, strip in ipairs(strips) do
+    local pts, edge = strip.points, strip.edge
+    if ROADS.tunnel(strip.tags or {}) and edge and pts and #pts >= 2 then
+      -- Trim this tube's shell against every other tunnel volume. Keeping the source strip
+      -- out of its own cutter preserves its floor, walls and roof.
+      local function face(poly, nx, ny, nz, material)
+        if not ctx.cut then emitFace(poly, nx, ny, nz, material); return end
+        for i = 2, #poly - 1 do
+          local a, b, c = poly[1], poly[i], poly[i + 1]
+          local pieces = ctx.cut(a, b, c, strip)
+          if pieces then
+            for _, piece in ipairs(pieces) do emitFace(piece, nx, ny, nz, material) end
+          else
+            emitFace({a, b, c}, nx, ny, nz, material)
+          end
+        end
+      end
+      local hw = (strip.hw or 4) + spec.side
+      local out = hw + spec.shell
+      local nodes = strip.road and strip.road.nodes or {}
+      -- ROADS.portalTops precomputes this for every tunnel before any tube is drawn,
+      -- so each shell can be cut against the final (including over-road) volume of its peers.
+      local tops, heads = strip.tubeTops or {}, {}
+      for k = 1, #pts do
+        tops[k] = tops[k] or spec.head + spec.shell
+        heads[k] = math.max(0, tops[k] - spec.shell)
+      end
       local function mouth(k)
         local id = k == 1 and nodes[1] or nodes[#nodes]
         return id == nil or (shared[tostring(id)] or 0) <= 1
@@ -2436,14 +2536,14 @@ end
 -- down and up to the outside of its roof, `inset` m inside its outer walls, so the cut's edge is
 -- behind the shell. What is cut is the land and what lies on it (the collision's ground too),
 -- not what the road is made of: ROADS.BORE.keep names those by the start of their kind.
-ROADS.BORE = {under = .02, over = .02, inset = .05, near = 1,
-  keep = {'road', 'lane', 'sidewalk', 'curb', 'footway', 'trodden', 'mark', 'col_bldg', 'fence_', 'lens_', 'pipe', 'clad_'}}
-function ROADS.bore(strips)
+ROADS.BORE = {under = 1.5, over = .02, inset = .05, near = 1,
+  keep = {'road', 'lane', 'sidewalk', 'curb', 'footway', 'trodden', 'mark', 'fence_', 'lens_', 'pipe'}}
+function ROADS.bore(strips, shell)
   local spec, portal, volumes = ROADS.BORE, ROADS.portal, {}
   for _, strip in ipairs(strips or NONE) do
     local pts, edge = strip.points, strip.edge
     if ROADS.tunnel(strip.tags or NONE) and edge and pts and #pts >= 2 then
-      local w = (strip.hw or 4) + portal.side + portal.shell - spec.inset
+      local w = (strip.hw or 4) + portal.side + portal.shell + (shell and spec.over or -spec.inset)
       local tops = strip.tubeTops
       for k = 1, #pts - 1 do
         -- (the tube's own top, under a road over it: ROADS.portals)
@@ -2465,7 +2565,7 @@ function ROADS.bore(strips)
               local nx, ny = (q[2] - r[2]) * sign, (r[1] - q[1]) * sign
               planes[#planes + 1] = {nx, ny, 0, -nx * q[1] - ny * q[2]}
             end
-            volumes[#volumes + 1] = {planes = planes, gx = gx, gy = gy, offset = offset, high = high,
+            volumes[#volumes + 1] = {planes = planes, strip = strip, gx = gx, gy = gy, offset = offset, high = high,
               x0 = math.min(a[1], b[1], c[1]), x1 = math.max(a[1], b[1], c[1]),
               y0 = math.min(a[2], b[2], c[2]), y1 = math.max(a[2], b[2], c[2]),
               z0 = math.min(a[3], b[3], c[3]) - spec.under, z1 = math.max(a[3], b[3], c[3]) + high}
@@ -2518,7 +2618,7 @@ function ROADS.bore(strips)
   -- volume whose bounds meet the triangle's is in a bin of the triangle's: a point of both lies in
   -- one. Wider than 4 x 4 bins, the whole list.
   local stamp, picked = 0, {}
-  return function(a, b, c)
+  return function(a, b, c, exclude)
     local ax, bx, cx, ay, by, cy = a[1], b[1], c[1], a[2], b[2], c[2]
     local tx0, tx1 = math.min(ax, bx, cx), math.max(ax, bx, cx)
     if tx1 < x0 or tx0 > x1 then return nil end
@@ -2550,7 +2650,7 @@ function ROADS.bore(strips)
       list = picked
     end
     for _, v in ipairs(list) do
-      if tx1 >= v.x0 and tx0 <= v.x1 and ty1 >= v.y0 and ty0 <= v.y1 and tz1 >= v.z0 and tz0 <= v.z1 then
+      if v.strip ~= exclude and tx1 >= v.x0 and tx0 <= v.x1 and ty1 >= v.y0 and ty0 <= v.y1 and tz1 >= v.z0 and tz0 <= v.z1 then
         pieces = pieces or {{a, b, c}}
         local rest = {}
         for _, piece in ipairs(pieces) do
@@ -2566,7 +2666,7 @@ function ROADS.bore(strips)
       end
     end
     return cut and pieces or nil
-  end, within
+  end, within, volumes
 end
 -- cut for a collector: everything but what a road is made of (ROADS.BORE.keep), or, with
 -- `only` (a set of kinds), those kinds alone
@@ -3623,7 +3723,13 @@ function ROADS.cutVolume(poly, planes, outside, height)
       if db >= 0 then inside[#inside + 1] = b elseif off then off[#off + 1] = b end
       a, da = b, db
     end
-    if #inside < 3 then return false end
+    if #inside < 3 then
+      -- The remaining polygon no longer enters the volume, but the portion clipped
+      -- by this plane (and any portions clipped by earlier planes) is still outside
+      -- and must be returned. Dropping it here leaves whole wall triangles in tunnels.
+      if off and #off >= 3 then outside[#outside + 1] = off end
+      return outside and #outside > 0 or false
+    end
     if off and #off >= 3 then outside[#outside + 1] = off end
     rest = inside
   end
@@ -14357,7 +14463,7 @@ function VEG.groundGridSample(o, R, x, y, k)
   -- (o.heightIsGround: the raster's height is o.ground's wherever it has one, at this very x, y:
   -- VEG.groundGrid's x is groundRasters' for this k, and nothing presses the ground in between)
   local z = o.heightIsGround and R.hz[k] == 1 and R.z[k] or o.ground(x, y)
-  if o.tube and o.tube(x, y, o.raw(x, y)) then return z, GR.hole, 0 end
+  if o.tube and (o.tube(x, y, o.raw(x, y)) or o.tube(x, y, z)) then return z, GR.hole, 0 end
   -- (the lawn first, the normal after it: the normal's numbers live in this frame through
   -- groundLawn were more than the 16 XMM registers at its exits, and the side traces there
   -- never compiled, abort 34, AGENTS.md)
@@ -14665,6 +14771,25 @@ function VEG.groundGrid(o, rect, pause)
       if pause and ix % 64 == 63 then pause() end
     end
     if pause then pause() end
+  end
+  -- The engine assigns each sample's layer to the square north-east of it.
+  -- A square touching the tunnel tube at any corner must be empty too, including across tile edges.
+  if o.tube then
+    local hole = GR.hole
+    local function inTube(ix, iy)
+      if ix < n and iy < n then return codes[iy * n + ix] == hole end
+      local x, y = rect[1] + ix * step, rect[2] + iy * step
+      return o.tube(x, y, o.raw(x, y)) or o.tube(x, y, o.ground(x, y))
+    end
+    for iy = 0, n - 1 do
+      for ix = 0, n - 1 do
+        local k = iy * n + ix
+        if codes[k] ~= hole and (inTube(ix + 1, iy) or inTube(ix, iy + 1) or inTube(ix + 1, iy + 1)) then
+          codes[k] = hole
+        end
+      end
+      if pause and iy % 32 == 31 then pause() end
+    end
   end
   -- the 16 bits over the tile's own heights: a power of two of metres, so most tiles share one
   local base = floor(low) - 1
@@ -20568,7 +20693,7 @@ local function build(cells, i, j, options)
   end
   -- a tunnel that is an arch through a house, or level with the ground, is a ground road
   ROADS.span.open(lists.roads, lists.buildings, terrain)
-  ROADS.tubeAt = nil
+  ROADS.tubeAt, ROADS.tunnelVolumes = nil, nil
   -- Old country packs store bridge profiles with about a metre under the soffit. Raise those
   -- decks, and the roads that run up to them, before any mesh or junction reads the points.
   do
@@ -22162,7 +22287,7 @@ local function build(cells, i, j, options)
         local quad = {edge(k, hw), edge(k, -hw), edge(k + 1, -hw), edge(k + 1, hw)}
         local bx0, by0, bx1, by1 = BOX.of(quad)
         if BOX.hit(rect, bx0, by0, bx1, by1, stripReach) then
-          if surfaceRoad or ROADS.bridge(tags) then addAsphalt(quad, strip, k, not surfaceRoad) end
+          if surfaceRoad or ROADS.bridge(tags) or ROADS.tunnel(tags) then addAsphalt(quad, strip, k, not surfaceRoad, ROADS.tunnel(tags)) end
           if drawn(strip) and BOX.hit(rect, bx0, by0, bx1, by1, 0) then
             if bands then
               ROADS.laneQuads(roads.polygon, bands, edge, k, ups, laneKind, material,
@@ -22442,18 +22567,21 @@ local function build(cells, i, j, options)
       sidewalk = tune.sidewalk, lift = lift, asphaltBins = options.realStyle ~= false and asphaltBins, section = scene.railSection, free = structureFree,
       crowded = crowdedLevel})
     ROADS.structures(plans, {rect = rect, face = face, ground = ground, pause = pause})
-    ROADS.portals({strips = strips, rect = rect, face = face, pause = pause, over = surfaceOver})
-    -- the land is cut out of the tubes: what is drawn from here on (the ground's lattice, the
-    -- verges, the covers and the collision's ground)
+    -- Compute all final tunnel roofs first: the shared cutter must use the same volumes
+    -- that the portals draw, including roofs lowered under overpasses.
+    ROADS.portalTops({strips = strips, over = surfaceOver})
+    -- The land, portal shells, building walls and collision shells share this cutter.
     do
-      local cut, within = ROADS.bore(strips)
-      ROADS.tubeAt = within
+      local cut, within, volumes = ROADS.bore(strips)
+      local shellCut = ROADS.bore(strips, true)
+      ROADS.tubeAt, ROADS.tunnelVolumes = within, volumes
+      ROADS.portals({strips = strips, rect = rect, face = face, pause = pause, over = surfaceOver, cut = shellCut})
       if cut then
         roads.hooks.bore, roads.verges.hooks.bore = ROADS.boreKinds(cut), ROADS.boreKinds(cut)
         roadDecor.hooks.bore = ROADS.boreKinds(cut, ROADS.wing.decals)
-        local covers = {paved = true, verge = true}
-        for kind in pairs(ROADS.wing.covers) do covers[kind] = true end
-        scene.hooks.bore = ROADS.boreKinds(cut, covers)
+        -- Cut ordinary scene geometry too, including building facades, foundations and
+        -- col_bldg collision walls. Protected road and tunnel materials stay intact.
+        scene.hooks.bore = ROADS.boreKinds(shellCut)
       end
     end
     ROADS.embankmentRails({strips = strips, rect = rect, dem = #terrain > 0 and demAt or nil, face = face, pause = pause, sidewalk = tune.sidewalk,
@@ -23730,7 +23858,7 @@ local function build(cells, i, j, options)
   WATER.fill(scene, key, rect, sea, seaQuads, lists.areas, distant, demAt, ROADS.level, inside, ringBounds, pause,
     (distant or options.realStyle == false) and function(x0, y0, x1, y1, z)
       return WATER.roadBlocked(segmentBins, x0, y0, x1, y1, z, lift)
-    end, ROADS.waters.levels, options.realStyle ~= false, visualRoads and options.realStyle ~= false and asphaltBins,
+    end, ROADS.waters.levels, options.realStyle ~= false, not distant and asphaltBins,
     bio.shore and not distant and {SH = ROADS.waters.shore, ground = ground} or nil)
   mark('groundsea')
   for _, area in ipairs(distant and NONE or lists.areas) do
@@ -24023,6 +24151,19 @@ local function build(cells, i, j, options)
     roadManifest.drivable = bestSpawn ~= nil
     -- the land for the engine's terrain block (VEG.groundGrid), with the road
     roadManifest.ground = tune.grid
+    -- Keep only the compact, serializable part of each volume. The cutter's records also
+    -- retain source strips, which must not cross the worker bridge or remain in the manifest.
+    local tunnels = {}
+    for _, v in ipairs(ROADS.tunnelVolumes or NONE) do
+      local planes = {}
+      for n = 1, #v.planes do
+        local p = v.planes[n]
+        planes[n] = {p[1], p[2], p[3], p[4]}
+      end
+      tunnels[#tunnels + 1] = {x0 = v.x0, x1 = v.x1, y0 = v.y0, y1 = v.y1,
+        gx = v.gx, gy = v.gy, offset = v.offset, high = v.high, near = ROADS.BORE.near, planes = planes}
+    end
+    roadManifest.tunnels = #tunnels > 0 and tunnels or nil
   end
   -- the pedestrians' map (WALK): the sidewalks drawn, the paths and driveways
   if not distant then
@@ -24368,7 +24509,7 @@ local function build(cells, i, j, options)
   -- Kept in `shops`: build() is at Lua's 200 locals.
   shops.cover = decor and not options.far and BLD.cover(lists.buildings, ground, false) or nil
   shops.city3d = decor and not distant and VEG.city3d and VEG.city3d.plan(
-    {options = options, rect = rect, lists = lists, ground = ground}) or nil
+    {options = options, rect = rect, lists = lists, ground = ground, tube = ROADS.tubeAt}) or nil
   scene.city3d = shops.city3d
   if shops.city3d then
     for _, item in ipairs(shops.city3d.items) do scene.items[#scene.items + 1] = item end

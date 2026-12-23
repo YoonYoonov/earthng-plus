@@ -1259,6 +1259,94 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(level, [])                                   # level with the ground: no box on it
         self.assertIsNotNone(self.surface_at(asphalt(road), 250, 250))
 
+    def test_intersecting_tunnels_open_their_shared_junction(self):
+        n = 26
+        flat = {'rect': [0, 0, 500, 500], 'nx': n, 'ny': n, 'heights': [20.] * (n * n)}
+        roads = [
+            {'id': 'east-west', 'nodes': ['a', 'b'], 'width': 8,
+             'points': line(100, 250, 400, 250, 15),
+             'tags': {'highway': 'secondary', 'tunnel': 'yes', 'layer': '-1'}},
+            {'id': 'north-south', 'nodes': ['c', 'd'], 'width': 8,
+             'points': line(250, 100, 250, 400, 15),
+             'tags': {'highway': 'secondary', 'tunnel': 'yes', 'layer': '-1'}},
+        ]
+        scene = self.build([{'roads': roads, 'terrain': flat}])[1]
+        lining = list(self.triangles(scene, 'e2rf_fence_wall'))
+        # At the crossing, neither tube's roof or side wall may remain across the other tube.
+        self.assertIsNone(self.surface_at(lining, 250, 250))
+
+    def test_tunnel_cuts_building_facade_and_collision_foundation(self):
+        n = 26
+        flat = {'rect': [0, 0, 500, 500], 'nx': n, 'ny': n, 'heights': [20.] * (n * n)}
+        tunnel = {'id': 'tunnel', 'nodes': ['a', 'b'], 'width': 8,
+                  'points': line(100, 250, 400, 250, 15),
+                  'tags': {'highway': 'secondary', 'tunnel': 'yes', 'layer': '-1'}}
+        house = {'id': 'house', 'height': 15, 'tags': {'building': 'apartments'},
+                 'rings': [[[245, 230], [255, 230], [255, 270], [245, 270]]]}
+        scene = self.build([{'roads': [tunnel], 'buildings': [house], 'terrain': flat}])[1]
+        # The west building wall crosses the tube. Its lower visible wall and col_bldg
+        # collision triangles must both be absent inside the tunnel's vertical clearance.
+        blocking = []
+        for tri in self.triangles(scene):
+            if all(abs(p[0] - 245) < .02 for p in tri):
+                if min(p[1] for p in tri) < 255 and max(p[1] for p in tri) > 245:
+                    if min(p[2] for p in tri) < 20.62 and max(p[2] for p in tri) > 19.69:
+                        blocking.append(tri)
+        self.assertEqual(blocking, [])
+
+    def test_tunnel_bore_cuts_foundation_material_below_the_road_floor(self):
+        inspect_bore = self.lua.execute('''return function(buildCore)
+          local roads
+          for i = 1, 256 do
+            local name, value = debug.getupvalue(buildCore, i)
+            if not name then break end
+            if name == 'ROADS' then roads = value; break end
+          end
+          assert(roads, 'ROADS upvalue not found')
+          local strip = {points = {{0, 0, 10}, {10, 0, 10}}, hw = 4,
+            tags = {highway = 'secondary', tunnel = 'yes'},
+            edge = function(k, offset, dz)
+              return {k == 1 and 0 or 10, offset, 10 + (dz or 0)}
+            end}
+          local cut = roads.bore({strip})
+          return roads.BORE.under, cut({4, -1, 9}, {6, -1, 9}, {5, 1, 9})
+        end''')
+        under, pieces = inspect_bore(self.generator.buildCore)
+        self.assertGreaterEqual(float(under), 1.5)
+        self.assertIsNotNone(pieces)
+        self.assertEqual(len(pieces), 0)
+
+    def test_ground_block_cuts_tunnel_at_surface_height_and_around_cell_corners(self):
+        # Regression for a tunnel below the DEM: the ground block must sample its own
+        # seated surface as well as the raw DEM, then empty every square touching the tube.
+        cell = {'terrain': {'rect': [0, 0, 500, 500], 'nx': 2, 'ny': 2, 'heights': [27.] * 4}, 'roads': [
+            {'id': 'w', 'nodes': ['w', 'a'], 'width': 8,
+             'tags': {'highway': 'secondary'}, 'points': [[0, 250, 20], [150, 250, 20]]},
+            {'id': 't', 'nodes': ['a', 'b'], 'width': 8,
+             'tags': {'highway': 'secondary', 'tunnel': 'yes', 'layer': '-1'},
+             'points': [[150, 250, 20], [350, 250, 20]]},
+            {'id': 'e', 'nodes': ['b', 'e'], 'width': 8,
+             'tags': {'highway': 'secondary'}, 'points': [[350, 250, 20], [500, 250, 20]]}]}
+        road = self.build([cell], groundBlock=True, maxTrees=0, maxGrass=0)[0]
+        grid = road.ground
+        self.assertIsNotNone(grid)
+        layer_at = self.lua.eval("""function(g, x, y)
+          local ix = math.floor((x - g.x0) / g.step + .5)
+          local iy = math.floor((y - g.y0) / g.step + .5)
+          if ix < 0 or iy < 0 or ix >= g.n or iy >= g.n then return nil end
+          return string.byte(g.layers, iy * g.n + ix + 1)
+        end""")
+        hole = int(grid.hole)
+        self.assertEqual(layer_at(grid, 200, 250), hole)
+        self.assertNotEqual(layer_at(grid, 250, 400), hole)
+        # A cell is assigned to its north-east sample. Its south-west corner may
+        # therefore be outside the tube while the square still has to be empty.
+        wall = 4 + .6 + .4 - .05
+        tube_rows = [y for y in range(230, 272, 2) if abs(y - 250) <= wall]
+        expected = [tube_rows[0] - 2] + tube_rows
+        actual = [y for y in range(230, 272, 2) if layer_at(grid, 200, y) == hole]
+        self.assertEqual(actual, expected)
+
     def test_no_land_lies_inside_a_tunnels_tube(self):
         # the ground is one lattice over the tile and a tunnel does not pull it: where the road
         # walks into a hill off the ground, the land's triangles (and the collision's) ran
@@ -3739,7 +3827,12 @@ class GeneratorTests(unittest.TestCase):
         self.assertFalse(wet(ordinary, 250, 250))
         self.assertTrue(wet(ordinary, 250, 220))
         self.assertTrue(wet(water({'bridge': 'yes'}, 20), 250, 250))
-        self.assertTrue(wet(water({'tunnel': 'yes'}, 5), 250, 250))
+        tunnel = water({'tunnel': 'yes'}, 5)
+        self.assertTrue(wet(tunnel, 250, 250))  # visible surface remains over the tunnel
+        depths = [it.scale[3] for it in tunnel if wet([it], 250, 250)]
+        self.assertTrue(depths)
+        self.assertLessEqual(max(depths), .1)  # only a thin surface volume remains over the tube
+        self.assertTrue(wet(tunnel, 250, 220))  # surrounding sea retains normal depth
 
     def test_real_sea_cover_follows_dem_inside_coarse_coastal_quad(self):
         grid = {'rect': [0, 0, 500, 500], 'nx': 2, 'ny': 2,

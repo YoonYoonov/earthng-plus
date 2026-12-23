@@ -464,11 +464,16 @@ class GroundBlockTests(unittest.TestCase):
         # the south edge is open for both: faded there too
         self.assertAlmostEqual(out.z(40, 20), 100 - sink, delta=.003)
 
-    def test_a_tunnel_mouth_is_no_ground(self):
+    def test_a_tunnel_mouth_is_an_empty_square_at_the_grounds_height(self):
         self.turf.takeGround('a', self.grid(40, 40, 40, 100.0, hole=(10, 10)))
         out = self.gather()
-        self.assertIsNone(out.z(30, 30))
-        self.assertIsNotNone(out.z(31, 30))
+        self.assertEqual(out.l(30, 30), self.turf.EMPTY)
+        self.assertAlmostEqual(out.z(30, 30), 100.0 - self.turf.SINK, delta=.003)
+        self.assertEqual(out.l(31, 30), self.turf.layerOf(16))
+        # A hole on a tile boundary must remain empty when its neighbour arrives.
+        self.turf.takeGround('a', self.grid(40, 40, 40, 100.0, hole=(20, 10)))
+        self.turf.takeGround('b', self.grid(80, 40, 40, 100.0))
+        self.assertEqual(self.gather().l(40, 30), self.turf.EMPTY)
 
     @staticmethod
     def due(r):

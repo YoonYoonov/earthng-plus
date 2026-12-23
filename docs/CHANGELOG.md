@@ -1,3 +1,39 @@
+## Build 0.023 · 2026-12-23
+- Reverted all tunnel-crossing road experiments to the Build 0.019 generator baseline. The attempted dirt/track-road clipping is removed, including its unverified regression test.
+- Kept the Build 0.019 tunnel-aware buried-vehicle recovery and the later empty-manifest fallback fix in world.lua.
+- This is a rollback build, not a fix for crossing roads.
+
+## Build 0.022 · 2026-12-23
+- Road surfaces emitted before tunnel-volume finalisation are queued and clipped once the road collector's tunnel hook is ready. Surfaces emitted later go directly through the already-configured collector, avoiding nil queue access.
+- Preserves the tunnel's own floor while clipping intersecting road/track surfaces. Candidate fix pending generator regression tests and in-game verification.
+
+## Build 0.021 · 2026-12-23
+- Road surface triangles are queued until tunnel volumes are finalised and the road collector's bore hook is installed. This ensures crossing dirt/track roads are clipped inside the tunnel clearance while the tunnel's own floor remains.
+- Fixed the buried-vehicle recovery guard's empty-collection fallback in world.lua, which previously raised repeated ipairs errors when a tile had no tunnel manifest.
+- Automated tests and BeamNG runtime verification are pending.
+
+## Build 0.020
+- Tunnel road meshes are now clipped when a different road crosses through the tunnel's clear interior; the tunnel's own floor surface is preserved. Added a regression test for a dirt-track crossing.
+
+## Build 0.019
+- Fixed tunnel-aware buried-vehicle recovery: the generator exports compact, serializable convex tunnel volumes in each road manifest, and `LIMIT.unbury()` checks those volumes before moving the vehicle. This avoids relying on a Lua closure that cannot cross the worker bridge. Ordinary buried-vehicle recovery remains enabled outside tunnels.
+
+## Build 0.018
+- Fix water cover mode propagation: legacy non-real rendering no longer clips ordinary road/turning-circle water, while tunnel-specific masking remains active.
+
+## Build 0.017 · 2026-12-22
+- Corrected the legacy water-cover path: when real-style road rendering is disabled, the generic blocked-cell road mask no longer removes water over ordinary roads or turning circles. Tunnel spans remain separately masked and retain their shallow surface-water sheet.
+- Build ID synchronized across runtime metadata, installer and Performance Monitor. Targeted regression tests pending.
+
+## Build 0.016 · 2026-12-22
+- Fixed the bore regression test's Lua chunk: it now returns and invokes the inspector function correctly instead of passing a bare function expression to LuaJIT.
+- Restored legacy water-over-road behaviour when real-style road rendering is disabled, while retaining tunnel-specific shallow surface water. Narrow-river clipping still checks ordinary roads through the legacy segment mask.
+- Synchronized runtime build markers. Targeted test verification is pending.
+
+## Build 0.015 · 2026-12-22
+- Fixed the water-cover road mask to share the generator's forward-declared road table; water generation and tunnel-bore tests no longer resolve `ROADS` as a missing global.
+- Build ID synchronized across release metadata, installer and Performance Monitor. Full test-suite verification is still pending.
+
 # Development changelog
 
 Краткая хронология значимых изменений. Подробное текущее состояние — в [STATE.md](STATE.md).
@@ -46,6 +82,30 @@
 - Добавлено сворачивание Performance Monitor до компактной строки заголовка с кнопкой разворачивания.
 - Синхронизированы Lua build marker, release info и EXPECTED_BUILD_ID установщика.
 
+
+## Build 0.014 · 2026-12-22
+- Tunnel roads are registered in the water-cover mask. Deep WaterBlock volumes stop at tunnel corridors, while thin 0.08 m surface-only blocks preserve an uninterrupted lake/sea surface above them.
+- The tunnel cutter reaches 1.5 m below the road floor to remove shallow foundation intrusions.
+- city3d static DAE replacements, facade accessories and loose displays are suppressed when a tunnel intersects the building footprint or lies within the 3 m foundation probe; the normal building geometry remains and is clipped by the tunnel cutter.
+- Added regression coverage for tunnel-safe city3d fallback and shallow water above submerged tunnels. BeamNG runtime validation is still required.
+
+## Build 0.013 · 2026-12-22
+- Fixed tunnel clipping at partial polygon intersections: outside wall and foundation fragments are preserved when the remaining inside polygon collapses during plane clipping.
+
+## Build 0.012 · 2026-12-22
+- Tunnel portal shells are clipped against intersecting tunnel volumes, removing internal concrete walls at junctions while keeping each tunnel's own shell.
+- Tunnel carving now also clips building facade and `col_bldg` collision geometry inside the tunnel clearance, so foundations no longer block the carriageway.
+- Added two focused regression tests for intersecting tunnels and building-wall/collision clearance.
+
+## Build 0.011 · 2026-12-22
+- Исправлено объединение сеток соседних тайлов: пустой слой тоннеля теперь имеет приоритет над обычной землёй в общей точке, поэтому соседний тайл не может закрыть вход.
+- Добавлен регрессионный тест на конфликт пустой ячейки с обычной ячейкой соседнего тайла.
+
+## Build 0.010 · 2026-12-22
+- Исправлено вырезание тоннелей в TerrainBlock: сетка проверяет трубу и на высоте DEM, и на фактической высоте поверхности земли.
+- Квадраты TerrainBlock дополнительно помечаются отверстиями, если в тоннель попадает любой из их углов, включая границы соседних тайлов.
+- Пустые ячейки сохраняют высоту поверхности, но получают пустой слой TerrainBlock, чтобы не создавать земляную стенку поперёк входа.
+- Добавлены проверки обработки пустых ячеек и стыка тайлов. Runtime-проверка тоннелей в BeamNG ожидает подтверждения пользователя.
 
 ## Build 0.009 · 2026-12-22
 - Исправлен fallback офлайн-карты: при ошибке загрузки PNG-тайла используется более грубый родительский тайл; ошибочный ресурс запоминается, чтобы не повторять неудачную загрузку каждый кадр.

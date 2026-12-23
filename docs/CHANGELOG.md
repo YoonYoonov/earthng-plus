@@ -1,6 +1,10 @@
+## Build 0.028 · 2026-12-23
+- Replaced deprecated `getConsoleVariable(...)` calls in GroundCover diagnostics with `variableRegistry.get(...)`, eliminating the engine deprecation warnings emitted four times per diagnostic poll.
+- Build 0.027's stock GroundCover exclusion was confirmed working in-game by the user. Build 0.028 diagnostic API change is pending installation/runtime confirmation.
+
 ## Build 0.027 · 2026-12-23
 - Fixed stock BeamNG GroundCover growing over mapped pedestrian surfaces. The hidden Turf TerrainBlock now retains ground height but assigns its no-cover `None` layer on footways, pedestrian paved areas and generated sidewalks, preventing the bare-ground fallback from re-enabling grass.
-- Added a TerrainBlock layer-map regression test for park footways, pedestrian plazas, both generated sidewalks and adjacent grass. Automated verification pending.
+- Added a TerrainBlock layer-map regression test for park footways, pedestrian plazas, both generated sidewalks and adjacent grass. Automated tests passed; the user confirmed the stock GroundCover exclusion works in-game.
 
 ## Build 0.026 · 2026-12-23
 - Corrected sidewalk exclusion: only actual sidewalk metadata contributes to the pedestrian mask. Kerbs without sidewalks no longer suppress grass on the road verge.

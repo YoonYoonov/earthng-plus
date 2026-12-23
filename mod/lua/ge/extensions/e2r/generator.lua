@@ -14480,7 +14480,9 @@ function VEG.walkBins(lines, roads, areas, strips, rect, tune, pause)
     local tags = area.tags or NONE
     local highway = tags.highway or tags['area:highway']
     local pedestrian = ROADS.feet[highway or ''] ~= nil or tags.footway ~= nil or tags.path ~= nil
-    if pedestrian or area.kind == 'paved' or area.kind == 'square' then addPolygon(area.rings) end
+    local surface = area.kind == 'paved' or area.kind == 'square' or area.kind == 'pedestrian'
+      or area.kind == 'footway' or area.kind == 'path'
+    if pedestrian or surface then addPolygon(area.rings) end
   end
   -- A road's own sidewalk is generated from strip walk/kerb metadata, not a separate OSM way.
   for index, strip in ipairs(strips or NONE) do
@@ -26213,7 +26215,8 @@ local function build(cells, i, j, options)
                   local h = keyHash(97, key)
                   x, y = x + (h % 100 / 100 - .5) * .8, y + (floor(h / 100) % 100 / 100 - .5) * .8
                   if planted < cap and x >= rect[1] and x < rect[3] and y >= rect[2] and y < rect[4]
-                      and select(2, coverAt(x, y)) == area and not blocked(x, y, 1.6) then
+                      and select(2, coverAt(x, y)) == area and not blocked(x, y, 1.6)
+                      and not (tune.walkBlocked and tune.walkBlocked(x, y)) then
                     local z = ground(x, y)
                     if (not sea or z > sea) and bio.herb(layer, 'crop', {key = key, hash = h}, x, y, z, true) then
                       planted = planted + 1

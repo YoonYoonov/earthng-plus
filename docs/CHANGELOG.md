@@ -1,3 +1,11 @@
+## Build 0.030 · 2026-12-23
+- Kept the stock GroundCover pedestrian-path exclusion unchanged; no grass or custom vegetation systems were removed.
+- GroundCover diagnostics now run only while the Grass Debug HUD is open, at 1 Hz instead of 4 Hz. The JSONL write and UI event are therefore absent during normal driving.
+- Read GroundCover counters through the BeamNG 0.40 `VariableRegistry.get` API only; removed the deprecated `getVariable` fallback that continued generating four engine warnings per poll.
+- Register the worker VM entry with `rawset` because its global name is intentionally shared with queued vehicle-VM commands; avoid repeated global-creation warnings.
+- Set manual unload modes for the EarthNG extensions before loading them.
+- Runtime FPS and remaining engine-side material/asset errors still require a fresh in-game log and user confirmation.
+
 ## Build 0.029 · 2026-12-23
 - Restricted pedestrian-path masking to the stock GroundCover TerrainBlock layer map. Removed the extra path checks from custom flora, shrubs, tree rows, lawn scatter and shore vegetation.
 - Build the path spatial index only for near tiles that actually generate the hidden GroundCover TerrainBlock, avoiding mask construction on distant tiles and tiles without GroundCover.

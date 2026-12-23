@@ -22608,7 +22608,7 @@ local function build(cells, i, j, options)
       ROADS.tubeAt, ROADS.tunnelVolumes = within, volumes
       ROADS.portals({strips = strips, rect = rect, face = face, pause = pause, over = surfaceOver, cut = shellCut})
       if cut then
-        roads.hooks.bore, roads.verges.hooks.bore = ROADS.boreKinds(cut), ROADS.boreKinds(cut)
+        roads.hooks.bore, roads.verges.hooks.bore = ROADS.boreRoads(cut), ROADS.boreRoads(cut)
         roadDecor.hooks.bore = ROADS.boreKinds(cut, ROADS.wing.decals)
         -- Cut ordinary scene geometry too, including building facades, foundations and
         -- col_bldg collision walls. Protected road and tunnel materials stay intact.

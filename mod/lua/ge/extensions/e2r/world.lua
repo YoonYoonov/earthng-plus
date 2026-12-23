@@ -9364,6 +9364,11 @@ function M.onUpdate(dtReal, dtSim)
 end
 
 local grassDebugPublishAt = 0
+local grassDebugVisible = false
+function M.setGrassDebugVisible(visible)
+  grassDebugVisible = visible == true
+  if grassDebugVisible then grassDebugPublishAt = 0 end
+end
 local groundCoverDiagFileStarted = false
 local groundCoverDiagFileError = false
 local function writeGroundCoverDiagnostic(payload, now)
@@ -9390,7 +9395,7 @@ end
 
 local function publishGrassDebug()
   local now = os.clock()
-  if now - grassDebugPublishAt < 0.25 then return end
+  if now - grassDebugPublishAt < 1.0 then return end
   grassDebugPublishAt = now
   local info = M.releaseInfo or {}
   local turf = detail and detail.turf
@@ -9404,20 +9409,12 @@ local function publishGrassDebug()
     end
   end
   local function groundCoverStat(name)
-    local readers = {}
-    -- The legacy console-variable getter is deprecated; use the variable registry API.
-    if variableRegistry and type(variableRegistry.get) == 'function' then
-      readers[#readers + 1] = variableRegistry.get
-    end
-    if type(getVariable) == 'function' then readers[#readers + 1] = getVariable end
-    for _, reader in ipairs(readers) do
-      local ok, value = pcall(reader, '$GroundCover::' .. name)
-      if ok and value ~= nil then
-        local number = tonumber(value)
-        if number then return number end
-      end
-    end
-    return nil
+    -- BeamNG 0.40 exposes the registry as VariableRegistry. Do not fall back to
+    -- getVariable: it routes through the deprecated getter and logs on every poll.
+    local registry = rawget(_G, 'VariableRegistry')
+    if not registry or type(registry.get) ~= 'function' then return nil end
+    local ok, value = pcall(registry.get, '$GroundCover::' .. name)
+    return ok and tonumber(value) or nil
   end
   local payload = {
     version = tostring(info.version or '0.2'),
@@ -9506,7 +9503,7 @@ local function publishGrassDebug()
 end
 
 function M.tick(dt)
-  publishGrassDebug()
+  if grassDebugVisible then publishGrassDebug() end
   S.pairsFrame = 0
   if (S.shapeWait or 0) > 0 then S.shapeWait = S.shapeWait - 1 end
   if NATIVE then

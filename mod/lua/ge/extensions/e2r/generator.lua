@@ -14521,7 +14521,6 @@ function VEG.walkBlocked(bins, x, y)
   return false
 end
 function VEG.groundLawn(o, x, y)
-  if o.walkBlocked and o.walkBlocked(x, y) then return false, false end
   local bio, options, g = o.bio, o.options, nil
   local p = bio.on and o.place(x, y)
   if p then

@@ -5,8 +5,8 @@
 Кодовая база: бывший HEAD `stable/0.2` — `640cbc97c565ec6f903174fdb2ed65f8bd45e3`.
 
 ## Сейчас
-Build 0.021: near road surfaces are queued until the final tunnel volumes and road clipping hook are ready, so crossing dirt/track surfaces are clipped inside the tunnel. The tunnel's own floor is preserved. Fixed the empty tunnel-manifest fallback in world.lua that caused repeated ipairs errors in buried-vehicle recovery. Automated tests and BeamNG runtime verification are pending.
-Текущая задача: проверка пересечения грунтовых дорог с тоннелями и поведения защиты машины. Текущий development build ID: `0.021` (версия синхронизирована в `release_info.lua`, `install.py` и Performance Monitor Lua extension).
+Build 0.022: near road surfaces emitted before tunnel-volume finalisation are queued and clipped after the collector hook is installed; later surfaces go directly through the configured collector. The tunnel's own floor is preserved. Fixed the empty tunnel-manifest fallback in world.lua. Generator regression tests and BeamNG runtime verification are pending.
+Текущая задача: проверка пересечения грунтовых дорог с тоннелями и поведения защиты машины. Текущий development build ID: `0.022` (версия синхронизирована в `release_info.lua`, `install.py` и Performance Monitor Lua extension).
 - Реализован первый runtime/UI слой: отдельное Lua extension и HUD app.
 - Сэмплируется GE onUpdate dtReal; метрика обозначена как game-loop frame time, не GPU frame time.
 - Записываются average FPS, 1% low, P50/P95/P99, max frame time, stutters >33.3/50/100 ms, 0.25 s time series и Lua heap samples.

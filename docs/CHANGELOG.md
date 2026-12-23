@@ -1,7 +1,7 @@
-## Build 0.024 · 2026-12-23
-- Grass generation now builds a spatial exclusion mask from standalone pedestrian paths and footway road features (`footway`, `path`, `pedestrian`, `cycleway`, `steps`, `bridleway`). It applies to lawn patches, grass scatter and the optional TerrainBlock lawn. A 1.5 m sampling margin prevents the 2 m lawn grid from bridging narrow paths.
-- Road-mounted sidewalks also use the road-edge mask whenever grass is generated, independent of the optional turf setting. Elevated, tunnelled, covered and access-restricted paths are excluded from the standalone-path mask.
-- Added regression coverage for all six pedestrian-way classes in both lawn patches and TerrainBlock ground layers. Automated test execution and in-game verification are pending.
+## Build 0.025 · 2026-12-23
+- Replaced the grass-only path check with a shared pedestrian-surface exclusion mask used by all ground vegetation scatter: stock grass, shrubs/ferns, flowers, climate flora, forest-floor herbs, understory and tree placements. Rock scatter remains unaffected.
+- The mask now covers mapped footway/path/pedestrian lines and road features, pedestrian/paved area polygons, and sidewalks generated from each road strip's walk/kerb metadata. It keeps a 1.5 m margin for the 2 m lawn grid.
+- Tree-row fallback is also suppressed when its placement falls on a pedestrian surface. Regression coverage added for line, polygon and road-sidewalk geometry. Automated tests and in-game verification are pending.
 
 ## Build 0.023 · 2026-12-23
 - Reverted all tunnel-crossing road experiments to the Build 0.019 generator baseline. The attempted dirt/track-road clipping is removed, including its unverified regression test.

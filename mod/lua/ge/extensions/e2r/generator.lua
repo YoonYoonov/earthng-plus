@@ -14419,7 +14419,51 @@ VEG.GRID = {step = 2, hole = 255, relief = .02, margin = 6, far = 1e9, ffi = fal
 -- lawnCarpet's lawnAt and climate, with makePatch's rules for the dry lands: the sample's flag (a
 -- number: a crop, a wood's floor), true or 'land' (a lawn), or false; and whether the climate grows
 -- a lawn there at all. o.cover / o.place: coverAt and bio.at of the sample (VEG.groundGrid's).
+-- Ground-cover exclusion for mapped pedestrian paths. These ways live in lists.lines,
+-- not the carriageway strips, so the road-edge mask alone never sees them. Bin expanded
+-- segments once per tile; the 1.5 m sample margin keeps the 2 m lawn lattice from bridging
+-- a narrow path between two otherwise grassy samples.
+function VEG.walkBins(lines, rect, pause)
+  local bins, size, margin, count = {}, 10, 1.5, 0
+  for _, line in ipairs(lines or NONE) do
+    local tags, points = line.tags or NONE, line.points or NONE
+    if line.kind == 'path' and ROADS.feet[tags.highway or ''] and tags.area ~= 'yes'
+        and tags.access ~= 'no' and pathOnGround(tags) and #points >= 2 then
+      local half = math.max(.25, number(tags.width, 2) / 2) + margin
+      for k = 1, #points - 1 do
+        local a, b = points[k], points[k + 1]
+        local dx, dy = b[1] - a[1], b[2] - a[2]
+        local len2 = dx * dx + dy * dy
+        if len2 > EPS then
+          local entry = {a[1], a[2], dx, dy, len2, half * half}
+          for gx = floor((math.min(a[1], b[1]) - half) / size), floor((math.max(a[1], b[1]) + half) / size) do
+            for gy = floor((math.min(a[2], b[2]) - half) / size), floor((math.max(a[2], b[2]) + half) / size) do
+              local key = (gx + 32768) * 65536 + gy + 32768
+              local bin = bins[key]
+              if not bin then bin = {}; bins[key] = bin end
+              bin[#bin + 1] = entry
+            end
+          end
+          count = count + 1
+        end
+      end
+    end
+    if pause and count > 0 and count % 64 == 0 then pause() end
+  end
+  return bins
+end
+function VEG.walkBlocked(bins, x, y)
+  if not bins then return false end
+  local key = (floor(x / 10) + 32768) * 65536 + floor(y / 10) + 32768
+  for _, s in ipairs(bins[key] or NONE) do
+    local t = math.max(0, math.min(1, ((x - s[1]) * s[3] + (y - s[2]) * s[4]) / s[5]))
+    local dx, dy = x - s[1] - t * s[3], y - s[2] - t * s[4]
+    if dx * dx + dy * dy <= s[6] then return true end
+  end
+  return false
+end
 function VEG.groundLawn(o, x, y)
+  if o.walkBlocked and o.walkBlocked(x, y) then return false, false end
   local bio, options, g = o.bio, o.options, nil
   local p = bio.on and o.place(x, y)
   if p then
@@ -24180,10 +24224,13 @@ local function build(cells, i, j, options)
   -- grid without the block; tileworker.lua parks the job there, not in roadReady, so the land is
   -- out before the scene's turn). A build without the road early has it in the road (finishRoad).
   -- Kept in `tune`: build() is at LuaJIT's 200 locals.
+  tune.walkBins = not distant and VEG.walkBins(lists.lines, rect, pause) or nil
+  tune.walkBlocked = tune.walkBins and function(x, y) return VEG.walkBlocked(tune.walkBins, x, y) end or nil
   if not distant and options.groundBlock then
     tune.grid = VEG.groundGrid({ground = ground, height = heightAt, heightIsGround = true, raw = rawHeight, step = step,
       coverAt = coverAt,
       bio = bio, options = options, surfaceKind = surfaceKind, natural = NATURAL_GROUND, tube = ROADS.tubeAt,
+      walkBlocked = tune.walkBlocked,
       onAsphalt = function(x, y) return ROADS.onAsphaltIn(asphaltBins, x, y) end, asphaltPieces = asphalt, segments = segments,
       edges = options.turf and VEG.roadEdges(strips, rect, tune, pause) or nil, fine = tune.fine, seat = tune.seat ~= 0,
       sea = sea}, rect, pause)
@@ -26732,6 +26779,7 @@ local function build(cells, i, j, options)
                 if type(chance) == 'function' then chance = chance(x, y, where) end
                 -- (chanceOf.thin[kind]: the share of the kind's points kept, VEG.kept)
                 if chance > 0 and VEG.kept(keyHash(seed + 100, position), chance, chanceOf.thin and chanceOf.thin[kind] or 1)
+                    and not (prefix == 'grass' and tune.walkBlocked and tune.walkBlocked(x, y))
                     and not (where and VEG.fields[(where.tags or NONE).leisure]) then
                   positions[position] = true
                   candidates[#candidates + 1] = {x = x, y = y, hash = h, key = position, kind = kind, tags = where and where.tags}
@@ -26820,6 +26868,7 @@ local function build(cells, i, j, options)
       -- as a flag detail.lua reads (64 wheat, 128 rows, 256 their rows along y)
       local CROP = {farmland_wheat = 64, farmland_wheat_y = 64, farmland_rows = 128, farmland_rows_y = 384}
       local function lawnAt(x, y)
+        if tune.walkBlocked and tune.walkBlocked(x, y) then return false end
         -- (no lawn on land that is cut out of a tunnel's tube: ROADS.bore)
         if ROADS.tubeAt and ROADS.tubeAt(x, y, rawHeight(x, y)) then return false end
         local kind, where = coverAt(x, y)

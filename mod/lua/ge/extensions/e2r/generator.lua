@@ -14480,8 +14480,10 @@ function VEG.walkBins(lines, roads, areas, strips, rect, tune, pause)
     local tags = area.tags or NONE
     local highway = tags.highway or tags['area:highway']
     local pedestrian = ROADS.feet[highway or ''] ~= nil or tags.footway ~= nil or tags.path ~= nil
+    local paved = tags.surface == 'asphalt' or tags.surface == 'paved' or tags.surface == 'concrete'
+      or tags.surface == 'paving_stones' or tags.surface == 'sett' or tags.surface == 'concrete:plates'
     local surface = area.kind == 'paved' or area.kind == 'square' or area.kind == 'pedestrian'
-      or area.kind == 'footway' or area.kind == 'path'
+      or area.kind == 'footway' or area.kind == 'path' or paved
     if pedestrian or surface then addPolygon(area.rings) end
   end
   -- A road's own sidewalk is generated from strip walk/kerb metadata, not a separate OSM way.

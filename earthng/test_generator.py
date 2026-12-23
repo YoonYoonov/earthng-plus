@@ -1347,6 +1347,46 @@ class GeneratorTests(unittest.TestCase):
         actual = [y for y in range(230, 272, 2) if layer_at(grid, 200, y) == hole]
         self.assertEqual(actual, expected)
 
+    def test_stock_ground_cover_layer_is_empty_on_pedestrian_surfaces(self):
+        # The hidden Turf TerrainBlock must keep its height but use the None layer
+        # wherever GroundCover would otherwise grow over a mapped pedestrian surface.
+        flat = {'rect': [0, 0, 500, 500], 'nx': 2, 'ny': 2, 'heights': [20.] * 4}
+        cell = {'terrain': flat, 'lines': [
+            {'id': 'park_path', 'kind': 'path', 'width': 4,
+             'tags': {'highway': 'footway', 'surface': 'asphalt'},
+             'points': line(0, 250, 500, 250, 20)},
+        ], 'areas': [
+            {'id': 'plaza', 'kind': 'paved', 'tags': {'highway': 'pedestrian', 'surface': 'paving_stones'},
+             'rings': [[[200, 350], [300, 350], [300, 370], [200, 370]]]},
+        ], 'roads': [
+            {'id': 'street', 'nodes': ['a', 'b'], 'width': 8,
+             'tags': {'highway': 'residential', 'sidewalk': 'both'},
+             'points': line(0, 100, 500, 100, 20)},
+        ]}
+        road = self.build([cell], groundBlock=True, maxTrees=0, maxGrass=0)[0]
+        grid = road.ground
+        self.assertIsNotNone(grid)
+        layer_at = self.lua.eval("""function(g, x, y)
+          local ix = math.floor((x - g.x0) / g.step + .5)
+          local iy = math.floor((y - g.y0) / g.step + .5)
+          if ix < 0 or iy < 0 or ix >= g.n or iy >= g.n then return nil end
+          return string.byte(g.layers, iy * g.n + ix + 1)
+        end""")
+        # groundBlock.flag=4096 maps through turf.lua layerOf() to layer index 0 (None).
+        none = int(self.generator.GROUND_GRID.index[4096])
+        self.assertEqual(none, 9)
+        for x, y, label in ((100, 250, 'mapped park footway'),
+                            (250, 360, 'paved pedestrian area'),
+                            (100, 95, 'left road sidewalk'),
+                            (100, 105, 'right road sidewalk')):
+            self.assertEqual(layer_at(grid, x, y), none, label)
+        # Ten metres off the footway and outside the plaza/sidewalk, normal lawn remains.
+        for x, y, label in ((100, 240, 'grass beside footway'),
+                            (150, 360, 'grass beside plaza'),
+                            (100, 85, 'grass beside sidewalk')):
+            self.assertNotEqual(layer_at(grid, x, y), none, label)
+            self.assertNotEqual(layer_at(grid, x, y), int(grid.hole), label)
+
     def test_no_land_lies_inside_a_tunnels_tube(self):
         # the ground is one lattice over the tile and a tunnel does not pull it: where the road
         # walks into a hill off the ground, the land's triangles (and the collision's) ran

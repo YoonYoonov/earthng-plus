@@ -2689,6 +2689,37 @@ function ROADS.boreKinds(cut, only)
     return cut(a, b, c)
   end
 end
+-- Road materials normally bypass the tunnel cutter so a tunnel keeps its own carriageway.
+-- A different road can, however, cross the tube at an intermediate height and block it.
+-- Preserve only triangles lying on the tunnel strip's own floor; clip other road surfaces
+-- by the same tunnel volume as terrain and buildings.
+function ROADS.boreRoads(cut)
+  local volumes, keep = ROADS.tunnelVolumes or NONE, {'road', 'lane', 'sidewalk', 'curb', 'footway', 'trodden', 'mark'}
+  local function isTunnelFloor(a, b, c)
+    local x, y = (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3
+    local z = ((a[3] or 0) + (b[3] or 0) + (c[3] or 0)) / 3
+    for _, v in ipairs(volumes) do
+      if x >= v.x0 and x <= v.x1 and y >= v.y0 and y <= v.y1 then
+        local inside = true
+        for n = 3, #v.planes do
+          local plane = v.planes[n]
+          if plane[1] * x + plane[2] * y + plane[4] < 0 then inside = false break end
+        end
+        if inside then
+          local floor = v.gx * x + v.gy * y + v.offset
+          if math.abs(z - floor) <= .5 then return true end
+        end
+      end
+    end
+    return false
+  end
+  return function(kind, a, b, c)
+    for _, prefix in ipairs(keep) do
+      if kind:sub(1, #prefix) == prefix and isTunnelFloor(a, b, c) then return nil end
+    end
+    return cut(a, b, c)
+  end
+end
 -- A terrain grid's array at (x, y), bilinear as demAt reads the heights (values: its heights or
 -- an array node for node with them); a point off the grid takes the edge's.
 function ROADS.gridAt(grid, values, x, y)

@@ -1,6 +1,7 @@
 # EarthNG Plus — рабочее состояние
 
-Build 0.028: GroundCover diagnostics now read engine console variables through `variableRegistry.get` instead of deprecated `getConsoleVariable`. This removes the four repeated deprecation warnings for renderedCells, renderedBillboards, renderedBatches and renderedShapes. Build 0.028 runtime confirmation is pending.
+Build 0.029: pedestrian-path masking is restricted to the stock GroundCover TerrainBlock. All custom vegetation checks have been removed from this mask, and its spatial index is built only for near tiles with `groundBlock` enabled. This avoids unrelated generator work; FPS impact still requires in-game measurement.
+Build 0.028: GroundCover diagnostics use `variableRegistry.get` instead of deprecated `getConsoleVariable`.
 Build 0.027: пользователь подтвердил в игре, что штатная жёлтая трава Ground Cover больше не появляется на пешеходных дорожках и тротуарах. Автоматические тесты `test_generator.py` (189) и `test_turf.py` (31) прошли. Build 0.027 заменён новым Build 0.028 только для исправления устаревшего диагностического API.
 Текущий development build ID: `0.028`; маркеры синхронизированы в `release_info.lua`, `install.py` и Performance Monitor. Устанавливать Build 0.028 после обновления ветки development.
 

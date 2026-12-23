@@ -26260,7 +26260,8 @@ local function build(cells, i, j, options)
     -- a line of poplars, and the shelter belt's along a field. True when the flora planted it.
     bio.ROW_CONIFERS = {{'spruce', 45}, {'pine', 35}, {'thuja', 20}}
     function bio.plantRow(x, y, z, h, position, needle, line)
-      if tune.walkBlocked and tune.walkBlocked(x, y) then return false end
+      -- true means the row position was handled: do not fall back to the stock tree model.
+      if tune.walkBlocked and tune.walkBlocked(x, y) then return true end
       local F = bio.flora
       local zone = F and bio.zone(x, y)
       if not zone then return false end
@@ -27443,6 +27444,7 @@ M.seamLip = ROADS.seamLip
 M.VERGE, M.FALL, M.YARD_ROADS = ROADS.VERGE, ROADS.FALL, ROADS.YARD
 -- the lawn beside a road and a far tile's tree cards (earthng/test_ahead.py)
 M.roadEdges, M.roadside, M.verge = VEG.roadEdges, VEG.roadside, VEG.verge
+M.walkBins, M.walkBlocked = VEG.walkBins, VEG.walkBlocked
 M.card, M.cardClass, M.CARD = VEG.card, VEG.cardClass, VEG.CARD
 M.curbSlab = ROADS.curbSlab
 M.triangulate = triangulate

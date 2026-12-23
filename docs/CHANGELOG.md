@@ -1,4 +1,7 @@
-## Build 0.028 · 2026-12-23
+## Build 0.029 · 2026-12-23
+- Restricted pedestrian-path masking to the stock GroundCover TerrainBlock layer map. Removed the extra path checks from custom flora, shrubs, tree rows, lawn scatter and shore vegetation.
+- Build the path spatial index only for near tiles that actually generate the hidden GroundCover TerrainBlock, avoiding mask construction on distant tiles and tiles without GroundCover.
+- Runtime performance confirmation pending.
 - Replaced deprecated `getConsoleVariable(...)` calls in GroundCover diagnostics with `variableRegistry.get(...)`, eliminating the engine deprecation warnings emitted four times per diagnostic poll.
 - Build 0.027's stock GroundCover exclusion was confirmed working in-game by the user. Build 0.028 diagnostic API change is pending installation/runtime confirmation.
 

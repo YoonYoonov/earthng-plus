@@ -14434,7 +14434,7 @@ function VEG.walkBins(lines, rect, pause)
         local a, b = points[k], points[k + 1]
         local dx, dy = b[1] - a[1], b[2] - a[2]
         local len2 = dx * dx + dy * dy
-        if len2 > EPS then
+        if len2 > EPS and BOX.segment(rect, a, b, half) then
           local entry = {a[1], a[2], dx, dy, len2, half * half}
           for gx = floor((math.min(a[1], b[1]) - half) / size), floor((math.max(a[1], b[1]) + half) / size) do
             for gy = floor((math.min(a[2], b[2]) - half) / size), floor((math.max(a[2], b[2]) + half) / size) do
@@ -14445,10 +14445,10 @@ function VEG.walkBins(lines, rect, pause)
             end
           end
           count = count + 1
+          if pause and count % 64 == 0 then pause() end
         end
       end
     end
-    if pause and count > 0 and count % 64 == 0 then pause() end
   end
   return bins
 end
@@ -24224,8 +24224,11 @@ local function build(cells, i, j, options)
   -- grid without the block; tileworker.lua parks the job there, not in roadReady, so the land is
   -- out before the scene's turn). A build without the road early has it in the road (finishRoad).
   -- Kept in `tune`: build() is at LuaJIT's 200 locals.
-  tune.walkBins = not distant and VEG.walkBins(lists.lines, rect, pause) or nil
-  tune.walkBlocked = tune.walkBins and function(x, y) return VEG.walkBlocked(tune.walkBins, x, y) end or nil
+  tune.walkBins, tune.walkBlocked = nil, nil
+  if not distant and (options.groundBlock or options.maxGrass == nil or options.maxGrass > 0) then
+    tune.walkBins = VEG.walkBins(lists.lines, rect, pause)
+    tune.walkBlocked = function(x, y) return VEG.walkBlocked(tune.walkBins, x, y) end
+  end
   if not distant and options.groundBlock then
     tune.grid = VEG.groundGrid({ground = ground, height = heightAt, heightIsGround = true, raw = rawHeight, step = step,
       coverAt = coverAt,

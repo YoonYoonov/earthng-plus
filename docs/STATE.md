@@ -1,10 +1,9 @@
 # EarthNG Plus — рабочее состояние
 
-Build 0.027: GroundCover exclusion is now applied as a hard no-cover TerrainBlock layer on pedestrian surfaces. The height remains intact; the `None` layer prevents the engine's stock grass from being generated over footways, paved pedestrian areas and generated sidewalks. A dedicated TerrainBlock layer-map regression test covers those surfaces and adjacent grass. Automated tests and in-game verification pending.
-Текущая задача: проверить Build 0.027 на штатном BeamNG Ground Cover вдоль пешеходных дорожек, площадей и тротуаров. Текущий development build ID: `0.027` (маркеры синхронизированы в `release_info.lua`, `install.py` и Performance Monitor). Не устанавливать до прохождения тестов; runtime-проверка потребуется отдельно.
-Build 0.024–0.026 did not solve the user's stock GroundCover issue. Their vegetation-spawner and sidewalk-mask changes are superseded for this task. Build 0.027 fixes the missing hard exclusion in `VEG.groundGridSample`: `groundLawn()` could return no lawn, but the later bare-ground fallback could still assign a grass layer. The new test checks the hidden TerrainBlock's encoded layer for mapped footways, paved pedestrian areas, both generated sidewalks, and nearby grass.
+Build 0.028: GroundCover diagnostics now read engine console variables through `variableRegistry.get` instead of deprecated `getConsoleVariable`. This removes the four repeated deprecation warnings for renderedCells, renderedBillboards, renderedBatches and renderedShapes. Build 0.028 runtime confirmation is pending.
+Build 0.027: пользователь подтвердил в игре, что штатная жёлтая трава Ground Cover больше не появляется на пешеходных дорожках и тротуарах. Автоматические тесты `test_generator.py` (189) и `test_turf.py` (31) прошли. Build 0.027 заменён новым Build 0.028 только для исправления устаревшего диагностического API.
+Текущий development build ID: `0.028`; маркеры синхронизированы в `release_info.lua`, `install.py` и Performance Monitor. Устанавливать Build 0.028 после обновления ветки development.
 
-Build 0.024–0.026 did not remove the stock BeamNG GroundCover from pedestrian surfaces. Earlier vegetation-spawner changes are not evidence of a fix for this issue. Build 0.027 changes the hidden TerrainBlock layer map directly; automated tests and in-game verification are pending.
 - Реализован первый runtime/UI слой: отдельное Lua extension и HUD app.
 - Сэмплируется GE onUpdate dtReal; метрика обозначена как game-loop frame time, не GPU frame time.
 - Записываются average FPS, 1% low, P50/P95/P99, max frame time, stutters >33.3/50/100 ms, 0.25 s time series и Lua heap samples.

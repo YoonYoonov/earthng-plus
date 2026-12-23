@@ -4,9 +4,8 @@
 Рабочая ветка: `development`
 Кодовая база: бывший HEAD `stable/0.2` — `640cbc97c565ec6f903174fdb2ed65f8bd45e3`.
 
-Build 0.023: reverted the tunnel-crossing road experiments and restored `generator.lua` and `earthng/test_generator.py` to the Build 0.019 baseline. Retained the `world.lua` empty-manifest fallback fix. The dirt-road crossing issue is intentionally not addressed in this rollback.
-Текущая задача: вернуть подтверждённую пользователем стабильную реализацию тоннелей. Текущий development build ID: `0.023` (маркеры синхронизированы в `release_info.lua`, `install.py` и Performance Monitor). Build 0.023 ещё не установлен и не проверен в игре.
-Текущая задача: проверка пересечения грунтовых дорог с тоннелями и поведения защиты машины. Текущий development build ID: `0.022` (версия синхронизирована в `release_info.lua`, `install.py` и Performance Monitor Lua extension).
+Build 0.024: added a spatial exclusion mask for mapped pedestrian paths. It covers lawn patches, grass scatter and the optional TerrainBlock lawn; supported ways are footway, path, pedestrian, cycleway, steps and bridleway. The 1.5 m margin accounts for the 2 m lawn sampling grid. Automated tests and in-game verification are pending.
+Текущая задача: проверить отсутствие травы на всех пешеходных покрытиях, включая тропинки в парках и отдельные городские тротуары. Текущий development build ID: `0.024` (маркеры синхронизированы в `release_info.lua`, `install.py` и Performance Monitor). Не устанавливать до прохождения тестов; runtime-проверка потребуется отдельно.
 - Реализован первый runtime/UI слой: отдельное Lua extension и HUD app.
 - Сэмплируется GE onUpdate dtReal; метрика обозначена как game-loop frame time, не GPU frame time.
 - Записываются average FPS, 1% low, P50/P95/P99, max frame time, stutters >33.3/50/100 ms, 0.25 s time series и Lua heap samples.

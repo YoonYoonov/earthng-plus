@@ -1,8 +1,8 @@
 # EarthNG Plus — рабочее состояние
 
-Обновлено: 2026-12-23
-Build 0.027: corrected the sidewalk mask so kerbs without sidewalks do not suppress verge vegetation. Added a regression test for `sidewalk=no` alongside a real sidewalk case. Full tests and in-game verification pending.
-Текущая задача: проверить отсутствие любых видов растительности на пешеходных покрытиях парков и городских улиц. Текущий development build ID: `0.026` (маркеры синхронизированы в `release_info.lua`, `install.py` и Performance Monitor). Не устанавливать до прохождения тестов; runtime-проверка потребуется отдельно.
+Build 0.027: GroundCover exclusion is now applied as a hard no-cover TerrainBlock layer on pedestrian surfaces. The height remains intact; the `None` layer prevents the engine's stock grass from being generated over footways, paved pedestrian areas and generated sidewalks. A dedicated TerrainBlock layer-map regression test covers those surfaces and adjacent grass. Automated tests and in-game verification pending.
+Текущая задача: проверить Build 0.027 на штатном BeamNG Ground Cover вдоль пешеходных дорожек, площадей и тротуаров. Текущий development build ID: `0.027` (маркеры синхронизированы в `release_info.lua`, `install.py` и Performance Monitor). Не устанавливать до прохождения тестов; runtime-проверка потребуется отдельно.
+Build 0.024–0.026 did not solve the user's stock GroundCover issue. Their vegetation-spawner and sidewalk-mask changes are superseded for this task. Build 0.027 fixes the missing hard exclusion in `VEG.groundGridSample`: `groundLawn()` could return no lawn, but the later bare-ground fallback could still assign a grass layer. The new test checks the hidden TerrainBlock's encoded layer for mapped footways, paved pedestrian areas, both generated sidewalks, and nearby grass.
 
 Build 0.024 was tested by the user and failed to remove all vegetation from parks and sidewalks; it is superseded by 0.026. Build 0.025 exposed an overbroad kerb mask and is also superseded. The new build uses one pedestrian-surface mask for every vegetation placement path. Automated tests and in-game verification are pending.
 - Реализован первый runtime/UI слой: отдельное Lua extension и HUD app.

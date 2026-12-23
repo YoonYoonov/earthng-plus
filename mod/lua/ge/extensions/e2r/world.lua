@@ -8,6 +8,7 @@ local im = ui_imgui
 local imguiUtils = require('ui/imguiUtils')
 local ffi = require('ffi')
 local logTag = 'e2r_world'
+M.empty = {} -- shared empty table for optional collections in per-frame code
 local LANG = 'uk'   -- build_mod.py --lang en rewrites this line (the English packages: UK, California, New York)
 local NATIVE = true   -- fixed for releases; protocol stubs remain for isolated widget tests
 local native = NATIVE and require('ge/extensions/e2r/native') or nil
@@ -5297,12 +5298,12 @@ function LIMIT.unbury()
   -- Terrain height is the surface above a tunnel, not the driving floor. Road manifests
   -- carry the generator's convex tunnel volumes as plain data across the worker bridge.
   -- Match ROADS.bore's within() test so a valid tunnel position is never "rescued".
-  for _, tile in pairs(S.tiles or NONE) do
+  for _, tile in pairs(S.tiles or M.empty) do
     local volumes = tile and tile.manifest and tile.manifest.tunnels
-    for _, v in ipairs(volumes or NONE) do
+    for _, v in ipairs(volumes or M.empty) do
       if p.x >= v.x0 and p.x <= v.x1 and p.y >= v.y0 and p.y <= v.y1 then
         local inside = true
-        for n = 3, #(v.planes or NONE) do
+        for n = 3, #(v.planes or M.empty) do
           local plane = v.planes[n]
           if plane[1] * p.x + plane[2] * p.y + plane[4] < 0 then inside = false break end
         end

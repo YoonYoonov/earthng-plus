@@ -160,7 +160,7 @@ KINDS = {
 # strips then (generator.lua decalsPresent).
 DECAL_FALLBACK = {'mark': None, 'mark_yellow': None, 'curb': 'concrete', 'edge_grass': None, 'edge_dirt': None}
 EDGES = ('edge_grass', 'edge_dirt')
-ART = '/e2r_stream/fast-art/v13'      # shared runtime art pack
+ART = '/e2r_stream/fast-art/v14'      # shared runtime art pack
 WALLS = ('panel', 'precast', 'brick', 'brick_red', 'brick_white', 'plaster', 'stucco', 'glass', 'windows', 'block')
 for w in WALLS:
     # walls carry their own UVs (one 3 m window cell per repeat, floors from the base)
@@ -550,6 +550,8 @@ for _kind, _tex, _tint, _ground, _scale in (
     ('wetland', 'dirt', [.40, .44, .32, 1], 'MUD', 12),
     ('glacier', None, [.88, .92, .95, 1], 'SNOW', 24),
     ('bare_ground', 'dirt', [.86, .78, .62, 1], 'DIRT', 12),
+    # Muted crumbly soil for the shoulders of gravel and dirt carriageways.
+    ('road_verge_dirt', 'dirt', [.66, .62, .56, 1], 'DIRT', 4.0),
 ):
     KINDS[_kind] = (_tex, _tint, _ground, _scale, 'plan')
     TINT[_kind] = _tint

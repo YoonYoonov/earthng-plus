@@ -303,10 +303,10 @@ class RutsTests(unittest.TestCase):
 
     def test_generator_uses_the_authored_physical_tile_scale(self):
         source = (ROOT / 'mod/lua/ge/extensions/e2r/generator.lua').read_text(encoding='utf8')
-        self.assertIn("DECAL.rutsWide, DECAL.rutsTile, DECAL.rutsLift = 1.45, 1.3,", source)
+        self.assertIn("DECAL.rutsWide, DECAL.rutsTile, DECAL.rutsLift = 1.0, 3.2,", source)
         self.assertIn("local span = DECAL.rutsTile", source)
         self.assertIn("(hd - offset) / DECAL.rutsTile", source)
-        self.assertIn("'/e2r_stream/fast-art/v12/real/ruts.color.dds'", source)
+        self.assertIn("'/e2r_stream/fast-art/v13/real/ruts.color.dds'", source)
 
     def test_brown_mud_source_maps_are_prepared_for_beamng(self):
         with tempfile.TemporaryDirectory() as folder:

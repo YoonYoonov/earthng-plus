@@ -656,7 +656,9 @@ local VEG = {
   -- Kyiv's and the villages' poplars: one in ten crowns of a tree row
   poplar = {'/levels/automation_test_track/art/shapes/trees/trees_poplar/s_poplar_large_01.dae',
     '/levels/automation_test_track/art/shapes/trees/trees_poplar/s_poplar_large_02.dae',
-    '/levels/automation_test_track/art/shapes/trees/trees_poplar/s_poplar_large_03.dae'},
+    '/levels/automation_test_track/art/shapes/trees/trees_poplar/s_poplar_large_03.dae',
+    SNOWY_TREE .. 'trees_poplar/s_poplar_large_01.dae', SNOWY_TREE .. 'trees_poplar/s_poplar_large_02.dae',
+    SNOWY_TREE .. 'trees_poplar/s_poplar_large_03.dae'},
   pine = CONIFERS,
   -- spruce and fir of the mountains: the Douglas fir stands in
   fir = {ECA_TREE .. 'trees_douglasfir/tree_douglasfir_large_a.dae', ECA_TREE .. 'trees_douglasfir/tree_douglasfir_large_c.dae',
@@ -667,7 +669,8 @@ local VEG = {
     ECA_TREE .. 'trees_douglasfir/tree_douglasfir_small_a.dae', ECA_TREE .. 'trees_douglasfir/tree_douglasfir_small_c.dae',
     SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_large_a.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_large_b.dae',
     SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_large_c.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_large_d.dae',
-    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_small_a.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_small_b.dae'},
+    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_small_a.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_small_b.dae',
+    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_small_c.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_small_d.dae'},
   bush = BUSHES,
   grass = GRASS, grassMesh = GRASS_MESH, rocks = ROCKS, tree = TREE,
   flowers = {ECA_GC .. 'Clover_closetop.dae', ECA_GC .. 'daisies_closetop.dae'},
@@ -1207,7 +1210,7 @@ VEG.layers = {under = {step = 5.5, chance = .5, young = .35, old = 1.25, edge = 
     '/levels/east_coast_usa/art/shapes/trees/trees_oak/tree_oak_dead_b.dae',
     JRI .. 'trees/trees_tropical_2/deadbranch_01.dae', JRI .. 'trees/trees_tropical_2/deadbranch_02.dae',
     JRI .. 'trees/trees_tropical_2/deadbranch_03.dae', JRI .. 'trees/trees_tropical_2/deadbranch_04.dae',
-    JRI .. 'trees/trees_tropical_1/tro_tree_1_fallen.dae', JRI .. 'trees/trees_palm/deadpalm_01.dae',
+    JRI .. 'trees/trees_tropical_1/tro_tree_1_fallen.dae', JRI .. 'trees/trees_palm/deadpalm_01.dae', UT .. 'trees/Juniper/Juniper_dead_branch_01.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/fir_dead_branches.dae'}}
 -- Every shape the generator may place, once, for world.lua's load-time warm-up: the temperate
 -- sets always, another climate's sets once a tile has used them

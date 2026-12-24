@@ -1,3 +1,21 @@
+## Build 0.028 · 2026-12-24
+- Removed the standalone custom EarthNG driving radar completely: its window, per-frame map rendering call, heading-up draw-list adapter and radar-only map transform are gone.
+- The standard BeamNG minimap and the full M-map remain unchanged; ordinary map rendering is retained.
+- Synchronized runtime version markers and installer expectation to Build 0.028. FPS impact requires in-game confirmation.
+
+## Build 0.027 · 2026-12-23
+- Fixed stock BeamNG GroundCover growing over mapped pedestrian surfaces. The hidden Turf TerrainBlock now retains ground height but assigns its no-cover `None` layer on footways, pedestrian paved areas and generated sidewalks, preventing the bare-ground fallback from re-enabling grass.
+- Added a TerrainBlock layer-map regression test for park footways, pedestrian plazas, both generated sidewalks and adjacent grass. Automated verification pending.
+
+## Build 0.026 · 2026-12-23
+- Corrected sidewalk exclusion: only actual sidewalk metadata contributes to the pedestrian mask. Kerbs without sidewalks no longer suppress grass on the road verge.
+- Added regression coverage for both a real sidewalk and a kerb-only road with `sidewalk=no`. Automated and in-game verification pending.
+
+## Build 0.025 · 2026-12-23
+- Replaced the grass-only path check with a shared pedestrian-surface exclusion mask used by all ground vegetation scatter: stock grass, shrubs/ferns, flowers, climate flora, forest-floor herbs, understory and tree placements. Rock scatter remains unaffected.
+- The mask now covers mapped footway/path/pedestrian lines and road features, pedestrian/paved area polygons, and sidewalks generated from each road strip's walk/kerb metadata. It keeps a 1.5 m margin for the 2 m lawn grid.
+- Tree-row fallback is also suppressed when its placement falls on a pedestrian surface. Regression coverage added for line, polygon and road-sidewalk geometry. Automated tests and in-game verification are pending.
+
 ## Build 0.023 · 2026-12-23
 - Reverted all tunnel-crossing road experiments to the Build 0.019 generator baseline. The attempted dirt/track-road clipping is removed, including its unverified regression test.
 - Kept the Build 0.019 tunnel-aware buried-vehicle recovery and the later empty-manifest fallback fix in world.lua.

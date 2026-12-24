@@ -1347,6 +1347,46 @@ class GeneratorTests(unittest.TestCase):
         actual = [y for y in range(230, 272, 2) if layer_at(grid, 200, y) == hole]
         self.assertEqual(actual, expected)
 
+    def test_stock_ground_cover_layer_is_empty_on_pedestrian_surfaces(self):
+        # The hidden Turf TerrainBlock must keep its height but use the None layer
+        # wherever GroundCover would otherwise grow over a mapped pedestrian surface.
+        flat = {'rect': [0, 0, 500, 500], 'nx': 2, 'ny': 2, 'heights': [20.] * 4}
+        cell = {'terrain': flat, 'lines': [
+            {'id': 'park_path', 'kind': 'path', 'width': 4,
+             'tags': {'highway': 'footway', 'surface': 'asphalt'},
+             'points': line(0, 250, 500, 250, 20)},
+        ], 'areas': [
+            {'id': 'plaza', 'kind': 'paved', 'tags': {'highway': 'pedestrian', 'surface': 'paving_stones'},
+             'rings': [[[200, 350], [300, 350], [300, 370], [200, 370]]]},
+        ], 'roads': [
+            {'id': 'street', 'nodes': ['a', 'b'], 'width': 8,
+             'tags': {'highway': 'residential', 'sidewalk': 'both'},
+             'points': line(0, 100, 500, 100, 20)},
+        ]}
+        road = self.build([cell], groundBlock=True, maxTrees=0, maxGrass=0)[0]
+        grid = road.ground
+        self.assertIsNotNone(grid)
+        layer_at = self.lua.eval("""function(g, x, y)
+          local ix = math.floor((x - g.x0) / g.step + .5)
+          local iy = math.floor((y - g.y0) / g.step + .5)
+          if ix < 0 or iy < 0 or ix >= g.n or iy >= g.n then return nil end
+          return string.byte(g.layers, iy * g.n + ix + 1)
+        end""")
+        # groundBlock.flag=4096 maps through turf.lua layerOf() to layer index 0 (None).
+        none = int(self.generator.GROUND_GRID.index[4096])
+        self.assertEqual(none, 9)
+        for x, y, label in ((100, 250, 'mapped park footway'),
+                            (250, 360, 'paved pedestrian area'),
+                            (100, 95, 'left road sidewalk'),
+                            (100, 105, 'right road sidewalk')):
+            self.assertEqual(layer_at(grid, x, y), none, label)
+        # Ten metres off the footway and outside the plaza/sidewalk, normal lawn remains.
+        for x, y, label in ((100, 240, 'grass beside footway'),
+                            (150, 360, 'grass beside plaza'),
+                            (100, 85, 'grass beside sidewalk')):
+            self.assertNotEqual(layer_at(grid, x, y), none, label)
+            self.assertNotEqual(layer_at(grid, x, y), int(grid.hole), label)
+
     def test_no_land_lies_inside_a_tunnels_tube(self):
         # the ground is one lattice over the tile and a tunnel does not pull it: where the road
         # walks into a hill off the ground, the land's triangles (and the collision's) ran
@@ -3973,6 +4013,91 @@ class GeneratorTests(unittest.TestCase):
         names = [it.name for it in early + later]
         self.assertEqual(len(names), len(set(names)))
         self.assertEqual(set(names), expected)
+
+    def test_grass_is_excluded_from_every_mapped_pedestrian_path(self):
+        park = {'id': 'park', 'kind': 'park', 'tags': {'leisure': 'park'},
+                'rings': [[[0, 0], [500, 0], [500, 500], [0, 500]]]}
+        kinds = ['footway', 'path', 'pedestrian', 'cycleway', 'steps', 'bridleway']
+        lines = [{'id': kind, 'kind': 'path', 'tags': {'highway': kind, 'width': '2', 'surface': 'asphalt'},
+                  'points': [[70 + i * 70, 50, 40], [70 + i * 70, 450, 40]]}
+                 for i, kind in enumerate(kinds)]
+        roads = [{'id': 'road-' + kind, 'width': 2, 'tags': {'highway': kind, 'surface': 'asphalt'},
+                  'points': [[35 + i * 70, 50, 40], [35 + i * 70, 450, 40]]}
+                 for i, kind in enumerate(kinds)]
+        terrain = {'rect': [0, 0, 500, 500], 'nx': 2, 'ny': 2, 'heights': [40] * 4}
+        cells = [{'areas': [park], 'lines': lines, 'roads': roads, 'terrain': terrain}]
+
+        # Streamed lawn patches must not contain a grass sample in the path or its
+        # anti-alias margin (2 m lattice, path half-width 1 m + 1.5 m margin).
+        scene = self.build(cells, maxTrees=0, maxRocks=0)[1]
+        samples_seen = 0
+        for item in scene['items'].values():
+            patch = item.grassPatch
+            if not patch:
+                continue
+            samples = list(patch.samples.values())
+            for k in range(0, len(samples), 4):
+                code = int(samples[k]) % 16
+                sx, sy = code % 4, code // 4
+                x, y = patch.x + sx * 2 + 1, patch.y + sy * 2 + 1
+                for i, kind in enumerate(kinds):
+                    for centre in (70 + i * 70, 35 + i * 70):
+                        if 100 <= y <= 400:
+                            self.assertGreater(abs(x - centre), 2.5, (kind, x, y))
+                samples_seen += 1
+        self.assertGreater(samples_seen, 0)
+
+        # TerrainBlock lawn uses the same path mask, rather than a grass-bearing layer below the path.
+        road = self.build(cells, groundBlock=True, maxTrees=0, maxGrass=0, maxRocks=0)[0]
+        grid = road.ground
+        self.assertIsNotNone(grid)
+        bare = next(i - 1 for i in range(1, len(grid.codes) + 1) if int(grid.codes[i]) == 4096)
+        layer_at = self.lua.eval("""function(g, x, y)
+          local ix = math.floor((x - g.x0) / g.step + .5)
+          local iy = math.floor((y - g.y0) / g.step + .5)
+          return string.byte(g.layers, iy * g.n + ix + 1)
+        end""")
+        for i, kind in enumerate(kinds):
+            for centre in (70 + i * 70, 35 + i * 70):
+                self.assertEqual(layer_at(grid, centre, 250), bare, (kind, centre))
+                self.assertNotEqual(layer_at(grid, centre - 8, 250), bare, (kind, centre))
+
+    def test_pedestrian_exclusion_covers_lines_areas_and_road_sidewalks(self):
+        lines = [{'kind': 'path', 'tags': {'highway': 'footway', 'width': '2'},
+                  'points': [[50, 0, 40], [50, 100, 40]]}]
+        roads = [{'tags': {'highway': 'pedestrian', 'width': '4'},
+                  'points': [[100, 0, 40], [100, 100, 40]]}]
+        areas = [
+            {'kind': 'paved', 'tags': {'area:highway': 'footway'},
+             'rings': [[[70, 20], [90, 20], [90, 80], [70, 80]]]},
+            {'kind': 'park', 'tags': {'highway': 'pedestrian', 'area': 'yes'},
+             'rings': [[[120, 20], [140, 20], [140, 80], [120, 80]]]},
+        ]
+        strip = self.lua.execute('''
+          local points = {{150, 0, 40}, {150, 100, 40}}
+          return {points = points, hw = 4, walk = {[1] = {[-1] = true}},
+            edge = function(k, offset, z)
+              return {points[k][1] + offset, points[k][2], z}
+            end}
+        ''')
+        no_sidewalk = self.lua.execute('''
+          local points = {{180, 0, 40}, {180, 100, 40}}
+          return {points = points, hw = 4,
+            walk = {[1] = {}, kerb = {[1] = {[-1] = 3, [1] = 3}}},
+            edge = function(k, offset, z)
+              return {points[k][1] + offset, points[k][2], z}
+            end}
+        ''')
+        strips = self.lua.table_from([strip, no_sidewalk])
+        bins = self.generator.walkBins(
+            self.table(lines), self.table(roads), self.table(areas), strips,
+            self.table([0, 0, 200, 100]), self.table({'sidewalk': 2}),
+            self.lua.eval('function() end'))
+        blocked = self.generator.walkBlocked
+        for x, y in [(50, 50), (100, 50), (80, 50), (130, 50), (145, 50)]:
+            self.assertTrue(blocked(bins, x, y), (x, y))
+        for x, y in [(55, 50), (65, 50), (95, 50), (115, 50), (155, 50), (177, 50), (183, 50)]:
+            self.assertFalse(blocked(bins, x, y), (x, y))
 
     def test_the_lawn_reaches_both_edges_of_a_tile_off_its_8_m_cells(self):
         # tile 1_0 starts at 500 m, not a multiple of the lawn's 8 m cells: its first 4 m were bare

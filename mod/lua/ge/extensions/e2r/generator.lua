@@ -14419,7 +14419,109 @@ VEG.GRID = {step = 2, hole = 255, relief = .02, margin = 6, far = 1e9, ffi = fal
 -- lawnCarpet's lawnAt and climate, with makePatch's rules for the dry lands: the sample's flag (a
 -- number: a crop, a wood's floor), true or 'land' (a lawn), or false; and whether the climate grows
 -- a lawn there at all. o.cover / o.place: coverAt and bio.at of the sample (VEG.groundGrid's).
+-- Ground-cover exclusion for mapped pedestrian paths. These ways live in lists.lines,
+-- not the carriageway strips, so the road-edge mask alone never sees them. Bin expanded
+-- segments once per tile; the 1.5 m sample margin keeps the 2 m lawn lattice from bridging
+-- a narrow path between two otherwise grassy samples.
+function VEG.walkBins(lines, roads, areas, strips, rect, tune, pause)
+  local bins, size, margin, count = {}, 10, 1.5, 0
+  local function key(gx, gy) return (gx + 32768) * 65536 + gy + 32768 end
+  local function addSegment(a, b, half)
+    local dx, dy = b[1] - a[1], b[2] - a[2]
+    local len2 = dx * dx + dy * dy
+    half = math.max(.25, half or 0) + margin
+    if len2 <= EPS or not BOX.segment(rect, a, b, half) then return end
+    local entry = {a[1], a[2], dx, dy, len2, half * half}
+    for gx = floor((math.min(a[1], b[1]) - half) / size), floor((math.max(a[1], b[1]) + half) / size) do
+      for gy = floor((math.min(a[2], b[2]) - half) / size), floor((math.max(a[2], b[2]) + half) / size) do
+        local k = key(gx, gy)
+        local bin = bins[k]
+        if not bin then bin = {}; bins[k] = bin end
+        bin[#bin + 1] = entry
+      end
+    end
+    count = count + 1
+    if pause and count % 64 == 0 then pause() end
+  end
+  local function addPolygon(rings)
+    if not rings or #rings == 0 then return end
+    local b = ringBounds(rings)
+    if not boundsTouch(b, rect, margin) then return end
+    local x0 = math.max(floor((rect[1] - margin) / size), floor((b[1] - margin) / size))
+    local y0 = math.max(floor((rect[2] - margin) / size), floor((b[2] - margin) / size))
+    local x1 = math.min(floor((rect[3] + margin) / size), floor((b[3] + margin) / size))
+    local y1 = math.min(floor((rect[4] + margin) / size), floor((b[4] + margin) / size))
+    local entry = {rings = rings}
+    for gx = x0, x1 do
+      for gy = y0, y1 do
+        local k = key(gx, gy)
+        local bin = bins[k]
+        if not bin then bin = {}; bins[k] = bin end
+        bin[#bin + 1] = entry
+      end
+    end
+  end
+  local function addPath(points, tags, width)
+    tags = tags or NONE
+    if tags.access == 'no' or not pathOnGround(tags) or #points < 2 then return end
+    local highway = tags.highway or tags['area:highway']
+    if not ROADS.feet[highway or ''] and not ROADS.foot(tags) then return end
+    local half = math.max(.25, number(width or tags.width, 2) / 2)
+    for k = 1, #points - 1 do addSegment(points[k], points[k + 1], half) end
+    if tags.area == 'yes' and #points >= 4 then addPolygon({points}) end
+  end
+  for _, line in ipairs(lines or NONE) do addPath(line.points or NONE, line.tags, line.width) end
+  for _, road in ipairs(roads or NONE) do
+    local tags = road.tags or NONE
+    if ROADS.foot(tags) then addPath(road.points or NONE, tags, road.width) end
+  end
+  -- Paved pedestrian areas and pedestrian polygons are surfaces, not centre lines.
+  for _, area in ipairs(areas or NONE) do
+    local tags = area.tags or NONE
+    local highway = tags.highway or tags['area:highway']
+    local pedestrian = ROADS.feet[highway or ''] ~= nil or tags.footway ~= nil or tags.path ~= nil
+    local paved = tags.surface == 'asphalt' or tags.surface == 'paved' or tags.surface == 'concrete'
+      or tags.surface == 'paving_stones' or tags.surface == 'sett' or tags.surface == 'concrete:plates'
+    local surface = area.kind == 'paved' or area.kind == 'square' or area.kind == 'pedestrian'
+      or area.kind == 'footway' or area.kind == 'path' or paved
+    if pedestrian or surface then addPolygon(area.rings) end
+  end
+  -- A road's own sidewalk is generated from strip walk/kerb metadata, not a separate OSM way.
+  for index, strip in ipairs(strips or NONE) do
+    local points, hw, walkOf = strip.points or NONE, strip.hw or 0, strip.walk or NONE
+    if strip.edge and #points > 1 then
+      for k = 1, #points - 1 do
+        local walk, kerb = walkOf[k] or NONE, (walkOf.kerb or NONE)[k] or NONE
+        for _, sign in ipairs({-1, 1}) do
+          local width = walk[sign] and (tune.sidewalk or 0) or 0
+          if width > .05 then
+            local a = strip.edge(k, sign * (hw + width / 2), 0)
+            local b = strip.edge(k + 1, sign * (hw + width / 2), 0)
+            addSegment(a, b, width / 2)
+          end
+        end
+      end
+    end
+    if pause and index % 16 == 0 then pause() end
+  end
+  return bins
+end
+function VEG.walkBlocked(bins, x, y)
+  if not bins then return false end
+  local key = (floor(x / 10) + 32768) * 65536 + floor(y / 10) + 32768
+  for _, s in ipairs(bins[key] or NONE) do
+    if s.rings then
+      if inside(s.rings, x, y) then return true end
+    else
+      local t = math.max(0, math.min(1, ((x - s[1]) * s[3] + (y - s[2]) * s[4]) / s[5]))
+      local dx, dy = x - s[1] - t * s[3], y - s[2] - t * s[4]
+      if dx * dx + dy * dy <= s[6] then return true end
+    end
+  end
+  return false
+end
 function VEG.groundLawn(o, x, y)
+  if o.walkBlocked and o.walkBlocked(x, y) then return false, false end
   local bio, options, g = o.bio, o.options, nil
   local p = bio.on and o.place(x, y)
   if p then
@@ -14464,6 +14566,10 @@ function VEG.groundGridSample(o, R, x, y, k)
   -- VEG.groundGrid's x is groundRasters' for this k, and nothing presses the ground in between)
   local z = o.heightIsGround and R.hz[k] == 1 and R.z[k] or o.ground(x, y)
   if o.tube and (o.tube(x, y, o.raw(x, y)) or o.tube(x, y, z)) then return z, GR.hole, 0 end
+  -- A pedestrian surface must keep the ground height but use the no-cover layer. Merely
+  -- returning no lawn from groundLawn is not enough: the bare-ground fallback below can assign
+  -- dry grass (or another GroundCover layer) again. G.flag is 4096, mapped by turf.lua to None.
+  if o.walkBlocked and o.walkBlocked(x, y) then return z, GR.index[G.flag], 0 end
   -- (the lawn first, the normal after it: the normal's numbers live in this frame through
   -- groundLawn were more than the 16 XMM registers at its exits, and the side traces there
   -- never compiled, abort 34, AGENTS.md)
@@ -24180,12 +24286,18 @@ local function build(cells, i, j, options)
   -- grid without the block; tileworker.lua parks the job there, not in roadReady, so the land is
   -- out before the scene's turn). A build without the road early has it in the road (finishRoad).
   -- Kept in `tune`: build() is at LuaJIT's 200 locals.
+  tune.walkBins, tune.walkBlocked = nil, nil
+  if not options.horizon then
+    tune.walkBins = VEG.walkBins(lists.lines, lists.roads, lists.areas, strips, rect, tune, pause)
+    tune.walkBlocked = function(x, y) return VEG.walkBlocked(tune.walkBins, x, y) end
+  end
   if not distant and options.groundBlock then
     tune.grid = VEG.groundGrid({ground = ground, height = heightAt, heightIsGround = true, raw = rawHeight, step = step,
       coverAt = coverAt,
       bio = bio, options = options, surfaceKind = surfaceKind, natural = NATURAL_GROUND, tube = ROADS.tubeAt,
+      walkBlocked = tune.walkBlocked,
       onAsphalt = function(x, y) return ROADS.onAsphaltIn(asphaltBins, x, y) end, asphaltPieces = asphalt, segments = segments,
-      edges = options.turf and VEG.roadEdges(strips, rect, tune, pause) or nil, fine = tune.fine, seat = tune.seat ~= 0,
+      edges = VEG.roadEdges(strips, rect, tune, pause), fine = tune.fine, seat = tune.seat ~= 0,
       sea = sea}, rect, pause)
     mark('groundgrid')
   end
@@ -26072,6 +26184,7 @@ local function build(cells, i, j, options)
     -- candidate: true when it stands (false without the flora pack: the layers are its own).
     -- fill: planted as a wood's fill is, round a car slow enough to see it (world.lua fillStep).
     function bio.herb(layer, prefix, c, x, y, z, fill)
+      if tune.walkBlocked and tune.walkBlocked(x, y) then return false end
       local F = bio.flora
       local species, height = F.layer(layer, keyHash(31, c.key) % 1000 / 1000, keyHash(212, c.key) % 1000 / 1000)
       if not species then return false end
@@ -26109,7 +26222,8 @@ local function build(cells, i, j, options)
                   local h = keyHash(97, key)
                   x, y = x + (h % 100 / 100 - .5) * .8, y + (floor(h / 100) % 100 / 100 - .5) * .8
                   if planted < cap and x >= rect[1] and x < rect[3] and y >= rect[2] and y < rect[4]
-                      and select(2, coverAt(x, y)) == area and not blocked(x, y, 1.6) then
+                      and select(2, coverAt(x, y)) == area and not blocked(x, y, 1.6)
+                      and not (tune.walkBlocked and tune.walkBlocked(x, y)) then
                     local z = ground(x, y)
                     if (not sea or z > sea) and bio.herb(layer, 'crop', {key = key, hash = h}, x, y, z, true) then
                       planted = planted + 1
@@ -26156,6 +26270,8 @@ local function build(cells, i, j, options)
     -- a line of poplars, and the shelter belt's along a field. True when the flora planted it.
     bio.ROW_CONIFERS = {{'spruce', 45}, {'pine', 35}, {'thuja', 20}}
     function bio.plantRow(x, y, z, h, position, needle, line)
+      -- true means the row position was handled: do not fall back to the stock tree model.
+      if tune.walkBlocked and tune.walkBlocked(x, y) then return true end
       local F = bio.flora
       local zone = F and bio.zone(x, y)
       if not zone then return false end
@@ -26613,6 +26729,7 @@ local function build(cells, i, j, options)
       end
       -- a crown's radius from walls (4.5 m) and roads (4 m) where people live: it stood 3 m off a wall.
       -- A garden's small fruit-sized trees keep 3 m.
+      if tune.walkBlocked and tune.walkBlocked(x, y) then return false end
       if not (nz >= (bush and .64 or .72) and elevation < line + (bush and shrubLine or 0)
           and (not sea or z > sea) and not blocked(x, y, settled and (kind == 'garden' and 3 or 4) or nil,
             bush and 1.5 or (settled and (kind == 'garden' and 3 or 4.5) or WALL))) then return false end
@@ -26732,6 +26849,7 @@ local function build(cells, i, j, options)
                 if type(chance) == 'function' then chance = chance(x, y, where) end
                 -- (chanceOf.thin[kind]: the share of the kind's points kept, VEG.kept)
                 if chance > 0 and VEG.kept(keyHash(seed + 100, position), chance, chanceOf.thin and chanceOf.thin[kind] or 1)
+                    and not (prefix ~= 'rock' and tune.walkBlocked and tune.walkBlocked(x, y))
                     and not (where and VEG.fields[(where.tags or NONE).leisure]) then
                   positions[position] = true
                   candidates[#candidates + 1] = {x = x, y = y, hash = h, key = position, kind = kind, tags = where and where.tags}
@@ -26755,7 +26873,8 @@ local function build(cells, i, j, options)
             local y = (gy + .5 + (floor(h / 1000) % 1000 / 1000 - .5) * .55) * openSpacing
             local position = latticeKey(1, gx, gy, code)
             if x >= rect[1] and x < rect[3] and y >= rect[2] and y < rect[4] and not positions[position] then
-              if coverAt(x, y) == 'ground' and keyHash(seed + 100, position) % 1000 / 1000 < (chanceOf.ground or 0) then
+              if coverAt(x, y) == 'ground' and keyHash(seed + 100, position) % 1000 / 1000 < (chanceOf.ground or 0)
+                  and not (prefix ~= 'rock' and tune.walkBlocked and tune.walkBlocked(x, y)) then
                 positions[position] = true
                 candidates[#candidates + 1] = {x = x, y = y, hash = h, key = position, kind = 'ground'}
               end
@@ -26771,7 +26890,8 @@ local function build(cells, i, j, options)
         local _, _, nz = groundNormal(x, y)
         local elevationCap = elevationOf and elevationOf[candidate.kind]
         local clearance = prefix == 'grass' and 2.2 or 3.5
-        if not (nz >= minNz and (not elevationCap or elevation < elevationCap) and (not sea or z > sea) and not blocked(x, y, clearance)) then
+        if not (nz >= minNz and (not elevationCap or elevation < elevationCap) and (not sea or z > sea) and not blocked(x, y, clearance)
+            and not (prefix ~= 'rock' and tune.walkBlocked and tune.walkBlocked(x, y))) then
           return false
         end
         if pick then return pick(candidate, x, y, z, elevation) end
@@ -26820,6 +26940,7 @@ local function build(cells, i, j, options)
       -- as a flag detail.lua reads (64 wheat, 128 rows, 256 their rows along y)
       local CROP = {farmland_wheat = 64, farmland_wheat_y = 64, farmland_rows = 128, farmland_rows_y = 384}
       local function lawnAt(x, y)
+        if tune.walkBlocked and tune.walkBlocked(x, y) then return false end
         -- (no lawn on land that is cut out of a tunnel's tube: ROADS.bore)
         if ROADS.tubeAt and ROADS.tubeAt(x, y, rawHeight(x, y)) then return false end
         local kind, where = coverAt(x, y)
@@ -26854,7 +26975,7 @@ local function build(cells, i, j, options)
         return rawHeight(x, y) - bio.sea < bio.treeline(p) - 80, g
       end
       -- the paving's edges, for the lawn that comes up to the road (VEG.verge): with the turf only
-      local V, edges = VEG.verge, options.turf and VEG.roadEdges(strips, rect, tune, pause) or nil
+      local V, edges = VEG.verge, VEG.roadEdges(strips, rect, tune, pause)
       local shapes = {VEG.grass[1], VEG.grass[2], VEG.grass[3]}
       local mesh = VEG.grassMesh
       local spans = {mesh[shapes[1]].span, mesh[shapes[2]].span, mesh[shapes[3]].span}
@@ -27142,7 +27263,7 @@ local function build(cells, i, j, options)
     -- along the shorelines (WATER.plants): reed and cattail in the shallows of a grown bank (the
     -- flora pack's bank layer), loose stone on shingle and rock
     if bio.shore and not distant and ROADS.waters.index.count > 0 then
-      bio.shore.blocked = function(x, y) return blocked(x, y, 1.5) end
+      bio.shore.blocked = function(x, y) return blocked(x, y, 1.5) or (tune.walkBlocked and tune.walkBlocked(x, y)) end
       bio.shore.reed = bio.flora and bio.flora.layer and options.fill ~= false and maxGrass > 0
         and bio.zone((rect[1] + rect[3]) / 2, (rect[2] + rect[4]) / 2) and bio.flora.layer('bank', 0, 0)
         and function(key, h, x, y, z) return bio.herb('bank', 'shore', {key = key, hash = h}, x, y, z, true) end or nil
@@ -27333,6 +27454,7 @@ M.seamLip = ROADS.seamLip
 M.VERGE, M.FALL, M.YARD_ROADS = ROADS.VERGE, ROADS.FALL, ROADS.YARD
 -- the lawn beside a road and a far tile's tree cards (earthng/test_ahead.py)
 M.roadEdges, M.roadside, M.verge = VEG.roadEdges, VEG.roadside, VEG.verge
+M.walkBins, M.walkBlocked = VEG.walkBins, VEG.walkBlocked
 M.card, M.cardClass, M.CARD = VEG.card, VEG.cardClass, VEG.CARD
 M.curbSlab = ROADS.curbSlab
 M.triangulate = triangulate

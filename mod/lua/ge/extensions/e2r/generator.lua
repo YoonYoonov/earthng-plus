@@ -579,7 +579,14 @@ local TREE = TREES[1]
 local CONIFERS = {'/levels/italy/art/shapes/trees/trees_italy/scots_pine.dae',
   '/levels/italy/art/shapes/trees/trees_italy/scots_pine_filler.dae'}
 local BUSHES = {
+  ECA_TREE .. 'trees_beech/tree_beech_bush_a.dae',
   ECA_TREE .. 'trees_beech/tree_beech_bush_b.dae',
+  ECA_TREE .. 'trees_beech/tree_beech_bush_c.dae',
+  ECA_TREE .. 'trees_aspen/tree_aspen_bush_a.dae',
+  ECA_TREE .. 'trees_aspen/tree_aspen_bush_b.dae',
+  ECA_TREE .. 'trees_aspen/tree_aspen_bush_c.dae',
+  ECA_TREE .. 'trees_oak/tree_oak_bush_a.dae',
+  ECA_TREE .. 'trees_oak/tree_oak_bush_b.dae',
   ECA_TREE .. 'trees_oak/tree_oak_bush_c.dae',
   '/assets/meshes/foliage/trees_library/beech/tree_beech_bush_a.dae',
   '/assets/meshes/foliage/trees_library/birch/tree_aspen_bush_a.dae'}

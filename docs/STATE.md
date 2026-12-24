@@ -148,3 +148,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.054 · Alpine shrub variety
 `development` adds six Snowy Mountain shrub variants to `VEG.tundraShrub` and the stock material resolver. They use the existing high-elevation/tundra selection and placement points; density and spacing are unchanged. Runtime marker 0.054. Visual validation pending.
+
+
+## Build 0.055 · Temperate forest understory
+`development` adds seven East Coast USA shrub variants to `BUSHES`, including coastal oak/pine shrub forms and two beech bush forms. Existing understory lattice, density, spacing and availability filtering are unchanged. Runtime marker 0.055; visual validation pending.

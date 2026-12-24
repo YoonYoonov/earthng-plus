@@ -128,3 +128,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.049 · Tropical canopy size range
 `development` now includes the tiny Jungle Rock Island tropical tree variant in the existing canopy pool. Climate selection, material resolution, VFS filtering and scatter policy are unchanged. Runtime marker is 0.049; in-game validation remains pending.
+
+
+## Build 0.050 · Aspen canopy expansion
+`development` adds six East Coast USA aspen tree models to the existing temperate forest pool. Registry Phase 2 status is verified with no geometry warnings. Existing selector, material resolution, VFS filtering and scatter policy are unchanged. Runtime marker 0.050; in-game validation pending.

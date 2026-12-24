@@ -1,18 +1,18 @@
 ## Build 0.028 · 2026-12-24
-- Removed the standalone custom EarthNG driving radar completely: its window, per-frame map rendering call, heading-up draw-list adapter and radar-only map transform are gone.
+- Removed the standalone custom EarthNG driving radar completely: its window, per-frame map rendering call, heading-up draw-list adapter and radar-only map transform are gone. Implementation: [40ebacee1367](https://github.com/YoonYoonov/earthng-plus/commit/40ebacee1367).
 - The standard BeamNG minimap and the full M-map remain unchanged; ordinary map rendering is retained.
 - Synchronized runtime version markers and installer expectation to Build 0.028. FPS impact requires in-game confirmation.
 
 ## Build 0.027 · 2026-12-23
-- Fixed stock BeamNG GroundCover growing over mapped pedestrian surfaces. The hidden Turf TerrainBlock now retains ground height but assigns its no-cover `None` layer on footways, pedestrian paved areas and generated sidewalks, preventing the bare-ground fallback from re-enabling grass.
+- Attempted to stop stock BeamNG GroundCover on mapped pedestrian surfaces. The hidden Turf TerrainBlock retains ground height but assigns its no-cover `None` layer on footways, pedestrian paved areas and generated sidewalks. **Not confirmed fixed in-game:** the user tested Build 0.028 and reported that grass still grows through pedestrian sidewalks. Implementation: [a972c9e9eb20](https://github.com/YoonYoonov/earthng-plus/commit/a972c9e9eb20).
 - Added a TerrainBlock layer-map regression test for park footways, pedestrian plazas, both generated sidewalks and adjacent grass. Automated verification pending.
 
 ## Build 0.026 · 2026-12-23
-- Corrected sidewalk exclusion: only actual sidewalk metadata contributes to the pedestrian mask. Kerbs without sidewalks no longer suppress grass on the road verge.
+- Corrected sidewalk exclusion: only actual sidewalk metadata contributes to the pedestrian mask. Kerbs without sidewalks no longer suppress grass on the road verge. Implementation: [49c5d7ebc9f3](https://github.com/YoonYoonov/earthng-plus/commit/49c5d7ebc9f3).
 - Added regression coverage for both a real sidewalk and a kerb-only road with `sidewalk=no`. Automated and in-game verification pending.
 
 ## Build 0.025 · 2026-12-23
-- Replaced the grass-only path check with a shared pedestrian-surface exclusion mask used by all ground vegetation scatter: stock grass, shrubs/ferns, flowers, climate flora, forest-floor herbs, understory and tree placements. Rock scatter remains unaffected.
+- Replaced the grass-only path check with a shared pedestrian-surface exclusion mask used by all ground vegetation scatter: stock grass, shrubs/ferns, flowers, climate flora, forest-floor herbs, understory and tree placements. Rock scatter remains unaffected. Main implementation: [d808da588b36](https://github.com/YoonYoonov/earthng-plus/commit/d808da588b36); mapped polygon coverage: [8be9362bf263](https://github.com/YoonYoonov/earthng-plus/commit/8be9362bf263).
 - The mask now covers mapped footway/path/pedestrian lines and road features, pedestrian/paved area polygons, and sidewalks generated from each road strip's walk/kerb metadata. It keeps a 1.5 m margin for the 2 m lawn grid.
 - Tree-row fallback is also suppressed when its placement falls on a pedestrian surface. Regression coverage added for line, polygon and road-sidewalk geometry. Automated tests and in-game verification are pending.
 
@@ -51,6 +51,10 @@
 ## Build 0.015 · 2026-12-22
 - Fixed the water-cover road mask to share the generator's forward-declared road table; water generation and tunnel-bore tests no longer resolve `ROADS` as a missing global.
 - Build ID synchronized across release metadata, installer and Performance Monitor. Full test-suite verification is still pending.
+
+## Historical implementation references
+
+- Narrow rural field-track overlays: the four IDs `ruts_dirt`, `ruts_two`, `ruts_gravel` and `ruts_dry` were unified to use the shared dirt PBR maps, neutral tint and `DIRT` ground material while retaining separate opacity masks. Main change: [788f0b99ea40](https://github.com/YoonYoonov/earthng-plus/commit/788f0b99ea40); follow-up to use the `dirt_crumbly` PBR maps: [81f4012d633b](https://github.com/YoonYoonov/earthng-plus/commit/81f4012d633b).
 
 # Development changelog
 

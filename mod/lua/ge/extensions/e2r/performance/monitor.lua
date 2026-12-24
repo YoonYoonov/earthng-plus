@@ -3,7 +3,7 @@
 -- The extension is loaded with the EarthNG world; frame sampling runs only during an active recording.
 local M = {}
 local EVENT = 'EarthNGPerformanceMonitorUpdate'
-local BUILD = '0.069'
+local BUILD = '0.070'
 local LIVE_LIMIT = 600
 local SERIES_PERIOD = 0.25
 local liveFrames = {}

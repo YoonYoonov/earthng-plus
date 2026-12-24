@@ -1,3 +1,8 @@
+## Build 0.037 · East Coast deadwood variety (2026-12-24)
+- Added three existing East Coast USA dead-tree variants to the forest deadwood fallback: beech dead B, Douglas fir dead 02 and oak dead A.
+- Kept the existing deadwood scatter, road-clearance rule, caps, spacing, scale range and VFS availability filter unchanged. No new asset archives or material mappings were introduced.
+- Candidate paths are present in the vegetation asset registry as technically verified deadwood assets; rendered appearance and in-game availability still require user confirmation.
+
 ## Build 0.036 · Snowy Mountain alpine rock variety (2026-12-24)
 - Expanded the existing alpine/tundra mountain-rock scatter with a small, curated subset of Snowy Mountain desert-moss rock meshes: four small variants, one tiny variant and two medium variants.
 - Added the Snowy Mountain rocks material manifest to the stock material resolver for the exact model folder. Models continue through the existing VFS availability filter; missing level assets are skipped and the existing mountain-rock fallback remains.

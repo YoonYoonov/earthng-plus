@@ -1,10 +1,18 @@
 # EarthNG Plus — рабочее состояние
 
-Обновлено: 2026-12-23
-Build 0.027: corrected the sidewalk mask so kerbs without sidewalks do not suppress verge vegetation. Added a regression test for `sidewalk=no` alongside a real sidewalk case. Full tests and in-game verification pending.
-Текущая задача: проверить отсутствие любых видов растительности на пешеходных покрытиях парков и городских улиц. Текущий development build ID: `0.026` (маркеры синхронизированы в `release_info.lua`, `install.py` и Performance Monitor). Не устанавливать до прохождения тестов; runtime-проверка потребуется отдельно.
+Обновлено: 2026-12-24
 
-Build 0.024 was tested by the user and failed to remove all vegetation from parks and sidewalks; it is superseded by 0.026. Build 0.025 exposed an overbroad kerb mask and is also superseded. The new build uses one pedestrian-surface mask for every vegetation placement path. Automated tests and in-game verification are pending.
+## Текущее состояние веток
+
+- `development`: Build 0.028. Основа восстановлена на полном снимке Build 0.027 (`4abdaef2d500acbd58efa43810299b11d50fbdd8`), в котором добавлено исправление штатного GroundCover на пешеходных покрытиях.
+- Build 0.028 полностью удаляет старый кастомный плавающий радар EarthNG: удалены `LIMIT.drawRadar()`, вызов из driving window, радарный draw-list adapter и heading-up map transform. Во время обычного вождения этот радар больше не вызывает отрисовку карты.
+- Штатная мини-карта BeamNG и большая карта EarthNG по клавише M не удалялись.
+- Build markers синхронизированы: `release_info.lua`, `install.py` и Performance Monitor.
+- FPS после удаления радара ещё должен быть подтверждён в BeamNG; нулевую нагрузку без игрового замера не заявлять.
+- `stable/0.2` не изменялась: HEAD `ac8acaab47de8a69993c17bbcf8f25bfc1851f15`, Build 0.023, последняя зафиксированная работа — тоннели.
+
+## Сохранённые заметки по Performance Monitor
+
 - Реализован первый runtime/UI слой: отдельное Lua extension и HUD app.
 - Сэмплируется GE onUpdate dtReal; метрика обозначена как game-loop frame time, не GPU frame time.
 - Записываются average FPS, 1% low, P50/P95/P99, max frame time, stutters >33.3/50/100 ms, 0.25 s time series и Lua heap samples.

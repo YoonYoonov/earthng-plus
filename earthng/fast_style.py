@@ -160,7 +160,7 @@ KINDS = {
 # strips then (generator.lua decalsPresent).
 DECAL_FALLBACK = {'mark': None, 'mark_yellow': None, 'curb': 'concrete', 'edge_grass': None, 'edge_dirt': None}
 EDGES = ('edge_grass', 'edge_dirt')
-ART = '/e2r_stream/fast-art/v12'      # shared runtime art pack
+ART = '/e2r_stream/fast-art/v13'      # shared runtime art pack
 WALLS = ('panel', 'precast', 'brick', 'brick_red', 'brick_white', 'plaster', 'stucco', 'glass', 'windows', 'block')
 for w in WALLS:
     # walls carry their own UVs (one 3 m window cell per repeat, floors from the base)
@@ -429,7 +429,7 @@ TRACK_MIP_REF = 80
 # The generator repeats both UV axes at that world scale instead of stretching one tile
 # across the full field-track strip.
 RUTS_STEM = f'{ART}/real/ruts'
-RUTS_CORE = 1 / 1.45          # the bed's share of the strip width (generator.lua DECAL.rutsWide)
+RUTS_CORE = 0.90             # keep the ragged mask inside the bed; no decal is drawn over the side slopes
 _RUTS_MAPS = {
     'baseColorMap': RUTS_STEM + '.color.png',
     'normalMap': RUTS_STEM + '.normal.png',

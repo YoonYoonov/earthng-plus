@@ -140,3 +140,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.052 · Utah juniper shrub expansion
 `development` adds six Utah juniper models to the existing dry and hot desert shrub pools. Registry Phase 2 status is verified with no geometry warnings. Existing climate selection, material resolution, VFS filtering and scatter policy are unchanged. Runtime marker 0.052; in-game validation pending.
+
+
+## Build 0.053 · West Coast redwood canopy
+`development` adds six registry-verified West Coast redwood canopy variants to the existing `pineWest` selection pool. No new spawn points or density changes; models compete within existing selected tree placements. Runtime marker 0.053. Visual runtime validation remains pending.

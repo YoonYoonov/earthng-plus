@@ -567,7 +567,13 @@ local TREES = {
   ECA_TREE .. 'trees_beech/tree_beech_small_c.dae',
   ECA_TREE .. 'trees_beech/tree_beech_forest_a.dae',
   ECA_TREE .. 'trees_aspen/tree_aspen_small_a.dae',
+  ECA_TREE .. 'trees_aspen/tree_aspen_forest_a.dae',
   ECA_TREE .. 'trees_aspen/tree_aspen_forest_b.dae',
+  ECA_TREE .. 'trees_aspen/tree_aspen_large_a.dae',
+  ECA_TREE .. 'trees_aspen/tree_aspen_large_b.dae',
+  ECA_TREE .. 'trees_aspen/tree_aspen_overhang_a.dae',
+  ECA_TREE .. 'trees_aspen/tree_aspen_small_b.dae',
+  ECA_TREE .. 'trees_aspen/tree_aspen_small_d.dae',
   '/assets/meshes/foliage/trees_library/oak/tree_oak_sml_a.dae'}
 -- A single OSM tree node (not the forest lattice) uses the same diagnostic selection.
 -- Temporary visual test: mix three Pacific Northwest canopy species globally, with the

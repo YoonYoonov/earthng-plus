@@ -1,3 +1,9 @@
+## Build 0.066 · Shared beech library understory and deadwood (2026-12-24)
+
+Added six Phase 2-verified models from BeamNG's shared vegetation library to existing pools: four beech bush variants and two beech deadwood variants. They reuse the already-loaded East Coast beech material definitions. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Material rendering remains for in-game review.
+
+Build markers synchronized to 0.066 in `release_info.lua`, `install.py` and the Performance Monitor.
+
 ## Build 0.065 · Mediterranean canopy and Snowy Mountain deadwood (2026-12-24)
 
 Added six Phase 2-verified stock models to existing pools: the West Coast cypress, two Snowy Mountain cork-oak canopy variants, and three Snowy Mountain Douglas-fir deadwood forms (dead tree, branch cluster and chopped trunk). Registered the existing Snowy cork-oak material manifest; its JSON parses cleanly, while texture resolution and visual rendering remain subject to in-game review. Existing climate selection, VFS filtering, density, scale and placement rules are unchanged.

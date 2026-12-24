@@ -551,11 +551,11 @@ for _kind, _tex, _tint, _ground, _scale in (
     ('glacier', None, [.88, .92, .95, 1], 'SNOW', 24),
     ('bare_ground', 'dirt', [.86, .78, .62, 1], 'DIRT', 12),
     # Muted crumbly soil for the shoulders of gravel and dirt carriageways.
-    ('road_verge_dirt', 'dirt', [.66, .62, .56, 1], 'DIRT', 4.0, 'plan'),
-TINT['road_verge_dirt'] = [.66, .62, .56, 1]
+    ('road_verge_dirt', 'dirt', [.66, .62, .56, 1], 'DIRT', 4.0),
 ):
     KINDS[_kind] = (_tex, _tint, _ground, _scale, 'plan')
     TINT[_kind] = _tint
+TINT['road_verge_dirt'] = [.66, .62, .56, 1]
 # A station's or a yard's ground (landuse=railway, a 'paved' area: generator.lua draws it in
 # this): grey ballast, not the concrete of a car park
 KINDS['ballast'] = ('scree', [.60, .58, .55, 1], 'GRAVEL', 4, 'plan')

@@ -1,3 +1,8 @@
+## Build 0.031 · 2026-12-24
+- Temporarily replaced the material on all generated field-track rut overlays with BeamNG's stock wet-mud PBR set (\`/assets/materials/terrain/mud/mud/t_mud_*\`).
+- Kept field-track geometry, bed width, ragged opacity masks, two-track centre gap, decal lift and DIRT contact model unchanged. Changed the longitudinal texture repeat from 16:1 to 1:1 to match the square mud maps.
+- This is a global visual prototype for in-game inspection, not a regional material assignment. Runtime appearance and texture availability are not yet confirmed in-game.
+
 ## Build 0.030 · 2026-12-23
 - Kept the stock GroundCover pedestrian-path exclusion unchanged; no grass or custom vegetation systems were removed.
 - GroundCover diagnostics now run only while the Grass Debug HUD is open, at 1 Hz instead of 4 Hz. The JSONL write and UI event are therefore absent during normal driving.

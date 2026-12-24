@@ -671,7 +671,9 @@ local VEG = {
   -- meshes in the boreal fern scatter rather than mixing them into temperate understory.
   borealFloor = {ECA_GC .. 'lush_ferns_01_a.dae', ECA_GC .. 'lush_ferns_01_b.dae',
     ECA_GC .. 'lush_ferns_02_a.dae', ECA_GC .. 'lush_ferns_02_b.dae',
-    SNOWY_GC .. 's_gc_bilberry_plant_01.dae', SNOWY_GC .. 's_gc_bilberry_plant_02.dae'},
+    SNOWY_GC .. 's_gc_bilberry_plant_01.dae', SNOWY_GC .. 's_gc_bilberry_plant_02.dae',
+    SNOWY_GC .. 'lush_ferns_01_a.dae', SNOWY_GC .. 'lush_ferns_01_b.dae',
+    SNOWY_GC .. 'lush_ferns_02_a.dae', SNOWY_GC .. 'lush_ferns_02_b.dae'},
   -- the material files their shapes need (world.lua loads them; a game without one keeps going)
   materials = {'/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/main.materials.json',
     '/levels/east_coast_usa/art/shapes/trees/ECA_coast_bush/main.materials.json',
@@ -839,6 +841,7 @@ VEG.desertPlants = {UT .. 'groundcover/s_gc_utah_grey_bush_01.dae', UT .. 'groun
   JV .. 'groundcover/s_gc_jv_dry_plant_03.dae',
   UT .. 'groundcover/s_gc_dead_bush_01.dae',
   SNOWY_GC .. 's_gc_dead_bush_01.dae', SNOWY_GC .. 's_gc_dead_bush_02.dae',
+  SNOWY_GC .. 's_gc_dry_plant_01.dae', SNOWY_GC .. 's_gc_dry_plant_02.dae',
   SNOWY_GC .. 's_gc_fern_dry_01.dae', SNOWY_GC .. 's_gc_fern_dry_02.dae',
   SNOWY_GC .. 's_gc_fern_dry_03.dae', SNOWY_GC .. 's_gc_fern_dry_04.dae',
   UT .. 'groundcover/s_gc_dry_plant_01.dae',

@@ -856,7 +856,8 @@ VEG.palmFan = {WCA .. 'trees/trees_palm/fanpalm_full.dae', WCA .. 'trees/trees_p
 VEG.palmCoco = {JRI .. 'trees/trees_palm/palm_small.dae', JRI .. 'trees/trees_palm/palm_short.dae',   -- 9-25 m
   JRI .. 'trees/trees_palm/palm_medium.dae', JRI .. 'trees/trees_palm/palm_tall.dae', JRI .. 'trees/trees_palm/palm_bend_sml.dae'}
 VEG.tropical = {JRI .. 'trees/trees_tropical_1/tro_tree_1_huge.dae', JRI .. 'trees/trees_tropical_1/tro_tree_1_filler_02.dae',
-  JRI .. 'trees/trees_tropical_2/tro_tree_2_medium.dae',
+  JRI .. 'trees/trees_tropical_2/tro_tree_2_medium.dae', JRI .. 'trees/trees_tropical_2/tro_tree_2_large.dae',
+  JRI .. 'trees/trees_tropical_2/tro_tree_2_tall.dae', JRI .. 'trees/trees_tropical_2/tro_tree_2_tall_02.dae',
   JRI .. 'trees/trees_tropical_2/tro_tree_2_filler.dae', JRI .. 'trees/trees_tropical_2/tro_tree_2_tiny.dae'}
 VEG.tropicalBush = {JRI .. 'trees/bush_tropical_1/tro_bush_huge.dae', JRI .. 'trees/bush_tropical_1/tro_bush_small.dae',
   JRI .. 'trees/bush_tropical_1/tro_tree_1_bush_large.dae', JRI .. 'trees/bush_tropical_2/tro_bush_2_small.dae',

@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 import zipfile
 
-from PIL import Image, ImageChops, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 import far_tree_art
 import flag_art
@@ -1547,7 +1547,7 @@ def rail_art(r):
 # bed) is always solid; outside it the dirt ends raggedly, from the bed's edge to the decal's,
 # with grass biting in and dirt spilling out. The two-track one also opens a ragged strip of
 # the bed's grass down the middle.
-RUTS_ART_VERSION = '2'
+RUTS_ART_VERSION = '3'
 RUTS_PX = (256, 2048)
 
 
@@ -1583,7 +1583,7 @@ def ruts_masks(seed=2026):
 
 
 def ruts_pbr_maps(r):
-    """Prepare Poly Haven Brown Mud 03 at its authored 1.3 m tile scale."""
+    """Prepare softened Poly Haven Brown Mud 03 maps for a larger field-track tile."""
     source = (Path(__file__).resolve().parents[1] / 'ExtraMaterialsSet' /
               'brown_mud_03_2k' / 'textures')
     maps = (
@@ -1598,7 +1598,14 @@ def ruts_pbr_maps(r):
         with Image.open(path) as image:
             if image.size != (2048, 2048):
                 raise ValueError(f'{path}: expected 2048x2048, got {image.size}')
-            image.convert('RGB').save(r / target_name)
+            diffuse = image.convert('RGB')
+            if source_name == 'brown_mud_03_diff_2k.png':
+                # The source contains strongly defined brown puddle patches. Soften their
+                # local contrast and saturation so they read as damp soil, not standing water.
+                softened = diffuse.filter(ImageFilter.GaussianBlur(radius=20))
+                diffuse = Image.blend(diffuse, softened, 0.30)
+                diffuse = ImageEnhance.Color(diffuse).enhance(0.82)
+            diffuse.save(r / target_name)
 
     normal_path = source / 'brown_mud_03_nor_gl_2k.png'
     if not normal_path.is_file():

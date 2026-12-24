@@ -1869,7 +1869,7 @@ local function buildTile(key, wanted)
     end
     road.tile, road.source = {wanted.i, wanted.j}, r.descriptor.id
     road.materials = '/earthng/planet/materials.json'
-    road.packs = '/e2r_stream/fast-art/v10/packs.json'
+    road.packs = '/e2r_stream/fast-art/v12/packs.json'
     road.navSegments = type(nav) == 'table' and nav.segments or {}
     road.navSignals = type(nav) == 'table' and nav.signals or nil
     road.navNames = type(nav) == 'table' and nav.names or nil
@@ -1925,7 +1925,7 @@ local function buildTile(key, wanted)
     coroutine.yield(GRASS)
   end
   local options = {tileSize = size, regionId = r.descriptor.id, center = center, pause = active.pause,
-      materials = '/earthng/planet/materials.json', packs = '/e2r_stream/fast-art/v10/packs.json',
+      materials = '/earthng/planet/materials.json', packs = '/e2r_stream/fast-art/v12/packs.json',
       far = wanted.far, horizon = wanted.horizon, vista = wanted.vista, farDecor = wanted.decor and true or false,
       -- a far tile's trees as cards, where the planet's art has their sheet (M.farCards)
       farCards = wanted.far and not wanted.horizon and (wanted.trees or wanted.decor) and realStyle ~= false

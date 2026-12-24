@@ -160,7 +160,7 @@ KINDS = {
 # strips then (generator.lua decalsPresent).
 DECAL_FALLBACK = {'mark': None, 'mark_yellow': None, 'curb': 'concrete', 'edge_grass': None, 'edge_dirt': None}
 EDGES = ('edge_grass', 'edge_dirt')
-ART = '/e2r_stream/fast-art/v10'      # fast_art.ensure writes the facades there
+ART = '/e2r_stream/fast-art/v12'      # shared runtime art pack
 WALLS = ('panel', 'precast', 'brick', 'brick_red', 'brick_white', 'plaster', 'stucco', 'glass', 'windows', 'block')
 for w in WALLS:
     # walls carry their own UVs (one 3 m window cell per repeat, floors from the base)
@@ -425,13 +425,17 @@ TEXTURES['track'] = {'baseColorMap': f'{ART}/real/track.color.png', 'normalMap':
 KINDS['track'] = ('track', [.44, .42, .39, 1], 'GRAVEL', 1.0, 'strip')
 EXTRA['track'] = {'alphaTest': True, 'alphaRef': 60, 'castShadows': False}
 TRACK_MIP_REF = 80
-# Field-track overlays (generator.lua ROADS.ruts): prototype with BeamNG's stock wet-mud
-# terrain PBR set. The square tile repeats along the strip; our separate alpha masks keep the
-# ragged shoulders and two-track centre gap. Geometry, contact model and masks stay unchanged.
-RUTS_STEM = '/assets/materials/terrain/mud/mud/t_mud'
+# Poly Haven Brown Mud 03 (Rob Tuytel, CC0): authored as a 1.3 m square PBR tile.
+# The generator repeats both UV axes at that world scale instead of stretching one tile
+# across the full field-track strip.
+RUTS_STEM = f'{ART}/real/ruts'
 RUTS_CORE = 1 / 1.45          # the bed's share of the strip width (generator.lua DECAL.rutsWide)
-_RUTS_MAPS = {'baseColorMap': RUTS_STEM + '_b.png', 'normalMap': RUTS_STEM + '_nm.png',
-              'roughnessMap': RUTS_STEM + '_r.png', 'ambientOcclusionMap': RUTS_STEM + '_ao.png'}
+_RUTS_MAPS = {
+    'baseColorMap': RUTS_STEM + '.color.png',
+    'normalMap': RUTS_STEM + '.normal.png',
+    'roughnessMap': RUTS_STEM + '.data.png',
+    'ambientOcclusionMap': f'{ART}/real/ruts_ao.data.png',
+}
 TEXTURES['ruts'] = {**_RUTS_MAPS, 'opacityMap': f'{ART}/real/ruts_o.data.png'}
 TEXTURES['ruts_two'] = {**_RUTS_MAPS, 'opacityMap': f'{ART}/real/ruts_two_o.data.png'}
 # Neutral tint preserves the source PBR albedo for every overlay variant. The variants retain

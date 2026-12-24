@@ -1184,14 +1184,15 @@ local DECAL = {markRepeat = 6.4, markSpread = 1.45, markLift = .008,
   edgeWidth = 2, edgeAt = .38, edgeIn = .6, edgeRepeat = 8, edgeLift = {.004, .03},
   curbRepeat = 2, curbRow = {.005, .195},
   dirtRoads = {motorway = true, trunk = true, primary = true, secondary = true, tertiary = true}}
--- Field-track overlays (ROADS.ruts, fast_style RUTS): prototype with BeamNG's stock
--- square wet-mud terrain PBR tile. A 1:1 longitudinal repeat matches its square maps; the
--- existing bed geometry, ragged opacity masks and lift are unchanged.
-DECAL.rutsWide, DECAL.rutsAspect, DECAL.rutsLift = 1.45, 1, {.006, .03}
-DECAL.rutsMaps = {}
-for _, suffix in ipairs({'_b', '_nm', '_r', '_ao'}) do
-  DECAL.rutsMaps[#DECAL.rutsMaps + 1] = '/assets/materials/terrain/mud/mud/t_mud' .. suffix .. '.png'
-end
+-- Brown Mud 03 is a 1.3 m square PBR tile. Both UV axes repeat at that physical scale;
+-- the previous single U repeat stretched the 2K map across the full strip width.
+DECAL.rutsWide, DECAL.rutsTile, DECAL.rutsLift = 1.45, 1.3, {.006, .03}
+DECAL.rutsMaps = {
+  '/e2r_stream/fast-art/v12/real/ruts.color.dds',
+  '/e2r_stream/fast-art/v12/real/ruts.normal.dds',
+  '/e2r_stream/fast-art/v12/real/ruts.data.dds',
+  '/e2r_stream/fast-art/v12/real/ruts_ao.data.dds'
+}
 local BUILT_BIN = 50   -- m: bins of the built-up share (sidewalks, town groves)
 -- Every map of the edge materials (fast_style.TEXTURES). A game without one of them (an older
 -- BeamNG) gets the fallback materials from world.lua, and no edge strip is drawn.
@@ -5982,7 +5983,7 @@ function ROADS.YARD.paving(tags, town)
   local Y = ROADS.YARD
   if not town then return 'sidewalk' end
   if Y.art == nil then
-    Y.art = not FS or FS:fileExists('/e2r_stream/fast-art/v10/real/sidewalk_tile.color.dds') or false
+    Y.art = not FS or FS:fileExists('/e2r_stream/fast-art/v12/real/sidewalk_tile.color.dds') or false
   end
   if not Y.art then return 'sidewalk' end
   return Y.main[(LINKLESS[tags.highway or ''])] and 'sidewalk_tile' or 'sidewalk_asphalt'
@@ -6294,7 +6295,7 @@ end
 function ROADS.ruts(kind, o)
   local hw = o.hw
   local hd = hw * DECAL.rutsWide
-  local span = 2 * hd * DECAL.rutsAspect
+  local span = DECAL.rutsTile
   local function corner(k, offset, v)
     local s = math.abs(offset)
     local p = o.edge(k, offset, o.low)
@@ -6306,7 +6307,7 @@ function ROADS.ruts(kind, o)
       local t = (s - hw) / o.shoulder
       p[3] = inner[3] + (zout - inner[3]) * t + o.low + (o.high - o.low) * (s - hw) / (hd - hw)
     end
-    p[4], p[5] = (1 - offset / hd) / 2, v
+    p[4], p[5] = (hd - offset) / DECAL.rutsTile, v
     p[6], p[7], p[8] = o.normal(p[1], p[2])
     return p
   end
@@ -8252,7 +8253,7 @@ end
 -- ZIP built before them, whose materials do not know these kinds.
 function BLD.drawnArt()
   if BLD.artFound == nil then
-    BLD.artFound = not FS or FS:fileExists('/e2r_stream/fast-art/v10/real/sh_render.color.dds') or false
+    BLD.artFound = not FS or FS:fileExists('/e2r_stream/fast-art/v12/real/sh_render.color.dds') or false
   end
   return BLD.artFound
 end
@@ -8261,7 +8262,7 @@ end
 -- roofs, a few house walls). A planet built without them draws outbuildings as before.
 function BLD.ownArt()
   if BLD.ownFound == nil then
-    BLD.ownFound = FS and FS:fileExists('/e2r_stream/fast-art/v10/real/sh_o_cinder.color.dds') or false
+    BLD.ownFound = FS and FS:fileExists('/e2r_stream/fast-art/v12/real/sh_o_cinder.color.dds') or false
   end
   return BLD.ownFound
 end
@@ -8305,7 +8306,7 @@ BLD.SMALL.cells = {cols = 4, rows = 2, px = 512, gutter = 6.5, gate = 6, shed = 
 
 function BLD.ownCells()
   if BLD.cellsFound == nil then
-    BLD.cellsFound = FS and FS:fileExists('/e2r_stream/fast-art/v10/real/ob_cells.color.dds') or false
+    BLD.cellsFound = FS and FS:fileExists('/e2r_stream/fast-art/v12/real/ob_cells.color.dds') or false
   end
   return BLD.cellsFound
 end

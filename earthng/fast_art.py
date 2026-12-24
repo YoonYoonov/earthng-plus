@@ -32,7 +32,7 @@ import tour_names_art
 import fast_photo as photo
 import fast_style as style
 
-VERSION = 'v11'
+VERSION = 'v12'
 CELL = 3.0          # m per texture repeat on walls: one window, one floor
 PX = 1024           # texture size: as the game's own (a 256 px swap kept its 1024 mip chain and failed)
 
@@ -1547,7 +1547,7 @@ def rail_art(r):
 # bed) is always solid; outside it the dirt ends raggedly, from the bed's edge to the decal's,
 # with grass biting in and dirt spilling out. The two-track one also opens a ragged strip of
 # the bed's grass down the middle.
-RUTS_ART_VERSION = '1'
+RUTS_ART_VERSION = '2'
 RUTS_PX = (256, 2048)
 
 
@@ -1582,7 +1582,37 @@ def ruts_masks(seed=2026):
     return (full * 255).astype(np.uint8), (two * 255).astype(np.uint8)
 
 
+def ruts_pbr_maps(r):
+    """Prepare Poly Haven Brown Mud 03 at its authored 1.3 m tile scale."""
+    source = (Path(__file__).resolve().parents[1] / 'ExtraMaterialsSet' /
+              'brown_mud_03_2k' / 'textures')
+    maps = (
+        ('brown_mud_03_diff_2k.png', 'ruts.color.png'),
+        ('brown_mud_03_rough_2k.png', 'ruts.data.png'),
+        ('brown_mud_03_ao_2k.png', 'ruts_ao.data.png'),
+    )
+    for source_name, target_name in maps:
+        path = source / source_name
+        if not path.is_file():
+            raise FileNotFoundError(f'Brown Mud 03 source map is missing: {path}')
+        with Image.open(path) as image:
+            if image.size != (2048, 2048):
+                raise ValueError(f'{path}: expected 2048x2048, got {image.size}')
+            image.convert('RGB').save(r / target_name)
+
+    normal_path = source / 'brown_mud_03_nor_gl_2k.png'
+    if not normal_path.is_file():
+        raise FileNotFoundError(f'Brown Mud 03 OpenGL normal map is missing: {normal_path}')
+    with Image.open(normal_path) as image:
+        if image.size != (2048, 2048):
+            raise ValueError(f'{normal_path}: expected 2048x2048, got {image.size}')
+        red, green, blue = image.convert('RGB').split()
+        # BeamNG uses DirectX-style tangent Y; convert Poly Haven's OpenGL normal.
+        Image.merge('RGB', (red, green.point(lambda value: 255 - value), blue)).save(r / 'ruts.normal.png')
+
+
 def ruts_art(r):
+    ruts_pbr_maps(r)
     full, two = ruts_masks()
     Image.fromarray(full).convert('RGB').save(r / 'ruts_o.data.png')
     Image.fromarray(two).convert('RGB').save(r / 'ruts_two_o.data.png')

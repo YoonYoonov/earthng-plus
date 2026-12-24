@@ -1,3 +1,10 @@
+## Build 0.032 · 2026-12-24
+- Replaced the failed stock wet-mud rut prototype with Poly Haven Brown Mud 03 (Rob Tuytel, CC0), using the supplied 2K diffuse, OpenGL normal, roughness and AO maps.
+- Converted the OpenGL normal map to BeamNG's tangent-space convention and retained the source resolution; the unused ARM/specular/displacement maps are not applied.
+- Corrected the rut UVs to repeat the authored 1.3 m square tile across both axes. Previously one tile was stretched over the full overlay width and length, softening the surface.
+- Preserved rut geometry, bed width, ragged opacity masks, two-track centre gap, decal lift and DIRT contact model. Migrated the active fast-art VFS path from v10 to v12 and updated the installer to carry the maps and material definitions into the installed ZIP.
+- Static implementation only; in-game appearance and texture streaming still require user confirmation.
+
 ## Build 0.031 · 2026-12-24
 - Temporarily replaced the material on all generated field-track rut overlays with BeamNG's stock wet-mud PBR set (\`/assets/materials/terrain/mud/mud/t_mud_*\`).
 - Kept field-track geometry, bed width, ragged opacity masks, two-track centre gap, decal lift and DIRT contact model unchanged. Changed the longitudinal texture repeat from 16:1 to 1:1 to match the square mud maps.

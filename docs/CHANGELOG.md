@@ -1,3 +1,9 @@
+## Build 0.064 · Snowy Mountain poplar, fir and juniper variants (2026-12-24)
+
+Added six Phase 2-verified stock models to existing pools: three Snowy Mountain poplar canopy variants, two Douglas-fir small-crown variants and the Utah juniper dead-branch model. The Snowy poplar, Douglas-fir and Utah juniper material manifests are already registered. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Visual fit remains for in-game review.
+
+Build markers synchronized to 0.064 in `release_info.lua`, `install.py` and the Performance Monitor.
+
 ## Build 0.063 · Snowy Mountain shrub and aspen variants (2026-12-24)
 
 Added seven Phase 2-verified stock models to existing pools: three Snowy Mountain aspen bush forms, the Snowy Mountain shrub-g variant, and two additional Snowy Mountain aspen small crowns; the West Coast Spanish bayonet variant joins the hot-desert shrub set. Existing birch, shrub, groundcover and shared level material manifests are reused. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Visual fit remains for in-game review.

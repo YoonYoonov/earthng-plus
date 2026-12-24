@@ -2532,3 +2532,10 @@ Build markers synchronized to 0.036 in `release_info.lua`, `install.py` and the 
 Added three registry-listed East Coast USA deadwood models to the existing forest deadwood pool: beech dead B, Douglas fir dead 02 and oak dead A. They use the existing `VEG.have` VFS availability filter and the current deadwood scatter/road-clearance path. No new material manifest, spawn-density, spacing, cap, scale or geometry changes were made.
 
 Build markers synchronized to 0.037 in `release_info.lua`, `install.py` and the Performance Monitor. Registry technical status confirms the candidate DAE records, not in-game rendering or runtime availability; user validation remains pending.
+
+
+## Build 0.038 tropical shrub variants (2026-12-24)
+
+Added `tro_bush_2_tiny.dae` and `tro_bush_2_tiny_b.dae` from Jungle Rock Island's `bush_tropical_2` folder to the existing `VEG.tropicalBush` pool. Both registry records are role=shrub, phase-2 technical status=verified, with no geometry warnings. Existing rainforest/savanna selection, `VEG.have` VFS filtering and stock material manifest are reused; no density, spacing, scale or geometry changes were made.
+
+Build markers synchronized to 0.038 in `release_info.lua`, `install.py` and the Performance Monitor. Registry validation is not a substitute for in-game visual/runtime confirmation.

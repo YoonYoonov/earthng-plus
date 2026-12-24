@@ -1,3 +1,8 @@
+## Build 0.028 · 2026-12-24
+- Removed the standalone custom EarthNG driving radar completely: its window, per-frame map rendering call, heading-up draw-list adapter and radar-only map transform are gone.
+- The standard BeamNG minimap and the full M-map remain unchanged; ordinary map rendering is retained.
+- Synchronized runtime version markers and installer expectation to Build 0.028. FPS impact requires in-game confirmation.
+
 ## Build 0.027 · 2026-12-23
 - Fixed stock BeamNG GroundCover growing over mapped pedestrian surfaces. The hidden Turf TerrainBlock now retains ground height but assigns its no-cover `None` layer on footways, pedestrian paved areas and generated sidewalks, preventing the bare-ground fallback from re-enabling grass.
 - Added a TerrainBlock layer-map regression test for park footways, pedestrian plazas, both generated sidewalks and adjacent grass. Automated verification pending.

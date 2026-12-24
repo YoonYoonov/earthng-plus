@@ -1,3 +1,9 @@
+## Build 0.062 · Snowy Mountain Douglas-fir variants (2026-12-24)
+
+Added eight Snowy Mountain Douglas-fir models to existing mountain vegetation pools: four standard large crowns, two small crowns and two dwarf bush forms. The Snowy Mountain Douglas-fir and shrub material manifests are already registered. Climate selectors, VFS filtering, density, scale and placement rules are unchanged. Visual scale and suitability remain for in-game review.
+
+Build markers synchronized to 0.062 in `release_info.lua`, `install.py` and the Performance Monitor.
+
 ## Build 0.061 · Snowy Mountain aspen canopy variants (2026-12-24)
 
 Added six Snowy Mountain aspen models to the existing mixed-forest canopy pool: two forest forms, two large crowns and two small crowns. Their birch-folder material manifest is already registered by the stock vegetation loader. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Visual scale and suitability remain for in-game review.

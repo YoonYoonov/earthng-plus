@@ -661,7 +661,10 @@ local VEG = {
     SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_b.dae',
     SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_c.dae',
     SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_d.dae',
-    ECA_TREE .. 'trees_douglasfir/tree_douglasfir_small_a.dae', ECA_TREE .. 'trees_douglasfir/tree_douglasfir_small_c.dae'},
+    ECA_TREE .. 'trees_douglasfir/tree_douglasfir_small_a.dae', ECA_TREE .. 'trees_douglasfir/tree_douglasfir_small_c.dae',
+    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_large_a.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_large_b.dae',
+    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_large_c.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_large_d.dae',
+    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_small_a.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_small_b.dae'},
   bush = BUSHES,
   grass = GRASS, grassMesh = GRASS_MESH, rocks = ROCKS, tree = TREE,
   flowers = {ECA_GC .. 'Clover_closetop.dae', ECA_GC .. 'daisies_closetop.dae'},
@@ -952,6 +955,7 @@ VEG.tundraShrub = {UT .. 'trees/Juniper/Juniper_bush_small_01.dae', UT .. 'trees
   SNOWY_TREE .. 'trees_shrub/shrub_a.dae', SNOWY_TREE .. 'trees_shrub/shrub_b.dae',
   SNOWY_TREE .. 'trees_shrub/shrub_c.dae', SNOWY_TREE .. 'trees_shrub/shrub_d.dae',
   SNOWY_TREE .. 'trees_shrub/shrub_e.dae', SNOWY_TREE .. 'trees_shrub/shrub_f.dae',
+    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_bush_a.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_bush_b.dae',
   '/assets/meshes/foliage/bushes/generibush_small.dae'}
 -- the material files of every level folder above (world.lua loads one when a tile first names it)
 VEG.stock = {

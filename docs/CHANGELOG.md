@@ -1,3 +1,9 @@
+## Build 0.024 · 2026-12-24
+- Disabled physical collisions for both OSM-mapped tree nodes and generated roadside trees. They are no longer marked as solid props; the runtime ForestItemData path therefore keeps them non-collidable, with a `None` fallback for TSStatic.
+- Other street furniture and gameplay objects retain their existing collision behaviour.
+- Added a generator regression test covering mapped and generated roadside trees.
+- No new tunnel or Ground Cover changes are included. In-game collision and FPS verification are pending.
+
 ## Build 0.023 · 2026-12-23
 - Reverted all tunnel-crossing road experiments to the Build 0.019 generator baseline. The attempted dirt/track-road clipping is removed, including its unverified regression test.
 - Kept the Build 0.019 tunnel-aware buried-vehicle recovery and the later empty-manifest fallback fix in world.lua.

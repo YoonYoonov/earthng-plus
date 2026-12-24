@@ -22,6 +22,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import zipfile
 
@@ -37,7 +38,7 @@ EXCLUDED_FILES = {"earthng/planet/guide.json"}
 EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/", "ui/modules/apps/EarthNGBuildNumber/", "ui/modules/apps/EarthNGPerformanceMonitor/")
 OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua", "ui/modules/apps/EarthNGModInfo/")
 
-EXPECTED_BUILD_ID = "0.028"
+EXPECTED_BUILD_ID = "0.034"
 EXPECTED_GRASS_EVENT = "EarthNGGrassDebugUpdate"
 RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
 WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"
@@ -75,6 +76,81 @@ def ensure_dependencies() -> None:
         subprocess.check_call([
             sys.executable, "-m", "pip", "install", "-r", str(requirements)
         ])
+
+
+def patch_fast_art_assets(entries: dict[str, bytes]) -> None:
+    """Migrate the active art pack, add Brown Mud 03 maps and rebuild the rut materials."""
+    sys.path.insert(0, str(ROOT / "earthng"))
+    import fast_art
+    import fast_style
+
+    target_version = fast_art.VERSION
+    target_prefix = f"e2r_stream/fast-art/{target_version}/"
+    candidates = (target_version, "v13", "v12", "v11", "v10")
+    source_version = next(
+        (version for version in candidates
+         if f"e2r_stream/fast-art/{version}/packs.json" in entries),
+        None,
+    )
+    if source_version is None:
+        raise RuntimeError("The installed planet ZIP has no recognised fast-art pack manifest.")
+    source_prefix = f"e2r_stream/fast-art/{source_version}/"
+    source_manifest_path = source_prefix + "packs.json"
+    materials_path = "earthng/planet/materials.json"
+    if materials_path not in entries:
+        raise RuntimeError("The installed planet ZIP is missing its materials.json.")
+
+    source_art = [(name, data) for name, data in entries.items() if name.startswith(source_prefix)]
+    if not source_art:
+        raise RuntimeError(f"The installed planet ZIP has no {source_prefix} assets.")
+    for name, data in source_art:
+        entries[target_prefix + name[len(source_prefix):]] = data
+
+    target_root = f"/e2r_stream/fast-art/{target_version}/"
+
+    def relocated_json(data):
+        text = data.decode("utf-8")
+        for version in ("v10", "v11", "v12", "v13"):
+            text = text.replace(f"/e2r_stream/fast-art/{version}/", target_root)
+        return json.loads(text)
+
+    manifest = relocated_json(entries[source_manifest_path])
+    base = f"/e2r_stream/fast-art/{target_version}"
+    for pack in fast_art.PACKS:
+        if pack not in manifest.get("fields", {}):
+            raise RuntimeError(f"The installed fast-art manifest is missing pack {pack!r}.")
+        fields = fast_art.pack_fields(pack, base)
+        for kind in (*fast_style.RUTS, "road_verge_dirt"):
+            key = "e2rf_" + kind
+            manifest["fields"][pack][key] = fast_style.dds(fields[key])
+    seen = set()
+    manifest["warm"] = {
+        pack: fast_art.warm_defs(pack, manifest["fields"][pack], seen)
+        for pack in fast_art.PACKS
+    }
+    entries[target_prefix + "packs.json"] = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
+
+    materials = relocated_json(entries[materials_path])
+    for kind in (*fast_style.RUTS, "road_verge_dirt"):
+        key = "e2rf_" + kind
+        materials[key] = fast_style.MATERIALS[key]
+    entries[materials_path] = json.dumps(materials, ensure_ascii=False).encode("utf-8")
+
+    with tempfile.TemporaryDirectory(prefix="earthng-ruts-") as temporary:
+        art = Path(temporary) / "real"
+        art.mkdir(parents=True, exist_ok=True)
+        fast_art.ruts_art(art)
+        fast_art.to_dds(art)
+        for source in art.glob("*.dds"):
+            entries[target_prefix + "real/" + source.name] = source.read_bytes()
+
+    for version in ("v10", "v11", "v12", "v13"):
+        if version == target_version:
+            continue
+        obsolete_prefix = f"e2r_stream/fast-art/{version}/"
+        for name in list(entries):
+            if name.startswith(obsolete_prefix):
+                del entries[name]
 
 
 def patch_installed_planet(base_zip: Path, output_zip: Path, lang: str) -> Path:
@@ -125,6 +201,7 @@ def patch_installed_planet(base_zip: Path, output_zip: Path, lang: str) -> Path:
             and not any(token.lower() in name.lower() for token in OBSOLETE_ARCHIVE_PATHS)
         }
         entries.update(replacements)
+        patch_fast_art_assets(entries)
 
         with zipfile.ZipFile(
             temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6
@@ -206,18 +283,19 @@ def inspect_basemap_images(archive_path: Path, stage: str) -> int:
     return len(bad)
 
 
-def refresh_fast_art_manifest(game_dir: Path) -> None:
-    """Refresh the live material manifest from the current, non-diagnostic style definitions."""
+def refresh_fast_art_manifest(game_dir: Path, archive_path: Path) -> None:
+    """Mirror the exact manifest shipped in the installed planet ZIP into the user VFS overlay."""
     sys.path.insert(0, str(ROOT / "earthng"))
     import fast_art
 
+    member = f"e2r_stream/fast-art/{fast_art.VERSION}/packs.json"
+    with zipfile.ZipFile(archive_path, "r") as archive:
+        manifest = archive.read(member)
     art_root = fast_art.root(game_dir)
     art_root.mkdir(parents=True, exist_ok=True)
-    fast_art.write_manifest(art_root)
+    (art_root / "packs.json").write_bytes(manifest)
 
-    say(f"Refreshed normal fast-art material manifest: {art_root / 'packs.json'}")
-
-
+    say(f"Refreshed fast-art material manifest: {art_root / 'packs.json'}")
 def install_surface_probe_app(game_dir: Path) -> None:
     """Install the read-only wheel contact UI app in its required user-folder location."""
     source = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGSurfaceProbe"
@@ -405,7 +483,7 @@ def main() -> int:
             say("Skipping optional RESOLVE query artifacts as requested.")
         else:
             install_ecoregion_artifacts(game_dir)
-        refresh_fast_art_manifest(game_dir)
+        refresh_fast_art_manifest(game_dir, installed_zip)
         install_surface_probe_app(game_dir)
         install_grass_debug_app(game_dir)
         install_build_number_app(game_dir)

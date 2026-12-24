@@ -67,6 +67,7 @@ angular.module('beamng.apps')
       scope.info = null;
       scope.live = false;
       scope.value = function (v) { return v == null ? 'n/a' : v; };
+      bngApi.engineLua('if extensions.e2r_world and extensions.e2r_world.setGrassDebugVisible then extensions.e2r_world.setGrassDebugVisible(true) end');
       scope.$on('EarthNGGrassDebugUpdate', function (event, payload) {
         scope.$evalAsync(function () {
           if (payload) {
@@ -76,6 +77,9 @@ angular.module('beamng.apps')
           scope.info = payload || null;
           scope.live = !!payload;
         });
+      });
+      scope.$on('$destroy', function () {
+        bngApi.engineLua('if extensions.e2r_world and extensions.e2r_world.setGrassDebugVisible then extensions.e2r_world.setGrassDebugVisible(false) end');
       });
     }
   };

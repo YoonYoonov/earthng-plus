@@ -1,11 +1,44 @@
-## Build 0.028 · 2026-12-24
-- Removed the standalone custom EarthNG driving radar completely: its window, per-frame map rendering call, heading-up draw-list adapter and radar-only map transform are gone.
-- The standard BeamNG minimap and the full M-map remain unchanged; ordinary map rendering is retained.
-- Synchronized runtime version markers and installer expectation to Build 0.028. FPS impact requires in-game confirmation.
+## Build 0.034 · 2026-12-24
+- Replaced the green grass material on graded-road shoulders (grades 2–4: gravel, dirt/earth and broken surfaces) with a muted crumbly-soil PBR material using BeamNG's existing `dirt_crumbly` maps.
+- Kept paved-road verges, grade-5 overgrown roads, central rut overlays, road geometry and collision unchanged. The shoulder texture repeats every 4.0 m to keep detail readable without looking noisy.
+- Migrated the generated fast-art pack from v13 to v14 and updated the installer to migrate older packs and include the new material definition. In-game appearance still requires user confirmation.
+
+## Build 0.033 · 2026-12-24
+- Narrowed the rut decal to the bed width so its material no longer covers the side slopes; moved the ragged alpha edge inside the bed.
+- Increased Brown Mud 03 UV tile size from 1.3 m to 3.2 m in both axes.
+- Softened the diffuse map's puddle patches by blending 30% Gaussian-blurred colour and reducing saturation to 82%; geometry, centre gap and DIRT contact model remain unchanged.
+- Migrated the runtime art pack from v12 to v13 and synchronized build markers. In-game verification pending.
+
+## Build 0.032 · 2026-12-24
+- Replaced the failed stock wet-mud rut prototype with Poly Haven Brown Mud 03 (Rob Tuytel, CC0), using the supplied 2K diffuse, OpenGL normal, roughness and AO maps.
+- Converted the OpenGL normal map to BeamNG's tangent-space convention and retained the source resolution; the unused ARM/specular/displacement maps are not applied.
+- Corrected the rut UVs to repeat the authored 1.3 m square tile across both axes. Previously one tile was stretched over the full overlay width and length, softening the surface.
+- Preserved rut geometry, bed width, ragged opacity masks, two-track centre gap, decal lift and DIRT contact model. Migrated the active fast-art VFS path from v10 to v12 and updated the installer to carry the maps and material definitions into the installed ZIP.
+- Static implementation only; in-game appearance and texture streaming still require user confirmation.
+
+## Build 0.031 · 2026-12-24
+- Temporarily replaced the material on all generated field-track rut overlays with BeamNG's stock wet-mud PBR set (\`/assets/materials/terrain/mud/mud/t_mud_*\`).
+- Kept field-track geometry, bed width, ragged opacity masks, two-track centre gap, decal lift and DIRT contact model unchanged. Changed the longitudinal texture repeat from 16:1 to 1:1 to match the square mud maps.
+- This is a global visual prototype for in-game inspection, not a regional material assignment. Runtime appearance and texture availability are not yet confirmed in-game.
+
+## Build 0.030 · 2026-12-23
+- Kept the stock GroundCover pedestrian-path exclusion unchanged; no grass or custom vegetation systems were removed.
+- GroundCover diagnostics now run only while the Grass Debug HUD is open, at 1 Hz instead of 4 Hz. The JSONL write and UI event are therefore absent during normal driving.
+- Read GroundCover counters through the BeamNG 0.40 `VariableRegistry.get` API only; removed the deprecated `getVariable` fallback that continued generating four engine warnings per poll.
+- Register the worker VM entry with `rawset` because its global name is intentionally shared with queued vehicle-VM commands; avoid repeated global-creation warnings.
+- Set manual unload modes for the EarthNG extensions before loading them.
+- Runtime FPS and remaining engine-side material/asset errors still require a fresh in-game log and user confirmation.
+
+## Build 0.029 · 2026-12-23
+- Restricted pedestrian-path masking to the stock GroundCover TerrainBlock layer map. Removed the extra path checks from custom flora, shrubs, tree rows, lawn scatter and shore vegetation.
+- Build the path spatial index only for near tiles that actually generate the hidden GroundCover TerrainBlock, avoiding mask construction on distant tiles and tiles without GroundCover.
+- Runtime performance confirmation pending.
+- Replaced deprecated `getConsoleVariable(...)` calls in GroundCover diagnostics with `variableRegistry.get(...)`, eliminating the engine deprecation warnings emitted four times per diagnostic poll.
+- Build 0.027's stock GroundCover exclusion was confirmed working in-game by the user. Build 0.028 diagnostic API change is pending installation/runtime confirmation.
 
 ## Build 0.027 · 2026-12-23
 - Fixed stock BeamNG GroundCover growing over mapped pedestrian surfaces. The hidden Turf TerrainBlock now retains ground height but assigns its no-cover `None` layer on footways, pedestrian paved areas and generated sidewalks, preventing the bare-ground fallback from re-enabling grass.
-- Added a TerrainBlock layer-map regression test for park footways, pedestrian plazas, both generated sidewalks and adjacent grass. Automated verification pending.
+- Added a TerrainBlock layer-map regression test for park footways, pedestrian plazas, both generated sidewalks and adjacent grass. Automated tests passed; the user confirmed the stock GroundCover exclusion works in-game.
 
 ## Build 0.026 · 2026-12-23
 - Corrected sidewalk exclusion: only actual sidewalk metadata contributes to the pedestrian mask. Kerbs without sidewalks no longer suppress grass on the road verge.
@@ -130,3 +163,8 @@
 - Установщик проверяет все уникальные тайлы basemap по PNG signature, SHA-1-префиксу имени и фактическому декодированию Pillow; проблемы выводятся как предупреждения с путями.
 - Синхронизированы Performance Monitor BUILD, `release_info.lua` и `EXPECTED_BUILD_ID` установщика.
 - Проверка восстановления карты в BeamNG ожидает подтверждения пользователя.
+
+## Build 0.029 material update
+- Replaced the uniform dirt_crumbly material on narrow rural field-track overlays with BeamNG's stock Dirt_road_variation_02 decal, preserving road geometry and separate opacity masks.
+- Restored the original 16:1 texture aspect. Material pack regenerated under fast_art v11.
+- Implementation commits: 5df2c68a340d, fdfc30f19a2e, 3907b917, 9c5c6aac.

@@ -301,6 +301,34 @@ class RoadDecalTests(unittest.TestCase):
 class RutsTests(unittest.TestCase):
     """Field tracks' ruts (fast_style RUTS, fast_art.ruts_art, generator.lua ROADS.ruts)."""
 
+    def test_generator_uses_the_authored_physical_tile_scale(self):
+        source = (ROOT / 'mod/lua/ge/extensions/e2r/generator.lua').read_text(encoding='utf8')
+        self.assertIn("DECAL.rutsWide, DECAL.rutsTile, DECAL.rutsLift = 1.0, 3.2,", source)
+        self.assertIn("local span = DECAL.rutsTile", source)
+        self.assertIn("(hd - offset) / DECAL.rutsTile", source)
+        self.assertIn("'/e2r_stream/fast-art/v14/real/ruts.color.dds'", source)
+
+    def test_graded_road_shoulders_use_muted_crumbly_soil(self):
+        self.assertEqual(style.KINDS['road_verge_dirt'], ('dirt', [.66, .62, .56, 1], 'DIRT', 4.0, 'plan'))
+        self.assertEqual(style.TINT['road_verge_dirt'], [.66, .62, .56, 1])
+        source = (ROOT / 'mod/lua/ge/extensions/e2r/generator.lua').read_text(encoding='utf8')
+        self.assertIn("local stripVergeKind = (strip.grade >= 2 and strip.grade <= 4) and 'road_verge_dirt' or vergeKind", source)
+        self.assertIn("emit(groundMesh, stripVergeKind, verge, item[2], true)", source)
+
+    def test_brown_mud_source_maps_are_prepared_for_beamng(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            art.ruts_pbr_maps(out)
+            expected = ('ruts.color.png', 'ruts.normal.png', 'ruts.data.png', 'ruts_ao.data.png')
+            for name in expected:
+                with Image.open(out / name) as image:
+                    self.assertEqual(image.size, (2048, 2048))
+            source = ROOT / 'ExtraMaterialsSet' / 'brown_mud_03_2k' / 'textures' / 'brown_mud_03_nor_gl_2k.png'
+            with Image.open(source) as image:
+                red, green, blue = image.convert('RGB').getpixel((0, 0))
+            with Image.open(out / 'ruts.normal.png') as image:
+                self.assertEqual(image.getpixel((0, 0)), (red, 255 - green, blue))
+
     def test_ruts_are_the_real_packs_own(self):
         base = '/e2r_stream/fast-art/' + art.VERSION
         for kind, (_, _, ground) in style.RUTS.items():
@@ -310,8 +338,10 @@ class RutsTests(unittest.TestCase):
             self.assertEqual(material['alphaRef'], style.RUTS_REF)
             self.assertFalse(material['castShadows'])
             self.assertEqual(material['groundType'], ground)
-            self.assertTrue(stage['baseColorMap'].startswith(style.RUTS_STEM))
-            self.assertTrue(stage['normalMap'].startswith(style.RUTS_STEM))
+            self.assertEqual(stage['baseColorMap'], style.RUTS_STEM + '.color.dds')
+            self.assertEqual(stage['normalMap'], style.RUTS_STEM + '.normal.dds')
+            self.assertEqual(stage['roughnessMap'], style.RUTS_STEM + '.data.dds')
+            self.assertEqual(stage['ambientOcclusionMap'], style.ART + '/real/ruts_ao.data.dds')
             self.assertTrue(stage['opacityMap'].startswith(base + '/real/ruts'))
             self.assertTrue(stage['opacityMap'].endswith('.dds'))
             # an older game without the maps: a flat colour, and the generator draws none
@@ -319,7 +349,7 @@ class RutsTests(unittest.TestCase):
         real = art.pack_fields('real', base)
         for kind in style.RUTS:
             self.assertNotIn('opacityFactor', real['e2rf_' + kind])
-        self.assertNotEqual(real['e2rf_ruts_dirt']['baseColorFactor'], real['e2rf_ruts_dry']['baseColorFactor'])
+        self.assertEqual(real['e2rf_ruts_dirt']['baseColorFactor'], real['e2rf_ruts_dry']['baseColorFactor'])
         for pack in art.PACKS:
             if pack == 'real':
                 continue

@@ -1184,15 +1184,15 @@ local DECAL = {markRepeat = 6.4, markSpread = 1.45, markLift = .008,
   edgeWidth = 2, edgeAt = .38, edgeIn = .6, edgeRepeat = 8, edgeLift = {.004, .03},
   curbRepeat = 2, curbRow = {.005, .195},
   dirtRoads = {motorway = true, trunk = true, primary = true, secondary = true, tertiary = true}}
--- Field-track overlays (ROADS.ruts, fast_style RUTS): one square tileable PBR soil material
--- across the bed and its ragged shoulders. The same soil texture repeats about once per track
--- width (rutsAspect = 1), rather than stretching one narrow 256 x 4096 decal over many metres.
--- The bed is the middle 1 / rutsWide of its width; fast_art supplies the ragged opacity masks.
-DECAL.rutsWide, DECAL.rutsAspect, DECAL.rutsLift = 1.45, 1, {.006, .03}
-DECAL.rutsMaps = {}
-for _, suffix in ipairs({'_b.color', '_nm.normal', '_r.data', '_ao.data'}) do
-  DECAL.rutsMaps[#DECAL.rutsMaps + 1] = '/assets/materials/terrain/soil/dirt_crumbly/t_dirt_crumbly' .. suffix .. '.png'
-end
+-- Brown Mud 03 repeats at 3.2 m in both UV axes. The decal is limited to the bed;
+-- its ragged opacity edge stays inside the bed rather than covering either side slope.
+DECAL.rutsWide, DECAL.rutsTile, DECAL.rutsLift = 1.0, 3.2, {.006, .03}
+DECAL.rutsMaps = {
+  '/e2r_stream/fast-art/v14/real/ruts.color.dds',
+  '/e2r_stream/fast-art/v14/real/ruts.normal.dds',
+  '/e2r_stream/fast-art/v14/real/ruts.data.dds',
+  '/e2r_stream/fast-art/v14/real/ruts_ao.data.dds'
+}
 local BUILT_BIN = 50   -- m: bins of the built-up share (sidewalks, town groves)
 -- Every map of the edge materials (fast_style.TEXTURES). A game without one of them (an older
 -- BeamNG) gets the fallback materials from world.lua, and no edge strip is drawn.
@@ -5983,7 +5983,7 @@ function ROADS.YARD.paving(tags, town)
   local Y = ROADS.YARD
   if not town then return 'sidewalk' end
   if Y.art == nil then
-    Y.art = not FS or FS:fileExists('/e2r_stream/fast-art/v10/real/sidewalk_tile.color.dds') or false
+    Y.art = not FS or FS:fileExists('/e2r_stream/fast-art/v12/real/sidewalk_tile.color.dds') or false
   end
   if not Y.art then return 'sidewalk' end
   return Y.main[(LINKLESS[tags.highway or ''])] and 'sidewalk_tile' or 'sidewalk_asphalt'
@@ -6295,7 +6295,7 @@ end
 function ROADS.ruts(kind, o)
   local hw = o.hw
   local hd = hw * DECAL.rutsWide
-  local span = 2 * hd * DECAL.rutsAspect
+  local span = DECAL.rutsTile
   local function corner(k, offset, v)
     local s = math.abs(offset)
     local p = o.edge(k, offset, o.low)
@@ -6307,7 +6307,7 @@ function ROADS.ruts(kind, o)
       local t = (s - hw) / o.shoulder
       p[3] = inner[3] + (zout - inner[3]) * t + o.low + (o.high - o.low) * (s - hw) / (hd - hw)
     end
-    p[4], p[5] = (1 - offset / hd) / 2, v
+    p[4], p[5] = (hd - offset) / DECAL.rutsTile, v
     p[6], p[7], p[8] = o.normal(p[1], p[2])
     return p
   end
@@ -8253,7 +8253,7 @@ end
 -- ZIP built before them, whose materials do not know these kinds.
 function BLD.drawnArt()
   if BLD.artFound == nil then
-    BLD.artFound = not FS or FS:fileExists('/e2r_stream/fast-art/v10/real/sh_render.color.dds') or false
+    BLD.artFound = not FS or FS:fileExists('/e2r_stream/fast-art/v12/real/sh_render.color.dds') or false
   end
   return BLD.artFound
 end
@@ -8262,7 +8262,7 @@ end
 -- roofs, a few house walls). A planet built without them draws outbuildings as before.
 function BLD.ownArt()
   if BLD.ownFound == nil then
-    BLD.ownFound = FS and FS:fileExists('/e2r_stream/fast-art/v10/real/sh_o_cinder.color.dds') or false
+    BLD.ownFound = FS and FS:fileExists('/e2r_stream/fast-art/v12/real/sh_o_cinder.color.dds') or false
   end
   return BLD.ownFound
 end
@@ -8306,7 +8306,7 @@ BLD.SMALL.cells = {cols = 4, rows = 2, px = 512, gutter = 6.5, gate = 6, shed = 
 
 function BLD.ownCells()
   if BLD.cellsFound == nil then
-    BLD.cellsFound = FS and FS:fileExists('/e2r_stream/fast-art/v10/real/ob_cells.color.dds') or false
+    BLD.cellsFound = FS and FS:fileExists('/e2r_stream/fast-art/v12/real/ob_cells.color.dds') or false
   end
   return BLD.cellsFound
 end
@@ -14521,7 +14521,6 @@ function VEG.walkBlocked(bins, x, y)
   return false
 end
 function VEG.groundLawn(o, x, y)
-  if o.walkBlocked and o.walkBlocked(x, y) then return false, false end
   local bio, options, g = o.bio, o.options, nil
   local p = bio.on and o.place(x, y)
   if p then
@@ -23730,11 +23729,13 @@ local function build(cells, i, j, options)
       edgeOps = edgeOps + 1
       if edgeOps % 16 == 0 then pause() end
       local verge = item[1]
+      -- Dirt and gravel road shoulders use muted crumbly soil; paved-road verges keep their look.
+      local stripVergeKind = (strip.grade >= 2 and strip.grade <= 4) and 'road_verge_dirt' or vergeKind
       if tune.seat ~= 0 then
         -- the seated road's verge, shaped by the ground as it now lies (ROADS.VERGE)
         local quads = ROADS.VERGE.quads(strip, item.k, item.sign, item.outer, item.top, ground, groundNormal)
         if not distant or vergeWanted(ringBounds(quads)) then
-          for _, quad in ipairs(quads) do emit(distant and scene or roads.verges, vergeKind, quad, item[2], true) end
+          for _, quad in ipairs(quads) do emit(distant and scene or roads.verges, stripVergeKind, quad, item[2], true) end
           if kind and item.edge then
             emitEdge(kind, strip, item, quads)
             edgeOps = edgeOps + 1
@@ -23746,9 +23747,9 @@ local function build(cells, i, j, options)
         -- [9] marks the outer edge. The clip resamples it from ground() so both tiles agree.
         verge[2][9], verge[3][9] = 1, 1
         local groundMesh = distant and scene or roads.verges
-        if tune.vergeCut > 0 then emit(groundMesh, vergeKind, verge, item[2], true)
-        elseif visualRoads then roads.verges.polygon(vergeKind, verge, true)
-        elseif distant then scene.polygon(vergeKind, verge, true) end
+        if tune.vergeCut > 0 then emit(groundMesh, stripVergeKind, verge, item[2], true)
+        elseif visualRoads then roads.verges.polygon(stripVergeKind, verge, true)
+        elseif distant then scene.polygon(stripVergeKind, verge, true) end
         if kind and item.edge then
           emitEdge(kind, strip, item)
           edgeOps = edgeOps + 1
@@ -24287,7 +24288,7 @@ local function build(cells, i, j, options)
   -- out before the scene's turn). A build without the road early has it in the road (finishRoad).
   -- Kept in `tune`: build() is at LuaJIT's 200 locals.
   tune.walkBins, tune.walkBlocked = nil, nil
-  if not options.horizon then
+  if not options.horizon and not distant and options.groundBlock then
     tune.walkBins = VEG.walkBins(lists.lines, lists.roads, lists.areas, strips, rect, tune, pause)
     tune.walkBlocked = function(x, y) return VEG.walkBlocked(tune.walkBins, x, y) end
   end
@@ -26184,7 +26185,6 @@ local function build(cells, i, j, options)
     -- candidate: true when it stands (false without the flora pack: the layers are its own).
     -- fill: planted as a wood's fill is, round a car slow enough to see it (world.lua fillStep).
     function bio.herb(layer, prefix, c, x, y, z, fill)
-      if tune.walkBlocked and tune.walkBlocked(x, y) then return false end
       local F = bio.flora
       local species, height = F.layer(layer, keyHash(31, c.key) % 1000 / 1000, keyHash(212, c.key) % 1000 / 1000)
       if not species then return false end
@@ -26222,8 +26222,7 @@ local function build(cells, i, j, options)
                   local h = keyHash(97, key)
                   x, y = x + (h % 100 / 100 - .5) * .8, y + (floor(h / 100) % 100 / 100 - .5) * .8
                   if planted < cap and x >= rect[1] and x < rect[3] and y >= rect[2] and y < rect[4]
-                      and select(2, coverAt(x, y)) == area and not blocked(x, y, 1.6)
-                      and not (tune.walkBlocked and tune.walkBlocked(x, y)) then
+                      and select(2, coverAt(x, y)) == area and not blocked(x, y, 1.6) then
                     local z = ground(x, y)
                     if (not sea or z > sea) and bio.herb(layer, 'crop', {key = key, hash = h}, x, y, z, true) then
                       planted = planted + 1
@@ -26271,7 +26270,6 @@ local function build(cells, i, j, options)
     bio.ROW_CONIFERS = {{'spruce', 45}, {'pine', 35}, {'thuja', 20}}
     function bio.plantRow(x, y, z, h, position, needle, line)
       -- true means the row position was handled: do not fall back to the stock tree model.
-      if tune.walkBlocked and tune.walkBlocked(x, y) then return true end
       local F = bio.flora
       local zone = F and bio.zone(x, y)
       if not zone then return false end
@@ -26729,7 +26727,6 @@ local function build(cells, i, j, options)
       end
       -- a crown's radius from walls (4.5 m) and roads (4 m) where people live: it stood 3 m off a wall.
       -- A garden's small fruit-sized trees keep 3 m.
-      if tune.walkBlocked and tune.walkBlocked(x, y) then return false end
       if not (nz >= (bush and .64 or .72) and elevation < line + (bush and shrubLine or 0)
           and (not sea or z > sea) and not blocked(x, y, settled and (kind == 'garden' and 3 or 4) or nil,
             bush and 1.5 or (settled and (kind == 'garden' and 3 or 4.5) or WALL))) then return false end
@@ -26849,7 +26846,6 @@ local function build(cells, i, j, options)
                 if type(chance) == 'function' then chance = chance(x, y, where) end
                 -- (chanceOf.thin[kind]: the share of the kind's points kept, VEG.kept)
                 if chance > 0 and VEG.kept(keyHash(seed + 100, position), chance, chanceOf.thin and chanceOf.thin[kind] or 1)
-                    and not (prefix ~= 'rock' and tune.walkBlocked and tune.walkBlocked(x, y))
                     and not (where and VEG.fields[(where.tags or NONE).leisure]) then
                   positions[position] = true
                   candidates[#candidates + 1] = {x = x, y = y, hash = h, key = position, kind = kind, tags = where and where.tags}
@@ -26873,8 +26869,7 @@ local function build(cells, i, j, options)
             local y = (gy + .5 + (floor(h / 1000) % 1000 / 1000 - .5) * .55) * openSpacing
             local position = latticeKey(1, gx, gy, code)
             if x >= rect[1] and x < rect[3] and y >= rect[2] and y < rect[4] and not positions[position] then
-              if coverAt(x, y) == 'ground' and keyHash(seed + 100, position) % 1000 / 1000 < (chanceOf.ground or 0)
-                  and not (prefix ~= 'rock' and tune.walkBlocked and tune.walkBlocked(x, y)) then
+              if coverAt(x, y) == 'ground' and keyHash(seed + 100, position) % 1000 / 1000 < (chanceOf.ground or 0) then
                 positions[position] = true
                 candidates[#candidates + 1] = {x = x, y = y, hash = h, key = position, kind = 'ground'}
               end
@@ -26890,8 +26885,7 @@ local function build(cells, i, j, options)
         local _, _, nz = groundNormal(x, y)
         local elevationCap = elevationOf and elevationOf[candidate.kind]
         local clearance = prefix == 'grass' and 2.2 or 3.5
-        if not (nz >= minNz and (not elevationCap or elevation < elevationCap) and (not sea or z > sea) and not blocked(x, y, clearance)
-            and not (prefix ~= 'rock' and tune.walkBlocked and tune.walkBlocked(x, y))) then
+        if not (nz >= minNz and (not elevationCap or elevation < elevationCap) and (not sea or z > sea) and not blocked(x, y, clearance)) then
           return false
         end
         if pick then return pick(candidate, x, y, z, elevation) end
@@ -26940,8 +26934,7 @@ local function build(cells, i, j, options)
       -- as a flag detail.lua reads (64 wheat, 128 rows, 256 their rows along y)
       local CROP = {farmland_wheat = 64, farmland_wheat_y = 64, farmland_rows = 128, farmland_rows_y = 384}
       local function lawnAt(x, y)
-        if tune.walkBlocked and tune.walkBlocked(x, y) then return false end
-        -- (no lawn on land that is cut out of a tunnel's tube: ROADS.bore)
+          -- (no lawn on land that is cut out of a tunnel's tube: ROADS.bore)
         if ROADS.tubeAt and ROADS.tubeAt(x, y, rawHeight(x, y)) then return false end
         local kind, where = coverAt(x, y)
         if kind == 'farmland' then return CROP[FIELD.of(where, kind)] or false end
@@ -27263,7 +27256,7 @@ local function build(cells, i, j, options)
     -- along the shorelines (WATER.plants): reed and cattail in the shallows of a grown bank (the
     -- flora pack's bank layer), loose stone on shingle and rock
     if bio.shore and not distant and ROADS.waters.index.count > 0 then
-      bio.shore.blocked = function(x, y) return blocked(x, y, 1.5) or (tune.walkBlocked and tune.walkBlocked(x, y)) end
+      bio.shore.blocked = function(x, y) return blocked(x, y, 1.5) end
       bio.shore.reed = bio.flora and bio.flora.layer and options.fill ~= false and maxGrass > 0
         and bio.zone((rect[1] + rect[3]) / 2, (rect[2] + rect[4]) / 2) and bio.flora.layer('bank', 0, 0)
         and function(key, h, x, y, z) return bio.herb('bank', 'shore', {key = key, hash = h}, x, y, z, true) end or nil

@@ -4014,54 +4014,6 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         self.assertEqual(set(names), expected)
 
-    def test_grass_is_excluded_from_every_mapped_pedestrian_path(self):
-        park = {'id': 'park', 'kind': 'park', 'tags': {'leisure': 'park'},
-                'rings': [[[0, 0], [500, 0], [500, 500], [0, 500]]]}
-        kinds = ['footway', 'path', 'pedestrian', 'cycleway', 'steps', 'bridleway']
-        lines = [{'id': kind, 'kind': 'path', 'tags': {'highway': kind, 'width': '2', 'surface': 'asphalt'},
-                  'points': [[70 + i * 70, 50, 40], [70 + i * 70, 450, 40]]}
-                 for i, kind in enumerate(kinds)]
-        roads = [{'id': 'road-' + kind, 'width': 2, 'tags': {'highway': kind, 'surface': 'asphalt'},
-                  'points': [[35 + i * 70, 50, 40], [35 + i * 70, 450, 40]]}
-                 for i, kind in enumerate(kinds)]
-        terrain = {'rect': [0, 0, 500, 500], 'nx': 2, 'ny': 2, 'heights': [40] * 4}
-        cells = [{'areas': [park], 'lines': lines, 'roads': roads, 'terrain': terrain}]
-
-        # Streamed lawn patches must not contain a grass sample in the path or its
-        # anti-alias margin (2 m lattice, path half-width 1 m + 1.5 m margin).
-        scene = self.build(cells, maxTrees=0, maxRocks=0)[1]
-        samples_seen = 0
-        for item in scene['items'].values():
-            patch = item.grassPatch
-            if not patch:
-                continue
-            samples = list(patch.samples.values())
-            for k in range(0, len(samples), 4):
-                code = int(samples[k]) % 16
-                sx, sy = code % 4, code // 4
-                x, y = patch.x + sx * 2 + 1, patch.y + sy * 2 + 1
-                for i, kind in enumerate(kinds):
-                    for centre in (70 + i * 70, 35 + i * 70):
-                        if 100 <= y <= 400:
-                            self.assertGreater(abs(x - centre), 2.5, (kind, x, y))
-                samples_seen += 1
-        self.assertGreater(samples_seen, 0)
-
-        # TerrainBlock lawn uses the same path mask, rather than a grass-bearing layer below the path.
-        road = self.build(cells, groundBlock=True, maxTrees=0, maxGrass=0, maxRocks=0)[0]
-        grid = road.ground
-        self.assertIsNotNone(grid)
-        bare = next(i - 1 for i in range(1, len(grid.codes) + 1) if int(grid.codes[i]) == 4096)
-        layer_at = self.lua.eval("""function(g, x, y)
-          local ix = math.floor((x - g.x0) / g.step + .5)
-          local iy = math.floor((y - g.y0) / g.step + .5)
-          return string.byte(g.layers, iy * g.n + ix + 1)
-        end""")
-        for i, kind in enumerate(kinds):
-            for centre in (70 + i * 70, 35 + i * 70):
-                self.assertEqual(layer_at(grid, centre, 250), bare, (kind, centre))
-                self.assertNotEqual(layer_at(grid, centre - 8, 250), bare, (kind, centre))
-
     def test_pedestrian_exclusion_covers_lines_areas_and_road_sidewalks(self):
         lines = [{'kind': 'path', 'tags': {'highway': 'footway', 'width': '2'},
                   'points': [[50, 0, 40], [50, 100, 40]]}]

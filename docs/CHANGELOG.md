@@ -1,3 +1,8 @@
+## Build 0.034 · 2026-12-24
+- Replaced the green grass material on graded-road shoulders (grades 2–4: gravel, dirt/earth and broken surfaces) with a muted crumbly-soil PBR material using BeamNG's existing `dirt_crumbly` maps.
+- Kept paved-road verges, grade-5 overgrown roads, central rut overlays, road geometry and collision unchanged. The shoulder texture repeats every 4.0 m to keep detail readable without looking noisy.
+- Migrated the generated fast-art pack from v13 to v14 and updated the installer to migrate older packs and include the new material definition. In-game appearance still requires user confirmation.
+
 ## Build 0.033 · 2026-12-24
 - Narrowed the rut decal to the bed width so its material no longer covers the side slopes; moved the ragged alpha edge inside the bed.
 - Increased Brown Mud 03 UV tile size from 1.3 m to 3.2 m in both axes.

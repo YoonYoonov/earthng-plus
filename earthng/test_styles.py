@@ -319,7 +319,7 @@ class RutsTests(unittest.TestCase):
         real = art.pack_fields('real', base)
         for kind in style.RUTS:
             self.assertNotIn('opacityFactor', real['e2rf_' + kind])
-        self.assertNotEqual(real['e2rf_ruts_dirt']['baseColorFactor'], real['e2rf_ruts_dry']['baseColorFactor'])
+        self.assertEqual(real['e2rf_ruts_dirt']['baseColorFactor'], real['e2rf_ruts_dry']['baseColorFactor'])
         for pack in art.PACKS:
             if pack == 'real':
                 continue

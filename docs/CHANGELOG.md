@@ -1,3 +1,9 @@
+## Build 0.036 · Snowy Mountain alpine rock variety (2026-12-24)
+- Expanded the existing alpine/tundra mountain-rock scatter with a small, curated subset of Snowy Mountain desert-moss rock meshes: four small variants, one tiny variant and two medium variants.
+- Added the Snowy Mountain rocks material manifest to the stock material resolver for the exact model folder. Models continue through the existing VFS availability filter; missing level assets are skipped and the existing mountain-rock fallback remains.
+- Desert rock selection, scatter spacing, caps, slope gates, placement geometry and collision behavior are unchanged. Large rock LOD duplicates and unreviewed low-detail variants were not added.
+- Candidate DAE paths were cross-checked against the BeamNG asset registry; metadata lists the level's managed-item and forest-audio data as referrers. Static source checks only. The exact material-manifest path and in-game appearance/performance still require BeamNG confirmation.
+
 ## Build 0.035 · 2026-12-24
 - Expanded stock BeamNG ground vegetation without adding new archives: Snowy Mountain bilberry models now join the boreal forest-floor scatter, and its dead-bush/fir-branch meshes extend the stock deadwood fallback.
 - Added the remaining Johnson Valley dry-bush and dry-plant variants to the existing arid groundcover set.

@@ -38,7 +38,7 @@ EXCLUDED_FILES = {"earthng/planet/guide.json"}
 EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/", "ui/modules/apps/EarthNGBuildNumber/", "ui/modules/apps/EarthNGPerformanceMonitor/")
 OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua", "ui/modules/apps/EarthNGModInfo/")
 
-EXPECTED_BUILD_ID = "0.032"
+EXPECTED_BUILD_ID = "0.033"
 EXPECTED_GRASS_EVENT = "EarthNGGrassDebugUpdate"
 RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
 WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"
@@ -86,7 +86,7 @@ def patch_fast_art_assets(entries: dict[str, bytes]) -> None:
 
     target_version = fast_art.VERSION
     target_prefix = f"e2r_stream/fast-art/{target_version}/"
-    candidates = (target_version, "v11", "v10")
+    candidates = (target_version, "v12", "v11", "v10")
     source_version = next(
         (version for version in candidates
          if f"e2r_stream/fast-art/{version}/packs.json" in entries),
@@ -110,7 +110,7 @@ def patch_fast_art_assets(entries: dict[str, bytes]) -> None:
 
     def relocated_json(data):
         text = data.decode("utf-8")
-        for version in ("v10", "v11"):
+        for version in ("v10", "v11", "v12"):
             text = text.replace(f"/e2r_stream/fast-art/{version}/", target_root)
         return json.loads(text)
 
@@ -144,7 +144,7 @@ def patch_fast_art_assets(entries: dict[str, bytes]) -> None:
         for source in art.glob("*.dds"):
             entries[target_prefix + "real/" + source.name] = source.read_bytes()
 
-    for version in ("v10", "v11"):
+    for version in ("v10", "v11", "v12"):
         if version == target_version:
             continue
         obsolete_prefix = f"e2r_stream/fast-art/{version}/"

@@ -607,6 +607,7 @@ local ROCKS = {'/levels/east_coast_usa/art/shapes/rocks/eca_rock_small.dae',
 -- own (first LOD): the forest variants stand 16-21 m and at a 1.55 scale made 30 m trees in
 -- every Kyiv yard; towns and gardens take the 8-12 m small variants instead.
 local ECA_GC = '/levels/east_coast_usa/art/shapes/groundcover/'
+local SNOWY_GC = '/levels/snowy_mountain/art/shapes/groundcover/'
 local VEG = {
   forest = TREES,
   town = {ECA_TREE .. 'trees_oak/tree_oak_sml_a.dae', ECA_TREE .. 'trees_oak/tree_oak_sml_b.dae',
@@ -635,6 +636,11 @@ local VEG = {
   flowers = {ECA_GC .. 'Clover_closetop.dae', ECA_GC .. 'daisies_closetop.dae'},
   ferns = {ECA_GC .. 'lush_ferns_01_a.dae', ECA_GC .. 'lush_ferns_01_b.dae', ECA_GC .. 'lush_ferns_02_a.dae',
     ECA_GC .. 'lush_ferns_02_b.dae'},
+  -- Bilberry is a characteristic low shrub of boreal forest floors; keep these Snowy Mountain
+  -- meshes in the boreal fern scatter rather than mixing them into temperate understory.
+  borealFloor = {ECA_GC .. 'lush_ferns_01_a.dae', ECA_GC .. 'lush_ferns_01_b.dae',
+    ECA_GC .. 'lush_ferns_02_a.dae', ECA_GC .. 'lush_ferns_02_b.dae',
+    SNOWY_GC .. 's_gc_bilberry_plant_01.dae', SNOWY_GC .. 's_gc_bilberry_plant_02.dae'},
   -- the material files their shapes need (world.lua loads them; a game without one keeps going)
   materials = {'/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/main.materials.json',
     '/levels/east_coast_usa/art/shapes/trees/ECA_coast_bush/main.materials.json',
@@ -783,8 +789,10 @@ VEG.desertShrubHot = {JV .. 'trees/deserttrees/deserttree_bush_medium.dae', JV .
 -- them round the camera like the grass
 VEG.desertPlants = {UT .. 'groundcover/s_gc_utah_grey_bush_01.dae', UT .. 'groundcover/s_gc_utah_grey_bush_02.dae',
   UT .. 'groundcover/s_gc_utah_grey_bush_03.dae', UT .. 'groundcover/s_gc_utah_grey_bush_04.dae',
-  JV .. 'groundcover/s_gc_jv_dry_bush_01.dae', JV .. 'groundcover/s_gc_jv_dry_bush_03.dae',
+  JV .. 'groundcover/s_gc_jv_dry_bush_01.dae', JV .. 'groundcover/s_gc_jv_dry_bush_02.dae',
+  JV .. 'groundcover/s_gc_jv_dry_bush_03.dae', JV .. 'groundcover/s_gc_jv_dry_bush_04.dae',
   JV .. 'groundcover/s_gc_jv_dry_plant_01.dae', JV .. 'groundcover/s_gc_jv_dry_plant_02.dae',
+  JV .. 'groundcover/s_gc_jv_dry_plant_03.dae',
   UT .. 'groundcover/s_gc_dead_bush_01.dae'}
 VEG.dryTufts = {JV .. 'groundcover/s_gc_dry_grass_01.dae', JV .. 'groundcover/s_gc_dry_grass_02.dae',
   JV .. 'groundcover/s_gc_dry_grass_03.dae', JV .. 'groundcover/s_gc_dry_grass_04.dae'}
@@ -855,6 +863,7 @@ VEG.stock = {
   [UT .. 'groundcover/'] = UT .. 'groundcover/main.materials.json', [UT .. 'rocks/'] = UT .. 'rocks/main.materials.json',
   [JV .. 'trees/deserttrees/'] = JV .. 'trees/deserttrees/main.materials.json',
   [JV .. 'groundcover/'] = JV .. 'groundcover/main.materials.json', [JV .. 'rocks/'] = JV .. 'rocks/main.materials.json',
+  [SNOWY_GC] = SNOWY_GC .. 'main.materials.json',
   [WCA .. 'trees/trees_oak/'] = WCA .. 'trees/trees_oak/main.materials.json',
   [WCA .. 'trees/trees_conifer/'] = WCA .. 'trees/trees_conifer/main.materials.json',
   [WCA .. 'trees/trees_eucalyptus/'] = WCA .. 'trees/trees_eucalyptus/main.materials.json',
@@ -1045,7 +1054,7 @@ local FLATS = {apartments = true, residential = true, dormitory = true}
 local HOUSES = {house = true, detached = true, semidetached_house = true, bungalow = true, farm = true}
 local SHOPS = {retail = true, commercial = true, supermarket = true, kiosk = true, mall = true}
 VEG.used = {}
-VEG.biomeSets = {juniper = true, desertShrub = true, desertShrubHot = true, desertPlants = true, dryTufts = true, desertRocks = true,
+VEG.biomeSets = {juniper = true, desertShrub = true, desertShrubHot = true, desertPlants = true, dryTufts = true, borealFloor = true, desertRocks = true,
   mountainRocks = true, oakWest = true, pineWest = true, eucalyptus = true, chaparralWest = true, med = true,
   medPine = true, chaparral = true, palmFan = true, palmCoco = true, tropical = true, tropicalBush = true, tundraShrub = true}
 -- A set, noted for the warm-up when it is another climate's
@@ -1080,6 +1089,8 @@ VEG.layers = {under = {step = 5.5, chance = .5, young = .35, old = 1.25, edge = 
   herbs = {share = .4},
   wet = {reach = 24, bin = 12, wetland = {swamp = .7, bog = .14, marsh = .05, reedbed = .03, wet_meadow = .04, default = .1}},
   deadwood = {'/levels/east_coast_usa/art/shapes/trees/trees_beech/tree_beech_dead_a.dae',
+    SNOWY_GC .. 's_gc_dead_bush_01.dae', SNOWY_GC .. 's_gc_dead_bush_02.dae',
+    SNOWY_GC .. 's_gc_fir_dead_branches_01.dae', SNOWY_GC .. 's_gc_fir_dead_branches_02.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/fir_dead_branches.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/tree_douglasfir_chopped.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/tree_douglasfir_dead.dae',
@@ -1172,7 +1183,7 @@ end
 VEG.fallback = {desertShrub = 'bush', desertShrubHot = 'desertShrub', chaparral = 'bush', chaparralWest = 'chaparral', tundraShrub = 'bush',
   tropicalBush = 'bush', desertPlants = 'grass', dryTufts = 'grass', desertRocks = 'rocks', mountainRocks = 'rocks',
   oakWest = 'town', med = 'town', medPine = 'pine', pineWest = 'pine', juniper = 'pine', palmFan = 'palmCoco',
-  palmCoco = 'town', tropical = 'forest', eucalyptus = 'town'}
+  palmCoco = 'town', tropical = 'forest', eucalyptus = 'town', borealFloor = 'ferns'}
 -- Road decals (fast_style 'strip' kinds) carry their own UVs: u across, v along the road.
 -- The worn line's paint is the middle two thirds of its texture, so a quad is markSpread
 -- times the painted width. An edge decal is edgeWidth wide with the asphalt side at u = 0;
@@ -26319,6 +26330,7 @@ local function build(cells, i, j, options)
         if g == 'desert' or g == 'steppe' or g == 'savanna' or g == 'mediterranean' then return false end
       elseif prefix == 'fern' then
         if g ~= 'temperate' and g ~= 'boreal' and g ~= 'rainforest' then return false end
+        if g == 'boreal' then return VEG.use('borealFloor') end
       elseif prefix == 'bush' then
         if p.arid then return VEG.use(p.hot and 'desertShrubHot' or 'desertShrub') end
         if g == 'mediterranean' then return VEG.use(p.west and 'chaparralWest' or 'chaparral') end

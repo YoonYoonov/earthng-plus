@@ -124,3 +124,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.048 · Tundra shrub variety
 `development` now includes the second East Coast USA Douglas fir bush variant in the existing tundra/alpine shrub pool. The climate selector, material dependencies, VFS filtering and scatter policy are unchanged. Runtime marker is 0.048; in-game validation remains pending.
+
+
+## Build 0.049 · Tropical canopy size range
+`development` now includes the tiny Jungle Rock Island tropical tree variant in the existing canopy pool. Climate selection, material resolution, VFS filtering and scatter policy are unchanged. Runtime marker is 0.049; in-game validation remains pending.

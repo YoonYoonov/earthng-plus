@@ -2133,7 +2133,7 @@ class GeneratorTests(unittest.TestCase):
         roadside = [item for item in trees if 'streettree_' in item.name]
         self.assertTrue(mapped, 'the mapped tree fixture must be emitted')
         self.assertTrue(roadside, 'the generated roadside tree fixture must be emitted')
-        self.assertTrue(all(not item.prop and item.collision == 'None' for item in trees))
+        self.assertTrue(all(item.decor and not item.prop and item.collision == 'None' for item in trees))
 
     def test_street_lamps_come_from_road_lighting_without_source_points(self):
         road = {'id': 'street', 'width': 7, 'points': [[0, 250, 10], [500, 250, 10]],
@@ -2483,7 +2483,10 @@ class GeneratorTests(unittest.TestCase):
         reverse = self.street_assets([{'roads': [road], 'lines': list(reversed(paths))}], tileSize=1000)
         self.assertEqual(key(whole), key(reverse))
         self.assertEqual({item.streetKind for item in split}, {'tree', 'lamp', 'furniture'})
-        self.assertTrue(all(item.prop and item.collision == 'Collision Mesh' for item in split))
+        trees = [item for item in split if item.streetKind == 'tree']
+        solid = [item for item in split if item.streetKind != 'tree']
+        self.assertTrue(all(item.prop and item.collision == 'Collision Mesh' for item in solid))
+        self.assertTrue(all(item.decor and not item.prop and item.collision == 'None' for item in trees))
 
     def furniture(self, cells, **options):
         """Placed furniture as (x, y, yaw, shape, name) on tile 0, 0."""

@@ -5235,6 +5235,8 @@ function LIMIT.reloadCollision()
     if not restored and ok then ok, err = false, restoreErr end
   end
   if not ok then error(err) end
+  -- The collision now includes every terrain chunk written since the previous rebuild.
+  if detail.turf and detail.turf.solidified then detail.turf.solidified() end
 end
 
 -- The block became the wheels' ground over a car that stood on the net under it (turf.lua

@@ -104,3 +104,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.043 · Snowy Mountain Douglas fir
 `development` now includes four tall Douglas fir variants from Snowy Mountain in the existing fir set. Species selection, VFS filtering, spawn policy and geometry are unchanged. Runtime marker is 0.043; in-game validation remains pending.
+
+
+## Build 0.044 · Temperate forest understory
+`development` now includes additional East Coast USA beech, aspen and oak shrub forms in the existing forest-understory pool. The current scatter path and availability filtering are unchanged. Runtime marker is 0.044; in-game validation remains pending.

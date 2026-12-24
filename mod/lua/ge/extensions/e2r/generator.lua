@@ -1015,7 +1015,7 @@ VEG.stock = {
   [ITA .. 'rocks/'] = ITA .. 'rocks/main.materials.json',
 }
 -- A level's shared tree materials sit one folder up (JRI's leaves, West Coast's bark)
-VEG.stockParent = {[JRI .. 'trees/'] = JRI .. 'trees/main.materials.json', [UT .. 'trees/'] = UT .. 'trees/main.materials.json',
+VEG.stockParent = {[ECA_TREE] = ECA_TREE .. 'main.materials.json', [JRI .. 'trees/'] = JRI .. 'trees/main.materials.json', [UT .. 'trees/'] = UT .. 'trees/main.materials.json',
   [WCA .. 'trees/'] = WCA .. 'trees/main.materials.json', [JV .. 'trees/'] = JV .. 'trees/main.materials.json',
   [SNOWY_TREE] = SNOWY_TREE .. 'main.materials.json'}
 -- Materials a folder's shapes take from another folder (a material audit of every set against the

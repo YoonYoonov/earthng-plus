@@ -608,7 +608,10 @@ local BUSHES = {
   ECA_TREE .. 'trees_beech/tree_beech_bush_d.dae',
   ECA_TREE .. 'trees_beech/tree_beech_bush_e.dae',
   '/assets/meshes/foliage/trees_library/beech/tree_beech_bush_a.dae',
-  '/assets/meshes/foliage/trees_library/birch/tree_aspen_bush_a.dae'}
+  '/assets/meshes/foliage/trees_library/birch/tree_aspen_bush_a.dae',
+  SNOWY_TREE .. 'trees_birch/tree_aspen_bush_a.dae',
+  SNOWY_TREE .. 'trees_birch/tree_aspen_bush_b.dae',
+  SNOWY_TREE .. 'trees_birch/tree_aspen_bush_c.dae'}
 -- Stock tufts and stones from the player's install. GroundCover needs a TerrainBlock,
 -- so near scatter uses these meshes. Nothing is copied into the mod.
 local GRASS = {'/levels/east_coast_usa/art/shapes/groundcover/3d_grass_test/s_grass_green_short_01.dae',
@@ -685,7 +688,7 @@ local VEG = {
 }
 -- Snowy Mountain's aspen family: alternate forest, large and small crown forms.
 for _, name in ipairs({'tree_aspen_forest_a.dae', 'tree_aspen_forest_b.dae', 'tree_aspen_large_a.dae',
-  'tree_aspen_large_b.dae', 'tree_aspen_small_c.dae', 'tree_aspen_small_d.dae'}) do
+  'tree_aspen_large_b.dae', 'tree_aspen_small_a.dae', 'tree_aspen_small_b.dae', 'tree_aspen_small_c.dae', 'tree_aspen_small_d.dae'}) do
   VEG.forest[#VEG.forest + 1] = '/levels/snowy_mountain/art/shapes/trees/trees_birch/' .. name
 end
 -- Gardens: from this built-up share of the ground round a point, fully at gardenFrom +
@@ -838,7 +841,7 @@ VEG.desertShrubHot = {  UT .. 'trees/Juniper/Juniper_bush_large_01.dae',
   UT .. 'trees/Juniper/Juniper_bush_small_dry_03.dae',
   JV .. 'trees/deserttrees/deserttree_bush_tiny.dae', JV .. 'trees/deserttrees/deserttree_bush_medium.dae', JV .. 'trees/deserttrees/deserttree_bush_medium_dead.dae',
   JV .. 'trees/deserttrees/deserttree_bush_medium.dae', WCA .. 'trees/spanishbayonet1.dae', WCA .. 'trees/spanishbayonet2.dae',
-  UT .. 'trees/Juniper/Juniper_bush_small_dry_02.dae'}
+  UT .. 'trees/Juniper/Juniper_bush_small_dry_02.dae', WCA .. 'trees/spanishbayonet2.dae'}
 -- sagebrush, creosote, dead bushes and dry plants (0.4-1 m): groundcover, so detail.lua streams
 -- them round the camera like the grass
 VEG.desertPlants = {UT .. 'groundcover/s_gc_utah_grey_bush_01.dae', UT .. 'groundcover/s_gc_utah_grey_bush_02.dae',
@@ -954,7 +957,7 @@ VEG.tundraShrub = {UT .. 'trees/Juniper/Juniper_bush_small_01.dae', UT .. 'trees
   ECA_TREE .. 'trees_douglasfir/tree_douglasfir_bush_b.dae',
   SNOWY_TREE .. 'trees_shrub/shrub_a.dae', SNOWY_TREE .. 'trees_shrub/shrub_b.dae',
   SNOWY_TREE .. 'trees_shrub/shrub_c.dae', SNOWY_TREE .. 'trees_shrub/shrub_d.dae',
-  SNOWY_TREE .. 'trees_shrub/shrub_e.dae', SNOWY_TREE .. 'trees_shrub/shrub_f.dae',
+  SNOWY_TREE .. 'trees_shrub/shrub_e.dae', SNOWY_TREE .. 'trees_shrub/shrub_f.dae', SNOWY_TREE .. 'trees_shrub/shrub_g.dae',
     SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_bush_a.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_bush_b.dae',
   '/assets/meshes/foliage/bushes/generibush_small.dae'}
 -- the material files of every level folder above (world.lua loads one when a tile first names it)

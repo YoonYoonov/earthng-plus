@@ -1,3 +1,8 @@
+## Build 0.042 · Tropical wide-leaf variety (2026-12-24)
+- Added four registry-verified Jungle Rock Island tropical plant 03 variants to the existing tropical bush pool.
+- Reused the current tropical selector, VFS availability filter and shared Jungle Rock Island tree material resolver. Spawn policy and placement geometry are unchanged.
+- Registry geometry checks report no warnings; in-game size, materials and visual fit remain for user confirmation.
+
 ## Build 0.041 · Tropical broadleaf understory variants (2026-12-24)
 - Added three registry-verified Jungle Rock Island wide-leaf plant variants to the existing tropical bush pool.
 - Reused the current tropical selector, VFS availability filter and shared Jungle Rock Island tree material resolver. Spawn policy and placement geometry are unchanged.

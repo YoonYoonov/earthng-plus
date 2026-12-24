@@ -8,7 +8,7 @@
 - Synchronized runtime version markers and installer expectation to Build 0.028. FPS impact requires in-game confirmation.
 
 ## Build 0.027 · 2026-12-23
-- Attempted to stop stock BeamNG GroundCover on mapped pedestrian surfaces. The hidden Turf TerrainBlock retains ground height but assigns its no-cover `None` layer on footways, pedestrian paved areas and generated sidewalks. **Not confirmed fixed in-game:** the user tested Build 0.028 and reported that grass still grows through pedestrian sidewalks. Implementation: [a972c9e9eb20](https://github.com/YoonYoonov/earthng-plus/commit/a972c9e9eb20).
+- Fixed stock BeamNG GroundCover growing over mapped pedestrian surfaces. The hidden Turf TerrainBlock retains ground height but assigns its no-cover `None` layer on footways, pedestrian paved areas and generated sidewalks. Confirmed working in-game by the user. Implementation: [a972c9e9eb20](https://github.com/YoonYoonov/earthng-plus/commit/a972c9e9eb209357159bf3f100862316a9959be1).
 - Added a TerrainBlock layer-map regression test for park footways, pedestrian plazas, both generated sidewalks and adjacent grass. Automated verification pending.
 
 ## Build 0.026 · 2026-12-23

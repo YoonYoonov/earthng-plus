@@ -1,3 +1,7 @@
+## Build 0.029 · 2026-12-24
+- Replaced the uniform `dirt_crumbly` material on narrow rural field-track overlays with BeamNG's stock `Dirt_road_variation_02` decal, which already depicts paired wheel ruts and dusty shoulders. The original 16:1 texture aspect is restored; road-bed geometry and separate ragged opacity masks are unchanged.
+- Regenerated the material pack under `fast_art` v11 and synchronized runtime markers/installer expectation to Build 0.029. In-game visual confirmation is still required.
+
 ## Build 0.028 · 2026-12-24
 - Removed the standalone custom EarthNG driving radar completely: its window, per-frame map rendering call, heading-up draw-list adapter and radar-only map transform are gone. Implementation: [40ebacee1367](https://github.com/YoonYoonov/earthng-plus/commit/40ebacee1367).
 - The standard BeamNG minimap and the full M-map remain unchanged; ordinary map rendering is retained.

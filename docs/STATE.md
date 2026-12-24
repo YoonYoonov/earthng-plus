@@ -92,3 +92,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.040 · Coconut palm variety
 `development` now includes the tiny and bent Jungle Rock Island coconut palm variants in the existing palm set. Climate selection, VFS filtering, spawn policy and geometry are unchanged. Runtime marker is 0.040; in-game validation remains pending.
+
+
+## Build 0.041 · Tropical broadleaf understory
+`development` now includes three additional Jungle Rock Island wide-leaf variants in the existing tropical bush set. Climate selection, VFS filtering, spawn policy and geometry are unchanged. Runtime marker is 0.041; in-game validation remains pending.

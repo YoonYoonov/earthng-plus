@@ -120,3 +120,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.047 · Desert shrub variety
 `development` now includes the Johnson Valley tiny desert bush in the dry and hot desert shrub pools. Climate selection, VFS filtering and scatter policy are unchanged. Runtime marker is 0.047; in-game validation remains pending.
+
+
+## Build 0.048 · Tundra shrub variety
+`development` now includes the second East Coast USA Douglas fir bush variant in the existing tundra/alpine shrub pool. The climate selector, material dependencies, VFS filtering and scatter policy are unchanged. Runtime marker is 0.048; in-game validation remains pending.

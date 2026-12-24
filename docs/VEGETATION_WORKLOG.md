@@ -2518,3 +2518,10 @@ Connected a small, evidence-backed batch of existing BeamNG stock groundcover as
 The candidate paths were cross-checked against the existing deduplicated BeamNG vegetation registry and its role/variant hints. No unreviewed tree candidates were promoted to canopy species. Tree palettes, tropical selectors, spawn density, placement geometry, water/road exclusions and Flora Pack species recipes are unchanged.
 
 Build markers were synchronized to 0.035 in `release_info.lua`, `install.py` and the Performance Monitor. Static source/path checks only; no tests, CI, validators, benchmarks or BeamNG runtime session were run. In-game availability, material rendering and visual balance remain to be confirmed by the user.
+
+
+## Build 0.036 stock mountain-rock expansion (2026-12-24)
+
+Added a conservative set of Snowy Mountain rock meshes to the existing `VEG.mountainRocks` pool used by alpine, tundra, ice and above-treeline placement. Selected four small variants, one tiny variant and two medium variants from `s_rocks_desert_moss`; excluded duplicate low LODs, low-flat landscape forms and unreviewed candidates. The existing `VEG.have` VFS check filters missing models. Added the folder's stock material manifest to `VEG.stockFor` resolution. No spawn density, scatter spacing, slope gate, desert rock set, placement geometry or collision policy changed.
+
+Build markers synchronized to 0.036 in `release_info.lua`, `install.py` and the Performance Monitor. Registry paths and metadata referrers were checked; no local BeamNG VFS or runtime is available here, so manifest resolution and visual quality remain unconfirmed until the user launches the build.

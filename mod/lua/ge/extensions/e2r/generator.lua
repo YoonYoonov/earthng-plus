@@ -540,6 +540,7 @@ function WATER.riverNodes(rings, rect, x0, y0, x1, y1, surface, demAt, level, in
 end
 local ECA_TREE = '/levels/east_coast_usa/art/shapes/trees/'
 local SNOWY_TREE = '/levels/snowy_mountain/art/shapes/trees/'
+local SNOWY_ROCK = '/levels/snowy_mountain/art/shapes/rocks/'
 local LAMP = '/art/shapes/objects/lamp1.dae'
 -- The bus shelter by where the tile is (issue #47): the game's own glass shelters (art_shapes.zip,
 -- in 0.39 too), West Coast's west of 100 W in North America, East Coast's east of it, the Italian
@@ -825,7 +826,14 @@ VEG.desertRocks = {JV .. 'rocks/s_rocks_desert_small_01.dae', JV .. 'rocks/s_roc
   JV .. 'rocks/s_rocks_desert_small_05.dae', JV .. 'rocks/s_rocks_desert_tiny_01.dae', JV .. 'rocks/s_rocks_desert_small_01.dae',
   JV .. 'rocks/s_rocks_desert_tiny_01.dae', UT .. 'rocks/utah_rock_flat_a.dae', JV .. 'rocks/s_rocks_desert_medium_03.dae'}
 VEG.mountainRocks = {ROCKS[1], ROCKS[2], ROCKS[3], ROCKS[4], ITA .. 'rocks/italy_rockface_small_1.dae',
-  ITA .. 'rocks/italy_rockface_tiny_1.dae', '/levels/east_coast_usa/art/shapes/rocks/eca_rock_medium_2.dae',
+  ITA .. 'rocks/italy_rockface_tiny_1.dae', SNOWY_ROCK .. 's_rocks_desert_moss/s_rocks_desert_small_01.dae',
+  SNOWY_ROCK .. 's_rocks_desert_moss/s_rocks_desert_small_03.dae',
+  SNOWY_ROCK .. 's_rocks_desert_moss/s_rocks_desert_small_05.dae',
+  SNOWY_ROCK .. 's_rocks_desert_moss/s_rocks_desert_small_07.dae',
+  SNOWY_ROCK .. 's_rocks_desert_moss/s_rocks_desert_tiny_01.dae',
+  SNOWY_ROCK .. 's_rocks_desert_moss/s_rocks_desert_medium_01.dae',
+  SNOWY_ROCK .. 's_rocks_desert_moss/s_rocks_desert_medium_03.dae',
+  '/levels/east_coast_usa/art/shapes/rocks/eca_rock_medium_2.dae',
   ITA .. 'rocks/italy_rockface_boulder_1.dae'}
 VEG.oakWest = {WCA .. 'trees/trees_oak/oak_a.dae', WCA .. 'trees/trees_oak/oak_b.dae',             -- 7-10 m
   WCA .. 'trees/trees_oak/oak_c.dae', WCA .. 'trees/trees_oak/oak_d.dae'}
@@ -864,6 +872,7 @@ VEG.stock = {
   [JV .. 'trees/deserttrees/'] = JV .. 'trees/deserttrees/main.materials.json',
   [JV .. 'groundcover/'] = JV .. 'groundcover/main.materials.json', [JV .. 'rocks/'] = JV .. 'rocks/main.materials.json',
   [SNOWY_GC] = SNOWY_GC .. 'main.materials.json',
+  [SNOWY_ROCK .. 's_rocks_desert_moss/'] = SNOWY_ROCK .. 'main.materials.json',
   [WCA .. 'trees/trees_oak/'] = WCA .. 'trees/trees_oak/main.materials.json',
   [WCA .. 'trees/trees_conifer/'] = WCA .. 'trees/trees_conifer/main.materials.json',
   [WCA .. 'trees/trees_eucalyptus/'] = WCA .. 'trees/trees_eucalyptus/main.materials.json',

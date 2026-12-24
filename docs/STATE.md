@@ -72,3 +72,7 @@ Build 0.015: глубокая вода исключается из тоннел�
 - Разделять факты, гипотезы и планы. Не объявлять задачу завершённой без подтверждения.
 - Перед окончанием чата обновить Current task, Completed, Known issues и Next steps.
 Build 0.030 includes the Build 0.029 field-track material update using BeamNG Dirt_road_variation_02. The material change and Build 0.030 diagnostics are both retained in development.
+
+
+## Build 0.036 · Alpine rock variety
+`development` now includes a guarded expansion of `VEG.mountainRocks` using selected Snowy Mountain rock models. The existing alpine/tundra selector and scatter limits are unchanged; desert sets are untouched. Runtime marker is 0.036. The registry confirms the model paths and metadata referrers, but not actual VFS availability or rendered appearance. User in-game validation remains required.

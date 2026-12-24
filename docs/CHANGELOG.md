@@ -1,3 +1,8 @@
+## Build 0.041 · Tropical broadleaf understory variants (2026-12-24)
+- Added three registry-verified Jungle Rock Island wide-leaf plant variants to the existing tropical bush pool.
+- Reused the current tropical selector, VFS availability filter and shared Jungle Rock Island tree material resolver. Spawn policy and placement geometry are unchanged.
+- Registry geometry checks report no warnings; in-game size, materials and visual fit remain for user confirmation.
+
 ## Build 0.040 · Coconut palm variety (2026-12-24)
 - Added the registry-verified Jungle Rock Island tiny and bent coconut palm variants to the existing palm set.
 - Reused the current tropical palm selector, VFS availability filter and stock palm material manifest. Spawn policy and placement geometry are unchanged.

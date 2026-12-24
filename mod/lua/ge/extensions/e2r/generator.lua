@@ -864,8 +864,13 @@ VEG.tropical = {JRI .. 'trees/trees_tropical_1/tro_tree_1_huge.dae', JRI .. 'tre
 VEG.tropicalBush = {JRI .. 'trees/bush_tropical_1/tro_bush_huge.dae', JRI .. 'trees/bush_tropical_1/tro_bush_small.dae',
   JRI .. 'trees/bush_tropical_1/tro_tree_1_bush_large.dae', JRI .. 'trees/bush_tropical_2/tro_bush_2_small.dae',
   JRI .. 'trees/bush_tropical_2/tro_bush_2_tiny.dae', JRI .. 'trees/bush_tropical_2/tro_bush_2_tiny_b.dae',
-  JRI .. 'trees/tropical_wide_leaves/tropical_plant_01_a.dae', JRI .. 'trees/tropical_wide_leaves/tropical_plant_02_a.dae',
-  JRI .. 'trees/tropical_wide_leaves/tropical_plant_03_a.dae', JRI .. 'trees/trees_tropical_2/tro_tree_2_bush_huge.dae'}
+  JRI .. 'trees/tropical_wide_leaves/tropical_plant_01_a.dae',
+  JRI .. 'trees/tropical_wide_leaves/tropical_plant_01_b.dae',
+  JRI .. 'trees/tropical_wide_leaves/tropical_plant_01_c.dae',
+  JRI .. 'trees/tropical_wide_leaves/tropical_plant_02_a.dae',
+  JRI .. 'trees/tropical_wide_leaves/tropical_plant_02_b.dae',
+  JRI .. 'trees/tropical_wide_leaves/tropical_plant_03_a.dae',
+  JRI .. 'trees/trees_tropical_2/tro_tree_2_bush_huge.dae'}
 -- dwarf shrubs of the tundra and the alpine belt; krummholz is the fir scaled down
 VEG.tundraShrub = {UT .. 'trees/Juniper/Juniper_bush_small_01.dae', UT .. 'trees/Juniper/Juniper_bush_small_02.dae',
   ECA_TREE .. 'trees_douglasfir/tree_douglasfir_bush_a.dae', '/assets/meshes/foliage/bushes/generibush_small.dae'}

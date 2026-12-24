@@ -2525,3 +2525,10 @@ Build markers were synchronized to 0.035 in `release_info.lua`, `install.py` and
 Added a conservative set of Snowy Mountain rock meshes to the existing `VEG.mountainRocks` pool used by alpine, tundra, ice and above-treeline placement. Selected four small variants, one tiny variant and two medium variants from `s_rocks_desert_moss`; excluded duplicate low LODs, low-flat landscape forms and unreviewed candidates. The existing `VEG.have` VFS check filters missing models. Added the folder's stock material manifest to `VEG.stockFor` resolution. No spawn density, scatter spacing, slope gate, desert rock set, placement geometry or collision policy changed.
 
 Build markers synchronized to 0.036 in `release_info.lua`, `install.py` and the Performance Monitor. Registry paths and metadata referrers were checked; no local BeamNG VFS or runtime is available here, so manifest resolution and visual quality remain unconfirmed until the user launches the build.
+
+
+## Build 0.037 stock deadwood variants (2026-12-24)
+
+Added three registry-listed East Coast USA deadwood models to the existing forest deadwood pool: beech dead B, Douglas fir dead 02 and oak dead A. They use the existing `VEG.have` VFS availability filter and the current deadwood scatter/road-clearance path. No new material manifest, spawn-density, spacing, cap, scale or geometry changes were made.
+
+Build markers synchronized to 0.037 in `release_info.lua`, `install.py` and the Performance Monitor. Registry technical status confirms the candidate DAE records, not in-game rendering or runtime availability; user validation remains pending.

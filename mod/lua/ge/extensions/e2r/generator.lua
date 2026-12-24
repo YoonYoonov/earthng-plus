@@ -1184,14 +1184,13 @@ local DECAL = {markRepeat = 6.4, markSpread = 1.45, markLift = .008,
   edgeWidth = 2, edgeAt = .38, edgeIn = .6, edgeRepeat = 8, edgeLift = {.004, .03},
   curbRepeat = 2, curbRow = {.005, .195},
   dirtRoads = {motorway = true, trunk = true, primary = true, secondary = true, tertiary = true}}
--- Field-track overlays (ROADS.ruts, fast_style RUTS): one square tileable PBR soil material
--- across the bed and its ragged shoulders. The same soil texture repeats about once per track
--- width (rutsAspect = 1), rather than stretching one narrow 256 x 4096 decal over many metres.
--- The bed is the middle 1 / rutsWide of its width; fast_art supplies the ragged opacity masks.
-DECAL.rutsWide, DECAL.rutsAspect, DECAL.rutsLift = 1.45, 1, {.006, .03}
+-- Field-track overlays (ROADS.ruts, fast_style RUTS): BeamNG's Dirt_road_variation_02
+-- already depicts two wheel ruts and dusty shoulders. Its 256 x 4096 maps have a 16:1 aspect,
+-- so the longitudinal UV repeat matches that ratio. The bed and ragged alpha masks are unchanged.
+DECAL.rutsWide, DECAL.rutsAspect, DECAL.rutsLift = 1.45, 16, {.006, .03}
 DECAL.rutsMaps = {}
 for _, suffix in ipairs({'_b.color', '_nm.normal', '_r.data', '_ao.data'}) do
-  DECAL.rutsMaps[#DECAL.rutsMaps + 1] = '/assets/materials/terrain/soil/dirt_crumbly/t_dirt_crumbly' .. suffix .. '.png'
+  DECAL.rutsMaps[#DECAL.rutsMaps + 1] = '/assets/materials/decalroad/dirt/Dirt_road_variation_02/t_dirt_variation_02' .. suffix .. '.dds'
 end
 local BUILT_BIN = 50   -- m: bins of the built-up share (sidewalks, town groves)
 -- Every map of the edge materials (fast_style.TEXTURES). A game without one of them (an older

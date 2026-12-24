@@ -25445,7 +25445,11 @@ local function build(cells, i, j, options)
         end
         static('point_' .. tostring(point.id):gsub('[^%w_]', '_'), shape, x, y, z, yaw)
         local it = scene.items[#scene.items]
-        it.prop, it.streetKind, it.collision = true, point.kind, 'Collision Mesh'
+        if point.kind ~= 'tree' then
+          it.prop, it.streetKind, it.collision = true, point.kind, 'Collision Mesh'
+        else
+          it.streetKind = point.kind
+        end
       end
     end
     pause()
@@ -25690,7 +25694,11 @@ local function build(cells, i, j, options)
       if shape == LAMP then OFFROAD.lampsAt[#OFFROAD.lampsAt + 1] = {x, y, z} end
       static(name, shape, x, y, z, yaw, scale)
       local it = scene.items[#scene.items]
-      it.prop, it.streetKind, it.collision = true, kind, 'Collision Mesh'
+      if kind ~= 'tree' then
+        it.prop, it.streetKind, it.collision = true, kind, 'Collision Mesh'
+      else
+        it.streetKind = kind
+      end
       -- the middle container of a row (YARD screens the site)
       if name:sub(1, 5) == 'bins_' and name:sub(-2) == '_1' then containers[#containers + 1] = {x = x, y = y, yaw = yaw} end
     end

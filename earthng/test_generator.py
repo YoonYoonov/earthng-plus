@@ -2122,6 +2122,19 @@ class GeneratorTests(unittest.TestCase):
         self.assertTrue(all(not (100 < item.pos[1] < 300 and 100 < item.pos[2] < 300) for item in statics))
         self.assertEqual(self.plain(first), self.plain(second))
 
+    def test_mapped_and_generated_street_trees_have_no_collision(self):
+        road = {'id': 'street', 'width': 8, 'points': [[0, 250, 10], [500, 250, 10]],
+                'tags': {'highway': 'residential', 'sidewalk': 'both'}}
+        point = {'id': 'mapped-tree', 'kind': 'tree', 'tags': {'natural': 'tree'}, 'pos': [50, 100, 10]}
+        scene = self.build([{'roads': [road], 'points': [point]}],
+                           terrainStep=100, propSpacing=6, maxTrees=2400)[1]
+        trees = [item for item in scene['items'].values() if item.streetKind == 'tree']
+        mapped = [item for item in trees if 'point_' in item.name]
+        roadside = [item for item in trees if 'streettree_' in item.name]
+        self.assertTrue(mapped, 'the mapped tree fixture must be emitted')
+        self.assertTrue(roadside, 'the generated roadside tree fixture must be emitted')
+        self.assertTrue(all(item.decor and not item.prop and item.collision == 'None' for item in trees))
+
     def test_street_lamps_come_from_road_lighting_without_source_points(self):
         road = {'id': 'street', 'width': 7, 'points': [[0, 250, 10], [500, 250, 10]],
                 'tags': {'highway': 'residential', 'lit': 'yes', 'sidewalk': 'both'}}
@@ -2470,7 +2483,10 @@ class GeneratorTests(unittest.TestCase):
         reverse = self.street_assets([{'roads': [road], 'lines': list(reversed(paths))}], tileSize=1000)
         self.assertEqual(key(whole), key(reverse))
         self.assertEqual({item.streetKind for item in split}, {'tree', 'lamp', 'furniture'})
-        self.assertTrue(all(item.prop and item.collision == 'Collision Mesh' for item in split))
+        trees = [item for item in split if item.streetKind == 'tree']
+        solid = [item for item in split if item.streetKind != 'tree']
+        self.assertTrue(all(item.prop and item.collision == 'Collision Mesh' for item in solid))
+        self.assertTrue(all(item.decor and not item.prop and item.collision == 'None' for item in trees))
 
     def furniture(self, cells, **options):
         """Placed furniture as (x, y, yaw, shape, name) on tile 0, 0."""

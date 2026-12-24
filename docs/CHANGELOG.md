@@ -1,3 +1,9 @@
+## Build 0.044 · Temperate forest understory variety (2026-12-24)
+
+Expanded the existing stock forest-understory pool with additional East Coast USA beech, aspen and oak shrub forms. These reuse the active `VEG.bush` scatter path and existing East Coast tree asset folders; no new selector, density, spacing, scale or placement-geometry rules were introduced. Existing `VEG.have` availability filtering remains in place.
+
+Build markers synchronized to 0.044 in `release_info.lua`, `install.py` and the Performance Monitor. Registry paths and shrub roles were checked; material/rendering and visual balance still require the user's in-game review.
+
 ## Build 0.043 · Snowy Mountain Douglas fir variety (2026-12-24)
 - Added four registry-verified Snowy Mountain tall Douglas fir variants to the existing fir species pool.
 - Reused the current mountain-fir selection, VFS availability filter and Snowy Mountain stock material manifests. Density, spacing, scale policy and placement geometry are unchanged.

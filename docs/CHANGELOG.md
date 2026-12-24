@@ -1,3 +1,9 @@
+## Build 0.060 · Snowy Mountain boreal ferns and dry groundcover (2026-12-24)
+
+Added six Snowy Mountain stock groundcover models to existing climate pools: four lush fern variants join the boreal forest-floor set, and two dry-plant variants join the arid groundcover set. Both use the already registered Snowy Mountain groundcover material manifest. Existing climate selection, VFS filtering, scatter density and placement rules are unchanged. Visual scale and suitability remain for in-game review.
+
+Build markers synchronized to 0.060 in `release_info.lua`, `install.py` and the Performance Monitor.
+
 ## Build 0.059 · West Coast and Mediterranean vegetation variants (2026-12-24)
 
 Added six registry-verified stock models to existing regional pools: West Coast USA redwood and eucalyptus variants, plus Italy holm-oak city-tall, two scraggly forms and tall-plant form. All six use existing level material manifests already registered by the vegetation loader. Climate selectors, VFS availability filtering, placement density, scale and scatter policy are unchanged. Visual scale and suitability remain for in-game review.

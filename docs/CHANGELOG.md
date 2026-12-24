@@ -1,3 +1,9 @@
+## Build 0.063 · Snowy Mountain shrub and aspen variants (2026-12-24)
+
+Added seven Phase 2-verified stock models to existing pools: three Snowy Mountain aspen bush forms, the Snowy Mountain shrub-g variant, and two additional Snowy Mountain aspen small crowns; the West Coast Spanish bayonet variant joins the hot-desert shrub set. Existing birch, shrub, groundcover and shared level material manifests are reused. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Visual fit remains for in-game review.
+
+Build markers synchronized to 0.063 in `release_info.lua`, `install.py` and the Performance Monitor.
+
 ## Build 0.062 · Snowy Mountain Douglas-fir variants (2026-12-24)
 
 Added eight Snowy Mountain Douglas-fir models to existing mountain vegetation pools: four standard large crowns, two small crowns and two dwarf bush forms. The Snowy Mountain Douglas-fir and shrub material manifests are already registered. Climate selectors, VFS filtering, density, scale and placement rules are unchanged. Visual scale and suitability remain for in-game review.

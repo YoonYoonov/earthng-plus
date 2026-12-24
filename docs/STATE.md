@@ -96,3 +96,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.041 · Tropical broadleaf understory
 `development` now includes three additional Jungle Rock Island wide-leaf variants in the existing tropical bush set. Climate selection, VFS filtering, spawn policy and geometry are unchanged. Runtime marker is 0.041; in-game validation remains pending.
+
+
+## Build 0.042 · Tropical wide-leaf variety
+`development` now includes four additional Jungle Rock Island tropical plant 03 variants in the existing tropical bush set. Climate selection, VFS filtering, spawn policy and geometry are unchanged. Runtime marker is 0.042; in-game validation remains pending.

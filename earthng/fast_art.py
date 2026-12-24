@@ -32,7 +32,7 @@ import tour_names_art
 import fast_photo as photo
 import fast_style as style
 
-VERSION = 'v13'
+VERSION = 'v14'
 CELL = 3.0          # m per texture repeat on walls: one window, one floor
 PX = 1024           # texture size: as the game's own (a 256 px swap kept its 1024 mip chain and failed)
 

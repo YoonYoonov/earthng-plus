@@ -877,7 +877,10 @@ VEG.mountainRocks = {ROCKS[1], ROCKS[2], ROCKS[3], ROCKS[4], ITA .. 'rocks/italy
 VEG.oakWest = {WCA .. 'trees/trees_oak/oak_a.dae', WCA .. 'trees/trees_oak/oak_b.dae',             -- 7-10 m
   WCA .. 'trees/trees_oak/oak_c.dae', WCA .. 'trees/trees_oak/oak_d.dae'}
 VEG.pineWest = {WCA .. 'trees/trees_conifer/pine_radiata_small.dae', WCA .. 'trees/trees_conifer/pine_radiata_forest.dae',
-  WCA .. 'trees/trees_conifer/pine_radiata_large.dae', WCA .. 'trees/trees_conifer/pine_radiata_weathered.dae'}
+  WCA .. 'trees/trees_conifer/pine_radiata_large.dae', WCA .. 'trees/trees_conifer/pine_radiata_weathered.dae',
+  WCA .. 'trees/trees_conifer/BBZ_redwood1.dae', WCA .. 'trees/trees_conifer/BBZ_redwood2.dae',
+  WCA .. 'trees/trees_conifer/BBZ_redwood3.dae', WCA .. 'trees/trees_conifer/BBZ_redwood4.dae',
+  WCA .. 'trees/trees_conifer/BBZ_redwood5.dae', WCA .. 'trees/trees_conifer/redwood_broad.dae'}
 VEG.eucalyptus = {WCA .. 'trees/trees_eucalyptus/eucalyptus_double.dae', WCA .. 'trees/trees_eucalyptus/eucalyptus_tall.dae'}
 VEG.chaparralWest = {WCA .. 'trees/trees_shrub/shrub_a.dae', WCA .. 'trees/trees_shrub/shrub_b.dae',   -- 3-5 m
   WCA .. 'trees/trees_shrub/shrub_c.dae', WCA .. 'trees/trees_shrub/shrub_d.dae', WCA .. 'trees/trees_shrub/shrub_e.dae',

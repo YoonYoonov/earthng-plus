@@ -425,9 +425,8 @@ TEXTURES['track'] = {'baseColorMap': f'{ART}/real/track.color.png', 'normalMap':
 KINDS['track'] = ('track', [.44, .42, .39, 1], 'GRAVEL', 1.0, 'strip')
 EXTRA['track'] = {'alphaTest': True, 'alphaRef': 60, 'castShadows': False}
 TRACK_MIP_REF = 80
-# Poly Haven Brown Mud 03 (Rob Tuytel, CC0): authored as a 1.3 m square PBR tile.
-# The generator repeats both UV axes at that world scale instead of stretching one tile
-# across the full field-track strip.
+# Poly Haven Brown Mud 03 (Rob Tuytel, CC0): enlarged to a 3.2 m square repeat for field tracks.
+# The alpha mask is inset within the bed; the decal does not cover the side slopes.
 RUTS_STEM = f'{ART}/real/ruts'
 RUTS_CORE = 0.90             # keep the ragged mask inside the bed; no decal is drawn over the side slopes
 _RUTS_MAPS = {

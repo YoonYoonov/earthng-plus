@@ -1,3 +1,9 @@
+## Build 0.050 · Aspen canopy expansion (2026-12-24)
+
+Added six registry-verified East Coast USA aspen models to the existing temperate forest tree pool: forest, large, overhang and small crown forms. All six are Phase 2 verified with zero geometry warnings. Existing forest selection, material manifest, VFS availability filter, scale and scatter policy are unchanged.
+
+Build markers synchronized to 0.050 in `release_info.lua`, `install.py` and the Performance Monitor. In-game rendering and visual balance remain for user review.
+
 ## Build 0.049 · Tropical canopy size range (2026-12-24)
 
 Added the registry-verified tiny Jungle Rock Island tropical tree variant to the existing `VEG.tropical` canopy pool. It reuses the established tropical climate selector, Jungle Rock Island tree material manifests, VFS availability filter and current scatter policy. No density, spacing, scale or placement rules changed.

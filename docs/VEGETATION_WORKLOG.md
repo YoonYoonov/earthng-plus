@@ -2546,3 +2546,10 @@ Build markers synchronized to 0.038 in `release_info.lua`, `install.py` and the 
 Added `tro_tree_2_large.dae`, `tro_tree_2_tall.dae` and `tro_tree_2_tall_02.dae` from Jungle Rock Island's `trees_tropical_2` folder to the existing `VEG.tropical` pool. All three registry records are role=tree, phase-2 technical status=verified, with no geometry warnings. Existing tropical selector, `VEG.have` VFS filtering and stock material manifest are reused; no density, spacing, scale or geometry changes were made.
 
 Build markers synchronized to 0.039 in `release_info.lua`, `install.py` and the Performance Monitor. Registry validation is not a substitute for in-game visual/runtime confirmation.
+
+
+## Build 0.040 coconut palm variants (2026-12-24)
+
+Added `palm_tiny.dae` and `palm_bend.dae` from Jungle Rock Island's `trees/trees_palm` folder to `VEG.palmCoco`. Both registry records are role=specialized_plant, phase-2 technical status=verified, with no geometry warnings. Existing tropical palm selection, `VEG.have` VFS availability filtering and stock material manifest are reused; no density, spacing, scale or geometry changes were made.
+
+Build markers synchronized to 0.040 in `release_info.lua`, `install.py` and the Performance Monitor. Registry validation is not a substitute for in-game rendering confirmation.

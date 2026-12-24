@@ -1178,6 +1178,9 @@ VEG.layers = {under = {step = 5.5, chance = .5, young = .35, old = 1.25, edge = 
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/tree_douglasfir_dead.dae',
     ECA_TREE .. 'trees_oak/tree_oak_dead_a.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_oak/tree_oak_dead_b.dae',
+    JRI .. 'trees/trees_tropical_2/deadbranch_01.dae', JRI .. 'trees/trees_tropical_2/deadbranch_02.dae',
+    JRI .. 'trees/trees_tropical_2/deadbranch_03.dae', JRI .. 'trees/trees_tropical_2/deadbranch_04.dae',
+    JRI .. 'trees/trees_tropical_1/tro_tree_1_fallen.dae', JRI .. 'trees/trees_palm/deadpalm_01.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/fir_dead_branches.dae'}}
 -- Every shape the generator may place, once, for world.lua's load-time warm-up: the temperate
 -- sets always, another climate's sets once a tile has used them

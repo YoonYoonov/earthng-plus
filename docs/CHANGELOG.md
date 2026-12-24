@@ -1,3 +1,9 @@
+## Build 0.071 · Douglas fir deadwood material catalog (2026-12-24)
+
+Registered the East Coast Douglas fir folder's own `main.materials.json` in the stock material resolver. Deadwood models in `trees_douglasfir/` now load both their family-specific materials and the shared `common/main.materials.json` definitions for cut wood and splinters. Vegetation pools, species selection, density, placement and geometry are unchanged.
+
+Build markers synchronized to 0.071 in `release_info.lua`, `install.py` and the Performance Monitor.
+
 ## Build 0.070 · Model-size-aware deadwood road clearance (2026-12-24)
 
 Fallen logs, dead trees and dead branches are now rejected when their scaled model footprint would enter the mapped road corridor. Flora-pack models use their selected model size and scale; the stock fallback uses conservative shape-family spans, with a 20 m default. The footprint is tested as a rotation-safe bounding circle against the existing road-segment index, retaining the 10 m road-edge margin. Vegetation pools, density, scatter spacing and spawn locations are unchanged.

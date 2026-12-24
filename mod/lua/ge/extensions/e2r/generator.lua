@@ -801,13 +801,25 @@ local JRI, ITA = '/levels/jungle_rock_island/art/shapes/', '/levels/italy/art/sh
 VEG.juniper = {UT .. 'trees/Juniper/Juniper_tree_01.dae', UT .. 'trees/Juniper/Juniper_tree_02.dae',   -- 4.5-7.5 m
   UT .. 'trees/Juniper/Juniper_tree_03.dae', UT .. 'trees/Juniper/Juniper_tree_04.dae', UT .. 'trees/Juniper/Juniper_ancient_01.dae'}
 -- shrubs of the open desert and steppe, in the Forest (1.4-2.9 m) with the Spanish bayonet yucca
-VEG.desertShrub = {UT .. 'trees/Juniper/Juniper_bush_small_dry_01.dae', UT .. 'trees/Juniper/Juniper_bush_small_dry_02.dae',
+VEG.desertShrub = {  UT .. 'trees/Juniper/Juniper_bush_large_01.dae',
+  UT .. 'trees/Juniper/Juniper_bush_large_dry_01.dae',
+  UT .. 'trees/Juniper/Juniper_bush_large_dry_02.dae',
+  UT .. 'trees/Juniper/Juniper_bush_medium_01.dae',
+  UT .. 'trees/Juniper/Juniper_bush_small_02.dae',
+  UT .. 'trees/Juniper/Juniper_bush_small_dry_03.dae',
+  UT .. 'trees/Juniper/Juniper_bush_small_dry_01.dae', UT .. 'trees/Juniper/Juniper_bush_small_dry_02.dae',
   UT .. 'trees/Juniper/Juniper_bush_small_01.dae', UT .. 'trees/Juniper/Juniper_bush_medium_01.dae',
   JV .. 'trees/deserttrees/deserttree_bush_tiny.dae',
   JV .. 'trees/deserttrees/deserttree_bush_medium.dae', JV .. 'trees/deserttrees/deserttree_bush_medium_dead.dae',
   WCA .. 'trees/spanishbayonet1.dae'}
 -- the hot deserts' creosote and mesquite stand-ins, Spanish bayonet and a dry juniper now and then
-VEG.desertShrubHot = {JV .. 'trees/deserttrees/deserttree_bush_tiny.dae', JV .. 'trees/deserttrees/deserttree_bush_medium.dae', JV .. 'trees/deserttrees/deserttree_bush_medium_dead.dae',
+VEG.desertShrubHot = {  UT .. 'trees/Juniper/Juniper_bush_large_01.dae',
+  UT .. 'trees/Juniper/Juniper_bush_large_dry_01.dae',
+  UT .. 'trees/Juniper/Juniper_bush_large_dry_02.dae',
+  UT .. 'trees/Juniper/Juniper_bush_medium_01.dae',
+  UT .. 'trees/Juniper/Juniper_bush_small_02.dae',
+  UT .. 'trees/Juniper/Juniper_bush_small_dry_03.dae',
+  JV .. 'trees/deserttrees/deserttree_bush_tiny.dae', JV .. 'trees/deserttrees/deserttree_bush_medium.dae', JV .. 'trees/deserttrees/deserttree_bush_medium_dead.dae',
   JV .. 'trees/deserttrees/deserttree_bush_medium.dae', WCA .. 'trees/spanishbayonet1.dae', WCA .. 'trees/spanishbayonet2.dae',
   UT .. 'trees/Juniper/Juniper_bush_small_dry_02.dae'}
 -- sagebrush, creosote, dead bushes and dry plants (0.4-1 m): groundcover, so detail.lua streams

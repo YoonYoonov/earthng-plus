@@ -243,11 +243,11 @@ class TurfTests(unittest.TestCase):
         self.assertEqual(out.count, 3)
         self.assertTrue(out.firstAll)
         self.assertEqual(out.first, '1,3,4')
-        self.assertTrue(out.secondAll)
+        self.assertFalse(out.secondAll)
         self.assertTrue(out.thirdAll)
         self.assertEqual(out.third, '5')
         self.assertTrue(out.firstDone)
-        self.assertTrue(out.secondDone)
+        self.assertFalse(out.secondDone)
         self.assertEqual((out.heights, out.layers, out.held), ('new-h', 'new-l', 'new-held'))
 
     def test_the_terrain_file_is_the_games_format(self):

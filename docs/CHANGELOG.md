@@ -1,3 +1,8 @@
+## Build 0.038 · Tropical understory variety (2026-12-24)
+- Added two registry-listed tiny Jungle Rock Island shrub variants to the existing tropical bush pool.
+- The additions remain behind the existing rainforest/savanna selector, VFS availability filter and Jungle Rock Island material-manifest mapping. Spawn density, spacing, scale range and geometry are unchanged.
+- Registry geometry checks report no warnings; runtime rendering and ecological/visual fit remain for in-game confirmation.
+
 ## Build 0.037 · East Coast deadwood variety (2026-12-24)
 - Added three existing East Coast USA dead-tree variants to the forest deadwood fallback: beech dead B, Douglas fir dead 02 and oak dead A.
 - Kept the existing deadwood scatter, road-clearance rule, caps, spacing, scale range and VFS availability filter unchanged. No new asset archives or material mappings were introduced.

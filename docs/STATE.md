@@ -80,3 +80,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.037 · Forest deadwood variety
 `development` now includes three additional East Coast USA dead-tree variants in the existing deadwood fallback pool. The scatter policy and road clearance are unchanged. Runtime marker is 0.037; user in-game validation remains pending.
+
+
+## Build 0.038 · Tropical understory
+`development` now includes two additional tiny Jungle Rock Island shrub models in the existing tropical bush set. The rainforest/savanna selector, VFS filtering, spawn policy and geometry are unchanged. Runtime marker is 0.038; user in-game validation remains pending.

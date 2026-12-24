@@ -1186,9 +1186,9 @@ local DECAL = {markRepeat = 6.4, markSpread = 1.45, markLift = .008,
   dirtRoads = {motorway = true, trunk = true, primary = true, secondary = true, tertiary = true}}
 -- Brown Mud 03 is a 1.3 m square PBR tile. Both UV axes repeat at that physical scale;
 -- the previous single U repeat stretched the 2K map across the full strip width.
-DECAL.rutsWide, DECAL.rutsTile, DECAL.rutsLift = 1.45, 1.3, {.006, .03}
+DECAL.rutsWide, DECAL.rutsTile, DECAL.rutsLift = 1.0, 3.2, {.006, .03}
 DECAL.rutsMaps = {
-  '/e2r_stream/fast-art/v12/real/ruts.color.dds',
+  '/e2r_stream/fast-art/v13/real/ruts.color.dds',
   '/e2r_stream/fast-art/v12/real/ruts.normal.dds',
   '/e2r_stream/fast-art/v12/real/ruts.data.dds',
   '/e2r_stream/fast-art/v12/real/ruts_ao.data.dds'

@@ -873,7 +873,8 @@ VEG.palmCoco = {JRI .. 'trees/trees_palm/palm_tiny.dae', JRI .. 'trees/trees_pal
   JRI .. 'trees/trees_palm/palm_tall.dae', JRI .. 'trees/trees_palm/palm_bend_sml.dae',
   JRI .. 'trees/trees_palm/palm_bend.dae'}
 VEG.tropical = {JRI .. 'trees/trees_tropical_1/tro_tree_1_huge.dae', JRI .. 'trees/trees_tropical_1/tro_tree_1_filler_02.dae',
-  JRI .. 'trees/trees_tropical_2/tro_tree_2_medium.dae', JRI .. 'trees/trees_tropical_2/tro_tree_2_large.dae',
+  JRI .. 'trees/trees_tropical_2/tro_tree_2_medium.dae', JRI .. 'trees/trees_tropical_2/tro_tree_2_tiny.dae',
+  JRI .. 'trees/trees_tropical_2/tro_tree_2_large.dae',
   JRI .. 'trees/trees_tropical_2/tro_tree_2_tall.dae', JRI .. 'trees/trees_tropical_2/tro_tree_2_tall_02.dae',
   JRI .. 'trees/trees_tropical_2/tro_tree_2_filler.dae', JRI .. 'trees/trees_tropical_2/tro_tree_2_tiny.dae'}
 VEG.tropicalBush = {JRI .. 'trees/bush_tropical_1/tro_bush_huge.dae', JRI .. 'trees/bush_tropical_1/tro_bush_small.dae',

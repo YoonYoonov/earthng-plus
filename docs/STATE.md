@@ -108,3 +108,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.044 · Temperate forest understory
 `development` now includes additional East Coast USA beech, aspen and oak shrub forms in the existing forest-understory pool. The current scatter path and availability filtering are unchanged. Runtime marker is 0.044; in-game validation remains pending.
+
+
+## Build 0.045 · Utah arid groundcover
+`development` now includes three Utah dry-plant groundcover models in the existing arid vegetation pool. Climate selection, VFS filtering and scatter policy are unchanged. Runtime marker is 0.045; in-game validation remains pending.

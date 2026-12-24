@@ -1,3 +1,9 @@
+## Build 0.033 · 2026-12-24
+- Narrowed the rut decal to the bed width so its material no longer covers the side slopes; moved the ragged alpha edge inside the bed.
+- Increased Brown Mud 03 UV tile size from 1.3 m to 3.2 m in both axes.
+- Softened the diffuse map's puddle patches by blending 30% Gaussian-blurred colour and reducing saturation to 82%; geometry, centre gap and DIRT contact model remain unchanged.
+- Migrated the runtime art pack from v12 to v13 and synchronized build markers. In-game verification pending.
+
 ## Build 0.032 · 2026-12-24
 - Replaced the failed stock wet-mud rut prototype with Poly Haven Brown Mud 03 (Rob Tuytel, CC0), using the supplied 2K diffuse, OpenGL normal, roughness and AO maps.
 - Converted the OpenGL normal map to BeamNG's tangent-space convention and retained the source resolution; the unused ARM/specular/displacement maps are not applied.

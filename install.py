@@ -144,7 +144,7 @@ def patch_fast_art_assets(entries: dict[str, bytes]) -> None:
         for source in art.glob("*.dds"):
             entries[target_prefix + "real/" + source.name] = source.read_bytes()
 
-    for version in ("v10", "v11", "v12"):
+    for version in ("v10", "v11", "v12", "v13"):
         if version == target_version:
             continue
         obsolete_prefix = f"e2r_stream/fast-art/{version}/"

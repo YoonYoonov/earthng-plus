@@ -132,3 +132,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.050 · Aspen canopy expansion
 `development` adds six East Coast USA aspen tree models to the existing temperate forest pool. Registry Phase 2 status is verified with no geometry warnings. Existing selector, material resolution, VFS filtering and scatter policy are unchanged. Runtime marker 0.050; in-game validation pending.
+
+
+## Build 0.051 · Beech and oak canopy expansion
+`development` adds six East Coast USA beech/oak models to the existing temperate forest pool. Registry Phase 2 status is verified with no geometry warnings. Existing selector, material resolution, VFS filtering and scatter policy are unchanged. Runtime marker 0.051; in-game validation pending.

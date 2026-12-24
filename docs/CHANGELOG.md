@@ -1,3 +1,8 @@
+## Build 0.040 · Coconut palm variety (2026-12-24)
+- Added the registry-verified Jungle Rock Island tiny and bent coconut palm variants to the existing palm set.
+- Reused the current tropical palm selector, VFS availability filter and stock palm material manifest. Spawn policy and placement geometry are unchanged.
+- Both registry entries have verified technical status and zero geometry warnings; in-game scale, materials and visual balance remain for user confirmation.
+
 ## Build 0.039 · Tropical canopy variety (2026-12-24)
 - Added three registry-listed Jungle Rock Island tropical tree variants to the existing tropical canopy pool: large, tall and tall 02.
 - The existing tropical biome selector, VFS availability filter and Jungle Rock Island stock material resolver are reused. Tree density, spacing, scale ranges and placement geometry are unchanged.

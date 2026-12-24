@@ -892,7 +892,9 @@ VEG.tropicalBush = {JRI .. 'trees/bush_tropical_1/tro_bush_huge.dae', JRI .. 'tr
   JRI .. 'trees/trees_tropical_2/tro_tree_2_bush_huge.dae'}
 -- dwarf shrubs of the tundra and the alpine belt; krummholz is the fir scaled down
 VEG.tundraShrub = {UT .. 'trees/Juniper/Juniper_bush_small_01.dae', UT .. 'trees/Juniper/Juniper_bush_small_02.dae',
-  ECA_TREE .. 'trees_douglasfir/tree_douglasfir_bush_a.dae', '/assets/meshes/foliage/bushes/generibush_small.dae'}
+  ECA_TREE .. 'trees_douglasfir/tree_douglasfir_bush_a.dae',
+  ECA_TREE .. 'trees_douglasfir/tree_douglasfir_bush_b.dae',
+  '/assets/meshes/foliage/bushes/generibush_small.dae'}
 -- the material files of every level folder above (world.lua loads one when a tile first names it)
 VEG.stock = {
   [UT .. 'trees/Juniper/'] = UT .. 'trees/Juniper/main.materials.json',

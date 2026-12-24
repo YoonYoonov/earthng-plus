@@ -1,7 +1,15 @@
+## Build 0.077 · prevent collision gaps during fast tile streaming (2026-12-25)
+
+- Ported the 1.4.2 ground-streaming fix: when a TerrainBlock patch is in progress, tiles containing the car or within its speed-scaled look-ahead are gathered alongside it and merged into the active patch instead of waiting for the full patch to finish.
+- Terrain chunks written during a patch are tracked. The static collision is rebuilt before the car reaches an unsolid chunk, and tracking resets only after the rebuild completes.
+- Kept the existing manifest-based tunnel-volume guard in vehicle recovery; tunnel handling was not replaced by a generic height/raycast heuristic.
+- The upstream 1.4.2 shared-rule stone net-depth adjustment was not copied: this development branch uses a different terrain-detail model and has no corresponding shared-rule path. No vegetation pools or spawn rules changed.
+- Build markers synchronized to 0.077. In-game verification is pending.
+
 ## Build 0.076 · keep terrain below bridge decks (2026-12-25)
 
 - Ported the 1.4.2 bridge-ground pressing pass: terrain beneath a bridge is constrained below the deck soffit across the bridge width, preventing soil from protruding through the roadway.
-- Existing high-speed collision look-ahead, speed-scaled collision reach and tunnel-aware recovery were already present in development; retained unchanged.
+- The tunnel-specific vehicle recovery and explicit tunnel-volume checks were retained. Build 0.076 did not add the separate high-speed ground-streaming protection; that is introduced in Build 0.077.
 - No vegetation/model pools or spawn rules changed. Build markers synchronized to 0.076. In-game verification is pending.
 
 ## Build 0.075 · restore beech and oak deadwood (2026-12-25)

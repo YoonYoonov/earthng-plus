@@ -84,3 +84,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.038 · Tropical understory
 `development` now includes two additional tiny Jungle Rock Island shrub models in the existing tropical bush set. The rainforest/savanna selector, VFS filtering, spawn policy and geometry are unchanged. Runtime marker is 0.038; user in-game validation remains pending.
+
+
+## Build 0.039 · Tropical canopy
+`development` now includes three additional Jungle Rock Island tropical tree variants in the existing tropical canopy set. The biome selector, VFS filtering, spawn policy and geometry are unchanged. Runtime marker is 0.039; user in-game validation remains pending.

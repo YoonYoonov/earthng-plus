@@ -631,6 +631,10 @@ local VEG = {
   pine = CONIFERS,
   -- spruce and fir of the mountains: the Douglas fir stands in
   fir = {ECA_TREE .. 'trees_douglasfir/tree_douglasfir_large_a.dae', ECA_TREE .. 'trees_douglasfir/tree_douglasfir_large_c.dae',
+    SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_a.dae',
+    SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_b.dae',
+    SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_c.dae',
+    SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_d.dae',
     ECA_TREE .. 'trees_douglasfir/tree_douglasfir_small_a.dae', ECA_TREE .. 'trees_douglasfir/tree_douglasfir_small_c.dae'},
   bush = BUSHES,
   grass = GRASS, grassMesh = GRASS_MESH, rocks = ROCKS, tree = TREE,

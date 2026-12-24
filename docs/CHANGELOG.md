@@ -1,3 +1,8 @@
+## Build 0.043 · Snowy Mountain Douglas fir variety (2026-12-24)
+- Added four registry-verified Snowy Mountain tall Douglas fir variants to the existing fir species pool.
+- Reused the current mountain-fir selection, VFS availability filter and Snowy Mountain stock material manifests. Density, spacing, scale policy and placement geometry are unchanged.
+- Registry geometry checks report no warnings; in-game availability, material rendering and scale remain for user confirmation.
+
 ## Build 0.042 · Tropical wide-leaf variety (2026-12-24)
 - Added four registry-verified Jungle Rock Island tropical plant 03 variants to the existing tropical bush pool.
 - Reused the current tropical selector, VFS availability filter and shared Jungle Rock Island tree material resolver. Spawn policy and placement geometry are unchanged.

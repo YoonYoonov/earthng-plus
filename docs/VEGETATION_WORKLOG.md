@@ -2567,3 +2567,10 @@ Build markers synchronized to 0.041 in `release_info.lua`, `install.py` and the 
 Added `tropical_plant_03_b.dae`, `tropical_plant_03_c.dae`, `tropical_plant_03_d.dae` and `tropical_plant_03_e.dae` from Jungle Rock Island's `trees/tropical_wide_leaves` folder to `VEG.tropicalBush`. All four registry records are role=tree, phase-2 technical status=verified, with no geometry warnings. The existing tropical selector, `VEG.have` VFS availability filter and shared stock material resolver are reused; no density, spacing, scale or geometry changes were made.
 
 Build markers synchronized to 0.042 in `release_info.lua`, `install.py` and the Performance Monitor. Registry validation is not a substitute for in-game rendering confirmation.
+
+
+## Build 0.043 Snowy Mountain fir variants (2026-12-24)
+
+Added `tree_tall_douglasfir_large_a.dae`, `tree_tall_douglasfir_large_b.dae`, `tree_tall_douglasfir_large_c.dae` and `tree_tall_douglasfir_large_d.dae` from Snowy Mountain's `trees/trees_douglasfir` folder to the existing `fir` species pool. All four registry records are role=tree, phase-2 technical status=verified, with no geometry warnings. Existing fir selection, `VEG.have` VFS availability filtering and stock material manifests are reused; no density, spacing, scale policy or placement geometry changes were made.
+
+Build markers synchronized to 0.043 in `release_info.lua`, `install.py` and the Performance Monitor. Registry validation is not a substitute for in-game rendering confirmation.

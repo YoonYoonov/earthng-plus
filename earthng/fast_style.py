@@ -430,7 +430,8 @@ TRACK_MIP_REF = 80
 # ragged shoulders and two-track centre gap. Geometry, contact model and masks stay unchanged.
 RUTS_STEM = '/assets/materials/terrain/mud/mud/t_mud'
 RUTS_CORE = 1 / 1.45          # the bed's share of the strip width (generator.lua DECAL.rutsWide)
-_RUTS_MAPS = _maps('/assets/materials/terrain/mud/mud', 't_mud', 'b', 'nm', 'r', 'ao')
+_RUTS_MAPS = {'baseColorMap': RUTS_STEM + '_b.png', 'normalMap': RUTS_STEM + '_nm.png',
+              'roughnessMap': RUTS_STEM + '_r.png', 'ambientOcclusionMap': RUTS_STEM + '_ao.png'}
 TEXTURES['ruts'] = {**_RUTS_MAPS, 'opacityMap': f'{ART}/real/ruts_o.data.png'}
 TEXTURES['ruts_two'] = {**_RUTS_MAPS, 'opacityMap': f'{ART}/real/ruts_two_o.data.png'}
 # Neutral tint preserves the source PBR albedo for every overlay variant. The variants retain

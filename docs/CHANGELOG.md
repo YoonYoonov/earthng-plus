@@ -1,3 +1,9 @@
+## Build 0.049 · Tropical canopy size range (2026-12-24)
+
+Added the registry-verified tiny Jungle Rock Island tropical tree variant to the existing `VEG.tropical` canopy pool. It reuses the established tropical climate selector, Jungle Rock Island tree material manifests, VFS availability filter and current scatter policy. No density, spacing, scale or placement rules changed.
+
+Build markers synchronized to 0.049 in `release_info.lua`, `install.py` and the Performance Monitor. Registry Phase 2 reports the model path as verified with no geometry warnings; in-game scale and visual fit remain for user review.
+
 ## Build 0.048 · Tundra and alpine shrub variety (2026-12-24)
 
 Added the registry-verified second East Coast USA Douglas fir bush variant to the existing `VEG.tundraShrub` pool. The tundra/alpine selector, existing ECA Douglas fir material dependencies, availability filtering and scatter policy are unchanged.

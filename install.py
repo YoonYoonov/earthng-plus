@@ -86,12 +86,19 @@ def patch_fast_art_assets(entries: dict[str, bytes]) -> None:
 
     target_version = fast_art.VERSION
     target_prefix = f"e2r_stream/fast-art/{target_version}/"
-    source_version = target_version if target_prefix + "packs.json" in entries else "v10"
+    candidates = (target_version, "v11", "v10")
+    source_version = next(
+        (version for version in candidates
+         if f"e2r_stream/fast-art/{version}/packs.json" in entries),
+        None,
+    )
+    if source_version is None:
+        raise RuntimeError("The installed planet ZIP has no recognised fast-art pack manifest.")
     source_prefix = f"e2r_stream/fast-art/{source_version}/"
     source_manifest_path = source_prefix + "packs.json"
     materials_path = "earthng/planet/materials.json"
-    if source_manifest_path not in entries or materials_path not in entries:
-        raise RuntimeError("The installed planet ZIP is missing its active fast-art manifest or materials.json.")
+    if materials_path not in entries:
+        raise RuntimeError("The installed planet ZIP is missing its materials.json.")
 
     source_art = [(name, data) for name, data in entries.items() if name.startswith(source_prefix)]
     if not source_art:
@@ -99,9 +106,15 @@ def patch_fast_art_assets(entries: dict[str, bytes]) -> None:
     for name, data in source_art:
         entries[target_prefix + name[len(source_prefix):]] = data
 
-    source_root = f"/e2r_stream/fast-art/{source_version}/"
     target_root = f"/e2r_stream/fast-art/{target_version}/"
-    manifest = json.loads(entries[source_manifest_path].decode("utf-8").replace(source_root, target_root))
+
+    def relocated_json(data):
+        text = data.decode("utf-8")
+        for version in ("v10", "v11"):
+            text = text.replace(f"/e2r_stream/fast-art/{version}/", target_root)
+        return json.loads(text)
+
+    manifest = relocated_json(entries[source_manifest_path])
     base = f"/e2r_stream/fast-art/{target_version}"
     for pack in fast_art.PACKS:
         if pack not in manifest.get("fields", {}):
@@ -117,7 +130,7 @@ def patch_fast_art_assets(entries: dict[str, bytes]) -> None:
     }
     entries[target_prefix + "packs.json"] = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
 
-    materials = json.loads(entries[materials_path].decode("utf-8").replace(source_root, target_root))
+    materials = relocated_json(entries[materials_path])
     for kind in fast_style.RUTS:
         key = "e2rf_" + kind
         materials[key] = fast_style.MATERIALS[key]
@@ -131,9 +144,12 @@ def patch_fast_art_assets(entries: dict[str, bytes]) -> None:
         for source in art.glob("*.dds"):
             entries[target_prefix + "real/" + source.name] = source.read_bytes()
 
-    if source_version != target_version:
+    for version in ("v10", "v11"):
+        if version == target_version:
+            continue
+        obsolete_prefix = f"e2r_stream/fast-art/{version}/"
         for name in list(entries):
-            if name.startswith(source_prefix):
+            if name.startswith(obsolete_prefix):
                 del entries[name]
 
 

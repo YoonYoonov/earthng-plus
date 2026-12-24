@@ -1,5 +1,8 @@
 # EarthNG Plus — рабочее состояние
 
+Build 0.031: все полевые колеи временно используют штатные PBR-карты мокрой грязи BeamNG \`/assets/materials/terrain/mud/mud/t_mud_*\`. Геометрия, ширина ложа, раздельные маски краёв и двухколейного просвета, высота декаля и физика DIRT сохранены. Повтор вдоль дороги изменён с 16:1 на 1:1 под квадратные карты. Это глобальный визуальный прототип; внешний вид и доступность текстур требуют проверки пользователем в игре.
+Текущий development build ID: \`0.031\`; маркеры синхронизированы в \`release_info.lua\`, \`install.py\` и Performance Monitor.
+
 Build 0.030: сохранено исключение штатного GroundCover на пешеходных покрытиях. Диагностика работает только при открытом Grass Debug HUD и с частотой 1 Гц; счётчики читаются через `VariableRegistry.get` без устаревшего fallback. Worker VM использует явную регистрацию общего глобального entry point, а EarthNG extensions получают manual unload mode до загрузки. FPS и оставшиеся C++ ошибки материалов/PNG требуют повторной проверки в игре.
 Build 0.029: pedestrian-path masking is restricted to the stock GroundCover TerrainBlock. All custom vegetation checks have been removed from this mask, and its spatial index is built only for near tiles with `groundBlock` enabled. This avoids unrelated generator work; FPS impact still requires in-game measurement.
 Build 0.028: GroundCover diagnostics use `variableRegistry.get` instead of deprecated `getConsoleVariable`.

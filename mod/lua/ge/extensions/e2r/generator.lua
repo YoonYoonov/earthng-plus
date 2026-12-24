@@ -990,6 +990,8 @@ VEG.stock = {
   [WCA .. 'trees/trees_oak/'] = WCA .. 'trees/trees_oak/main.materials.json',
   [ECA_TREE .. 'trees_beech/'] = ECA_TREE .. 'trees_beech/main.materials.json',
   [ECA_TREE .. 'trees_oak/'] = ECA_TREE .. 'trees_oak/main.materials.json',
+  -- Douglas fir deadwood uses both its family catalog and the shared cut/splinter definitions.
+  [ECA_TREE .. 'trees_douglasfir/'] = ECA_TREE .. 'trees_douglasfir/main.materials.json',
   -- BeamNG shared foliage-library meshes reuse the corresponding East Coast tree catalogs.
   ['/assets/meshes/foliage/trees_library/beech/'] = ECA_TREE .. 'trees_beech/main.materials.json',
   ['/assets/meshes/foliage/trees_library/oak/'] = ECA_TREE .. 'trees_oak/main.materials.json',

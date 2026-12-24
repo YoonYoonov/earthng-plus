@@ -1,3 +1,9 @@
+## Build 0.061 · Snowy Mountain aspen canopy variants (2026-12-24)
+
+Added six Snowy Mountain aspen models to the existing mixed-forest canopy pool: two forest forms, two large crowns and two small crowns. Their birch-folder material manifest is already registered by the stock vegetation loader. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Visual scale and suitability remain for in-game review.
+
+Build markers synchronized to 0.061 in `release_info.lua`, `install.py` and the Performance Monitor.
+
 ## Build 0.060 · Snowy Mountain boreal ferns and dry groundcover (2026-12-24)
 
 Added six Snowy Mountain stock groundcover models to existing climate pools: four lush fern variants join the boreal forest-floor set, and two dry-plant variants join the arid groundcover set. Both use the already registered Snowy Mountain groundcover material manifest. Existing climate selection, VFS filtering, scatter density and placement rules are unchanged. Visual scale and suitability remain for in-game review.

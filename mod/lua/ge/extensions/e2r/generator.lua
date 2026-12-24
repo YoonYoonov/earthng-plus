@@ -680,6 +680,11 @@ local VEG = {
     '/levels/east_coast_usa/art/shapes/groundcover/main.materials.json',
     '/levels/automation_test_track/art/shapes/trees/trees_poplar/main.materials.json'},
 }
+-- Snowy Mountain's aspen family: alternate forest, large and small crown forms.
+for _, name in ipairs({'tree_aspen_forest_a.dae', 'tree_aspen_forest_b.dae', 'tree_aspen_large_a.dae',
+  'tree_aspen_large_b.dae', 'tree_aspen_small_c.dae', 'tree_aspen_small_d.dae'}) do
+  VEG.forest[#VEG.forest + 1] = '/levels/snowy_mountain/art/shapes/trees/trees_birch/' .. name
+end
 -- Gardens: from this built-up share of the ground round a point, fully at gardenFrom +
 -- gardenRamp (a village street reads .04-.14). Firs from firFrom m above the sea, fully at
 -- firFrom + firRamp: the Polissia and steppe pinewoods stay pine, the Carpathians turn fir.

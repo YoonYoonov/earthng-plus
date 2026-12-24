@@ -1,3 +1,8 @@
+## Build 0.039 · Tropical canopy variety (2026-12-24)
+- Added three registry-listed Jungle Rock Island tropical tree variants to the existing tropical canopy pool: large, tall and tall 02.
+- The existing tropical biome selector, VFS availability filter and Jungle Rock Island stock material resolver are reused. Tree density, spacing, scale ranges and placement geometry are unchanged.
+- Registry geometry checks report no warnings; runtime availability, material rendering and visual balance remain for in-game confirmation.
+
 ## Build 0.038 · Tropical understory variety (2026-12-24)
 - Added two registry-listed tiny Jungle Rock Island shrub variants to the existing tropical bush pool.
 - The additions remain behind the existing rainforest/savanna selector, VFS availability filter and Jungle Rock Island material-manifest mapping. Spawn density, spacing, scale range and geometry are unchanged.

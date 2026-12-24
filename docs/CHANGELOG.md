@@ -1,3 +1,9 @@
+## Build 0.075 · restore beech and oak deadwood (2026-12-25)
+
+- Restored the eight beech/oak deadwood model paths removed in Build 0.074: East Coast USA and shared-library beech/oak variants.
+- Other deadwood pools, the Douglas fir deadwood removal from Build 0.072, live trees, material catalogs, selection, density and placement rules are unchanged.
+- Build markers synchronized to 0.075. In-game verification is pending.
+
 ## Build 0.074 · remove unresolved beech and oak deadwood (2026-12-25)
 
 - Removed all eight beech/oak deadwood model paths from the spawn pool: East Coast USA and shared-library variants. This prevents the two unresolved broadleaf dead-tree families from spawning.

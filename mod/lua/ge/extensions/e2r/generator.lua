@@ -901,10 +901,14 @@ VEG.med = {ITA .. 'trees/trees_italy/holm_oak.dae', ITA .. 'trees/trees_italy/ho
 VEG.medPine = {ITA .. 'trees/trees_italy/maritime_pine.dae', ITA .. 'trees/trees_italy/maritime_pine_2.dae'}
 VEG.chaparral = {ITA .. 'trees/trees_italy/holm_oak_bush.dae', ITA .. 'trees/trees_italy/cork_oak_bush_medium.dae',
   ITA .. 'trees/trees_italy/scraggly_bush.dae', ITA .. 'trees/trees_italy/maritime_pine_bush.dae',
-  ITA .. 'trees/trees_italy/generibush.dae', ITA .. 'trees/trees_italy/fluffy_bush.dae'}
+  ITA .. 'trees/trees_italy/generibush.dae', ITA .. 'trees/trees_italy/fluffy_bush.dae',
+  ITA .. 'trees/trees_italy/cork_oak_bush_large.dae', ITA .. 'trees/trees_italy/generibush_small.dae',
+  ITA .. 'trees/trees_italy/holm_oak_bush_huge.dae', ITA .. 'trees/trees_italy/tall_plant_bush.dae'}
 VEG.palmFan = {WCA .. 'trees/trees_palm/fanpalm_full.dae', WCA .. 'trees/trees_palm/fanpalm_short.dae',   -- 10-21 m
   WCA .. 'trees/trees_palm/fanpalm_skirt.dae', WCA .. 'trees/trees_palm/fanpalm_slim.dae',
-  WCA .. 'trees/trees_palm/fanpalm_tall.dae', ITA .. 'trees/trees_italy/italy_palm_1.dae'}
+  WCA .. 'trees/trees_palm/fanpalm_tall.dae', ITA .. 'trees/trees_italy/italy_palm_1.dae',
+  ITA .. 'trees/trees_italy/fanpalm_short.dae', ITA .. 'trees/trees_italy/fanpalm_slim.dae',
+  ITA .. 'trees/trees_italy/fanpalm_tall.dae', ITA .. 'trees/trees_italy/italy_palm_1_short.dae'}
 VEG.palmCoco = {JRI .. 'trees/trees_palm/palm_tiny.dae', JRI .. 'trees/trees_palm/palm_small.dae',
   JRI .. 'trees/trees_palm/palm_short.dae', JRI .. 'trees/trees_palm/palm_medium.dae',
   JRI .. 'trees/trees_palm/palm_tall.dae', JRI .. 'trees/trees_palm/palm_bend_sml.dae',

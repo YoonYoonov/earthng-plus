@@ -915,6 +915,8 @@ VEG.chaparralWest = {WCA .. 'trees/trees_shrub/shrub_a.dae', WCA .. 'trees/trees
   WCA .. 'trees/trees_shrub/shrub_c.dae', WCA .. 'trees/trees_shrub/shrub_d.dae', WCA .. 'trees/trees_shrub/shrub_e.dae',
   WCA .. 'trees/trees_shrub/shrub_f.dae', WCA .. 'trees/trees_shrub/shrub_g.dae', WCA .. 'trees/spanishbayonet1.dae'}
 VEG.med = {ITA .. 'trees/trees_italy/holm_oak.dae', ITA .. 'trees/trees_italy/holm_oak_city_small.dae',
+  WCA .. 'trees/trees_cypress/cypress_tree.dae',
+  SNOWY_TREE .. 'trees_cork_oak/cork_oak_medium.dae', SNOWY_TREE .. 'trees_cork_oak/cork_oak_large_1.dae',
   ITA .. 'trees/trees_italy/holm_oak_city_tall.dae',
   ITA .. 'trees/trees_italy/cork_oak_medium.dae', ITA .. 'trees/trees_italy/cork_oak_large_1.dae',
   ITA .. 'trees/trees_italy/olive.dae', ITA .. 'trees/trees_italy/cypress_tree.dae'}
@@ -981,6 +983,7 @@ VEG.stock = {
   [SNOWY_TREE .. 'trees_douglasfir/'] = SNOWY_TREE .. 'trees_douglasfir/main.materials.json',
   [SNOWY_TREE .. 'trees_birch/'] = SNOWY_TREE .. 'trees_birch/main.materials.json',
   [SNOWY_TREE .. 'trees_shrub/'] = SNOWY_TREE .. 'trees_shrub/main.materials.json',
+  [SNOWY_TREE .. 'trees_cork_oak/'] = SNOWY_TREE .. 'trees_cork_oak/main.materials.json',
   [SNOWY_TREE .. 'trees_poplar/'] = SNOWY_TREE .. 'trees_poplar/main.materials.json',
   [JRI .. 'trees/trees_palm/'] = JRI .. 'trees/trees_palm/main.materials.json',
   [JRI .. 'trees/trees_tropical_1/'] = JRI .. 'trees/trees_tropical_1/main.materials.json',
@@ -1204,6 +1207,9 @@ VEG.layers = {under = {step = 5.5, chance = .5, young = .35, old = 1.25, edge = 
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/fir_dead_branches.dae',
     ECA_TREE .. 'trees_douglasfir/tree_douglasfir_dead_02.dae',
     SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_dead.dae',
+     SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_dead_02.dae',
+     SNOWY_TREE .. 'trees_douglasfir/fir_dead_branches.dae',
+     SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_chopped.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/tree_douglasfir_chopped.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/tree_douglasfir_dead.dae',
     ECA_TREE .. 'trees_oak/tree_oak_dead_a.dae',

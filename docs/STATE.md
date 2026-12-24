@@ -160,3 +160,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.057 · Dry groundcover variety
 `development` adds six Snowy Mountain dry groundcover models to `VEG.desertPlants`. Existing arid selection, scatter density and availability filtering are unchanged; the Snowy Mountain groundcover manifest was already registered. Runtime marker 0.057; visual validation pending.
+
+
+## Build 0.058 · Mediterranean shrubs and fan palms
+`development` adds four Italy shrub variants to `VEG.chaparral` and four fan-palm variants to `VEG.palmFan`. Existing Mediterranean/palm eligibility, material resolver, VFS filtering and scatter policies remain unchanged. Runtime marker 0.058; visual validation pending.

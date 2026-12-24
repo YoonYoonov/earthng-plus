@@ -1,3 +1,9 @@
+## Build 0.048 · Tundra and alpine shrub variety (2026-12-24)
+
+Added the registry-verified second East Coast USA Douglas fir bush variant to the existing `VEG.tundraShrub` pool. The tundra/alpine selector, existing ECA Douglas fir material dependencies, availability filtering and scatter policy are unchanged.
+
+Build markers synchronized to 0.048 in `release_info.lua`, `install.py` and the Performance Monitor. Registry Phase 2 reports the model path as verified with no geometry warnings; in-game appearance remains for user review.
+
 ## Build 0.047 · Desert shrub size variety (2026-12-24)
 
 Added the registry-verified Johnson Valley tiny desert bush to both existing dry-desert and hot-desert shrub pools. It uses the already registered Johnson Valley desert-tree material manifest and existing availability filtering, climate selection and Forest scatter policy. No density, spacing, scale or placement rules changed.

@@ -1226,6 +1226,7 @@ VEG.layers = {under = {step = 5.5, chance = .5, young = .35, old = 1.25, edge = 
   herbs = {share = .4},
   wet = {reach = 24, bin = 12, wetland = {swamp = .7, bog = .14, marsh = .05, reedbed = .03, wet_meadow = .04, default = .1}},
   -- Douglas fir deadwood is excluded: its dead meshes still show unresolved materials in-game.
+  deadwood = {
     SNOWY_GC .. 's_gc_dead_bush_01.dae', SNOWY_GC .. 's_gc_dead_bush_02.dae',
     SNOWY_GC .. 's_gc_fir_dead_branches_01.dae', SNOWY_GC .. 's_gc_fir_dead_branches_02.dae',
     JRI .. 'trees/trees_tropical_2/deadbranch_01.dae', JRI .. 'trees/trees_tropical_2/deadbranch_02.dae',

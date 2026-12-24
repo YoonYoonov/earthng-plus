@@ -1,3 +1,9 @@
+## Build 0.076 · keep terrain below bridge decks (2026-12-25)
+
+- Ported the 1.4.2 bridge-ground pressing pass: terrain beneath a bridge is constrained below the deck soffit across the bridge width, preventing soil from protruding through the roadway.
+- Existing high-speed collision look-ahead, speed-scaled collision reach and tunnel-aware recovery were already present in development; retained unchanged.
+- No vegetation/model pools or spawn rules changed. Build markers synchronized to 0.076. In-game verification is pending.
+
 ## Build 0.075 · restore beech and oak deadwood (2026-12-25)
 
 - Restored the eight beech/oak deadwood model paths removed in Build 0.074: East Coast USA and shared-library beech/oak variants.

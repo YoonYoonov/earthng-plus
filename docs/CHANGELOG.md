@@ -1,3 +1,9 @@
+## Build 0.045 · Utah arid groundcover (2026-12-24)
+
+Added the three registry-listed Utah dry-plant groundcover models to the existing `VEG.desertPlants` pool. They reuse the existing arid-climate selection, Utah groundcover material manifest and `VEG.have` VFS availability filter. No scatter density, spacing, scale or placement-geometry rules changed.
+
+Build markers synchronized to 0.045 in `release_info.lua`, `install.py` and the Performance Monitor. Runtime appearance and local VFS availability remain for in-game review.
+
 ## Build 0.044 · Temperate forest understory variety (2026-12-24)
 
 Expanded the existing stock forest-understory pool with additional East Coast USA beech, aspen and oak shrub forms. These reuse the active `VEG.bush` scatter path and existing East Coast tree asset folders; no new selector, density, spacing, scale or placement-geometry rules were introduced. Existing `VEG.have` availability filtering remains in place.

@@ -805,7 +805,10 @@ VEG.desertPlants = {UT .. 'groundcover/s_gc_utah_grey_bush_01.dae', UT .. 'groun
   JV .. 'groundcover/s_gc_jv_dry_bush_03.dae', JV .. 'groundcover/s_gc_jv_dry_bush_04.dae',
   JV .. 'groundcover/s_gc_jv_dry_plant_01.dae', JV .. 'groundcover/s_gc_jv_dry_plant_02.dae',
   JV .. 'groundcover/s_gc_jv_dry_plant_03.dae',
-  UT .. 'groundcover/s_gc_dead_bush_01.dae'}
+  UT .. 'groundcover/s_gc_dead_bush_01.dae',
+  UT .. 'groundcover/s_gc_dry_plant_01.dae',
+  UT .. 'groundcover/s_gc_dry_plant_02.dae',
+  UT .. 'groundcover/s_gc_dry_plant_03.dae'}
 VEG.dryTufts = {JV .. 'groundcover/s_gc_dry_grass_01.dae', JV .. 'groundcover/s_gc_dry_grass_02.dae',
   JV .. 'groundcover/s_gc_dry_grass_03.dae', JV .. 'groundcover/s_gc_dry_grass_04.dae'}
 -- the long tufts of a lush hollow (detail.lua), where the game has them

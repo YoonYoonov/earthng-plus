@@ -1,3 +1,9 @@
+## Build 0.035 · 2026-12-24
+- Expanded stock BeamNG ground vegetation without adding new archives: Snowy Mountain bilberry models now join the boreal forest-floor scatter, and its dead-bush/fir-branch meshes extend the stock deadwood fallback.
+- Added the remaining Johnson Valley dry-bush and dry-plant variants to the existing arid groundcover set.
+- Kept the new models climate-scoped, retained VFS existence checks and stock material loading, and left tree palettes, spawn density, water/road exclusions and geometry unchanged.
+- Runtime appearance and model availability still require in-game confirmation.
+
 ## Build 0.034 · 2026-12-24
 - Replaced the green grass material on graded-road shoulders (grades 2–4: gravel, dirt/earth and broken surfaces) with a muted crumbly-soil PBR material using BeamNG's existing `dirt_crumbly` maps.
 - Kept paved-road verges, grade-5 overgrown roads, central rut overlays, road geometry and collision unchanged. The shoulder texture repeats every 4.0 m to keep detail readable without looking noisy.

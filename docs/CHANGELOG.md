@@ -1,3 +1,9 @@
+## Build 0.067 · Shared beech canopy and oak understory (2026-12-24)
+
+Added six Phase 2-verified models from BeamNG's shared vegetation library to existing pools: two beech forest crowns, two large beech crowns and two oak bush variants. They reuse the already-loaded East Coast beech/oak material definitions. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Material rendering remains for in-game review.
+
+Build markers synchronized to 0.067 in `release_info.lua`, `install.py` and the Performance Monitor.
+
 ## Build 0.066 · Shared beech library understory and deadwood (2026-12-24)
 
 Added six Phase 2-verified models from BeamNG's shared vegetation library to existing pools: four beech bush variants and two beech deadwood variants. They reuse the already-loaded East Coast beech material definitions. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Material rendering remains for in-game review.

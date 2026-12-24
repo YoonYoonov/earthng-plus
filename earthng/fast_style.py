@@ -552,6 +552,7 @@ for _kind, _tex, _tint, _ground, _scale in (
     ('bare_ground', 'dirt', [.86, .78, .62, 1], 'DIRT', 12),
     # Muted crumbly soil for the shoulders of gravel and dirt carriageways.
     ('road_verge_dirt', 'dirt', [.66, .62, .56, 1], 'DIRT', 4.0),
+TINT['road_verge_dirt'] = [.66, .62, .56, 1]
 ):
     KINDS[_kind] = (_tex, _tint, _ground, _scale, 'plan')
     TINT[_kind] = _tint

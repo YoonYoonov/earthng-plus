@@ -989,6 +989,10 @@ VEG.stock = {
   [SNOWY_ROCK .. 's_rocks_desert_moss/'] = SNOWY_ROCK .. 'main.materials.json',
   [WCA .. 'trees/trees_oak/'] = WCA .. 'trees/trees_oak/main.materials.json',
   [ECA_TREE .. 'trees_beech/'] = ECA_TREE .. 'trees_beech/main.materials.json',
+  [ECA_TREE .. 'trees_oak/'] = ECA_TREE .. 'trees_oak/main.materials.json',
+  -- BeamNG shared foliage-library meshes reuse the corresponding East Coast tree catalogs.
+  ['/assets/meshes/foliage/trees_library/beech/'] = ECA_TREE .. 'trees_beech/main.materials.json',
+  ['/assets/meshes/foliage/trees_library/oak/'] = ECA_TREE .. 'trees_oak/main.materials.json',
   [WCA .. 'trees/trees_conifer/'] = WCA .. 'trees/trees_conifer/main.materials.json',
   [WCA .. 'trees/trees_eucalyptus/'] = WCA .. 'trees/trees_eucalyptus/main.materials.json',
   [WCA .. 'trees/trees_shrub/'] = WCA .. 'trees/trees_shrub/main.materials.json',
@@ -1024,6 +1028,11 @@ VEG.stockExtra = {
   -- level's common tree file: every stump stood orange without it (1.12, beamng.log:
   -- [NO-MATERIAL] trunk_chopped, wood_splinters)
   [ECA_TREE .. 'trees_douglasfir/'] = {ECA_TREE .. 'common/main.materials.json'},
+  -- Shared leaf, blocker and supporting wood definitions used by these tree families.
+  [ECA_TREE .. 'trees_beech/'] = {ECA_TREE .. 'common/main.materials.json'},
+  [ECA_TREE .. 'trees_oak/'] = {ECA_TREE .. 'common/main.materials.json'},
+  ['/assets/meshes/foliage/trees_library/beech/'] = {ECA_TREE .. 'common/main.materials.json'},
+  ['/assets/meshes/foliage/trees_library/oak/'] = {ECA_TREE .. 'common/main.materials.json'},
 }
 -- Street furniture on the sidewalks of near tiles (experiment): stock props, solid items of the
 -- level's Forest (world.lua), where a TSStatic cost ~8 times the spawn time and its collision
@@ -1284,6 +1293,12 @@ function VEG.stockFor(items, shapes, pause)
       local file, parent = VEG.stock[folder], VEG.stockParent[folder and folder:match('^(.*/)[^/]*/$') or '']
       if file then files[file] = true end
       if parent and (file or VEG.stockExtra[folder]) then files[parent] = true end
+      for _, extra in ipairs(VEG.stockExtra[folder] or NONE) do files[extra] = true end
+    elseif type(shape) == 'string' and shape:sub(1, #'/assets/meshes/foliage/trees_library/') == '/assets/meshes/foliage/trees_library/' then
+      -- Shared-library meshes live outside /levels/, but use the level's tree material catalogs.
+      local folder = shape:match('^(.*/)[^/]*$')
+      local file = VEG.stock[folder]
+      if file then files[file] = true end
       for _, extra in ipairs(VEG.stockExtra[folder] or NONE) do files[extra] = true end
     end
   end

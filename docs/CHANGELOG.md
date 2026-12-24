@@ -1,3 +1,9 @@
+## Build 0.069 · Shared vegetation-library material loading (2026-12-24)
+
+Registered East Coast beech and oak material manifests for both level-local tree folders and BeamNG's shared `assets/meshes/foliage/trees_library/{beech,oak}` models. The stock material resolver now handles those shared-library paths and includes the East Coast common tree catalog used by shared leaf, blocker and supporting wood definitions. Vegetation pools, selectors, density, placement and geometry are unchanged. Static source checks are complete; in-game material rendering still requires confirmation.
+
+Build markers synchronized to 0.069 in `release_info.lua`, `install.py` and the Performance Monitor.
+
 ## Build 0.068 · Shared oak canopy, understory and deadwood (2026-12-24)
 
 Added six Phase 2-verified models from BeamNG's shared vegetation library to existing pools: one oak bush, two oak deadwood forms, two oak forest crowns and one large oak crown. They reuse the already-loaded East Coast oak material definitions. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Material rendering remains for in-game review.

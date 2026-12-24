@@ -4,12 +4,12 @@
 
 ## Текущее состояние веток
 
-- `development`: Build 0.028. Удаление кастомного радара: [40ebacee1367](https://github.com/YoonYoonov/earthng-plus/commit/40ebacee1367). Попытка исключить штатный GroundCover с пешеходных поверхностей: [a972c9e9eb20](https://github.com/YoonYoonov/earthng-plus/commit/a972c9e9eb20); пользовательская проверка показала, что трава всё ещё растёт через тротуары, поэтому исправление не считать завершённым.
+- `development`: Build 0.028, стабильное рабочее состояние. Исправление штатного GroundCover на пешеходных покрытиях подтверждено пользователем в игре: [a972c9e9eb20](https://github.com/YoonYoonov/earthng-plus/commit/a972c9e9eb209357159bf3f100862316a9959be1). Удаление кастомного радара: [40ebacee1367](https://github.com/YoonYoonov/earthng-plus/commit/40ebacee1367).
 - Build 0.028 полностью удаляет старый кастомный плавающий радар EarthNG: удалены `LIMIT.drawRadar()`, вызов из driving window, радарный draw-list adapter и heading-up map transform. Во время обычного вождения этот радар больше не вызывает отрисовку карты.
 - Штатная мини-карта BeamNG и большая карта EarthNG по клавише M не удалялись.
 - Build markers синхронизированы: `release_info.lua`, `install.py` и Performance Monitor.
 - FPS после удаления радара ещё должен быть подтверждён в BeamNG; нулевую нагрузку без игрового замера не заявлять.
-- `stable/0.2`: синхронизирована с `development` через PR #4, Build 0.028. Последнее продвижение: merge commit `88c1791`.
+- `stable/0.2`: содержит проверенное состояние `development` Build 0.028, включая рабочий фикс GroundCover и удаление кастомного радара. Перенос выполнен через PR #4, merge commit `88c1791`.
 
 ## Сохранённые заметки по Performance Monitor
 

@@ -1,6 +1,6 @@
 -- Increment this numeric build ID by 0.001 for every subsequent dev build.
 -- Keep install.py's EXPECTED_BUILD_ID in sync so the installer verifies the exact build.
 return {
-  version = '0.064',
-  build = '0.064',
+  version = '0.065',
+  build = '0.065',
 }

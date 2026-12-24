@@ -1,3 +1,9 @@
+## Build 0.065 · Mediterranean canopy and Snowy Mountain deadwood (2026-12-24)
+
+Added six Phase 2-verified stock models to existing pools: the West Coast cypress, two Snowy Mountain cork-oak canopy variants, and three Snowy Mountain Douglas-fir deadwood forms (dead tree, branch cluster and chopped trunk). Registered the existing Snowy cork-oak material manifest; its JSON parses cleanly, while texture resolution and visual rendering remain subject to in-game review. Existing climate selection, VFS filtering, density, scale and placement rules are unchanged.
+
+Build markers synchronized to 0.065 in `release_info.lua`, `install.py` and the Performance Monitor.
+
 ## Build 0.064 · Snowy Mountain poplar, fir and juniper variants (2026-12-24)
 
 Added six Phase 2-verified stock models to existing pools: three Snowy Mountain poplar canopy variants, two Douglas-fir small-crown variants and the Utah juniper dead-branch model. The Snowy poplar, Douglas-fir and Utah juniper material manifests are already registered. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Visual fit remains for in-game review.

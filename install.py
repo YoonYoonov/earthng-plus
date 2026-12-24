@@ -38,7 +38,7 @@ EXCLUDED_FILES = {"earthng/planet/guide.json"}
 EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/", "ui/modules/apps/EarthNGBuildNumber/", "ui/modules/apps/EarthNGPerformanceMonitor/")
 OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua", "ui/modules/apps/EarthNGModInfo/")
 
-EXPECTED_BUILD_ID = "0.067"
+EXPECTED_BUILD_ID = "0.068"
 EXPECTED_GRASS_EVENT = "EarthNGGrassDebugUpdate"
 RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
 WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"

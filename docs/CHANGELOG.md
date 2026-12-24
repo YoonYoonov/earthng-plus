@@ -1,3 +1,9 @@
+## Build 0.073 · load East Coast shared tree materials (2026-12-25)
+
+- Registered the East Coast tree-root `main.materials.json` as a parent catalog for level-local beech and oak models. Their family manifests and `common/main.materials.json` remain loaded as before.
+- This adds shared material definitions needed by the dead beech/oak meshes without changing vegetation pools, species selection, density, placement or geometry.
+- Build markers synchronized to 0.073. In-game rendering still requires confirmation.
+
 ## Build 0.072 · remove unresolved Douglas fir deadwood (2026-12-25)
 
 - Removed the eight Douglas fir deadwood asset paths from the generated deadwood pool. Beech, oak, other deadwood, and live Douglas fir vegetation remain available.

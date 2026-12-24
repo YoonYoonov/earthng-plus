@@ -4,12 +4,13 @@
 
 ## Текущее состояние веток
 
-- `development`: Build 0.028, стабильное рабочее состояние. Исправление штатного GroundCover на пешеходных покрытиях подтверждено пользователем в игре: [a972c9e9eb20](https://github.com/YoonYoonov/earthng-plus/commit/a972c9e9eb209357159bf3f100862316a9959be1). Удаление кастомного радара: [40ebacee1367](https://github.com/YoonYoonov/earthng-plus/commit/40ebacee1367).
+- `development`: Build 0.029. Для узких сельских дорог с двумя колеями возвращена штатная текстура BeamNG `Dirt_road_variation_02`; геометрия и маски краёв сохранены. Изменения: [5df2c68a340d](https://github.com/YoonYoonov/earthng-plus/commit/5df2c68a340d118c7caa098131aef680c27535ee), [fdfc30f19a2e](https://github.com/YoonYoonov/earthng-plus/commit/fdfc30f19a2eb2ee7c70e44572de20f4cb205363). Пакет материалов обновлён до `fast_art` v11. Фикс штатного GroundCover на пешеходных покрытиях подтверждён пользователем в игре: [a972c9e9eb20](https://github.com/YoonYoonov/earthng-plus/commit/a972c9e9eb209357159bf3f100862316a9959be1). Удаление кастомного радара: [40ebacee1367](https://github.com/YoonYoonov/earthng-plus/commit/40ebacee1367).
+- Build 0.029 меняет только материал узких полевых дорог с колеями и маркеры версии; геометрия дороги, отдельные маски двухколейного варианта, штатная мини-карта и большая карта не менялись.
 - Build 0.028 полностью удаляет старый кастомный плавающий радар EarthNG: удалены `LIMIT.drawRadar()`, вызов из driving window, радарный draw-list adapter и heading-up map transform. Во время обычного вождения этот радар больше не вызывает отрисовку карты.
 - Штатная мини-карта BeamNG и большая карта EarthNG по клавише M не удалялись.
-- Build markers синхронизированы: `release_info.lua`, `install.py` и Performance Monitor.
+- Build 0.029 markers синхронизированы: `release_info.lua`, `install.py` и Performance Monitor. Материальный pack cache обновлён через `fast_art.VERSION = v11`.
 - FPS после удаления радара ещё должен быть подтверждён в BeamNG; нулевую нагрузку без игрового замера не заявлять.
-- `stable/0.2`: содержит проверенное состояние `development` Build 0.028, включая рабочий фикс GroundCover и удаление кастомного радара. Перенос выполнен через PR #4, merge commit `88c1791`.
+- `stable/0.2`: остаётся на Build 0.028, содержит рабочий фикс GroundCover и удаление кастомного радара. Build 0.029 с новым материалом колей пока только в `development`; stable не изменялась.
 
 ## Сохранённые заметки по Performance Monitor
 

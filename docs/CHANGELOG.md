@@ -269,3 +269,7 @@ Build markers synchronized to 0.044 in `release_info.lua`, `install.py` and the 
 - Replaced the uniform dirt_crumbly material on narrow rural field-track overlays with BeamNG's stock Dirt_road_variation_02 decal, preserving road geometry and separate opacity masks.
 - Restored the original 16:1 texture aspect. Material pack regenerated under fast_art v11.
 - Implementation commits: 5df2c68a340d, fdfc30f19a2e, 3907b917, 9c5c6aac.
+
+
+## Build 0.053 · West Coast redwood canopy
+Added six registry-verified redwood models to the existing western North American conifer pool. The western climate selector, material resolver, VFS availability filter and placement policy are unchanged. Runtime marker 0.053; in-game validation pending.

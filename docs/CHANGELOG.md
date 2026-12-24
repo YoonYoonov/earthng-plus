@@ -1,3 +1,9 @@
+## Build 0.059 · West Coast and Mediterranean vegetation variants (2026-12-24)
+
+Added six registry-verified stock models to existing regional pools: West Coast USA redwood and eucalyptus variants, plus Italy holm-oak city-tall, two scraggly forms and tall-plant form. All six use existing level material manifests already registered by the vegetation loader. Climate selectors, VFS availability filtering, placement density, scale and scatter policy are unchanged. Visual scale and suitability remain for in-game review.
+
+Build markers synchronized to 0.059 in `release_info.lua`, `install.py` and the Performance Monitor.
+
 ## Build 0.052 · Utah juniper shrub expansion (2026-12-24)
 
 Added six registry-verified Utah juniper shrub models to both existing dry-desert and hot-desert shrub pools: large, large dry, medium and small dry forms. All six are Phase 2 verified with zero geometry warnings. The Utah Juniper material manifest, climate selection, VFS availability filter and scatter policy are unchanged.

@@ -425,11 +425,12 @@ TEXTURES['track'] = {'baseColorMap': f'{ART}/real/track.color.png', 'normalMap':
 KINDS['track'] = ('track', [.44, .42, .39, 1], 'GRAVEL', 1.0, 'strip')
 EXTRA['track'] = {'alphaTest': True, 'alphaRef': 60, 'castShadows': False}
 TRACK_MIP_REF = 80
-# Field-track overlays (generator.lua ROADS.ruts): use the same crisp, tileable crumbly-soil
-# PBR maps as the dedicated dirt surface, rather than BeamNG's long-format Dirt_road_variation_02
-# decal, whose 16:1 UV repeat made the narrow overlays look smeared at driving distance.
+# Field-track overlays (generator.lua ROADS.ruts): BeamNG's own Dirt_road_variation_02 decal
+# already carries the wheel-rut pattern and dusty road shoulders. Its 16:1 image aspect is
+# matched by generator.lua DECAL.rutsAspect; separate alpha masks still shape the track edges.
+RUTS_STEM = '/assets/materials/decalroad/dirt/Dirt_road_variation_02/t_dirt_variation_02'
 RUTS_CORE = 1 / 1.45          # the bed's share of the decal's width (generator.lua DECAL.rutsWide)
-_RUTS_MAPS = dict(TEXTURES['dirt'])
+_RUTS_MAPS = _maps('/assets/materials/decalroad/dirt/Dirt_road_variation_02', 't_dirt_variation_02', 'b', 'nm', 'r', 'ao')
 TEXTURES['ruts'] = {**_RUTS_MAPS, 'opacityMap': f'{ART}/real/ruts_o.data.png'}
 TEXTURES['ruts_two'] = {**_RUTS_MAPS, 'opacityMap': f'{ART}/real/ruts_two_o.data.png'}
 # Neutral tint preserves the source PBR albedo for every overlay variant. The variants retain

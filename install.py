@@ -38,7 +38,7 @@ EXCLUDED_FILES = {"earthng/planet/guide.json"}
 EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/", "ui/modules/apps/EarthNGBuildNumber/", "ui/modules/apps/EarthNGPerformanceMonitor/")
 OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua", "ui/modules/apps/EarthNGModInfo/")
 
-EXPECTED_BUILD_ID = "0.033"
+EXPECTED_BUILD_ID = "0.034"
 EXPECTED_GRASS_EVENT = "EarthNGGrassDebugUpdate"
 RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
 WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"
@@ -86,7 +86,7 @@ def patch_fast_art_assets(entries: dict[str, bytes]) -> None:
 
     target_version = fast_art.VERSION
     target_prefix = f"e2r_stream/fast-art/{target_version}/"
-    candidates = (target_version, "v12", "v11", "v10")
+    candidates = (target_version, "v13", "v12", "v11", "v10")
     source_version = next(
         (version for version in candidates
          if f"e2r_stream/fast-art/{version}/packs.json" in entries),
@@ -110,7 +110,7 @@ def patch_fast_art_assets(entries: dict[str, bytes]) -> None:
 
     def relocated_json(data):
         text = data.decode("utf-8")
-        for version in ("v10", "v11", "v12"):
+        for version in ("v10", "v11", "v12", "v13"):
             text = text.replace(f"/e2r_stream/fast-art/{version}/", target_root)
         return json.loads(text)
 
@@ -120,7 +120,7 @@ def patch_fast_art_assets(entries: dict[str, bytes]) -> None:
         if pack not in manifest.get("fields", {}):
             raise RuntimeError(f"The installed fast-art manifest is missing pack {pack!r}.")
         fields = fast_art.pack_fields(pack, base)
-        for kind in fast_style.RUTS:
+        for kind in (*fast_style.RUTS, "road_verge_dirt"):
             key = "e2rf_" + kind
             manifest["fields"][pack][key] = fast_style.dds(fields[key])
     seen = set()
@@ -131,7 +131,7 @@ def patch_fast_art_assets(entries: dict[str, bytes]) -> None:
     entries[target_prefix + "packs.json"] = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
 
     materials = relocated_json(entries[materials_path])
-    for kind in fast_style.RUTS:
+    for kind in (*fast_style.RUTS, "road_verge_dirt"):
         key = "e2rf_" + kind
         materials[key] = fast_style.MATERIALS[key]
     entries[materials_path] = json.dumps(materials, ensure_ascii=False).encode("utf-8")

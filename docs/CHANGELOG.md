@@ -281,3 +281,7 @@ Added six registry-verified Snowy Mountain shrub models to the existing tundra/a
 
 ## Build 0.055 · Temperate forest understory
 Added seven registry-verified East Coast USA shrub models to the existing forest-understory pool: five coastal shrub forms and two additional beech bush variants. Registered the beech material manifest. Existing scatter points, density, spacing and VFS filtering are unchanged. Runtime marker 0.055; in-game validation pending.
+
+
+## Build 0.056 · Tropical deadwood variety
+Added six registry-verified Jungle Rock Island deadwood meshes to the existing forest deadwood fallback pool: four dead branch forms, one fallen tropical tree and one dead palm. Existing road clearance, VFS filtering, scatter density and placement rules are unchanged. Runtime marker 0.056; in-game validation pending.

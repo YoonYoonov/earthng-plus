@@ -152,3 +152,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.055 · Temperate forest understory
 `development` adds seven East Coast USA shrub variants to `BUSHES`, including coastal oak/pine shrub forms and two beech bush forms. Existing understory lattice, density, spacing and availability filtering are unchanged. Runtime marker 0.055; visual validation pending.
+
+
+## Build 0.056 · Tropical deadwood variety
+`development` adds six JRI deadwood models to the existing `VEG.layers.deadwood` fallback set. JRI tree material manifests are already registered. Road-edge clearance, scatter points and density are unchanged. Runtime marker 0.056; visual validation pending.

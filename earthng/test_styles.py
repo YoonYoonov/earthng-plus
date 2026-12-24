@@ -301,6 +301,12 @@ class RoadDecalTests(unittest.TestCase):
 class RutsTests(unittest.TestCase):
     """Field tracks' ruts (fast_style RUTS, fast_art.ruts_art, generator.lua ROADS.ruts)."""
 
+    def test_generator_uses_square_stock_mud_maps(self):
+        source = (ROOT / 'mod/lua/ge/extensions/e2r/generator.lua').read_text(encoding='utf8')
+        self.assertIn("DECAL.rutsWide, DECAL.rutsAspect, DECAL.rutsLift = 1.45, 1,", source)
+        self.assertIn("for _, suffix in ipairs({'_b', '_nm', '_r', '_ao'}) do", source)
+        self.assertIn("'/assets/materials/terrain/mud/mud/t_mud' .. suffix .. '.png'", source)
+
     def test_ruts_are_the_real_packs_own(self):
         base = '/e2r_stream/fast-art/' + art.VERSION
         for kind, (_, _, ground) in style.RUTS.items():

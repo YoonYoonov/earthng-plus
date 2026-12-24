@@ -1098,11 +1098,14 @@ VEG.layers = {under = {step = 5.5, chance = .5, young = .35, old = 1.25, edge = 
   herbs = {share = .4},
   wet = {reach = 24, bin = 12, wetland = {swamp = .7, bog = .14, marsh = .05, reedbed = .03, wet_meadow = .04, default = .1}},
   deadwood = {'/levels/east_coast_usa/art/shapes/trees/trees_beech/tree_beech_dead_a.dae',
+    ECA_TREE .. 'trees_beech/tree_beech_dead_b.dae',
     SNOWY_GC .. 's_gc_dead_bush_01.dae', SNOWY_GC .. 's_gc_dead_bush_02.dae',
     SNOWY_GC .. 's_gc_fir_dead_branches_01.dae', SNOWY_GC .. 's_gc_fir_dead_branches_02.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/fir_dead_branches.dae',
+    ECA_TREE .. 'trees_douglasfir/tree_douglasfir_dead_02.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/tree_douglasfir_chopped.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/tree_douglasfir_dead.dae',
+    ECA_TREE .. 'trees_oak/tree_oak_dead_a.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_oak/tree_oak_dead_b.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/fir_dead_branches.dae'}}
 -- Every shape the generator may place, once, for world.lua's load-time warm-up: the temperate

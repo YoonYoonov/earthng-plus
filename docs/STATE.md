@@ -76,3 +76,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.036 · Alpine rock variety
 `development` now includes a guarded expansion of `VEG.mountainRocks` using selected Snowy Mountain rock models. The existing alpine/tundra selector and scatter limits are unchanged; desert sets are untouched. Runtime marker is 0.036. The registry confirms the model paths and metadata referrers, but not actual VFS availability or rendered appearance. User in-game validation remains required.
+
+
+## Build 0.037 · Forest deadwood variety
+`development` now includes three additional East Coast USA dead-tree variants in the existing deadwood fallback pool. The scatter policy and road clearance are unchanged. Runtime marker is 0.037; user in-game validation remains pending.

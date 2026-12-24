@@ -310,8 +310,10 @@ class RutsTests(unittest.TestCase):
             self.assertEqual(material['alphaRef'], style.RUTS_REF)
             self.assertFalse(material['castShadows'])
             self.assertEqual(material['groundType'], ground)
-            self.assertTrue(stage['baseColorMap'].startswith(style.RUTS_STEM))
-            self.assertTrue(stage['normalMap'].startswith(style.RUTS_STEM))
+            self.assertEqual(stage['baseColorMap'], style.RUTS_STEM + '_b.png')
+            self.assertEqual(stage['normalMap'], style.RUTS_STEM + '_nm.png')
+            self.assertEqual(stage['roughnessMap'], style.RUTS_STEM + '_r.png')
+            self.assertEqual(stage['ambientOcclusionMap'], style.RUTS_STEM + '_ao.png')
             self.assertTrue(stage['opacityMap'].startswith(base + '/real/ruts'))
             self.assertTrue(stage['opacityMap'].endswith('.dds'))
             # an older game without the maps: a flat colour, and the generator draws none

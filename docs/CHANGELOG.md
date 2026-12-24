@@ -1,3 +1,9 @@
+## Build 0.046 · Snowy Mountain dead Douglas fir (2026-12-24)
+
+Added the registry-verified Snowy Mountain dead Douglas fir model to the existing forest deadwood fallback pool. It reuses the already registered Snowy Mountain Douglas fir material manifest and the current `VEG.have` availability filter, scatter spacing, caps and road-clearance rules. No placement or density changes were made.
+
+Build markers synchronized to 0.046 in `release_info.lua`, `install.py` and the Performance Monitor. Registry Phase 2 reports the model path as verified with no geometry warnings; in-game availability and appearance remain for user review.
+
 ## Build 0.045 · Utah arid groundcover (2026-12-24)
 
 Added the three registry-listed Utah dry-plant groundcover models to the existing `VEG.desertPlants` pool. They reuse the existing arid-climate selection, Utah groundcover material manifest and `VEG.have` VFS availability filter. No scatter density, spacing, scale or placement-geometry rules changed.

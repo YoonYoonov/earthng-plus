@@ -1130,6 +1130,7 @@ VEG.layers = {under = {step = 5.5, chance = .5, young = .35, old = 1.25, edge = 
     SNOWY_GC .. 's_gc_fir_dead_branches_01.dae', SNOWY_GC .. 's_gc_fir_dead_branches_02.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/fir_dead_branches.dae',
     ECA_TREE .. 'trees_douglasfir/tree_douglasfir_dead_02.dae',
+    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_dead.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/tree_douglasfir_chopped.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/tree_douglasfir_dead.dae',
     ECA_TREE .. 'trees_oak/tree_oak_dead_a.dae',

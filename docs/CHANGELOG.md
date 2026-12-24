@@ -1,3 +1,9 @@
+## Build 0.074 · remove unresolved beech and oak deadwood (2026-12-25)
+
+- Removed all eight beech/oak deadwood model paths from the spawn pool: East Coast USA and shared-library variants. This prevents the two unresolved broadleaf dead-tree families from spawning.
+- Other deadwood remains available, including tropical branches, juniper, Snowy Mountain groundcover branches and dead bushes. Live beech/oak trees and their material catalogs are unchanged.
+- Build markers synchronized to 0.074. In-game confirmation is pending.
+
 ## Build 0.073 · load East Coast shared tree materials (2026-12-25)
 
 - Registered the East Coast tree-root `main.materials.json` as a parent catalog for level-local beech and oak models. Their family manifests and `common/main.materials.json` remain loaded as before.

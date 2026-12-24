@@ -306,7 +306,13 @@ class RutsTests(unittest.TestCase):
         self.assertIn("DECAL.rutsWide, DECAL.rutsTile, DECAL.rutsLift = 1.0, 3.2,", source)
         self.assertIn("local span = DECAL.rutsTile", source)
         self.assertIn("(hd - offset) / DECAL.rutsTile", source)
-        self.assertIn("'/e2r_stream/fast-art/v13/real/ruts.color.dds'", source)
+        self.assertIn("'/e2r_stream/fast-art/v14/real/ruts.color.dds'", source)
+
+    def test_graded_road_shoulders_use_muted_crumbly_soil(self):
+        self.assertEqual(style.KINDS['road_verge_dirt'], ('dirt', [.66, .62, .56, 1], 'DIRT', 4.0, 'plan'))
+        source = (ROOT / 'mod/lua/ge/extensions/e2r/generator.lua').read_text(encoding='utf8')
+        self.assertIn("local stripVergeKind = (strip.grade >= 2 and strip.grade <= 4) and 'road_verge_dirt' or vergeKind", source)
+        self.assertIn("emit(groundMesh, stripVergeKind, verge, item[2], true)", source)
 
     def test_brown_mud_source_maps_are_prepared_for_beamng(self):
         with tempfile.TemporaryDirectory() as folder:

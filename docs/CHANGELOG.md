@@ -1,3 +1,9 @@
+## Build 0.052 · Utah juniper shrub expansion (2026-12-24)
+
+Added six registry-verified Utah juniper shrub models to both existing dry-desert and hot-desert shrub pools: large, large dry, medium and small dry forms. All six are Phase 2 verified with zero geometry warnings. The Utah Juniper material manifest, climate selection, VFS availability filter and scatter policy are unchanged.
+
+Build markers synchronized to 0.052 in `release_info.lua`, `install.py` and the Performance Monitor. In-game rendering and visual balance remain for user review.
+
 ## Build 0.051 · Beech and oak canopy expansion (2026-12-24)
 
 Added six registry-verified East Coast USA canopy models to the existing temperate forest pool: three beech forms (forest, large and overhang) and three oak forms (forest and large crown variants). All six are Phase 2 verified with zero geometry warnings. Existing forest selection, material manifests, VFS availability filtering, scale and scatter policy are unchanged.

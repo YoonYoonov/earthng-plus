@@ -277,3 +277,7 @@ Added six registry-verified redwood models to the existing western North America
 
 ## Build 0.054 · Alpine shrub variety
 Added six registry-verified Snowy Mountain shrub models to the existing tundra/alpine shrub pool and registered their level material manifest. The elevation/climate selector, VFS filter and scatter policy are unchanged. Runtime marker 0.054; in-game validation pending.
+
+
+## Build 0.055 · Temperate forest understory
+Added seven registry-verified East Coast USA shrub models to the existing forest-understory pool: five coastal shrub forms and two additional beech bush variants. Registered the beech material manifest. Existing scatter points, density, spacing and VFS filtering are unchanged. Runtime marker 0.055; in-game validation pending.

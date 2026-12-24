@@ -289,3 +289,7 @@ Added six registry-verified Jungle Rock Island deadwood meshes to the existing f
 
 ## Build 0.057 · Dry groundcover variety
 Added six registry-verified Snowy Mountain groundcover meshes to the existing dry-plant pool: four dry fern forms and two dead-bush forms. The existing arid selector, stock groundcover manifest, VFS filter and scatter policy are reused. Runtime marker 0.057; in-game validation pending.
+
+
+## Build 0.058 · Mediterranean shrubs and fan palms
+Added eight registry-verified Italy vegetation models: four shrub variants to the existing Mediterranean chaparral pool and four fan-palm variants to the existing palm pool. Existing climate selectors, Italy material manifest, VFS filtering and placement policies are unchanged. Runtime marker 0.058; in-game validation pending.

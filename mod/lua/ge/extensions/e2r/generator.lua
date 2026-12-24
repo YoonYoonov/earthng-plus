@@ -26354,8 +26354,15 @@ local function build(cells, i, j, options)
       local F = bio.flora
       local species, height = F.layer(layer, keyHash(31, c.key) % 1000 / 1000, keyHash(212, c.key) % 1000 / 1000)
       if not species then return false end
-      local shape, scale, materials = F.plant(species, height, c.hash)
+      local shape, scale, materials, modelSpan = F.plant(species, height, c.hash)
       if not shape then return false end
+      -- A fallen model is kept clear by its scaled footprint, not just its scatter point.
+      -- The 20 m floor covers manifests whose declared height is only a botanical height;
+      -- larger declared models expand the exclusion circle further.
+      if layer == 'deadwood' and bio.roadWithin
+          and bio.roadWithin(x, y, 10 + math.max(20, modelSpan or height or 0) * (scale or 1) * .5) then
+        return false
+      end
       static(prefix .. '_' .. c.key, shape, x, y, z, c.hash % 6283 / 1000, scale, materials)
       if height and height >= 1.2 and height <= 7 then scene.items[#scene.items].small = math.floor(height * 10 + .5) / 10 end
       if fill then scene.items[#scene.items].fill = true end
@@ -26989,7 +26996,7 @@ local function build(cells, i, j, options)
     local SEED = {grass = 11, bush = 12, rock = 13, flower = 14, fern = 15}
     -- chanceOf[kind]: a number, or function(x, y, owner) for a chance that depends on the place.
     -- pick(candidate, x, y, z, elevation): plants the candidate itself and returns true, or false.
-    local function scatter(prefix, spacingOf, chanceOf, shapes, cap, farCap, scaleMin, scaleMax, minNz, elevationOf, pick)
+    local function scatter(prefix, spacingOf, chanceOf, shapes, cap, farCap, scaleMin, scaleMax, minNz, elevationOf, pick, footprint)
       local seed = SEED[prefix] or 19
       local limit = cap
       if distant then limit = farCap or 0 end
@@ -27077,7 +27084,9 @@ local function build(cells, i, j, options)
           scale = lo + (keyHash(seed + 200, candidate.key) % 1000) / 1000 * (hi - lo)
           if prefix == 'rock' and h % 5 == 0 then shape = here[#here]; scale = scale * .8 end
         end
-        static(prefix .. '_' .. candidate.key, shape, x, y, z, h % 6283 / 1000, scale)
+        local yaw = h % 6283 / 1000
+        if footprint and not footprint(shape, scale, x, y, yaw, candidate) then return false end
+        static(prefix .. '_' .. candidate.key, shape, x, y, z, yaw, scale)
         return true
       end)
     end
@@ -27387,19 +27396,29 @@ local function build(cells, i, j, options)
         end)
       VEG.deadwood = VEG.layers.deadwood
       local dead = VEG.have('deadwood')
-      -- Fallen trunks can be much longer than their scatter point. Keep the whole deadwood
-      -- layer clear of mapped road edges, not merely the 3.5 m point clearance used by scatter().
-      -- This uses the generator's existing road-segment index; it adds no second road geometry.
-      local function deadwoodChance(x, y)
-        if bio.roadWithin and bio.roadWithin(x, y, 10) then return 0 end
-        return D.chance
+      -- Deadwood's road exclusion is a rotation-safe bounding circle around the model.
+      -- The radius includes the old 10 m road-edge margin plus half the model's scaled span.
+      -- Stock fallback shapes use conservative spans by family; unknown shapes default to 20 m.
+      local function deadwoodSpan(shape)
+        if shape:find('dead_bush') then return 8 end
+        if shape:find('dead_branches') then return 16 end
+        if shape:find('chopped') then return 18 end
+        if shape:find('deadpalm') or shape:find('fallen') then return 24 end
+        if shape:find('dead_a') then return 16 end
+        if shape:find('dead_b') then return 13 end
+        return 20
+      end
+      local function deadwoodFits(shape, scale, x, y)
+        return not bio.roadWithin or not bio.roadWithin(x, y, 10 + deadwoodSpan(shape) * (scale or 1) * .5)
       end
       if bio.flora.layer and bio.flora.layer('deadwood', 0, 0) then
-        -- the flora pack's own logs, stumps, snags and brushwood
-        scatter('dead', {forest = D.step}, {forest = deadwoodChance}, dead, D.cap, 0, .8, 1.25, .8, {forest = treeline},
+        -- The flora pack supplies the actual selected model and scale to bio.herb().
+        scatter('dead', {forest = D.step}, {forest = D.chance}, dead, D.cap, 0, .8, 1.25, .8, {forest = treeline},
           function(c, x, y, z) return bio.herb('deadwood', 'dead', c, x, y, z) end)
       elseif dead ~= VEG.have('forest') then
-        scatter('dead', {forest = D.step}, {forest = deadwoodChance}, dead, D.cap, 0, .8, 1.25, .8, {forest = treeline})
+        -- Stock deadwood has no per-model bounds manifest, so use conservative family spans.
+        scatter('dead', {forest = D.step}, {forest = D.chance}, dead, D.cap, 0, .8, 1.25, .8, {forest = treeline},
+          nil, deadwoodFits)
       end
     else
       scatter('bush', {forest = 14, park = 18},

@@ -273,3 +273,7 @@ Build markers synchronized to 0.044 in `release_info.lua`, `install.py` and the 
 
 ## Build 0.053 · West Coast redwood canopy
 Added six registry-verified redwood models to the existing western North American conifer pool. The western climate selector, material resolver, VFS availability filter and placement policy are unchanged. Runtime marker 0.053; in-game validation pending.
+
+
+## Build 0.054 · Alpine shrub variety
+Added six registry-verified Snowy Mountain shrub models to the existing tundra/alpine shrub pool and registered their level material manifest. The elevation/climate selector, VFS filter and scatter policy are unchanged. Runtime marker 0.054; in-game validation pending.

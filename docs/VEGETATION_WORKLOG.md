@@ -2504,3 +2504,17 @@ Reviewed the committed `beamng.log` (about 1.96 MB). It records the EarthNG worl
 Confirmed the visible layers in source: the generator has separate forest understory, deadwood, flowers, fern, grass and slope-rock scatter paths; shore stones are emitted by the existing `shore.lua` / `WATER.plants` path. Some ground-cover models are stock BeamNG level assets; Flora Pack layers are conditional on installed assets.
 
 Applied a narrow fix for the reported fallen-tree/road overlap: both Flora Pack deadwood and stock fallback deadwood now reject candidate points within 10 m of mapped road edges, using the generator's existing road-segment index (`bio.roadWithin`). This avoids a second road geometry/index and leaves tree, grass, density, weights and species selectors unchanged. It is a conservative deadwood-only exclusion; unmapped paths cannot be guaranteed clear. No tests, validators, CI, benchmarks or BeamNG runs were performed. The user must install and visually verify this focused change in-game.
+
+
+## Build 0.035 stock vegetation expansion (2026-12-24)
+
+Connected a small, evidence-backed batch of existing BeamNG stock groundcover assets to the active generator:
+
+- Boreal forest-floor fern scatter now mixes the two Snowy Mountain bilberry groundcover models with the existing East Coast fern meshes. The set is selected only for the `boreal` climate group and falls back to the existing fern set when Snowy Mountain assets are unavailable.
+- Stock deadwood fallback now includes Snowy Mountain dead-bush and fir-dead-branch groundcover meshes.
+- Johnson Valley's arid groundcover now includes the previously omitted dry-bush variants 02/04 and dry-plant variant 03.
+- Added the Snowy Mountain groundcover material manifest to the existing stock-material loader. All new paths continue through `VEG.have`, so unavailable level assets are filtered and existing fallbacks remain active.
+
+The candidate paths were cross-checked against the existing deduplicated BeamNG vegetation registry and its role/variant hints. No unreviewed tree candidates were promoted to canopy species. Tree palettes, tropical selectors, spawn density, placement geometry, water/road exclusions and Flora Pack species recipes are unchanged.
+
+Build markers were synchronized to 0.035 in `release_info.lua`, `install.py` and the Performance Monitor. Static source/path checks only; no tests, CI, validators, benchmarks or BeamNG runtime session were run. In-game availability, material rendering and visual balance remain to be confirmed by the user.

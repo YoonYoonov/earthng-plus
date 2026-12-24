@@ -1188,9 +1188,9 @@ local DECAL = {markRepeat = 6.4, markSpread = 1.45, markLift = .008,
 -- its ragged opacity edge stays inside the bed rather than covering either side slope.
 DECAL.rutsWide, DECAL.rutsTile, DECAL.rutsLift = 1.0, 3.2, {.006, .03}
 DECAL.rutsMaps = {
-  '/e2r_stream/fast-art/v13/real/ruts.color.dds',
-  '/e2r_stream/fast-art/v13/real/ruts.normal.dds',
-  '/e2r_stream/fast-art/v13/real/ruts.data.dds',
+  '/e2r_stream/fast-art/v14/real/ruts.color.dds',
+  '/e2r_stream/fast-art/v14/real/ruts.normal.dds',
+  '/e2r_stream/fast-art/v14/real/ruts.data.dds',
   '/e2r_stream/fast-art/v13/real/ruts_ao.data.dds'
 }
 local BUILT_BIN = 50   -- m: bins of the built-up share (sidewalks, town groves)
@@ -23729,11 +23729,13 @@ local function build(cells, i, j, options)
       edgeOps = edgeOps + 1
       if edgeOps % 16 == 0 then pause() end
       local verge = item[1]
+      -- Dirt and gravel road shoulders use muted crumbly soil; paved-road verges keep their look.
+      local stripVergeKind = (strip.grade >= 2 and strip.grade <= 4) and 'road_verge_dirt' or vergeKind
       if tune.seat ~= 0 then
         -- the seated road's verge, shaped by the ground as it now lies (ROADS.VERGE)
         local quads = ROADS.VERGE.quads(strip, item.k, item.sign, item.outer, item.top, ground, groundNormal)
         if not distant or vergeWanted(ringBounds(quads)) then
-          for _, quad in ipairs(quads) do emit(distant and scene or roads.verges, vergeKind, quad, item[2], true) end
+          for _, quad in ipairs(quads) do emit(distant and scene or roads.verges, stripVergeKind, quad, item[2], true) end
           if kind and item.edge then
             emitEdge(kind, strip, item, quads)
             edgeOps = edgeOps + 1
@@ -23745,9 +23747,9 @@ local function build(cells, i, j, options)
         -- [9] marks the outer edge. The clip resamples it from ground() so both tiles agree.
         verge[2][9], verge[3][9] = 1, 1
         local groundMesh = distant and scene or roads.verges
-        if tune.vergeCut > 0 then emit(groundMesh, vergeKind, verge, item[2], true)
-        elseif visualRoads then roads.verges.polygon(vergeKind, verge, true)
-        elseif distant then scene.polygon(vergeKind, verge, true) end
+        if tune.vergeCut > 0 then emit(groundMesh, stripVergeKind, verge, item[2], true)
+        elseif visualRoads then roads.verges.polygon(stripVergeKind, verge, true)
+        elseif distant then scene.polygon(stripVergeKind, verge, true) end
         if kind and item.edge then
           emitEdge(kind, strip, item)
           edgeOps = edgeOps + 1

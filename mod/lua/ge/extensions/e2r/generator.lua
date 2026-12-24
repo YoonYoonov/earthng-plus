@@ -922,6 +922,9 @@ VEG.tropicalBush = {JRI .. 'trees/bush_tropical_1/tro_bush_huge.dae', JRI .. 'tr
 VEG.tundraShrub = {UT .. 'trees/Juniper/Juniper_bush_small_01.dae', UT .. 'trees/Juniper/Juniper_bush_small_02.dae',
   ECA_TREE .. 'trees_douglasfir/tree_douglasfir_bush_a.dae',
   ECA_TREE .. 'trees_douglasfir/tree_douglasfir_bush_b.dae',
+  SNOWY_TREE .. 'trees_shrub/shrub_a.dae', SNOWY_TREE .. 'trees_shrub/shrub_b.dae',
+  SNOWY_TREE .. 'trees_shrub/shrub_c.dae', SNOWY_TREE .. 'trees_shrub/shrub_d.dae',
+  SNOWY_TREE .. 'trees_shrub/shrub_e.dae', SNOWY_TREE .. 'trees_shrub/shrub_f.dae',
   '/assets/meshes/foliage/bushes/generibush_small.dae'}
 -- the material files of every level folder above (world.lua loads one when a tile first names it)
 VEG.stock = {
@@ -939,6 +942,7 @@ VEG.stock = {
   [WCA .. 'trees/'] = WCA .. 'trees/main.materials.json',
   [SNOWY_TREE .. 'trees_douglasfir/'] = SNOWY_TREE .. 'trees_douglasfir/main.materials.json',
   [SNOWY_TREE .. 'trees_birch/'] = SNOWY_TREE .. 'trees_birch/main.materials.json',
+  [SNOWY_TREE .. 'trees_shrub/'] = SNOWY_TREE .. 'trees_shrub/main.materials.json',
   [SNOWY_TREE .. 'trees_poplar/'] = SNOWY_TREE .. 'trees_poplar/main.materials.json',
   [JRI .. 'trees/trees_palm/'] = JRI .. 'trees/trees_palm/main.materials.json',
   [JRI .. 'trees/trees_tropical_1/'] = JRI .. 'trees/trees_tropical_1/main.materials.json',

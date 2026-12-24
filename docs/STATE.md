@@ -5,7 +5,7 @@
 Кодовая база: `stable/0.2` Build `0.023` — `ac8acaab47de8a69993c17bbcf8f25bfc1851f15`; ветка hotfix создана непосредственно от неё.
 
 Build 0.023: reverted the tunnel-crossing road experiments and restored `generator.lua` and `earthng/test_generator.py` to the Build 0.019 baseline. Retained the `world.lua` empty-manifest fallback fix. The dirt-road crossing issue is intentionally not addressed in this rollback.
-Текущий кандидат: Build `0.024` на базе `stable/0.2` Build `0.023`. Отключены коллизии у OSM-деревьев и генерируемых уличных деревьев; прочие объекты не затронуты. Проверка тестом генератора добавлена, runtime-проверка в BeamNG и FPS ещё ожидают подтверждения.
+Текущий кандидат: Build `0.024` на базе `stable/0.2` Build `0.023`. Возвращено авторское поведение для OSM-деревьев и генерируемых уличных деревьев: декоративные static-объекты с `collision = 'None'`, без регистрации как solid props. Проверка тестом генератора добавлена, runtime-проверка в BeamNG и FPS ещё ожидают подтверждения.
 Историческая запись: проверка пересечения грунтовых дорог с тоннелями (Build `0.022`) осталась незавершённой; этот hotfix её не меняет.
 - Реализован первый runtime/UI слой: отдельное Lua extension и HUD app.
 - Сэмплируется GE onUpdate dtReal; метрика обозначена как game-loop frame time, не GPU frame time.

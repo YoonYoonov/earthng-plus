@@ -1,3 +1,9 @@
+## Build 0.072 · remove unresolved Douglas fir deadwood (2026-12-25)
+
+- Removed the eight Douglas fir deadwood asset paths from the generated deadwood pool. Beech, oak, other deadwood, and live Douglas fir vegetation remain available.
+- Retained Douglas fir material catalogs for live tree models; only the deadwood spawn entries were removed.
+- Build markers synchronized to 0.072.
+
 ## Build 0.071 · Douglas fir deadwood material catalog (2026-12-24)
 
 Registered the East Coast Douglas fir folder's own `main.materials.json` in the stock material resolver. Deadwood models in `trees_douglasfir/` now load both their family-specific materials and the shared `common/main.materials.json` definitions for cut wood and splinters. Vegetation pools, species selection, density, placement and geometry are unchanged.

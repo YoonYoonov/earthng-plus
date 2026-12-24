@@ -1184,14 +1184,14 @@ local DECAL = {markRepeat = 6.4, markSpread = 1.45, markLift = .008,
   edgeWidth = 2, edgeAt = .38, edgeIn = .6, edgeRepeat = 8, edgeLift = {.004, .03},
   curbRepeat = 2, curbRow = {.005, .195},
   dirtRoads = {motorway = true, trunk = true, primary = true, secondary = true, tertiary = true}}
--- Brown Mud 03 is a 1.3 m square PBR tile. Both UV axes repeat at that physical scale;
--- the previous single U repeat stretched the 2K map across the full strip width.
+-- Brown Mud 03 repeats at 3.2 m in both UV axes. The decal is limited to the bed;
+-- its ragged opacity edge stays inside the bed rather than covering either side slope.
 DECAL.rutsWide, DECAL.rutsTile, DECAL.rutsLift = 1.0, 3.2, {.006, .03}
 DECAL.rutsMaps = {
   '/e2r_stream/fast-art/v13/real/ruts.color.dds',
-  '/e2r_stream/fast-art/v12/real/ruts.normal.dds',
-  '/e2r_stream/fast-art/v12/real/ruts.data.dds',
-  '/e2r_stream/fast-art/v12/real/ruts_ao.data.dds'
+  '/e2r_stream/fast-art/v13/real/ruts.normal.dds',
+  '/e2r_stream/fast-art/v13/real/ruts.data.dds',
+  '/e2r_stream/fast-art/v13/real/ruts_ao.data.dds'
 }
 local BUILT_BIN = 50   -- m: bins of the built-up share (sidewalks, town groves)
 -- Every map of the edge materials (fast_style.TEXTURES). A game without one of them (an older

@@ -838,6 +838,9 @@ VEG.desertPlants = {UT .. 'groundcover/s_gc_utah_grey_bush_01.dae', UT .. 'groun
   JV .. 'groundcover/s_gc_jv_dry_plant_01.dae', JV .. 'groundcover/s_gc_jv_dry_plant_02.dae',
   JV .. 'groundcover/s_gc_jv_dry_plant_03.dae',
   UT .. 'groundcover/s_gc_dead_bush_01.dae',
+  SNOWY_GC .. 's_gc_dead_bush_01.dae', SNOWY_GC .. 's_gc_dead_bush_02.dae',
+  SNOWY_GC .. 's_gc_fern_dry_01.dae', SNOWY_GC .. 's_gc_fern_dry_02.dae',
+  SNOWY_GC .. 's_gc_fern_dry_03.dae', SNOWY_GC .. 's_gc_fern_dry_04.dae',
   UT .. 'groundcover/s_gc_dry_plant_01.dae',
   UT .. 'groundcover/s_gc_dry_plant_02.dae',
   UT .. 'groundcover/s_gc_dry_plant_03.dae'}

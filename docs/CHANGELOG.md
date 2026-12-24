@@ -285,3 +285,7 @@ Added seven registry-verified East Coast USA shrub models to the existing forest
 
 ## Build 0.056 · Tropical deadwood variety
 Added six registry-verified Jungle Rock Island deadwood meshes to the existing forest deadwood fallback pool: four dead branch forms, one fallen tropical tree and one dead palm. Existing road clearance, VFS filtering, scatter density and placement rules are unchanged. Runtime marker 0.056; in-game validation pending.
+
+
+## Build 0.057 · Dry groundcover variety
+Added six registry-verified Snowy Mountain groundcover meshes to the existing dry-plant pool: four dry fern forms and two dead-bush forms. The existing arid selector, stock groundcover manifest, VFS filter and scatter policy are reused. Runtime marker 0.057; in-game validation pending.

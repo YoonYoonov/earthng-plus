@@ -6517,79 +6517,6 @@ local function drawScale(dl, x, y, lat, z)
   im.ImDrawList_AddText1(dl, im.ImVec2(x + 2, y - 17), col(0.2, 0.2, 0.22), label)
 end
 
--- A radar-only ImGui draw-list adapter. It rotates map geometry at submission time, so
--- roads, routes, pins and raster tiles share one transform without a render-to-texture pass.
--- Text stays upright, as it does in a navigation app.
-M.radarDrawIm = function(base, angle, cx, cy, state)
-  M.radarBaseIm = base
-  state = state or {}
-  state.base, state.angle, state.cx, state.cy = base, angle, cx, cy
-  state.cos, state.sin = math.cos(angle), math.sin(angle)
-  if state.proxy then return state.proxy, state end
-  -- Reuse vector userdata: a busy radar can submit thousands of points per frame.
-  -- ImGui copies each point when the draw-list call is made, so a small ring is enough.
-  state.vecs = state.vecs or {}
-  for i = 1, 16 do
-    if not state.vecs[i] then state.vecs[i] = base.ImVec2(0, 0) end
-  end
-  state.vecIndex = state.vecIndex or 0
-  local function point(p)
-    state.vecIndex = state.vecIndex % 16 + 1
-    local out = state.vecs[state.vecIndex]
-    local x, y = p.x - state.cx, p.y - state.cy
-    local c, sn = state.cos, state.sin
-    out.x = state.cx + x * c - y * sn
-    out.y = state.cy + x * sn + y * c
-    return out
-  end
-  local proxy = setmetatable({}, {__index = function(self, key)
-    local fn = base[key]
-    if type(fn) ~= 'function' then return fn end
-    local wrap
-    if key == 'ImDrawList_AddLine' then
-      wrap = function(dl, a, b, ...) return fn(dl, point(a), point(b), ...) end
-    elseif key == 'ImDrawList_AddImage' then
-      wrap = function(dl, tex, a, b, uv0, uv1, tint)
-        local quad = base.ImDrawList_AddImageQuad
-        if not quad then return fn(dl, tex, point(a), point(b), uv0, uv1, tint) end
-        local u0, v0, u1, v1 = uv0.x, uv0.y, uv1.x, uv1.y
-        return quad(dl, tex, point(a), point(base.ImVec2(b.x, a.y)), point(b),
-          point(base.ImVec2(a.x, b.y)), uv0, base.ImVec2(u1, v0), uv1, base.ImVec2(u0, v1), tint)
-      end
-    elseif key == 'ImDrawList_AddImageQuad' then
-      wrap = function(dl, tex, a, b, c, d, ...) return fn(dl, tex, point(a), point(b), point(c), point(d), ...) end
-    elseif key == 'ImDrawList_AddRectFilled' then
-      wrap = function(dl, a, b, ...) 
-        local quad = base.ImDrawList_AddQuadFilled
-        if not quad then return fn(dl, point(a), point(b), ...) end
-        return quad(dl, point(a), point(base.ImVec2(b.x, a.y)), point(b), point(base.ImVec2(a.x, b.y)), select(1, ...))
-      end
-    elseif key == 'ImDrawList_AddRect' then
-      wrap = function(dl, a, b, ...)
-        local quad = base.ImDrawList_AddQuad
-        if not quad then return fn(dl, point(a), point(b), ...) end
-        return quad(dl, point(a), point(base.ImVec2(b.x, a.y)), point(b), point(base.ImVec2(a.x, b.y)), select(1, ...), select(4, ...))
-      end
-    elseif key == 'ImDrawList_AddTriangleFilled' then
-      wrap = function(dl, a, b, c, ...) return fn(dl, point(a), point(b), point(c), ...) end
-    elseif key == 'ImDrawList_AddCircleFilled' or key == 'ImDrawList_AddCircle' then
-      wrap = function(dl, center, ...) return fn(dl, point(center), ...) end
-    elseif key == 'ImDrawList_AddText1' then
-      wrap = function(dl, pos, ...) return fn(dl, point(pos), ...) end
-    elseif key == 'ImDrawList_PathLineTo' or key == 'ImDrawList_PathLineToMergeDuplicate' then
-      -- maproads.lua builds each road as an ImGui path, then strokes it in one call.
-      -- Without transforming PathLineTo the satellite tiles rotated but the roads did not.
-      wrap = function(dl, pos, ...) return fn(dl, point(pos), ...) end
-    else
-      return fn
-    end
-    rawset(self, key, wrap)
-    return wrap
-  end})
-  state.proxy = proxy
-  return proxy, state
-end
-
 -- view: {center = {lat, lon}, zoom, follow}; pick: a click sets the landing marker
 local function drawMap(width, height, view, pick)
   width, height = width or W, height or H
@@ -6622,14 +6549,6 @@ local function drawMap(width, height, view, pick)
   local onControl = false   -- the mouse is over something of the map's own (no pan, no marker)
   im.ImDrawList_PushClipRect(dl, clip0, clip1, true)
   im.ImDrawList_AddRectFilled(dl, clip0, clip1, col(0.67, 0.75, 0.8))
-  -- A diagonal-sized overscan keeps every corner filled while the map rotates.
-  if view.radarHeading and math.abs(view.rotation or 0) > 0.0001 then
-    local side = math.sqrt(width * width + height * height)
-    local padX, padY = (side - width) * .5, (side - height) * .5
-    r0 = im.ImVec2(clip0.x - padX, clip0.y - padY)
-    width, height = side, side
-    im, view.radarDrawState = M.radarDrawIm(rawIm, view.rotation, clip0.x + viewportWidth * .5, clip0.y + viewportHeight * .5, view.radarDrawState)
-  end
   local mapDrawOrigin = r0
   -- z: the zoom; zl: the whole level nearest to it, where the caches by zoom are kept, and zf
   -- the stretch of that level's pixels to the zoom's
@@ -6649,7 +6568,7 @@ local function drawMap(width, height, view, pick)
   local credit = '© OpenStreetMap contributors'
   local photoSource
   if NATIVE then
-    if view ~= S.radarView then view.photo = S.mapPhoto ~= false end
+    view.photo = S.mapPhoto ~= false
     photoSource = planetMap.draw(im, dl, r0, width, height, view, merc, unmerc, col)
     credit = (photoSource or 'Natural Earth') .. ' · ' .. credit
   else
@@ -7503,123 +7422,7 @@ function LIMIT.notices()
 end
 
 
--- A standalone movable driving radar. It depends only on the ordinary EarthNG
--- navigator and map renderer; it has no dispatch or economy lifecycle.
-function LIMIT.drawRadar()
-  if S.state ~= 'driving' then
-    S.radarView = nil
-    return
-  end
-  local p = focus()
-  if not p then return end
-  local lat, lon
-  if native and native.toGeo then
-    local ok, a, b = pcall(native.toGeo, p.x, p.y)
-    if ok then lat, lon = a, b end
-  end
-  if not (type(lat) == 'number' and type(lon) == 'number') then
-    local car = carOnMap()
-    if car then lat, lon = car.lat, car.lon end
-  end
-  if not (type(lat) == 'number' and type(lon) == 'number') then return end
-  local view = S.radarView
-  if not view then
-    view = {center = {lat = lat, lon = lon}, zoom = 14, follow = true, photo = true, noPins = true}
-    S.radarView = view
-  elseif view.follow then
-    view.center.lat, view.center.lon = lat, lon
-  end
-  -- Heading-up mode: shortest-path exponential smoothing, independent of frame rate.
-  view.radarHeading = true
-  local headingCar = carOnMap()
-  if headingCar and headingCar.lat2 and headingCar.lon2 then
-    local hx, hy = merc(headingCar.lat, headingCar.lon, view.zoom)
-    local tx, ty = merc(headingCar.lat2, headingCar.lon2, view.zoom)
-    local dx, dy = tx - hx, ty - hy
-    if dx * dx + dy * dy > 1e-8 then
-      local target = -math.atan2(dx, -dy)
-      if view.rotation == nil then
-        view.rotation = target
-      else
-        local io = im.GetIO()
-        local dt = math.max(0, math.min(io and io.DeltaTime or 0, .1))
-        local delta = (target - view.rotation + math.pi) % (2 * math.pi) - math.pi
-        view.rotation = view.rotation + delta * (1 - math.exp(-dt / .22))
-      end
-    end
-  end
-  if not view.overlay then
-    view.overlay = function(dl, screen)
-      local destination = M.navigator and M.navigator.destination()
-      if not destination then return end
-      local carPos = focus()
-      if not carPos or not (native and native.toGeo) then return end
-      local ok, carLat, carLon = pcall(native.toGeo, carPos.x, carPos.y)
-      if not (ok and type(carLat) == 'number' and type(carLon) == 'number') then return end
-      local x1, y1 = screen(carLat, carLon)
-      local navState, route
-      if M.navigator then navState, route = M.navigator.info() end
-      local points = route and type(route.points) == 'table' and #route.points >= 4 and route.points or nil
-      local lastX, lastY, drew = x1, y1, false
-      if points then
-        for k = 1, #points - 1, 2 do
-          local okGeo, pointLat, pointLon = pcall(native.toGeo, points[k], points[k + 1])
-          if okGeo and type(pointLat) == 'number' and type(pointLon) == 'number' then
-            local sx, sy = screen(pointLat, pointLon)
-            if k > 1 then
-              im.ImDrawList_AddLine(dl, im.ImVec2(lastX, lastY), im.ImVec2(sx, sy), col(1, 1, 1, .95), 7)
-              im.ImDrawList_AddLine(dl, im.ImVec2(lastX, lastY), im.ImVec2(sx, sy), col(.12, .48, 1, 1), 4)
-              drew = true
-            end
-            lastX, lastY = sx, sy
-          end
-        end
-      end
-      if not drew and destination.lat and destination.lon then
-        local x2, y2 = screen(destination.lat, destination.lon)
-        im.ImDrawList_AddLine(dl, im.ImVec2(x1, y1), im.ImVec2(x2, y2), col(1, 1, 1, .95), 7)
-        im.ImDrawList_AddLine(dl, im.ImVec2(x1, y1), im.ImVec2(x2, y2), col(.12, .48, 1, 1), 4)
-        im.ImDrawList_AddCircleFilled(dl, im.ImVec2(x2, y2), 5, col(.12, .48, 1, 1))
-      end
-    end
-  end
-  local viewport = im.GetMainViewport and im.GetMainViewport()
-  if viewport and viewport.Size.x > 0 and viewport.Size.y > 0 then
-    im.SetNextWindowPos(im.ImVec2(viewport.Pos.x + viewport.Size.x - 390, viewport.Pos.y + viewport.Size.y - 330), im.Cond_FirstUseEver)
-  end
-  im.SetNextWindowSize(im.ImVec2(370, 300), im.Cond_FirstUseEver)
-  if M.winguard.begin(im, L('EarthNG · радар', 'EarthNG · radar') .. '###earthngRadar', 0) then
-    local navState, route, along, destination
-    if M.navigator then navState, route, along, destination = M.navigator.info() end
-    if destination and route and route.cum and #route.cum > 0 then
-      local remaining = math.max(0, route.cum[#route.cum] - (along or 0))
-      local label = remaining >= 1000 and string.format(L('До цели: %.1f км', 'To destination: %.1f km'), remaining / 1000)
-        or string.format(L('До цели: %d м', 'To destination: %d m'), math.floor(remaining + .5))
-      im.TextColored(im.ImVec4(.35, .72, 1, 1), label)
-    elseif destination then
-      local metres = math.sqrt((p.x - destination.x) ^ 2 + (p.y - destination.y) ^ 2)
-      local label = metres >= 1000 and string.format(L('До цели по прямой: %.1f км', 'Straight-line distance: %.1f km'), metres / 1000)
-        or string.format(L('До цели по прямой: %d м', 'Straight-line distance: %d m'), math.floor(metres + .5))
-      im.TextColored(im.ImVec4(.35, .72, 1, 1), label)
-      if navState == 'searching' or navState == 'rerouting' then
-        im.Text(L('Прокладываю маршрут...', 'Building route...'))
-      elseif navState ~= 'route' then
-        im.Text(L('Дорожный маршрут пока недоступен', 'Road route is not available yet'))
-      end
-    else
-      im.Text(L('Выбери пункт назначения на карте M', 'Choose a destination on the M map'))
-    end
-    local avail = im.GetContentRegionAvail()
-    local mapW = math.max(180, avail.x)
-    local mapH = math.max(130, avail.y - im.GetFrameHeightWithSpacing())
-    drawMap(mapW, mapH, view, false)
-  end
-  im.End()
-end
-
 local function drawWindow()
-  -- Never let the radar-only adapter leak into compass, POI or other widgets.
-  if M.radarBaseIm then im = M.radarBaseIm end
   if test and test.clean then return end   -- a clean screen for recorded video
   M.compassOffset = M.compassDraw()
   if M.location and S.location and S.state == 'driving' and not S.locationOff then
@@ -7633,7 +7436,6 @@ local function drawWindow()
   -- game's own minimap (minimap.lua adds to it) and the atlas on M, the settings are the EarthNG
   -- tab of the pause menu. What the driver must know is a line at the bottom (LIMIT.notices).
   if S.state == 'driving' and not S.pickerOpen then
-    LIMIT.drawRadar()
     LIMIT.notices()
     return
   end

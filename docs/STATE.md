@@ -77,3 +77,5 @@ Build 0.015: глубокая вода исключается из тоннел�
 - Всегда указывать точные пути, функции, commit/build IDs, что проверено и что осталось.
 - Разделять факты, гипотезы и планы. Не объявлять задачу завершённой без подтверждения.
 - Перед окончанием чата обновить Current task, Completed, Known issues и Next steps.
+
+Build 0.030 includes the Build 0.029 field-track material update using BeamNG Dirt_road_variation_02. The material change and Build 0.030 diagnostics are both retained in development.

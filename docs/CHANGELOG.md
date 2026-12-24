@@ -140,3 +140,8 @@
 - Установщик проверяет все уникальные тайлы basemap по PNG signature, SHA-1-префиксу имени и фактическому декодированию Pillow; проблемы выводятся как предупреждения с путями.
 - Синхронизированы Performance Monitor BUILD, `release_info.lua` и `EXPECTED_BUILD_ID` установщика.
 - Проверка восстановления карты в BeamNG ожидает подтверждения пользователя.
+
+## Build 0.029 material update
+- Replaced the uniform dirt_crumbly material on narrow rural field-track overlays with BeamNG's stock Dirt_road_variation_02 decal, preserving road geometry and separate opacity masks.
+- Restored the original 16:1 texture aspect. Material pack regenerated under fast_art v11.
+- Implementation commits: 5df2c68a340d, fdfc30f19a2e, 3907b917, 9c5c6aac.

@@ -1,5 +1,5 @@
 ## Build 0.024 · 2026-12-24
-- Disabled physical collisions for both OSM-mapped tree nodes and generated roadside trees. They are no longer marked as solid props; the runtime ForestItemData path therefore keeps them non-collidable, with a `None` fallback for TSStatic.
+- Restored the author's original tree handling: OSM-mapped and generated roadside trees remain ordinary decorative statics with `collision = 'None'` and are not registered as solid props. Their placement and appearance are unchanged.
 - Other street furniture and gameplay objects retain their existing collision behaviour.
 - Added a generator regression test covering mapped and generated roadside trees.
 - No new tunnel or Ground Cover changes are included. In-game collision and FPS verification are pending.

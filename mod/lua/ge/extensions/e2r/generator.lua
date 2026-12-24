@@ -1191,7 +1191,7 @@ DECAL.rutsMaps = {
   '/e2r_stream/fast-art/v14/real/ruts.color.dds',
   '/e2r_stream/fast-art/v14/real/ruts.normal.dds',
   '/e2r_stream/fast-art/v14/real/ruts.data.dds',
-  '/e2r_stream/fast-art/v13/real/ruts_ao.data.dds'
+  '/e2r_stream/fast-art/v14/real/ruts_ao.data.dds'
 }
 local BUILT_BIN = 50   -- m: bins of the built-up share (sidewalks, town groves)
 -- Every map of the edge materials (fast_style.TEXTURES). A game without one of them (an older

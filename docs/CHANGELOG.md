@@ -1,3 +1,9 @@
+## Build 0.047 · Desert shrub size variety (2026-12-24)
+
+Added the registry-verified Johnson Valley tiny desert bush to both existing dry-desert and hot-desert shrub pools. It uses the already registered Johnson Valley desert-tree material manifest and existing availability filtering, climate selection and Forest scatter policy. No density, spacing, scale or placement rules changed.
+
+Build markers synchronized to 0.047 in `release_info.lua`, `install.py` and the Performance Monitor. Registry Phase 2 reports the model path as verified with no geometry warnings; in-game appearance remains for user review.
+
 ## Build 0.046 · Snowy Mountain dead Douglas fir (2026-12-24)
 
 Added the registry-verified Snowy Mountain dead Douglas fir model to the existing forest deadwood fallback pool. It reuses the already registered Snowy Mountain Douglas fir material manifest and the current `VEG.have` availability filter, scatter spacing, caps and road-clearance rules. No placement or density changes were made.

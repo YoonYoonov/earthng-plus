@@ -116,3 +116,7 @@ Build 0.030 includes the Build 0.029 field-track material update using BeamNG Di
 
 ## Build 0.046 · Snowy Mountain deadwood
 `development` now includes one Snowy Mountain dead Douglas fir model in the existing forest deadwood pool. The stock material resolver, VFS filter, scatter policy and road-clearance rules are unchanged. Runtime marker is 0.046; in-game validation remains pending.
+
+
+## Build 0.047 · Desert shrub variety
+`development` now includes the Johnson Valley tiny desert bush in the dry and hot desert shrub pools. Climate selection, VFS filtering and scatter policy are unchanged. Runtime marker is 0.047; in-game validation remains pending.

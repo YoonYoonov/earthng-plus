@@ -310,6 +310,7 @@ class RutsTests(unittest.TestCase):
 
     def test_graded_road_shoulders_use_muted_crumbly_soil(self):
         self.assertEqual(style.KINDS['road_verge_dirt'], ('dirt', [.66, .62, .56, 1], 'DIRT', 4.0, 'plan'))
+        self.assertEqual(style.TINT['road_verge_dirt'], [.66, .62, .56, 1])
         source = (ROOT / 'mod/lua/ge/extensions/e2r/generator.lua').read_text(encoding='utf8')
         self.assertIn("local stripVergeKind = (strip.grade >= 2 and strip.grade <= 4) and 'road_verge_dirt' or vergeKind", source)
         self.assertIn("emit(groundMesh, stripVergeKind, verge, item[2], true)", source)

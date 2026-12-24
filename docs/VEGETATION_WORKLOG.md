@@ -2560,3 +2560,10 @@ Build markers synchronized to 0.040 in `release_info.lua`, `install.py` and the 
 Added `tropical_plant_01_b.dae`, `tropical_plant_01_c.dae` and `tropical_plant_02_b.dae` from Jungle Rock Island's `trees/tropical_wide_leaves` folder to `VEG.tropicalBush`. All three registry records are role=tree, phase-2 technical status=verified, with no geometry warnings. The existing tropical selector, `VEG.have` VFS availability filter and shared Jungle Rock Island tree material resolver are reused; no density, spacing, scale or geometry changes were made.
 
 Build markers synchronized to 0.041 in `release_info.lua`, `install.py` and the Performance Monitor. Registry validation is not a substitute for in-game rendering confirmation.
+
+
+## Build 0.042 tropical plant 03 variants (2026-12-24)
+
+Added `tropical_plant_03_b.dae`, `tropical_plant_03_c.dae`, `tropical_plant_03_d.dae` and `tropical_plant_03_e.dae` from Jungle Rock Island's `trees/tropical_wide_leaves` folder to `VEG.tropicalBush`. All four registry records are role=tree, phase-2 technical status=verified, with no geometry warnings. The existing tropical selector, `VEG.have` VFS availability filter and shared stock material resolver are reused; no density, spacing, scale or geometry changes were made.
+
+Build markers synchronized to 0.042 in `release_info.lua`, `install.py` and the Performance Monitor. Registry validation is not a substitute for in-game rendering confirmation.

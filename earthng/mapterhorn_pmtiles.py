@@ -24,7 +24,7 @@ MIRRORS = (
 USER_AGENT = "EarthNG-Plus/NextGen-Terrain (+https://github.com/YoonYoonov/earthng-plus)"
 HEADER_BYTES = 127
 HEAD_BYTES = 16384
-MAX_RANGE_BYTES = 4 * 1024 * 1024
+MAX_RANGE_BYTES = 16 * 1024 * 1024
 MAX_DIRECTORY_BYTES = 16 * 1024 * 1024
 MAX_DIRECTORY_ENTRIES = 1_000_000
 MAX_TILE_BYTES = 16 * 1024 * 1024
@@ -296,5 +296,14 @@ class RangeArchive:
             end = start + length
             if end > h["leaf_offset"] + h["leaf_length"]:
                 raise ArchiveMismatch("leaf directory points outside PMTiles leaf section")
-            entries = parse_directory(self._range(start, end), h["internal_compression"])
+            leaf_path = self.cache / "leaf" / f"{offset}_{length}.bin"
+            if leaf_path.is_file() and leaf_path.stat().st_size == length:
+                leaf_bytes = leaf_path.read_bytes()
+            else:
+                leaf_bytes = self._range(start, end)
+                leaf_path.parent.mkdir(parents=True, exist_ok=True)
+                temporary = leaf_path.with_name(leaf_path.name + f".{os.getpid()}.part")
+                temporary.write_bytes(leaf_bytes)
+                os.replace(temporary, leaf_path)
+            entries = parse_directory(leaf_bytes, h["internal_compression"])
         raise ArchiveMismatch("PMTiles directory nesting exceeds supported depth")

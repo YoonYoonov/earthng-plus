@@ -5983,7 +5983,7 @@ function ROADS.YARD.paving(tags, town)
   local Y = ROADS.YARD
   if not town then return 'sidewalk' end
   if Y.art == nil then
-    Y.art = not FS or FS:fileExists('/e2r_stream/fast-art/v12/real/sidewalk_tile.color.dds') or false
+    Y.art = not FS or FS:fileExists('/e2r_stream/fast-art/v14/real/sidewalk_tile.color.dds') or false
   end
   if not Y.art then return 'sidewalk' end
   return Y.main[(LINKLESS[tags.highway or ''])] and 'sidewalk_tile' or 'sidewalk_asphalt'
@@ -8253,7 +8253,7 @@ end
 -- ZIP built before them, whose materials do not know these kinds.
 function BLD.drawnArt()
   if BLD.artFound == nil then
-    BLD.artFound = not FS or FS:fileExists('/e2r_stream/fast-art/v12/real/sh_render.color.dds') or false
+    BLD.artFound = not FS or FS:fileExists('/e2r_stream/fast-art/v14/real/sh_render.color.dds') or false
   end
   return BLD.artFound
 end
@@ -8262,7 +8262,7 @@ end
 -- roofs, a few house walls). A planet built without them draws outbuildings as before.
 function BLD.ownArt()
   if BLD.ownFound == nil then
-    BLD.ownFound = FS and FS:fileExists('/e2r_stream/fast-art/v12/real/sh_o_cinder.color.dds') or false
+    BLD.ownFound = FS and FS:fileExists('/e2r_stream/fast-art/v14/real/sh_o_cinder.color.dds') or false
   end
   return BLD.ownFound
 end
@@ -8306,7 +8306,7 @@ BLD.SMALL.cells = {cols = 4, rows = 2, px = 512, gutter = 6.5, gate = 6, shed = 
 
 function BLD.ownCells()
   if BLD.cellsFound == nil then
-    BLD.cellsFound = FS and FS:fileExists('/e2r_stream/fast-art/v12/real/ob_cells.color.dds') or false
+    BLD.cellsFound = FS and FS:fileExists('/e2r_stream/fast-art/v14/real/ob_cells.color.dds') or false
   end
   return BLD.cellsFound
 end
@@ -23484,6 +23484,32 @@ local function build(cells, i, j, options)
             for _, offset in ipairs(offsets) do
               press(x + nx * offset, y + ny * offset, z + lean * offset)
             end
+            pressed = pressed + 1
+            if pressed % 16 == 0 then pause() end
+          end
+        end
+      end
+    end
+  end
+  -- A deck does not shape the ground, but the ground does not stand through it either. The DEM
+  -- holds an overpass's bank and the hillside a ramp runs along, and the land lay up to 0.7 m over
+  -- a link's deck, humps of earth across its lane (Mexico City, Supervía Poniente, 19.3337,
+  -- -99.2382). Under a deck the ground is kept below its slab.
+  for _, strip in ipairs(strips) do
+    if not strip.surface and strip.normals and strip.hw and ROADS.bridge(strip.tags or NONE) and not (strip.road and strip.road.track) then
+      local points, hw = strip.points, strip.hw
+      local offsets = ROADS.pressOffsets(hw, hw, hw, tune.densePress)
+      for k = 1, #points - 1 do
+        local a, b = points[k], points[k + 1]
+        if BOX.segment(rect, a, b, hw + step + 1) then
+          local na, nb = strip.normals[k], strip.normals[k + 1]
+          local samples = math.max(1, math.ceil(math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)))
+          for s = 0, samples do
+            local t = s / samples
+            local x, y = a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t
+            local nx, ny = na[1] + (nb[1] - na[1]) * t, na[2] + (nb[2] - na[2]) * t
+            local z = (a[3] or 0) + ((b[3] or 0) - (a[3] or 0)) * t + lift - ROADS.deck.thick - tune.margin
+            for _, offset in ipairs(offsets) do press(x + nx * offset, y + ny * offset, z) end
             pressed = pressed + 1
             if pressed % 16 == 0 then pause() end
           end

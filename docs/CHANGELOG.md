@@ -1,3 +1,260 @@
+## Build 0.084 · keep terrain below bridge decks (2026-12-25)
+
+- Ported the upstream bridge-deck ground-pressing fix: the terrain lattice is pressed below ordinary bridge strips, to the underside clearance of the deck, so hillside DEM ground cannot protrude through the road surface.
+- Bridge pressing is limited to the deck footprint; railway tracks and surrounding terrain are not changed.
+- Added a regression test for a bridge running along a hillside. Static/test-suite confirmation is recorded separately from in-game verification.
+
+## Build 0.083 · make build-number HUD fully static (2026-12-25)
+
+- Removed the Build Number HUD's Grass Debug event listener and all runtime data dependency. The app now renders the build ID as a static literal, updated once per build.
+- Synchronized the static HUD label, `release_info.lua`, installer `EXPECTED_BUILD_ID` and Performance Monitor report marker to 0.083.
+- Build-number display is independent of Grass Debug visibility and telemetry. In-game confirmation is still required.
+
+## Build 0.082 · repair runtime fast-art paths (2026-12-25)
+
+- Updated runtime texture lookups for houses, home trim/decorations, the building kit, sidewalks and outbuilding materials from retired fast-art v10/v12 paths to the active v14 pack. The installer migrates v10–v13 assets into v14 and removes the old directories, so stale lookups made the house/kit art appear unavailable and forced fallback rendering.
+- Build markers synchronized to 0.082. In-game visual confirmation is still required.
+
+## Build 0.081 · 2026-12-25
+- Restored `generator.lua` byte-for-byte from the preserved `stable/0.2` Build 0.034 snapshot for a building-generation regression test. All later generator changes relative to that stable snapshot are rolled back in this test build.
+- Build markers advanced to 0.081. The stable/0.2 branch itself is unchanged.
+
+## Build 0.080 · return to the pre-collision/pre-bridge baseline (2026-12-25)
+
+- Restored runtime and turf-streaming sources to the Build 0.075 state, after the beech/oak deadwood restoration and before the bridge-deck and ground-collision experiments.
+- Reverted the Build 0.076 bridge terrain pass, Build 0.077 ground-streaming collision changes, Build 0.078 HUD event adjustment, and Build 0.079 tree-collision fallback change.
+- Build/package markers advanced to 0.080 for this rollback release. Stable/0.2 remains untouched. In-game verification is pending.
+
+## Build 0.079 · disable collision on every tree fallback (2026-12-25)
+
+- Kept the Build 0.078 ground-streaming collision protection; the bridge-deck pressing pass remains disabled.
+- Tree-shaped vegetation now receives `collisionType = None` even when ForestItem creation fails and the renderer falls back to TSStatic. Other props and scene objects retain their existing collision settings.
+- Build markers synchronized to 0.079. In-game verification is pending.
+
+## Build 0.078 · isolate ground-streaming collision fix (2026-12-25)
+
+- Retained the Build 0.077 speed-aware ground gathering, active-patch merging and collision rebuild tracking.
+- Reverted only the Build 0.076 bridge-deck terrain pressing pass for this A/B test; bridge behavior returns to the pre-0.076 implementation.
+- Fixed the compact build-number HUD so it receives its own once-per-second build event and no longer depends on the grass diagnostics panel being visible.
+- Build markers synchronized to 0.078. This build is intended to isolate collision-streaming behavior; in-game FPS and collision validation are pending.
+
+## Build 0.077 · prevent collision gaps during fast tile streaming (2026-12-25)
+
+- Ported the 1.4.2 ground-streaming fix: when a TerrainBlock patch is in progress, tiles containing the car or within its speed-scaled look-ahead are gathered alongside it and merged into the active patch instead of waiting for the full patch to finish.
+- Terrain chunks written during a patch are tracked. The static collision is rebuilt before the car reaches an unsolid chunk, and tracking resets only after the rebuild completes.
+- Kept the existing manifest-based tunnel-volume guard in vehicle recovery; tunnel handling was not replaced by a generic height/raycast heuristic.
+- The upstream 1.4.2 shared-rule stone net-depth adjustment was not copied: this development branch uses a different terrain-detail model and has no corresponding shared-rule path. No vegetation pools or spawn rules changed.
+- Build markers synchronized to 0.077. In-game verification is pending.
+
+## Build 0.076 · keep terrain below bridge decks (2026-12-25)
+
+- Ported the 1.4.2 bridge-ground pressing pass: terrain beneath a bridge is constrained below the deck soffit across the bridge width, preventing soil from protruding through the roadway.
+- The tunnel-specific vehicle recovery and explicit tunnel-volume checks were retained. Build 0.076 did not add the separate high-speed ground-streaming protection; that is introduced in Build 0.077.
+- No vegetation/model pools or spawn rules changed. Build markers synchronized to 0.076. In-game verification is pending.
+
+## Build 0.075 · restore beech and oak deadwood (2026-12-25)
+
+- Restored the eight beech/oak deadwood model paths removed in Build 0.074: East Coast USA and shared-library beech/oak variants.
+- Other deadwood pools, the Douglas fir deadwood removal from Build 0.072, live trees, material catalogs, selection, density and placement rules are unchanged.
+- Build markers synchronized to 0.075. In-game verification is pending.
+
+## Build 0.074 · remove unresolved beech and oak deadwood (2026-12-25)
+
+- Removed all eight beech/oak deadwood model paths from the spawn pool: East Coast USA and shared-library variants. This prevents the two unresolved broadleaf dead-tree families from spawning.
+- Other deadwood remains available, including tropical branches, juniper, Snowy Mountain groundcover branches and dead bushes. Live beech/oak trees and their material catalogs are unchanged.
+- Build markers synchronized to 0.074. In-game confirmation is pending.
+
+## Build 0.073 · load East Coast shared tree materials (2026-12-25)
+
+- Registered the East Coast tree-root `main.materials.json` as a parent catalog for level-local beech and oak models. Their family manifests and `common/main.materials.json` remain loaded as before.
+- This adds shared material definitions needed by the dead beech/oak meshes without changing vegetation pools, species selection, density, placement or geometry.
+- Build markers synchronized to 0.073. In-game rendering still requires confirmation.
+
+## Build 0.072 · remove unresolved Douglas fir deadwood (2026-12-25)
+
+- Removed the eight Douglas fir deadwood asset paths from the generated deadwood pool. Beech, oak, other deadwood, and live Douglas fir vegetation remain available.
+- Retained Douglas fir material catalogs for live tree models; only the deadwood spawn entries were removed.
+- Build markers synchronized to 0.072.
+
+## Build 0.071 · Douglas fir deadwood material catalog (2026-12-24)
+
+Registered the East Coast Douglas fir folder's own `main.materials.json` in the stock material resolver. Deadwood models in `trees_douglasfir/` now load both their family-specific materials and the shared `common/main.materials.json` definitions for cut wood and splinters. Vegetation pools, species selection, density, placement and geometry are unchanged.
+
+Build markers synchronized to 0.071 in `release_info.lua`, `install.py` and the Performance Monitor.
+
+## Build 0.070 · Model-size-aware deadwood road clearance (2026-12-24)
+
+Fallen logs, dead trees and dead branches are now rejected when their scaled model footprint would enter the mapped road corridor. Flora-pack models use their selected model size and scale; the stock fallback uses conservative shape-family spans, with a 20 m default. The footprint is tested as a rotation-safe bounding circle against the existing road-segment index, retaining the 10 m road-edge margin. Vegetation pools, density, scatter spacing and spawn locations are unchanged.
+
+Build markers synchronized to 0.070 in `release_info.lua`, `install.py` and the Performance Monitor.
+
+## Build 0.069 · Shared vegetation-library material loading (2026-12-24)
+
+Registered East Coast beech and oak material manifests for both level-local tree folders and BeamNG's shared `assets/meshes/foliage/trees_library/{beech,oak}` models. The stock material resolver now handles those shared-library paths and includes the East Coast common tree catalog used by shared leaf, blocker and supporting wood definitions. Vegetation pools, selectors, density, placement and geometry are unchanged. Static source checks are complete; in-game material rendering still requires confirmation.
+
+Build markers synchronized to 0.069 in `release_info.lua`, `install.py` and the Performance Monitor.
+
+## Build 0.068 · Shared oak canopy, understory and deadwood (2026-12-24)
+
+Added six Phase 2-verified models from BeamNG's shared vegetation library to existing pools: one oak bush, two oak deadwood forms, two oak forest crowns and one large oak crown. They reuse the already-loaded East Coast oak material definitions. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Material rendering remains for in-game review.
+
+Build markers synchronized to 0.068 in `release_info.lua`, `install.py` and the Performance Monitor.
+
+## Build 0.067 · Shared beech canopy and oak understory (2026-12-24)
+
+Added six Phase 2-verified models from BeamNG's shared vegetation library to existing pools: two beech forest crowns, two large beech crowns and two oak bush variants. They reuse the already-loaded East Coast beech/oak material definitions. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Material rendering remains for in-game review.
+
+Build markers synchronized to 0.067 in `release_info.lua`, `install.py` and the Performance Monitor.
+
+## Build 0.066 · Shared beech library understory and deadwood (2026-12-24)
+
+Added six Phase 2-verified models from BeamNG's shared vegetation library to existing pools: four beech bush variants and two beech deadwood variants. They reuse the already-loaded East Coast beech material definitions. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Material rendering remains for in-game review.
+
+Build markers synchronized to 0.066 in `release_info.lua`, `install.py` and the Performance Monitor.
+
+## Build 0.065 · Mediterranean canopy and Snowy Mountain deadwood (2026-12-24)
+
+Added six Phase 2-verified stock models to existing pools: the West Coast cypress, two Snowy Mountain cork-oak canopy variants, and three Snowy Mountain Douglas-fir deadwood forms (dead tree, branch cluster and chopped trunk). Registered the existing Snowy cork-oak material manifest; its JSON parses cleanly, while texture resolution and visual rendering remain subject to in-game review. Existing climate selection, VFS filtering, density, scale and placement rules are unchanged.
+
+Build markers synchronized to 0.065 in `release_info.lua`, `install.py` and the Performance Monitor.
+
+## Build 0.064 · Snowy Mountain poplar, fir and juniper variants (2026-12-24)
+
+Added six Phase 2-verified stock models to existing pools: three Snowy Mountain poplar canopy variants, two Douglas-fir small-crown variants and the Utah juniper dead-branch model. The Snowy poplar, Douglas-fir and Utah juniper material manifests are already registered. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Visual fit remains for in-game review.
+
+Build markers synchronized to 0.064 in `release_info.lua`, `install.py` and the Performance Monitor.
+
+## Build 0.063 · Snowy Mountain shrub and aspen variants (2026-12-24)
+
+Added seven Phase 2-verified stock models to existing pools: three Snowy Mountain aspen bush forms, the Snowy Mountain shrub-g variant, and two additional Snowy Mountain aspen small crowns; the West Coast Spanish bayonet variant joins the hot-desert shrub set. Existing birch, shrub, groundcover and shared level material manifests are reused. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Visual fit remains for in-game review.
+
+Build markers synchronized to 0.063 in `release_info.lua`, `install.py` and the Performance Monitor.
+
+## Build 0.062 · Snowy Mountain Douglas-fir variants (2026-12-24)
+
+Added eight Snowy Mountain Douglas-fir models to existing mountain vegetation pools: four standard large crowns, two small crowns and two dwarf bush forms. The Snowy Mountain Douglas-fir and shrub material manifests are already registered. Climate selectors, VFS filtering, density, scale and placement rules are unchanged. Visual scale and suitability remain for in-game review.
+
+Build markers synchronized to 0.062 in `release_info.lua`, `install.py` and the Performance Monitor.
+
+## Build 0.061 · Snowy Mountain aspen canopy variants (2026-12-24)
+
+Added six Snowy Mountain aspen models to the existing mixed-forest canopy pool: two forest forms, two large crowns and two small crowns. Their birch-folder material manifest is already registered by the stock vegetation loader. Climate selection, VFS filtering, density, scale and placement rules are unchanged. Visual scale and suitability remain for in-game review.
+
+Build markers synchronized to 0.061 in `release_info.lua`, `install.py` and the Performance Monitor.
+
+## Build 0.060 · Snowy Mountain boreal ferns and dry groundcover (2026-12-24)
+
+Added six Snowy Mountain stock groundcover models to existing climate pools: four lush fern variants join the boreal forest-floor set, and two dry-plant variants join the arid groundcover set. Both use the already registered Snowy Mountain groundcover material manifest. Existing climate selection, VFS filtering, scatter density and placement rules are unchanged. Visual scale and suitability remain for in-game review.
+
+Build markers synchronized to 0.060 in `release_info.lua`, `install.py` and the Performance Monitor.
+
+## Build 0.059 · West Coast and Mediterranean vegetation variants (2026-12-24)
+
+Added six registry-verified stock models to existing regional pools: West Coast USA redwood and eucalyptus variants, plus Italy holm-oak city-tall, two scraggly forms and tall-plant form. All six use existing level material manifests already registered by the vegetation loader. Climate selectors, VFS availability filtering, placement density, scale and scatter policy are unchanged. Visual scale and suitability remain for in-game review.
+
+Build markers synchronized to 0.059 in `release_info.lua`, `install.py` and the Performance Monitor.
+
+## Build 0.052 · Utah juniper shrub expansion (2026-12-24)
+
+Added six registry-verified Utah juniper shrub models to both existing dry-desert and hot-desert shrub pools: large, large dry, medium and small dry forms. All six are Phase 2 verified with zero geometry warnings. The Utah Juniper material manifest, climate selection, VFS availability filter and scatter policy are unchanged.
+
+Build markers synchronized to 0.052 in `release_info.lua`, `install.py` and the Performance Monitor. In-game rendering and visual balance remain for user review.
+
+## Build 0.051 · Beech and oak canopy expansion (2026-12-24)
+
+Added six registry-verified East Coast USA canopy models to the existing temperate forest pool: three beech forms (forest, large and overhang) and three oak forms (forest and large crown variants). All six are Phase 2 verified with zero geometry warnings. Existing forest selection, material manifests, VFS availability filtering, scale and scatter policy are unchanged.
+
+Build markers synchronized to 0.051 in `release_info.lua`, `install.py` and the Performance Monitor. In-game rendering and visual balance remain for user review.
+
+## Build 0.050 · Aspen canopy expansion (2026-12-24)
+
+Added six registry-verified East Coast USA aspen models to the existing temperate forest tree pool: forest, large, overhang and small crown forms. All six are Phase 2 verified with zero geometry warnings. Existing forest selection, material manifest, VFS availability filter, scale and scatter policy are unchanged.
+
+Build markers synchronized to 0.050 in `release_info.lua`, `install.py` and the Performance Monitor. In-game rendering and visual balance remain for user review.
+
+## Build 0.049 · Tropical canopy size range (2026-12-24)
+
+Added the registry-verified tiny Jungle Rock Island tropical tree variant to the existing `VEG.tropical` canopy pool. It reuses the established tropical climate selector, Jungle Rock Island tree material manifests, VFS availability filter and current scatter policy. No density, spacing, scale or placement rules changed.
+
+Build markers synchronized to 0.049 in `release_info.lua`, `install.py` and the Performance Monitor. Registry Phase 2 reports the model path as verified with no geometry warnings; in-game scale and visual fit remain for user review.
+
+## Build 0.048 · Tundra and alpine shrub variety (2026-12-24)
+
+Added the registry-verified second East Coast USA Douglas fir bush variant to the existing `VEG.tundraShrub` pool. The tundra/alpine selector, existing ECA Douglas fir material dependencies, availability filtering and scatter policy are unchanged.
+
+Build markers synchronized to 0.048 in `release_info.lua`, `install.py` and the Performance Monitor. Registry Phase 2 reports the model path as verified with no geometry warnings; in-game appearance remains for user review.
+
+## Build 0.047 · Desert shrub size variety (2026-12-24)
+
+Added the registry-verified Johnson Valley tiny desert bush to both existing dry-desert and hot-desert shrub pools. It uses the already registered Johnson Valley desert-tree material manifest and existing availability filtering, climate selection and Forest scatter policy. No density, spacing, scale or placement rules changed.
+
+Build markers synchronized to 0.047 in `release_info.lua`, `install.py` and the Performance Monitor. Registry Phase 2 reports the model path as verified with no geometry warnings; in-game appearance remains for user review.
+
+## Build 0.046 · Snowy Mountain dead Douglas fir (2026-12-24)
+
+Added the registry-verified Snowy Mountain dead Douglas fir model to the existing forest deadwood fallback pool. It reuses the already registered Snowy Mountain Douglas fir material manifest and the current `VEG.have` availability filter, scatter spacing, caps and road-clearance rules. No placement or density changes were made.
+
+Build markers synchronized to 0.046 in `release_info.lua`, `install.py` and the Performance Monitor. Registry Phase 2 reports the model path as verified with no geometry warnings; in-game availability and appearance remain for user review.
+
+## Build 0.045 · Utah arid groundcover (2026-12-24)
+
+Added the three registry-listed Utah dry-plant groundcover models to the existing `VEG.desertPlants` pool. They reuse the existing arid-climate selection, Utah groundcover material manifest and `VEG.have` VFS availability filter. No scatter density, spacing, scale or placement-geometry rules changed.
+
+Build markers synchronized to 0.045 in `release_info.lua`, `install.py` and the Performance Monitor. Runtime appearance and local VFS availability remain for in-game review.
+
+## Build 0.044 · Temperate forest understory variety (2026-12-24)
+
+Expanded the existing stock forest-understory pool with additional East Coast USA beech, aspen and oak shrub forms. These reuse the active `VEG.bush` scatter path and existing East Coast tree asset folders; no new selector, density, spacing, scale or placement-geometry rules were introduced. Existing `VEG.have` availability filtering remains in place.
+
+Build markers synchronized to 0.044 in `release_info.lua`, `install.py` and the Performance Monitor. Registry paths and shrub roles were checked; material/rendering and visual balance still require the user's in-game review.
+
+## Build 0.043 · Snowy Mountain Douglas fir variety (2026-12-24)
+- Added four registry-verified Snowy Mountain tall Douglas fir variants to the existing fir species pool.
+- Reused the current mountain-fir selection, VFS availability filter and Snowy Mountain stock material manifests. Density, spacing, scale policy and placement geometry are unchanged.
+- Registry geometry checks report no warnings; in-game availability, material rendering and scale remain for user confirmation.
+
+## Build 0.042 · Tropical wide-leaf variety (2026-12-24)
+- Added four registry-verified Jungle Rock Island tropical plant 03 variants to the existing tropical bush pool.
+- Reused the current tropical selector, VFS availability filter and shared Jungle Rock Island tree material resolver. Spawn policy and placement geometry are unchanged.
+- Registry geometry checks report no warnings; in-game size, materials and visual fit remain for user confirmation.
+
+## Build 0.041 · Tropical broadleaf understory variants (2026-12-24)
+- Added three registry-verified Jungle Rock Island wide-leaf plant variants to the existing tropical bush pool.
+- Reused the current tropical selector, VFS availability filter and shared Jungle Rock Island tree material resolver. Spawn policy and placement geometry are unchanged.
+- Registry geometry checks report no warnings; in-game size, materials and visual fit remain for user confirmation.
+
+## Build 0.040 · Coconut palm variety (2026-12-24)
+- Added the registry-verified Jungle Rock Island tiny and bent coconut palm variants to the existing palm set.
+- Reused the current tropical palm selector, VFS availability filter and stock palm material manifest. Spawn policy and placement geometry are unchanged.
+- Both registry entries have verified technical status and zero geometry warnings; in-game scale, materials and visual balance remain for user confirmation.
+
+## Build 0.039 · Tropical canopy variety (2026-12-24)
+- Added three registry-listed Jungle Rock Island tropical tree variants to the existing tropical canopy pool: large, tall and tall 02.
+- The existing tropical biome selector, VFS availability filter and Jungle Rock Island stock material resolver are reused. Tree density, spacing, scale ranges and placement geometry are unchanged.
+- Registry geometry checks report no warnings; runtime availability, material rendering and visual balance remain for in-game confirmation.
+
+## Build 0.038 · Tropical understory variety (2026-12-24)
+- Added two registry-listed tiny Jungle Rock Island shrub variants to the existing tropical bush pool.
+- The additions remain behind the existing rainforest/savanna selector, VFS availability filter and Jungle Rock Island material-manifest mapping. Spawn density, spacing, scale range and geometry are unchanged.
+- Registry geometry checks report no warnings; runtime rendering and ecological/visual fit remain for in-game confirmation.
+
+## Build 0.037 · East Coast deadwood variety (2026-12-24)
+- Added three existing East Coast USA dead-tree variants to the forest deadwood fallback: beech dead B, Douglas fir dead 02 and oak dead A.
+- Kept the existing deadwood scatter, road-clearance rule, caps, spacing, scale range and VFS availability filter unchanged. No new asset archives or material mappings were introduced.
+- Candidate paths are present in the vegetation asset registry as technically verified deadwood assets; rendered appearance and in-game availability still require user confirmation.
+
+## Build 0.036 · Snowy Mountain alpine rock variety (2026-12-24)
+- Expanded the existing alpine/tundra mountain-rock scatter with a small, curated subset of Snowy Mountain desert-moss rock meshes: four small variants, one tiny variant and two medium variants.
+- Added the Snowy Mountain rocks material manifest to the stock material resolver for the exact model folder. Models continue through the existing VFS availability filter; missing level assets are skipped and the existing mountain-rock fallback remains.
+- Desert rock selection, scatter spacing, caps, slope gates, placement geometry and collision behavior are unchanged. Large rock LOD duplicates and unreviewed low-detail variants were not added.
+- Candidate DAE paths were cross-checked against the BeamNG asset registry; metadata lists the level's managed-item and forest-audio data as referrers. Static source checks only. The exact material-manifest path and in-game appearance/performance still require BeamNG confirmation.
+
+## Build 0.035 · 2026-12-24
+- Expanded stock BeamNG ground vegetation without adding new archives: Snowy Mountain bilberry models now join the boreal forest-floor scatter, and its dead-bush/fir-branch meshes extend the stock deadwood fallback.
+- Added the remaining Johnson Valley dry-bush and dry-plant variants to the existing arid groundcover set.
+- Kept the new models climate-scoped, retained VFS existence checks and stock material loading, and left tree palettes, spawn density, water/road exclusions and geometry unchanged.
+- Runtime appearance and model availability still require in-game confirmation.
+
 ## Build 0.034 · 2026-12-24
 - Replaced the green grass material on graded-road shoulders (grades 2–4: gravel, dirt/earth and broken surfaces) with a muted crumbly-soil PBR material using BeamNG's existing `dirt_crumbly` maps.
 - Kept paved-road verges, grade-5 overgrown roads, central rut overlays, road geometry and collision unchanged. The shoulder texture repeats every 4.0 m to keep detail readable without looking noisy.
@@ -168,3 +425,27 @@
 - Replaced the uniform dirt_crumbly material on narrow rural field-track overlays with BeamNG's stock Dirt_road_variation_02 decal, preserving road geometry and separate opacity masks.
 - Restored the original 16:1 texture aspect. Material pack regenerated under fast_art v11.
 - Implementation commits: 5df2c68a340d, fdfc30f19a2e, 3907b917, 9c5c6aac.
+
+
+## Build 0.053 · West Coast redwood canopy
+Added six registry-verified redwood models to the existing western North American conifer pool. The western climate selector, material resolver, VFS availability filter and placement policy are unchanged. Runtime marker 0.053; in-game validation pending.
+
+
+## Build 0.054 · Alpine shrub variety
+Added six registry-verified Snowy Mountain shrub models to the existing tundra/alpine shrub pool and registered their level material manifest. The elevation/climate selector, VFS filter and scatter policy are unchanged. Runtime marker 0.054; in-game validation pending.
+
+
+## Build 0.055 · Temperate forest understory
+Added seven registry-verified East Coast USA shrub models to the existing forest-understory pool: five coastal shrub forms and two additional beech bush variants. Registered the beech material manifest. Existing scatter points, density, spacing and VFS filtering are unchanged. Runtime marker 0.055; in-game validation pending.
+
+
+## Build 0.056 · Tropical deadwood variety
+Added six registry-verified Jungle Rock Island deadwood meshes to the existing forest deadwood fallback pool: four dead branch forms, one fallen tropical tree and one dead palm. Existing road clearance, VFS filtering, scatter density and placement rules are unchanged. Runtime marker 0.056; in-game validation pending.
+
+
+## Build 0.057 · Dry groundcover variety
+Added six registry-verified Snowy Mountain groundcover meshes to the existing dry-plant pool: four dry fern forms and two dead-bush forms. The existing arid selector, stock groundcover manifest, VFS filter and scatter policy are reused. Runtime marker 0.057; in-game validation pending.
+
+
+## Build 0.058 · Mediterranean shrubs and fan palms
+Added eight registry-verified Italy vegetation models: four shrub variants to the existing Mediterranean chaparral pool and four fan-palm variants to the existing palm pool. Existing climate selectors, Italy material manifest, VFS filtering and placement policies are unchanged. Runtime marker 0.058; in-game validation pending.

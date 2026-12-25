@@ -38,7 +38,7 @@ EXCLUDED_FILES = {"earthng/planet/guide.json"}
 EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/", "ui/modules/apps/EarthNGBuildNumber/", "ui/modules/apps/EarthNGPerformanceMonitor/")
 OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua", "ui/modules/apps/EarthNGModInfo/")
 
-EXPECTED_BUILD_ID = "0.034"
+EXPECTED_BUILD_ID = "0.084"
 EXPECTED_GRASS_EVENT = "EarthNGGrassDebugUpdate"
 RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
 WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"
@@ -296,56 +296,70 @@ def refresh_fast_art_manifest(game_dir: Path, archive_path: Path) -> None:
     (art_root / "packs.json").write_bytes(manifest)
 
     say(f"Refreshed fast-art material manifest: {art_root / 'packs.json'}")
+def install_ui_app(game_dir: Path, app_name: str) -> None:
+    """Replace a BeamNG UI app with the complete repository copy and verify every file."""
+    source = ROOT / "mod" / "ui" / "modules" / "apps" / app_name
+    required = ("app.js", "app.json")
+    missing = [name for name in required if not (source / name).is_file()]
+    if missing:
+        raise RuntimeError(f"{app_name} source files are missing: " + ", ".join(missing))
+
+    apps_dir = game_dir / "ui" / "modules" / "apps"
+    apps_dir.mkdir(parents=True, exist_ok=True)
+    destination = apps_dir / app_name
+    staging = apps_dir / f".{app_name}.installing"
+
+    if staging.exists():
+        shutil.rmtree(staging)
+    try:
+        # Copy the whole app directory, not just its entry point and metadata.
+        shutil.copytree(source, staging)
+
+        source_files = {
+            path.relative_to(source).as_posix(): hashlib.sha256(path.read_bytes()).digest()
+            for path in source.rglob("*") if path.is_file()
+        }
+        staged_files = {
+            path.relative_to(staging).as_posix(): hashlib.sha256(path.read_bytes()).digest()
+            for path in staging.rglob("*") if path.is_file()
+        }
+        if source_files != staged_files:
+            raise RuntimeError(f"{app_name} staged copy does not match its repository source.")
+
+        if destination.exists():
+            shutil.rmtree(destination)
+        os.replace(staging, destination)
+
+        installed_files = {
+            path.relative_to(destination).as_posix(): hashlib.sha256(path.read_bytes()).digest()
+            for path in destination.rglob("*") if path.is_file()
+        }
+        if installed_files != source_files:
+            raise RuntimeError(f"{app_name} installation verification failed.")
+        say(f"Installed and verified {app_name}: {len(installed_files)} file(s) -> {destination}")
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging)
+
+
 def install_surface_probe_app(game_dir: Path) -> None:
-    """Install the read-only wheel contact UI app in its required user-folder location."""
-    source = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGSurfaceProbe"
-    if not (source / "app.js").is_file() or not (source / "app.json").is_file():
-        raise RuntimeError("EarthNGSurfaceProbe source files are missing.")
-    destination = game_dir / "ui" / "modules" / "apps" / "EarthNGSurfaceProbe"
-    destination.mkdir(parents=True, exist_ok=True)
-    for name in ("app.js", "app.json"):
-        shutil.copy2(source / name, destination / name)
-    say(f"Installed Surface Probe UI app: {destination}")
+    install_ui_app(game_dir, "EarthNGSurfaceProbe")
 
 
 def install_build_number_app(game_dir: Path) -> None:
-    """Install the independent, compact build-number HUD app."""
-    source = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGBuildNumber"
-    if not (source / "app.js").is_file() or not (source / "app.json").is_file():
-        raise RuntimeError("EarthNGBuildNumber source files are missing.")
-    destination = game_dir / "ui" / "modules" / "apps" / "EarthNGBuildNumber"
-    destination.mkdir(parents=True, exist_ok=True)
-    for name in ("app.js", "app.json"):
-        shutil.copy2(source / name, destination / name)
-    say(f"Installed Build Number UI app: {destination}")
+    install_ui_app(game_dir, "EarthNGBuildNumber")
 
 
 def install_grass_debug_app(game_dir: Path) -> None:
-    """Install the hideable grass-streaming diagnostics UI app."""
-    source = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGGrassDebug"
-    if not (source / "app.js").is_file() or not (source / "app.json").is_file():
-        raise RuntimeError("EarthNGGrassDebug source files are missing.")
-    destination = game_dir / "ui" / "modules" / "apps" / "EarthNGGrassDebug"
-    destination.mkdir(parents=True, exist_ok=True)
-    for name in ("app.js", "app.json"):
-        shutil.copy2(source / name, destination / name)
+    install_ui_app(game_dir, "EarthNGGrassDebug")
     # Remove the retired combined info/grass app so it cannot remain as a duplicate HUD.
     legacy = game_dir / "ui" / "modules" / "apps" / "EarthNGModInfo"
     if legacy.exists():
         shutil.rmtree(legacy)
-    say(f"Installed Grass Debug UI app: {destination}")
 
 
 def install_performance_monitor_app(game_dir: Path) -> None:
-    """Install the standalone EarthNG Performance Monitor HUD app."""
-    source = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGPerformanceMonitor"
-    if not (source / "app.js").is_file() or not (source / "app.json").is_file():
-        raise RuntimeError("EarthNGPerformanceMonitor source files are missing.")
-    destination = game_dir / "ui" / "modules" / "apps" / "EarthNGPerformanceMonitor"
-    destination.mkdir(parents=True, exist_ok=True)
-    for name in ("app.js", "app.json"):
-        shutil.copy2(source / name, destination / name)
-    say(f"Installed Performance Monitor UI app: {destination}")
+    install_ui_app(game_dir, "EarthNGPerformanceMonitor")
 
 
 def install_ecoregion_artifacts(game_dir: Path) -> bool:

@@ -2504,3 +2504,73 @@ Reviewed the committed `beamng.log` (about 1.96 MB). It records the EarthNG worl
 Confirmed the visible layers in source: the generator has separate forest understory, deadwood, flowers, fern, grass and slope-rock scatter paths; shore stones are emitted by the existing `shore.lua` / `WATER.plants` path. Some ground-cover models are stock BeamNG level assets; Flora Pack layers are conditional on installed assets.
 
 Applied a narrow fix for the reported fallen-tree/road overlap: both Flora Pack deadwood and stock fallback deadwood now reject candidate points within 10 m of mapped road edges, using the generator's existing road-segment index (`bio.roadWithin`). This avoids a second road geometry/index and leaves tree, grass, density, weights and species selectors unchanged. It is a conservative deadwood-only exclusion; unmapped paths cannot be guaranteed clear. No tests, validators, CI, benchmarks or BeamNG runs were performed. The user must install and visually verify this focused change in-game.
+
+
+## Build 0.035 stock vegetation expansion (2026-12-24)
+
+Connected a small, evidence-backed batch of existing BeamNG stock groundcover assets to the active generator:
+
+- Boreal forest-floor fern scatter now mixes the two Snowy Mountain bilberry groundcover models with the existing East Coast fern meshes. The set is selected only for the `boreal` climate group and falls back to the existing fern set when Snowy Mountain assets are unavailable.
+- Stock deadwood fallback now includes Snowy Mountain dead-bush and fir-dead-branch groundcover meshes.
+- Johnson Valley's arid groundcover now includes the previously omitted dry-bush variants 02/04 and dry-plant variant 03.
+- Added the Snowy Mountain groundcover material manifest to the existing stock-material loader. All new paths continue through `VEG.have`, so unavailable level assets are filtered and existing fallbacks remain active.
+
+The candidate paths were cross-checked against the existing deduplicated BeamNG vegetation registry and its role/variant hints. No unreviewed tree candidates were promoted to canopy species. Tree palettes, tropical selectors, spawn density, placement geometry, water/road exclusions and Flora Pack species recipes are unchanged.
+
+Build markers were synchronized to 0.035 in `release_info.lua`, `install.py` and the Performance Monitor. Static source/path checks only; no tests, CI, validators, benchmarks or BeamNG runtime session were run. In-game availability, material rendering and visual balance remain to be confirmed by the user.
+
+
+## Build 0.036 stock mountain-rock expansion (2026-12-24)
+
+Added a conservative set of Snowy Mountain rock meshes to the existing `VEG.mountainRocks` pool used by alpine, tundra, ice and above-treeline placement. Selected four small variants, one tiny variant and two medium variants from `s_rocks_desert_moss`; excluded duplicate low LODs, low-flat landscape forms and unreviewed candidates. The existing `VEG.have` VFS check filters missing models. Added the folder's stock material manifest to `VEG.stockFor` resolution. No spawn density, scatter spacing, slope gate, desert rock set, placement geometry or collision policy changed.
+
+Build markers synchronized to 0.036 in `release_info.lua`, `install.py` and the Performance Monitor. Registry paths and metadata referrers were checked; no local BeamNG VFS or runtime is available here, so manifest resolution and visual quality remain unconfirmed until the user launches the build.
+
+
+## Build 0.037 stock deadwood variants (2026-12-24)
+
+Added three registry-listed East Coast USA deadwood models to the existing forest deadwood pool: beech dead B, Douglas fir dead 02 and oak dead A. They use the existing `VEG.have` VFS availability filter and the current deadwood scatter/road-clearance path. No new material manifest, spawn-density, spacing, cap, scale or geometry changes were made.
+
+Build markers synchronized to 0.037 in `release_info.lua`, `install.py` and the Performance Monitor. Registry technical status confirms the candidate DAE records, not in-game rendering or runtime availability; user validation remains pending.
+
+
+## Build 0.038 tropical shrub variants (2026-12-24)
+
+Added `tro_bush_2_tiny.dae` and `tro_bush_2_tiny_b.dae` from Jungle Rock Island's `bush_tropical_2` folder to the existing `VEG.tropicalBush` pool. Both registry records are role=shrub, phase-2 technical status=verified, with no geometry warnings. Existing rainforest/savanna selection, `VEG.have` VFS filtering and stock material manifest are reused; no density, spacing, scale or geometry changes were made.
+
+Build markers synchronized to 0.038 in `release_info.lua`, `install.py` and the Performance Monitor. Registry validation is not a substitute for in-game visual/runtime confirmation.
+
+
+## Build 0.039 tropical canopy variants (2026-12-24)
+
+Added `tro_tree_2_large.dae`, `tro_tree_2_tall.dae` and `tro_tree_2_tall_02.dae` from Jungle Rock Island's `trees_tropical_2` folder to the existing `VEG.tropical` pool. All three registry records are role=tree, phase-2 technical status=verified, with no geometry warnings. Existing tropical selector, `VEG.have` VFS filtering and stock material manifest are reused; no density, spacing, scale or geometry changes were made.
+
+Build markers synchronized to 0.039 in `release_info.lua`, `install.py` and the Performance Monitor. Registry validation is not a substitute for in-game visual/runtime confirmation.
+
+
+## Build 0.040 coconut palm variants (2026-12-24)
+
+Added `palm_tiny.dae` and `palm_bend.dae` from Jungle Rock Island's `trees/trees_palm` folder to `VEG.palmCoco`. Both registry records are role=specialized_plant, phase-2 technical status=verified, with no geometry warnings. Existing tropical palm selection, `VEG.have` VFS availability filtering and stock material manifest are reused; no density, spacing, scale or geometry changes were made.
+
+Build markers synchronized to 0.040 in `release_info.lua`, `install.py` and the Performance Monitor. Registry validation is not a substitute for in-game rendering confirmation.
+
+
+## Build 0.041 tropical wide-leaf variants (2026-12-24)
+
+Added `tropical_plant_01_b.dae`, `tropical_plant_01_c.dae` and `tropical_plant_02_b.dae` from Jungle Rock Island's `trees/tropical_wide_leaves` folder to `VEG.tropicalBush`. All three registry records are role=tree, phase-2 technical status=verified, with no geometry warnings. The existing tropical selector, `VEG.have` VFS availability filter and shared Jungle Rock Island tree material resolver are reused; no density, spacing, scale or geometry changes were made.
+
+Build markers synchronized to 0.041 in `release_info.lua`, `install.py` and the Performance Monitor. Registry validation is not a substitute for in-game rendering confirmation.
+
+
+## Build 0.042 tropical plant 03 variants (2026-12-24)
+
+Added `tropical_plant_03_b.dae`, `tropical_plant_03_c.dae`, `tropical_plant_03_d.dae` and `tropical_plant_03_e.dae` from Jungle Rock Island's `trees/tropical_wide_leaves` folder to `VEG.tropicalBush`. All four registry records are role=tree, phase-2 technical status=verified, with no geometry warnings. The existing tropical selector, `VEG.have` VFS availability filter and shared stock material resolver are reused; no density, spacing, scale or geometry changes were made.
+
+Build markers synchronized to 0.042 in `release_info.lua`, `install.py` and the Performance Monitor. Registry validation is not a substitute for in-game rendering confirmation.
+
+
+## Build 0.043 Snowy Mountain fir variants (2026-12-24)
+
+Added `tree_tall_douglasfir_large_a.dae`, `tree_tall_douglasfir_large_b.dae`, `tree_tall_douglasfir_large_c.dae` and `tree_tall_douglasfir_large_d.dae` from Snowy Mountain's `trees/trees_douglasfir` folder to the existing `fir` species pool. All four registry records are role=tree, phase-2 technical status=verified, with no geometry warnings. Existing fir selection, `VEG.have` VFS availability filtering and stock material manifests are reused; no density, spacing, scale policy or placement geometry changes were made.
+
+Build markers synchronized to 0.043 in `release_info.lua`, `install.py` and the Performance Monitor. Registry validation is not a substitute for in-game rendering confirmation.

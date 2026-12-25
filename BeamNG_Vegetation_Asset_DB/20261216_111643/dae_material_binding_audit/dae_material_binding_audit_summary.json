@@ -1,0 +1,22 @@
+{
+  "inventory_dir": "20261216_111643",
+  "models_selected": 830,
+  "models_parsed": 68,
+  "model_read_errors": 762,
+  "material_catalog_files_indexed": 43,
+  "material_catalog_read_errors": 0,
+  "binding_rows": 588,
+  "binding_match_status_counts": {
+    "matched": 4,
+    "unmatched": 584
+  },
+  "cdae_note": "CDAE is not parsed; only DAE files listed in vegetation_models_reviewed.csv are processed.",
+  "limitations": [
+    "Material catalogs are parsed from array records and material-shaped objects keyed by material name.",
+    "Matching tries exact case-insensitive identifiers first, then only terminal -material/_material or -effect/_effect suffix normalization; the original DAE identifiers are preserved.",
+    "Repeated identical catalog definitions are treated as one logical match; conflicting definitions remain ambiguous.",
+    "Unmatched may indicate an external/global material library, a catalog format not recognized by the parser, or a BeamNG-specific mapping not represented by supported identifiers.",
+    "Catalog matches are metadata matches, not proof of runtime VFS resolution or successful rendering.",
+    "Archive overlay precedence and loose files outside content ZIPs are not simulated."
+  ]
+}

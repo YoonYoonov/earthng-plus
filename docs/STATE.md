@@ -1,3 +1,54 @@
+Build 0.084: перенесён точечный фикс грунта под дорожными мостами из upstream PR #72. Сетка Terrain прижимается ниже нижней плоскости обычных мостовых полос только в пределах настила; железнодорожные пути и окружающий рельеф не затрагиваются. Добавлен регрессионный тест; проверка в BeamNG ожидается.
+
+# EarthNG Plus — рабочее состояние
+
+Build 0.081: `generator.lua` восстановлен из сохранённого снимка `stable/0.2` (Build 0.034) для повторной проверки зданий в Верхнем Уфалее. Build markers синхронизированы на `0.081`; ветка `stable/0.2` не изменялась. Runtime-проверка в BeamNG ожидается.
+
+
+Build 0.079: сохранена защита от проваливания при стриминге грунта из 0.077; мостовой проход остаётся отключённым. Исправлен резервный путь создания деревьев: если ForestItem не создаётся и дерево переходит в TSStatic, ему явно назначается `collisionType = None`. Коллизии остальных объектов не меняются. Маркеры синхронизированы на 0.079; требуется проверка в BeamNG.
+
+Build 0.078: для отдельного A/B-теста сохранена новая защита от проваливания при стриминге грунта из 0.077; мостовой проход из 0.076 временно убран. Поведение мостов возвращено к состоянию до 0.076. Исправлен отдельный HUD номера билда: теперь он получает собственное событие раз в секунду и не зависит от видимости диагностики травы. Маркеры синхронизированы на 0.078. Проверка FPS и физики в BeamNG ожидается.
+
+Build 0.077: перенесена защита от проваливания при стриминге грунта. Если TerrainBlock ещё обрабатывает патч, участок с машиной и участки впереди неё в пределах скоростного упреждения собираются параллельно и добавляются в текущий патч. Уже записанные, но ещё не включённые в физическую коллизию чанки отслеживаются; коллизия перестраивается до приближения машины к такому чанку. После перестройки отслеживание сбрасывается. Существующая проверка тоннелей по manifest-volume сохранена. Специальная upstream-коррекция глубины net для shared-rule stone не переносилась: в этой ветке другая модель рельефа и нет соответствующего shared-rule пути. Пулы растительности не менялись. Маркеры синхронизированы на 0.077; нужна проверка в BeamNG.
+
+Build 0.076: перенесён проход из 1.4.2, который прижимает Terrain под нижней плоскостью пролёта моста по всей ширине, чтобы грунт не проступал сквозь дорожное полотно. Тоннельная логика восстановления и явная проверка tunnel-volume сохранены. Отдельная защита от проваливания при высокоскоростном стриминге грунта в 0.076 не добавлялась, она перенесена в 0.077. Модели и пулы спавна не менялись. Маркеры версии синхронизированы на 0.076; нужна проверка в BeamNG.
+
+Build 0.075: восстановлены восемь путей сухостоя beech/oak, удалённых в 0.074 (East Coast USA и shared library). Удаление сухостоя Douglas fir из Build 0.072 сохранено. Другие пулы, живые деревья, каталоги материалов и правила спавна не менялись. Все маркеры синхронизированы на 0.075; проверка в BeamNG ожидается.
+
+Build 0.074: из пула спавна удалены все восемь путей сухостоя beech/oak из East Coast USA и общей библиотеки. Остальной сухостой, включая тропические ветви, можжевельник, снежные ветки и сухие кусты, сохранён. Живые деревья beech/oak и каталоги материалов не затронуты. Визуальный результат проверяется в BeamNG. Все маркеры синхронизированы на 0.074.
+
+Build 0.073: для моделей деревьев East Coast USA добавлен родительский каталог `/levels/east_coast_usa/art/shapes/trees/main.materials.json`. Он загружается вместе с семейным `main.materials.json` и `common/main.materials.json` для локальных моделей бука и дуба. Пулы растительности, виды, плотность, размещение и геометрия не менялись. Визуальный результат требует проверки в BeamNG. Все маркеры синхронизированы на 0.073.
+
+Build 0.072: из пула сухостоя удалены восемь путей моделей Douglas fir (dead branches, dead, dead_02, chopped across East Coast USA and Snowy Mountain). Сухостой бука, дуба и других семейств сохранён; живые Douglas fir и их каталоги материалов не затронуты. Маркеры синхронизированы на 0.072. Визуальный результат удаления проверяется в BeamNG.
+
+Build 0.071: для моделей сухостоя Douglas fir зарегистрирован собственный `trees_douglasfir/main.materials.json`. Теперь перед появлением модели загружаются и материалы её семейства, и общий `common/main.materials.json` с определениями срезов и щепы. Пулы растительности, выбор видов, плотность, размещение и геометрия не менялись. Визуальный результат требует проверки в BeamNG. Все маркеры синхронизированы на 0.071.
+
+Build 0.070: упавшие деревья, брёвна и мёртвые ветви теперь проверяются по габариту выбранной модели с учётом масштаба. Для Flora Pack используется размер выбранной модели; для штатного fallback применяются консервативные размеры семейств моделей (по умолчанию 20 м). Проверка выполняется круговой огибающей, не зависящей от поворота модели, относительно существующего индекса дорожных сегментов и сохраняет запас 10 м от края дороги. Пулы растительности, плотность, шаг scatter и точки спавна не менялись. Визуальный результат требует проверки в BeamNG. Все маркеры синхронизированы на 0.070.
+
+Build 0.069: исправлена загрузка материалов для общей библиотеки растительности BeamNG. Для beech и oak зарегистрированы East Coast main manifests и общий каталог деревьев; `VEG.stockFor()` теперь обрабатывает `/assets/meshes/foliage/trees_library/`, а не только `/levels/`. Пулы моделей, селекторы, плотность, размещение и геометрия не менялись. Статические проверки выполнены, визуальный рендер требует проверки в BeamNG. Все маркеры синхронизированы на 0.069.
+
+Build 0.068: в существующие наборы добавлены шесть проверенных Phase 2 моделей из общей библиотеки BeamNG: один дубовый куст, две формы мёртвой дубовой древесины, две лесные кроны дуба и одна крупная крона. Используются уже загружаемые материалы East Coast oak. Климатические селекторы, VFS-фильтр, плотность, масштаб и правила размещения не менялись. Визуальный рендер материалов требует проверки в игре. Все маркеры синхронизированы на 0.068.
+
+Build 0.067: в существующие наборы добавлены шесть проверенных Phase 2 моделей из общей библиотеки BeamNG: две буковые лесные кроны, две крупные буковые кроны и два варианта дубового кустарника. Используются уже загружаемые материалы East Coast beech/oak. Климатические селекторы, VFS-фильтр, плотность, масштаб и правила размещения не менялись. Визуальный рендер материалов требует проверки в игре. Все маркеры синхронизированы на 0.067.
+
+Build 0.066: в существующие наборы добавлены шесть проверенных Phase 2 моделей из общей библиотеки BeamNG: четыре варианта буковых кустов и две формы буковой мёртвой древесины. Используются уже загружаемые материалы East Coast beech. Климатические селекторы, VFS-фильтр, плотность, масштаб и правила размещения не менялись. Визуальный рендер материалов требует проверки в игре. Все маркеры синхронизированы на 0.066.
+
+Build 0.065: в существующие наборы добавлены шесть штатных моделей, прошедших Phase 2: кипарис West Coast, две кроны cork oak Snowy Mountain и три формы мёртвой древесины Douglas-fir Snowy Mountain (сухое дерево, ветви и срубленный ствол). Зарегистрирован существующий Snowy cork-oak material manifest: JSON успешно разбирается, но разрешение текстур и визуальный рендер требуют проверки в игре. Климатические селекторы, VFS-фильтр, плотность, масштаб и правила размещения не менялись. Все маркеры синхронизированы на 0.065.
+
+Build 0.064: в существующие наборы добавлены шесть штатных моделей, прошедших Phase 2: три варианта крон тополя Snowy Mountain, две малые формы Douglas-fir и сухая ветвь можжевельника Utah. Материалы Snowy poplar, Douglas-fir и Utah juniper уже зарегистрированы. Климатические селекторы, VFS-фильтр, плотность, масштаб и правила размещения не менялись. Визуальная пригодность требует проверки в BeamNG. Все маркеры синхронизированы на 0.064.
+
+Build 0.063: в существующие наборы добавлены семь штатных моделей, прошедших Phase 2: три кустовые формы осины Snowy Mountain, shrub_g Snowy Mountain, две малые кроны осины Snowy Mountain и вторая форма Spanish bayonet West Coast USA в набор кустарников жарких пустынь. Используются уже зарегистрированные birch/shrub manifests и общие материалы уровня. Климатические селекторы, VFS-фильтр, плотность, масштаб и правила размещения не менялись. Визуальная пригодность требует проверки в BeamNG. Все маркеры синхронизированы на 0.063.
+
+Build 0.062: в существующие горные наборы добавлены восемь штатных моделей Douglas-fir из Snowy Mountain: четыре крупные кроны, две малые и две карликовые кустовые формы. Материалы папок Douglas-fir и shrub уже зарегистрированы. Климатические селекторы, VFS-фильтр, плотность и правила размещения не менялись. Визуальный масштаб требует проверки в BeamNG. Все маркеры синхронизированы на 0.062.
+
+Build 0.061: в существующий набор крон смешанного леса добавлены шесть штатных вариантов осины Snowy Mountain: две лесные формы, две крупные и две малые кроны. Manifest папки birch уже зарегистрирован загрузчиком штатной растительности. Климатический выбор, VFS-фильтр, плотность и правила размещения не менялись. Визуальный масштаб требует проверки в BeamNG. Все маркеры синхронизированы на 0.061.
+
+Build 0.060: добавлены четыре штатные формы lush ferns Snowy Mountain в набор подлеска бореальных лесов и две формы dry plant в существующий набор сухого groundcover. Используется уже зарегистрированный Snowy Mountain groundcover manifest; климатические селекторы, VFS-фильтр, плотность и правила размещения не менялись. Визуальный масштаб требует проверки в BeamNG. Все маркеры сборки синхронизированы на 0.060.
+
+Build 0.059: добавлены шесть новых штатных моделей в существующие региональные пулы: высокая секвойя и групповая форма эвкалипта West Coast USA; высокий городской дуб, две формы scraggly и tall_plant из Italy. Для моделей используются уже подключённые level material manifests. Существующие климатические селекторы, VFS-фильтр, плотность, масштаб и правила scatter не менялись. Визуальный масштаб и пригодность требуют проверки в BeamNG. Маркеры release_info.lua, install.py и Performance Monitor синхронизированы на 0.059.
+
+Build 0.035: расширен штатный stock-groundcover без копирования игровых моделей в мод. Для boreal forest-floor scatter добавлены две модели bilberry из Snowy Mountain; в stock deadwood fallback добавлены два dead-bush и два fir-dead-branches варианта из того же уровня. В пустынный groundcover Johnson Valley добавлены недостающие варианты dry bush 02/04 и dry plant 03. Новые пути проходят через существующий `VEG.have` VFS-фильтр; для Snowy Mountain groundcover подключён `main.materials.json`. Региональные tree palettes, плотность, геометрия, водные/дорожные исключения не менялись. Build ID синхронизирован на `0.035` в `release_info.lua`, `install.py` и Performance Monitor. Нужна проверка наличия моделей и внешнего вида в BeamNG.
+
 # EarthNG Plus — рабочее состояние
 
 Build 0.034: боковые скаты грунтовых/гравийных дорог (grade 2–4) получили отдельный материал `road_verge_dirt` на штатных PBR-картах `dirt_crumbly`, с нейтральным коричнево-серым tint и повтором текстуры 4.0 м. Материал применяется только к обочинам graded roads; paved-road verges и overgrown grade-5 roads сохраняют прежний вид. Центральная грязевая накладка, её масштаб 3.2 м, геометрия и физика не менялись. Fast-art путь переведён на v14, установщик переносит v13 и более старые пакеты. Визуальный результат требует проверки в BeamNG.
@@ -70,3 +121,95 @@ Build 0.015: глубокая вода исключается из тоннел�
 - Разделять факты, гипотезы и планы. Не объявлять задачу завершённой без подтверждения.
 - Перед окончанием чата обновить Current task, Completed, Known issues и Next steps.
 Build 0.030 includes the Build 0.029 field-track material update using BeamNG Dirt_road_variation_02. The material change and Build 0.030 diagnostics are both retained in development.
+
+
+## Build 0.036 · Alpine rock variety
+`development` now includes a guarded expansion of `VEG.mountainRocks` using selected Snowy Mountain rock models. The existing alpine/tundra selector and scatter limits are unchanged; desert sets are untouched. Runtime marker is 0.036. The registry confirms the model paths and metadata referrers, but not actual VFS availability or rendered appearance. User in-game validation remains required.
+
+
+## Build 0.037 · Forest deadwood variety
+`development` now includes three additional East Coast USA dead-tree variants in the existing deadwood fallback pool. The scatter policy and road clearance are unchanged. Runtime marker is 0.037; user in-game validation remains pending.
+
+
+## Build 0.038 · Tropical understory
+`development` now includes two additional tiny Jungle Rock Island shrub models in the existing tropical bush set. The rainforest/savanna selector, VFS filtering, spawn policy and geometry are unchanged. Runtime marker is 0.038; user in-game validation remains pending.
+
+
+## Build 0.039 · Tropical canopy
+`development` now includes three additional Jungle Rock Island tropical tree variants in the existing tropical canopy set. The biome selector, VFS filtering, spawn policy and geometry are unchanged. Runtime marker is 0.039; user in-game validation remains pending.
+
+
+## Build 0.040 · Coconut palm variety
+`development` now includes the tiny and bent Jungle Rock Island coconut palm variants in the existing palm set. Climate selection, VFS filtering, spawn policy and geometry are unchanged. Runtime marker is 0.040; in-game validation remains pending.
+
+
+## Build 0.041 · Tropical broadleaf understory
+`development` now includes three additional Jungle Rock Island wide-leaf variants in the existing tropical bush set. Climate selection, VFS filtering, spawn policy and geometry are unchanged. Runtime marker is 0.041; in-game validation remains pending.
+
+
+## Build 0.042 · Tropical wide-leaf variety
+`development` now includes four additional Jungle Rock Island tropical plant 03 variants in the existing tropical bush set. Climate selection, VFS filtering, spawn policy and geometry are unchanged. Runtime marker is 0.042; in-game validation remains pending.
+
+
+## Build 0.043 · Snowy Mountain Douglas fir
+`development` now includes four tall Douglas fir variants from Snowy Mountain in the existing fir set. Species selection, VFS filtering, spawn policy and geometry are unchanged. Runtime marker is 0.043; in-game validation remains pending.
+
+
+## Build 0.044 · Temperate forest understory
+`development` now includes additional East Coast USA beech, aspen and oak shrub forms in the existing forest-understory pool. The current scatter path and availability filtering are unchanged. Runtime marker is 0.044; in-game validation remains pending.
+
+
+## Build 0.045 · Utah arid groundcover
+`development` now includes three Utah dry-plant groundcover models in the existing arid vegetation pool. Climate selection, VFS filtering and scatter policy are unchanged. Runtime marker is 0.045; in-game validation remains pending.
+
+
+## Build 0.046 · Snowy Mountain deadwood
+`development` now includes one Snowy Mountain dead Douglas fir model in the existing forest deadwood pool. The stock material resolver, VFS filter, scatter policy and road-clearance rules are unchanged. Runtime marker is 0.046; in-game validation remains pending.
+
+
+## Build 0.047 · Desert shrub variety
+`development` now includes the Johnson Valley tiny desert bush in the dry and hot desert shrub pools. Climate selection, VFS filtering and scatter policy are unchanged. Runtime marker is 0.047; in-game validation remains pending.
+
+
+## Build 0.048 · Tundra shrub variety
+`development` now includes the second East Coast USA Douglas fir bush variant in the existing tundra/alpine shrub pool. The climate selector, material dependencies, VFS filtering and scatter policy are unchanged. Runtime marker is 0.048; in-game validation remains pending.
+
+
+## Build 0.049 · Tropical canopy size range
+`development` now includes the tiny Jungle Rock Island tropical tree variant in the existing canopy pool. Climate selection, material resolution, VFS filtering and scatter policy are unchanged. Runtime marker is 0.049; in-game validation remains pending.
+
+
+## Build 0.050 · Aspen canopy expansion
+`development` adds six East Coast USA aspen tree models to the existing temperate forest pool. Registry Phase 2 status is verified with no geometry warnings. Existing selector, material resolution, VFS filtering and scatter policy are unchanged. Runtime marker 0.050; in-game validation pending.
+
+
+## Build 0.051 · Beech and oak canopy expansion
+`development` adds six East Coast USA beech/oak models to the existing temperate forest pool. Registry Phase 2 status is verified with no geometry warnings. Existing selector, material resolution, VFS filtering and scatter policy are unchanged. Runtime marker 0.051; in-game validation pending.
+
+
+## Build 0.052 · Utah juniper shrub expansion
+`development` adds six Utah juniper models to the existing dry and hot desert shrub pools. Registry Phase 2 status is verified with no geometry warnings. Existing climate selection, material resolution, VFS filtering and scatter policy are unchanged. Runtime marker 0.052; in-game validation pending.
+
+
+## Build 0.053 · West Coast redwood canopy
+`development` adds six registry-verified West Coast redwood canopy variants to the existing `pineWest` selection pool. No new spawn points or density changes; models compete within existing selected tree placements. Runtime marker 0.053. Visual runtime validation remains pending.
+
+
+## Build 0.054 · Alpine shrub variety
+`development` adds six Snowy Mountain shrub variants to `VEG.tundraShrub` and the stock material resolver. They use the existing high-elevation/tundra selection and placement points; density and spacing are unchanged. Runtime marker 0.054. Visual validation pending.
+
+
+## Build 0.055 · Temperate forest understory
+`development` adds seven East Coast USA shrub variants to `BUSHES`, including coastal oak/pine shrub forms and two beech bush forms. Existing understory lattice, density, spacing and availability filtering are unchanged. Runtime marker 0.055; visual validation pending.
+
+
+## Build 0.056 · Tropical deadwood variety
+`development` adds six JRI deadwood models to the existing `VEG.layers.deadwood` fallback set. JRI tree material manifests are already registered. Road-edge clearance, scatter points and density are unchanged. Runtime marker 0.056; visual validation pending.
+
+
+## Build 0.057 · Dry groundcover variety
+`development` adds six Snowy Mountain dry groundcover models to `VEG.desertPlants`. Existing arid selection, scatter density and availability filtering are unchanged; the Snowy Mountain groundcover manifest was already registered. Runtime marker 0.057; visual validation pending.
+
+
+## Build 0.058 · Mediterranean shrubs and fan palms
+`development` adds four Italy shrub variants to `VEG.chaparral` and four fan-palm variants to `VEG.palmFan`. Existing Mediterranean/palm eligibility, material resolver, VFS filtering and scatter policies remain unchanged. Runtime marker 0.058; visual validation pending.

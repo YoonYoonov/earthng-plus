@@ -482,9 +482,9 @@ class Terrain:
         key = (a, b)
         if key not in self.images:
             path = self.cache / 'terrain' / str(self.zoom) / str(a) / f'{b}.png'
-            if not path.exists() and self.zoom > 12:
+            if not path.is_file() and self.zoom > 12:
                 self.images[key] = self.upsampled(a, b)
-            elif not path.exists():
+            elif not path.is_file():
                 raise FileNotFoundError(f'no_dem: {path}')
             else:
                 with Image.open(path) as im:

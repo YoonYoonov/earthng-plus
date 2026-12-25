@@ -598,12 +598,6 @@ local function vert(m, x, y, z, nx, ny, nz)
   return CORNER(k, k, 0)
 end
 
-local function tri(m, a, b, c)
-  local f = m.faces
-  local n = #f
-  f[n + 1], f[n + 2], f[n + 3] = a, b, c
-end
-
 -- a vertical wall from P to Q (anti-clockwise round the solid seen from above), bottom b to top t
 local function wall(m, px, py, pb, pt, qx, qy, qb, qt, sharedNormal, edgeLength)
   local dx, dy = qx - px, qy - py
@@ -629,8 +623,9 @@ local function wall(m, px, py, pb, pt, qx, qy, qb, qt, sharedNormal, edgeLength)
   m.normals[k + 3], m.normals[k + 4] = normal, normal
   local a, b = CORNER(k, k, 0), CORNER(k + 1, k + 1, 0)
   local c, d = CORNER(k + 2, k + 2, 0), CORNER(k + 3, k + 3, 0)
-  tri(m, a, b, c)
-  tri(m, a, c, d)
+  local f, n = m.faces, #m.faces
+  f[n + 1], f[n + 2], f[n + 3] = a, b, c
+  f[n + 4], f[n + 5], f[n + 6] = a, c, d
 end
 
 -- glazed rows on the outside of a wall: one dark band on a short block, up to three on a tower.
@@ -660,8 +655,9 @@ end
 
 -- an up-facing quad from four corner refs (anti-clockwise from above: 00, 10, 11, 01)
 local function quad(m, a, b, c, d)
-  tri(m, a, c, b)
-  tri(m, a, d, c)
+  local f, n = m.faces, #m.faces
+  f[n + 1], f[n + 2], f[n + 3] = a, c, b
+  f[n + 4], f[n + 5], f[n + 6] = a, d, c
 end
 
 local function finish(meshes, order)
@@ -1093,8 +1089,9 @@ local function buildLevel(L, P, cam, pause, out)
     local B = tvert(m, px - ox, py - oy, hp, nx, ny, nz, pu, pv)
     local C = tvert(m, qx - ox, qy - oy, hq, nx, ny, nz, qu, qv)
     local D = tvert(m, qx - ox, qy - oy, hq - depth, nx, ny, nz, qu, qv)
-    tri(m, A, B, C)
-    tri(m, A, C, D)
+    local f, n = m.faces, #m.faces
+    f[n + 1], f[n + 2], f[n + 3] = A, B, C
+    f[n + 4], f[n + 5], f[n + 6] = A, C, D
   end
   local tops = 0
   for b = 0, ny - 1 do

@@ -416,12 +416,15 @@ fn pack_regions<R: std::io::Read + std::io::Seek>(archive: &zip::ZipArchive<R>, 
     (regions, names)
 }
 
-/// Regions whose far view is built at once. A region's blocks decode on every core, but its
-/// colour map is assembled, resampled and compressed on one thread (~70 % of its 12-30 s), so
-/// Ukraine's 101 regions took 31 min one after another. Each region in flight holds ~1 GB.
-fn far_regions_at_once(regions: usize) -> usize {
+/// Bound concurrent far regions by both CPU and raster memory. At the historical 200 m
+/// spacing a region in flight used about 1 GB; halving the step makes its elevation/class grids
+/// roughly four times larger. Keep the aggregate raster working set near the old four-region
+/// budget instead of multiplying it by four again on high-detail builds.
+fn far_regions_at_once(regions: usize, step: f64) -> usize {
     let cores = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4);
-    (cores / 4).clamp(1, 4).min(regions.max(1))
+    let cpu_slots = (cores / 4).clamp(1, 4);
+    let memory_slots = ((step / 200.0).powi(2) * 4.0).floor().max(1.0) as usize;
+    cpu_slots.min(memory_slots).min(regions.max(1))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -512,6 +515,12 @@ fn far(pack: &std::path::Path, out: &std::path::Path, only: &[String], step: f64
        preview: bool) -> Result<()> {
     use std::io::Write;
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    if !step.is_finite() || step <= 0.0 {
+        anyhow::bail!("far raster step must be a finite positive number");
+    }
+    if !tex_step.is_finite() || tex_step < 0.0 {
+        anyhow::bail!("far colour texel step must be finite and non-negative");
+    }
     let mapped = Pack::open(pack)?;
     let archive = mapped.archive()?;
     let (regions, names) = pack_regions(&archive, only);
@@ -521,7 +530,7 @@ fn far(pack: &std::path::Path, out: &std::path::Path, only: &[String], step: f64
     let failed = AtomicBool::new(false);
     let first_error: std::sync::Mutex<Option<anyhow::Error>> = std::sync::Mutex::new(None);
     std::thread::scope(|scope| {
-        for _ in 0..far_regions_at_once(regions.len()) {
+        for _ in 0..far_regions_at_once(regions.len(), step) {
             scope.spawn(|| {
                 while !failed.load(Ordering::Relaxed) {
                     let k = next.fetch_add(1, Ordering::Relaxed);

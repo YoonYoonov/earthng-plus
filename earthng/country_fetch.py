@@ -556,10 +556,9 @@ DEM_THREADS = 32
 
 
 def fetch_dem(index, dem, emit=print, cancel=None):
-    """Fetch and normalize the selected DEM source into EarthNG's offline Terrarium cache.
+    """Fetch global fallback heights and selectively overlay regional Mapterhorn LiDAR.
 
-    Mapterhorn is the default source. Set EARTHNG_DEM_SOURCE=terrarium to retain the legacy
-    AWS-only path while comparing builds. Both paths leave the game pack self-contained.
+    The game pack remains self-contained: all network acquisition happens in this build step.
     """
     source_name = os.environ.get('EARTHNG_DEM_SOURCE', 'mapterhorn').strip().lower()
     if source_name == 'mapterhorn':
@@ -570,7 +569,7 @@ def fetch_dem(index, dem, emit=print, cancel=None):
              f"(deepest listed zoom z{summary['max_zoom']}; release {summary['release']}).")
         missing = provider.audit(index, dem)
         fetch_one = provider.fetch
-        label = 'Mapterhorn source tiles'
+        label = 'global Mapterhorn source tiles'
     elif source_name in ('terrarium', 'aws'):
         import fast_dem as provider
         missing = [path for path in provider.audit(index, dem) if not path.exists()]
@@ -578,45 +577,60 @@ def fetch_dem(index, dem, emit=print, cancel=None):
         label = 'AWS Terrarium tiles'
     else:
         raise ValueError(f'unknown EARTHNG_DEM_SOURCE: {source_name!r}')
-    emit(f'Elevation ({source_name}): {len(missing)} {label}')
 
-    def one(path):
-        if cancel is not None and cancel.is_set():
-            return
-        for attempt in range(6):
-            try:
-                fetch_one(path)
-                return
-            except Exception:
-                if attempt == 5:
-                    raise
-                if cancel is not None:
-                    if cancel.wait(2 + attempt * 2):
-                        raise InterruptedError('build stopped')
-                else:
-                    time.sleep(2 + attempt * 2)
-    if not missing:
-        return
     from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
-    with ThreadPoolExecutor(DEM_THREADS) as pool:
-        remaining = iter(missing)
-        pending = {pool.submit(one, path) for path in islice(remaining, 2 * DEM_THREADS)}
-        completed = 0
-        try:
-            while pending:
-                if cancel is not None and cancel.is_set():
-                    raise InterruptedError('build stopped')
-                done, pending = wait(pending, timeout=0.2, return_when=FIRST_COMPLETED)
-                for future in done:
-                    future.result()
-                    completed += 1
-                if done:
-                    emit(f'Elevation: {completed}/{len(missing)} tiles')
-                for path in islice(remaining, len(done)):
-                    pending.add(pool.submit(one, path))
-        finally:
-            for future in pending:
-                future.cancel()
+
+    def run_jobs(jobs, fetch_job, description):
+        jobs = list(jobs)
+        emit(f'Elevation: {len(jobs)} {description}')
+        if not jobs:
+            return
+
+        def one(path):
+            if cancel is not None and cancel.is_set():
+                return
+            for attempt in range(6):
+                try:
+                    fetch_job(path)
+                    return
+                except Exception:
+                    if attempt == 5:
+                        raise
+                    if cancel is not None:
+                        if cancel.wait(2 + attempt * 2):
+                            raise InterruptedError('build stopped')
+                    else:
+                        time.sleep(2 + attempt * 2)
+
+        with ThreadPoolExecutor(DEM_THREADS) as pool:
+            remaining = iter(jobs)
+            pending = {pool.submit(one, path) for path in islice(remaining, 2 * DEM_THREADS)}
+            completed = 0
+            try:
+                while pending:
+                    if cancel is not None and cancel.is_set():
+                        raise InterruptedError('build stopped')
+                    done, pending = wait(pending, timeout=0.2, return_when=FIRST_COMPLETED)
+                    for future in done:
+                        future.result()
+                        completed += 1
+                    if done:
+                        emit(f'Elevation: {completed}/{len(jobs)} {description}')
+                    for path in islice(remaining, len(done)):
+                        pending.add(pool.submit(one, path))
+            finally:
+                for future in pending:
+                    future.cancel()
+
+    run_jobs(missing, fetch_one, label)
+
+    if source_name == 'mapterhorn':
+        import mapterhorn_regional as regional
+        regional_jobs = regional.audit(index, dem)
+        emit(f"Regional LiDAR: z{regional.SOURCE_MIN_ZOOM}–z{regional.SOURCE_MAX_ZOOM} "
+             f"({len(regional_jobs)} source tiles; normalized to EarthNG z{regional.SOURCE_MIN_ZOOM + 1}–"
+             f"z{regional.SOURCE_MAX_ZOOM + 1}).")
+        run_jobs(regional_jobs, lambda path: regional.fetch(path, dem), 'regional LiDAR tiles')
 
 
 def dem_ahead_index(box=None, outline=None):

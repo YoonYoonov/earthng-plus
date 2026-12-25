@@ -287,7 +287,7 @@ def compile_cell(store, rect, include=None):
                                       'kind': kind, 'tags': tags, 'rings': rings})
     for features in cell.values():
         features.sort(key=lambda feature: feature['id'])
-    step = grid_step(store)
+    step = grid_step(store, rect)
     xs = np.arange(rect[0], rect[2]+step, step, dtype=float)
     ys = np.arange(rect[1], rect[3]+step, step, dtype=float)
     if isinstance(store.terrain, Despiked):
@@ -301,11 +301,17 @@ def compile_cell(store, rect, include=None):
     return cell
 
 
-def grid_step(store):
-    """GRID, or GRID_FINE when the store reads a finer local DEM."""
+def grid_step(store, rect=None):
+    """Choose output spacing from the DEM actually present under this cell."""
     terrain = getattr(store.terrain, 'terrain', store.terrain)
     zoom = getattr(terrain, 'zoom', 12)
     if isinstance(zoom, int) and zoom >= 16:
+        # A sparse z16/z17 LiDAR patch must not force every cell in a country-sized
+        # package onto a 2.5 m mesh. Refine only cells whose own geographic box has it.
+        if rect is not None:
+            local_zoom = sources.dem_zoom(terrain.cache, store.frame.geo_bbox(rect))
+            if local_zoom < 16:
+                return 5.0
         return GRID_REGIONAL
     if isinstance(zoom, int) and zoom >= 14:
         return 5.0

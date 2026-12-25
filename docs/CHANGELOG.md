@@ -1,3 +1,9 @@
+## Build 0.079 · disable collision on every tree fallback (2026-12-25)
+
+- Kept the Build 0.078 ground-streaming collision protection; the bridge-deck pressing pass remains disabled.
+- Tree-shaped vegetation now receives `collisionType = None` even when ForestItem creation fails and the renderer falls back to TSStatic. Other props and scene objects retain their existing collision settings.
+- Build markers synchronized to 0.079. In-game verification is pending.
+
 ## Build 0.078 · isolate ground-streaming collision fix (2026-12-25)
 
 - Retained the Build 0.077 speed-aware ground gathering, active-patch merging and collision rebuild tracking.

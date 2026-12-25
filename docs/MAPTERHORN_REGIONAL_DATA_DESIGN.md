@@ -92,3 +92,15 @@ This is a discovery step only. It does not fetch PMTiles bytes, and the sampler 
 The HTTP reader is release-pinned: a caller must provide strong per-mirror ETags, requests use `If-Match`, and the reader validates HTTP 206, ETag, exact Content-Range, and total archive size. `mapterhorn_coverage.py` validates the optional format-1 binding document and maps each archive to its host-specific ETags. Configure `EARTHNG_MAPTERHORN_BINDINGS` with a trusted binding JSON file or HTTPS endpoint. Without one, the implementation tries the quoted archive MD5 as ETag; only a single-part object whose ETag is its full MD5 will pass.
 
 Unsupported internal compression is rejected. This is intentionally a fail-closed parser foundation: no archive tile is yet wired into the map build's terrain audit/fetch pipeline, and no z14–z16 tile cache population is claimed.
+
+## Implemented: regional tile acquisition and sampler normalization
+
+The PMTiles reader now follows the PMTiles v3 compression enum used by Mapterhorn: internal compression 1 = none, 2 = gzip; tile compression 1 = none; tile type 4 = WebP. The first 16 KiB range contains the header but does not have to contain the entire root directory; a second bounded range is requested when necessary.
+
+The build uses the published archive binding catalogue at `https://tiles.tgforever.net/dem/mapterhorn/archives.json` by default (override with `EARTHNG_MAPTERHORN_BINDINGS`). Per-mirror strong ETags are tied to the exact archive name, MD5 and size. If the binding cannot be obtained or a mirror rejects `If-Match`, the regional source is skipped and the already acquired global Mapterhorn z12 source remains available.
+
+`earthng/mapterhorn_regional.py` currently plans source zooms z13–z14 under the OSM footprint plus a one-source-tile halo. Each regional archive tile is a 512×512 WebP image. It is split without resampling into four 256×256 Terrarium PNGs at EarthNG zoom z+1 (z14–z15). These normalized tiles land in the existing `terrain/<zoom>/<x>/<y>.png` cache and are consumed by the existing recursive sampler. A release-scoped raw cache and archive-MD5 provenance sidecar prevent stale normalized tiles from surviving a source revision.
+
+The current cap at source z14 is deliberate: it gives roughly 3 m source pixels at mid-latitudes and keeps the first offline build bounded. Source z15/z16 are reserved for a future selective near-road/near-landing detail pass; fetching them uniformly across a country-sized map would be excessive.
+
+Regional acquisition runs after the global z12 pass and is best-effort. Missing archive tiles and unavailable archives are cached as misses, so the global terrain remains the fallback. No runtime network access is introduced.

@@ -26,9 +26,9 @@ if not okFfi then ffi = nil end
 local floor, sqrt, min, max, abs = math.floor, math.sqrt, math.min, math.max, math.abs
 
 local FAR = {
-  BASE = 200,              -- level 0 step = the raster step, m
+  BASE = 100,              -- level 0 step = the default far-raster step, m
   N = 128,                 -- quads a level side (a multiple of 4)
-  LEVELS = 4,              -- 200 m .. 1.6 km: the outermost level reaches N/2 * 1.6 km = 102 km
+  LEVELS = 5,              -- 100 m .. 1.6 km: same 102 km outer reach, with a denser near ring
   DRIFT = 180,             -- the camera moves this far before level 0 is rebuilt (its snap, 2 * BASE)
   DROP = 6,                -- level 0 under the DEM horizon where both are, m
   CANOPY = 16,             -- forest over its ground, m
@@ -204,8 +204,12 @@ local function parse(data, region, pause)
     ffi.copy(mip0[key], data:sub(at, at + pixels - 1), pixels)
     at = at + pixels
   end
+  if not (R.step > 0 and R.step < math.huge) then return nil end
   R.mips = {[0] = mip0}
-  for m = 1, FAR.LEVELS - 1 do
+  -- Build enough class mips for the physical size of the coarsest mesh level. This keeps
+  -- legacy 200 m rasters and any finer experimental rasters aligned with the 100 m mesh.
+  R.maxMip = max(0, floor(math.log(FAR.BASE * 2 ^ (FAR.LEVELS - 1) / R.step) / math.log(2) + 1e-6))
+  for m = 1, R.maxMip do
     if pause then pause() end
     R.mips[m] = reduce(R.mips[m - 1], R.mips[m - 1].nu, R.mips[m - 1].nv)
   end
@@ -293,8 +297,17 @@ end
 
 -- --- sampling ----------------------------------------------------------------------------------
 
+local function mipForLevel(R, L)
+  -- A raster's native step need not match this runtime's mesh step (old packs use 200 m).
+  -- Pick the class mip whose footprint is the closest coarser power-of-two mesh footprint.
+  local ratio = FAR.BASE * 2 ^ L / R.step
+  if ratio <= 1 then return 0 end
+  return min(R.maxMip or 0, floor(math.log(ratio) / math.log(2) + 1e-6))
+end
+
 local function pixelOf(R, fx, fy, m)
   local mip = R.mips[m]
+  if not mip then return nil end
   local u = floor((fx / R.step - R.u0) / 2 ^ m)
   local v = floor((fy / R.step - R.v0) / 2 ^ m)
   if u < 0 or v < 0 or u >= mip.nu or v >= mip.nv then return nil end
@@ -665,7 +678,7 @@ local function buildLevel(L, P, cam, pause, out)
         local R, fx, fy = rasterAt(x0 + s / 2, y0 + s / 2)
         local c, top = 0, 0
         if R then
-          local at, mip = pixelOf(R, fx, fy, L)
+          local at, mip = pixelOf(R, fx, fy, mipForLevel(R, L))
           if at then
             c = mip.cls[at]
             if c == NO_DATA then c = 0 end

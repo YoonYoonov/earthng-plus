@@ -564,9 +564,15 @@ def fetch_dem(index, dem, emit=print, cancel=None):
     if source_name == 'mapterhorn':
         import mapterhorn_dem as provider
         import mapterhorn_coverage
-        summary = mapterhorn_coverage.coverage_summary(index, dem)
-        emit(f"Mapterhorn regional coverage: {summary['archives']} LiDAR archives intersect this map "
-             f"(deepest listed zoom z{summary['max_zoom']}; release {summary['release']}).")
+        try:
+            summary = mapterhorn_coverage.coverage_summary(index, dem)
+            emit(f"Mapterhorn regional coverage: {summary['archives']} LiDAR archives intersect this map "
+                 f"(deepest listed zoom z{summary['max_zoom']}; release {summary['release']}).")
+        except (OSError, ValueError) as exc:
+            # The global z12 endpoint is independent of the regional archive catalogue.
+            # A missing/stale catalogue must not turn an optional high-resolution layer
+            # into a hard dependency for an otherwise valid map build.
+            emit(f"Mapterhorn regional catalogue unavailable; using global elevation only ({type(exc).__name__}: {exc}).")
         missing = provider.audit(index, dem)
         fetch_one = provider.fetch
         label = 'global Mapterhorn source tiles'
@@ -626,7 +632,14 @@ def fetch_dem(index, dem, emit=print, cancel=None):
 
     if source_name == 'mapterhorn':
         import mapterhorn_regional as regional
-        regional_jobs = regional.audit(index, dem)
+        try:
+            regional_jobs = regional.audit(index, dem)
+        except (OSError, ValueError) as exc:
+            # Regional PMTiles are an enhancement. If their release catalogue cannot
+            # be read, keep the already acquired global z12 terrain and finish the pack.
+            emit(f"Regional LiDAR unavailable; global Mapterhorn terrain remains active "
+                 f"({type(exc).__name__}: {exc}).")
+            regional_jobs = []
         emit(f"Regional LiDAR: z{regional.SOURCE_MIN_ZOOM}–z{regional.SOURCE_MAX_ZOOM} "
              f"({len(regional_jobs)} source tiles; normalized to EarthNG z{regional.SOURCE_MIN_ZOOM + 1}–"
              f"z{regional.SOURCE_MAX_ZOOM + 1}).")

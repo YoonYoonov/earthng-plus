@@ -640,3 +640,11 @@ The reader is not yet connected to the map build tile planner. The next implemen
 The build now has a first end-to-end regional acquisition path. It reads release-bound Mapterhorn PMTiles v3 archives through conditional HTTP Range requests, retrieves individual 512×512 WebP elevation tiles, and losslessly splits each into four 256×256 Terrarium PNGs at EarthNG zoom z+1. The first supported acquisition range is Mapterhorn z13–z14, producing EarthNG z14–z15 tiles. The existing recursive sampler consumes these files without runtime changes.
 
 The published archive binding catalogue is used by default; the environment variable `EARTHNG_MAPTERHORN_BINDINGS` can override it. The regional layer is best-effort and follows the global z12 acquisition, so missing tiles, unbound mirrors or unavailable archives fall back to the global source. Raw regional cache and normalized outputs are release/checksum scoped. The first implementation caps acquisition at source z14 to bound map-build size; deeper z15/z16 coverage is a future selective near-road/near-landing pass, not a whole-country bulk fetch.
+
+## 17. Preserve deep regional LiDAR detail
+
+The regional input is a 512×512 Terrarium WebP per Mapterhorn source tile. Splitting it into four 256×256 tiles at zoom z+1 is a lossless spatial partition, not a reduction in sample count. Keep the original WebP in the external cache for provenance/reprocessing.
+
+Acquisition currently covers source z13–z15, producing EarthNG z14–z16. Source z16 is additionally enabled when no more than 4,096 source tiles with advertised archive coverage intersect the map; these produce EarthNG z17. The recursive sampler and source fingerprint support z17. The exported terrain lattice becomes 2.5 m when z16/z17 sampler data is available; z14/z15 use 5 m. This raises build and pack costs and must be measured on representative regions.
+
+Do not claim full BeamNG.Earth parity from source resolution alone. BeamNG.Earth also uses near/far terrain LOD and can use source z16 with an approximately 2 m near-terrain lattice. EarthNG Plus still needs runtime LOD work and broader, carefully bounded deep-zoom coverage. Keep the high-resolution source and its provenance; derive coarser levels rather than overwriting fine samples.

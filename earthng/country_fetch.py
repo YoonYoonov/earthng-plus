@@ -631,6 +631,19 @@ def fetch_dem(index, dem, emit=print, cancel=None):
     run_jobs(missing, fetch_one, label)
 
     if source_name == 'mapterhorn':
+        # Apply the ground filter only after all global tiles have been acquired, so every
+        # DSM tile sees its complete 96 px neighbour halo rather than racing the fetch pool.
+        try:
+            import mapterhorn_ground as ground
+            filtered, skipped = ground.apply(index, dem, emit)
+            emit(f'Mapterhorn DSM ground filter: {filtered} tiles filtered, {skipped} skipped '
+                 f'(only classed global z12 DSM; regional and unknown sources untouched).')
+        except (OSError, ValueError) as exc:
+            # Filtering is a quality enhancement; raw global elevation remains usable.
+            emit(f'Mapterhorn DSM ground filter unavailable; retaining unfiltered global heights '
+                 f'({type(exc).__name__}: {exc}).')
+
+    if source_name == 'mapterhorn':
         import mapterhorn_regional as regional
         try:
             regional_jobs = regional.audit(index, dem)

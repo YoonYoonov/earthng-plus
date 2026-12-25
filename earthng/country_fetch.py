@@ -580,7 +580,7 @@ def fetch_dem(index, dem, emit=print, cancel=None):
 
     from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
-    def run_jobs(jobs, fetch_job, description):
+    def run_jobs(jobs, fetch_job, description, workers=DEM_THREADS):
         jobs = list(jobs)
         emit(f'Elevation: {len(jobs)} {description}')
         if not jobs:
@@ -602,9 +602,9 @@ def fetch_dem(index, dem, emit=print, cancel=None):
                     else:
                         time.sleep(2 + attempt * 2)
 
-        with ThreadPoolExecutor(DEM_THREADS) as pool:
+        with ThreadPoolExecutor(workers) as pool:
             remaining = iter(jobs)
-            pending = {pool.submit(one, path) for path in islice(remaining, 2 * DEM_THREADS)}
+            pending = {pool.submit(one, path) for path in islice(remaining, 2 * workers)}
             completed = 0
             try:
                 while pending:
@@ -630,7 +630,7 @@ def fetch_dem(index, dem, emit=print, cancel=None):
         emit(f"Regional LiDAR: z{regional.SOURCE_MIN_ZOOM}–z{regional.SOURCE_MAX_ZOOM} "
              f"({len(regional_jobs)} source tiles; normalized to EarthNG z{regional.SOURCE_MIN_ZOOM + 1}–"
              f"z{regional.SOURCE_MAX_ZOOM + 1}).")
-        run_jobs(regional_jobs, lambda path: regional.fetch(path, dem), 'regional LiDAR tiles')
+        run_jobs(regional_jobs, lambda path: regional.fetch(path, dem), 'regional LiDAR tiles', workers=8)
 
 
 def dem_ahead_index(box=None, outline=None):

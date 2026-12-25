@@ -614,17 +614,17 @@ end
 
 -- glazed rows on the outside of a wall: one dark band on a short block, up to three on a tower.
 -- Inset from the corners so the concrete edge stays, and pushed out so it does not fight the wall.
-local function windowBand(m, P, Qp, z0, h)
-  local dx, dy = Qp[1] - P[1], Qp[2] - P[2]
+local function windowBand(m, px, py, qx, qy, z0, h)
+  local dx, dy = qx - px, qy - py
   local l = sqrt(dx * dx + dy * dy)
   if l < 8 or h < 24 then return end
   local nx, ny = dy / l, -dx / l
   local inset = min(l * 0.12, 5)
   local push = 0.35
-  local ax = P[1] + dx / l * inset + nx * push
-  local ay = P[2] + dy / l * inset + ny * push
-  local bx = Qp[1] - dx / l * inset + nx * push
-  local by = Qp[2] - dy / l * inset + ny * push
+  local ax = px + dx / l * inset + nx * push
+  local ay = py + dy / l * inset + ny * push
+  local bx = qx - dx / l * inset + nx * push
+  local by = qy - dy / l * inset + ny * push
   local rows = h >= 80 and 3 or (h >= 48 and 2 or 1)
   local span = h * 0.7
   local base = z0 + h * 0.16
@@ -1197,8 +1197,10 @@ local function buildLandmarks(p, cam, minD, pause, out)
       local x, y, h = fl[b], fl[b + 1], fl[b + 3]
       if not same then x, y = fromRegion(R.other, x, y) end
       local dx, dy = x - p.x, y - p.y
-      local d = sqrt(dx * dx + dy * dy)
-      if d > minD and d < FAR.VIEW and h >= 40 and h > d * FAR.LANDMARK_SIGHT then
+      local d2 = dx * dx + dy * dy
+      if d2 > minD * minD and d2 < FAR.VIEW * FAR.VIEW and h >= 40
+          and h * h > d2 * FAR.LANDMARK_SIGHT * FAR.LANDMARK_SIGHT then
+        local d = sqrt(d2)
         keep({x, y, bent(fl[b + 2], x, y, cam), h, fl[b + 4], fl[b + 5], fl[b + 6], d, h / d})
       end
       if k % 512 == 511 then pause() end
@@ -1211,24 +1213,28 @@ local function buildLandmarks(p, cam, minD, pause, out)
     local q = picked[n]
     local x, y, z, h, ha, hb, ang = q[1] - ox, q[2] - oy, q[3], q[4], max(q[5], 4), max(q[6], 4), q[7]
     local c, sn = math.cos(ang), math.sin(ang)
-    local corners = {}
-    for i, uv in ipairs({{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}) do
-      local u, v = uv[1] * ha, uv[2] * hb
-      corners[i] = {x + u * c - v * sn, y + u * sn + v * c}
-    end
+    -- Four rotated footprint corners, kept as scalars to avoid allocating five
+    -- short-lived tables for every selected tower.
+    local ax, ay = x - ha * c + hb * sn, y - ha * sn - hb * c
+    local bx, by = x + ha * c + hb * sn, y + ha * sn - hb * c
+    local cx, cy = x + ha * c - hb * sn, y + ha * sn + hb * c
+    local dx, dy = x - ha * c - hb * sn, y - ha * sn + hb * c
     -- the box stands on the coarse ground. A base taken from the fine valley floor sank
     -- the building into the coarser surface that bridges the valley.
     local gh = rasterHeightAt(q[1], q[2])
     local gz = gh and bent(gh, q[1], q[2], cam)
     local z0 = (gz and max(z, gz) or z) - 1
     local z1 = z0 + h
-    for i = 1, 4 do
-      local P, Qp = corners[i], corners[i % 4 + 1]
-      wall(m, P[1], P[2], z0, z1, Qp[1], Qp[2], z0, z1)
-      windowBand(glass, P, Qp, z0, h)
-    end
-    quad(top, vert(top, corners[1][1], corners[1][2], z1, 0, 0, 1), vert(top, corners[2][1], corners[2][2], z1, 0, 0, 1),
-      vert(top, corners[3][1], corners[3][2], z1, 0, 0, 1), vert(top, corners[4][1], corners[4][2], z1, 0, 0, 1))
+    wall(m, ax, ay, z0, z1, bx, by, z0, z1)
+    wall(m, bx, by, z0, z1, cx, cy, z0, z1)
+    wall(m, cx, cy, z0, z1, dx, dy, z0, z1)
+    wall(m, dx, dy, z0, z1, ax, ay, z0, z1)
+    windowBand(glass, ax, ay, bx, by, z0, h)
+    windowBand(glass, bx, by, cx, cy, z0, h)
+    windowBand(glass, cx, cy, dx, dy, z0, h)
+    windowBand(glass, dx, dy, ax, ay, z0, h)
+    quad(top, vert(top, ax, ay, z1, 0, 0, 1), vert(top, bx, by, z1, 0, 0, 1),
+      vert(top, cx, cy, z1, 0, 0, 1), vert(top, dx, dy, z1, 0, 0, 1))
     if #m.verts + #top.verts + #glass.verts >= FAR.MARK_VERTS then flush() end
     if n % 256 == 0 then pause() end
   end

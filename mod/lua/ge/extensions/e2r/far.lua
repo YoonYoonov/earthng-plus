@@ -129,7 +129,7 @@ local LV = {}          -- built levels: L -> {centre, square, hole, obj names}
 local job              -- the coroutine building a batch of levels
 local spawned = {}     -- object ids by name
 local trackFn, active, atmosphere
-local stats = {builds = 0, buildMs = 0, spawnMs = 0, triangles = 0, faces = {}, landmarks = 0, rasters = 0}
+local stats = {builds = 0, buildMs = 0, spawnMs = 0, meshMs = 0, triangles = 0, faces = {}, landmarks = 0, rasters = 0}
 M.stats = stats
 
 -- --- rasters ---------------------------------------------------------------------------------
@@ -1434,7 +1434,20 @@ local function spawnHidden(name, meshes, pos, faces)
   obj.canSave = false
   group():addObject(obj.obj)
   obj:setHidden(true)
+  -- Keep the engine call and table layout intact, but measure its copy/build cost
+  -- separately from object registration and scene-tree bookkeeping.
+  local meshTimer = hptimer()
   obj:createMesh({meshes})
+  local meshMs = meshTimer:stop()
+  stats.meshMs = stats.meshMs + meshMs
+  stats.meshMax = max(stats.meshMax or 0, meshMs)
+  local meshTop = stats.meshTop or {}
+  stats.meshTop = meshTop
+  if #meshTop < 6 or meshMs > meshTop[#meshTop][1] then
+    meshTop[#meshTop + 1] = {floor(meshMs * 10) / 10, name, faces}
+    table.sort(meshTop, function(x, y) return x[1] > y[1] end)
+    if #meshTop > 6 then meshTop[#meshTop] = nil end
+  end
   obj:setPosition(vec3(pos[1], pos[2], pos[3]))
   spawned[name] = obj:getID()
   if trackFn then pcall(trackFn, obj:getID(), faces) end
@@ -1801,7 +1814,7 @@ end
 
 function M.status()
   return {active = active, radius = M.radius(), levels = (function() local n = 0; for k in pairs(LV) do if type(k) == 'number' then n = n + 1 end end; return n end)(),
-    building = job ~= nil or staged ~= nil, why = stats.why, spawns = stats.spawns, spawnMax = stats.spawnMax, spawnTop = stats.spawnTop, revealMax = stats.revealMax, doomedLeft = stats.doomedLeft, rasters = stats.rasters, builds = stats.builds, buildMs = stats.buildMs, spawnMs = stats.spawnMs,
+    building = job ~= nil or staged ~= nil, why = stats.why, spawns = stats.spawns, spawnMax = stats.spawnMax, spawnTop = stats.spawnTop, meshMs = stats.meshMs, meshMax = stats.meshMax, meshTop = stats.meshTop, revealMax = stats.revealMax, doomedLeft = stats.doomedLeft, rasters = stats.rasters, builds = stats.builds, buildMs = stats.buildMs, spawnMs = stats.spawnMs,
     landmarks = stats.landmarks, triangles = stats.triangles, state = stats.state, error = stats.error}
 end
 

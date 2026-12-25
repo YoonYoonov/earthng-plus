@@ -903,7 +903,11 @@ class Mosaic:
         # a z13 grid has four times the pixels: single precision (millimetres at 1000 m)
         grid = np.full(((ty1 - ty0 + 1) * 256, (tx1 - tx0 + 1) * 256), np.nan,
                        dtype=np.float32 if self.zoom > 12 else float)
-        for a, b in sorted(needed):
+        # Mosaic.sample visits blocks in X-then-Y order. Load each block's tiles
+        # Y-major so the 24-entry Terrain image LRU retains the two overlapping
+        # rows needed by the next Y block (up to 20 tiles), instead of retaining
+        # only the last few columns.
+        for a, b in sorted(needed, key=lambda tile: (tile[1], tile[0])):
             if tx0 <= a <= tx1 and ty0 <= b <= ty1:
                 if self.terrain.has(a, b):
                     grid[(b - ty0) * 256:(b - ty0 + 1) * 256,
@@ -969,21 +973,29 @@ class Mosaic:
             return np.array([], dtype=float)
         offsets = np.array([(dx, dy) for dy in range(-2, 3) for dx in range(-2, 3)],
                            dtype=float) * 25.0
+        # OSM segment order is not geographic: consecutive chunks can touch
+        # unrelated parts of a country and rebuild the same profile mosaics.
+        # Group nearby UTM points before chunking so each batch reuses fewer
+        # spatial blocks and their DEM tiles. This changes only evaluation order.
+        bins_x = np.floor(xy[:, 0] / 10000.0)
+        bins_y = np.floor(xy[:, 1] / 10000.0)
+        order = np.lexsort((bins_y, bins_x))
         out = np.full(len(xy), np.nan, dtype=float)
-        for start in range(0, len(xy), chunk_size):
-            stop = min(len(xy), start + chunk_size)
-            part = xy[start:stop]
+        for start in range(0, len(order), chunk_size):
+            stop = min(len(order), start + chunk_size)
+            indices = order[start:stop]
+            part = xy[indices]
             around = (part[:, None, :] + offsets[None, :, :]).reshape(-1, 2)
             values = self.sample(around, missing=True).reshape(len(part), 25)
             centre = values[:, 12]
             complete = np.isfinite(values).all(axis=1)
-            out[start:stop] = centre
+            out[indices] = centre
             if complete.any():
                 rows = values[complete]
                 median = np.median(rows, axis=1)
                 replace = np.abs(rows[:, 12] - median) > 40.0
-                selected = np.flatnonzero(complete)[replace]
-                out[start + selected] = median[replace]
+                selected = indices[np.flatnonzero(complete)[replace]]
+                out[selected] = median[replace]
         if not missing and not np.isfinite(out).all():
             raise FileNotFoundError('no_dem: profile stations outside the downloaded DEM')
         return out

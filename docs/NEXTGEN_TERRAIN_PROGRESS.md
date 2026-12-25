@@ -198,3 +198,15 @@ At the end of every work session:
 - This step is metadata discovery only. It does not download PMTiles archives or claim that LiDAR elevations are already being sampled.
 - Source review caught and corrected a regex escaping issue before handoff. No game build, tests or executable packaging were run.
 - Next: implement safe PMTiles archive range reads with release-bound mirror validation; do not read unbound archive bytes.
+
+### 2026-12-25 — PMTiles v3 range-reader foundation
+
+- Added `earthng/mapterhorn_pmtiles.py`, a Python PMTiles v3 reader for individual raster tiles.
+- Implemented bounded parsing of the 127-byte header, gzip/uncompressed directories, delta-varint directory entries, Hilbert tile IDs, run-length entries, leaf-directory traversal, and tile payload lookup.
+- Added conditional HTTP Range reads against the two documented Mapterhorn mirrors. Each mirror has its own strong ETag; every request sends `If-Match`, and responses must have HTTP 206, the exact Content-Range, exact archive size, and the expected ETag.
+- Cached the initial 16 KiB header/root directory and leaf-directory byte ranges under the archive MD5 cache namespace. No complete multi-gigabyte archive download is performed.
+- Added optional binding-file validation in `mapterhorn_coverage.py`. The builder can be configured with `EARTHNG_MAPTERHORN_BINDINGS` pointing to a trusted local file or HTTPS URL containing the release-bound mirror ETags. Without a binding file, the reader only attempts the quoted-MD5 ETag, which succeeds only for single-part object copies; multipart copies fail closed.
+- The parser rejects unsupported PMTiles internal compression (Brotli/Zstandard), malformed directories, oversized ranges/tiles, out-of-bounds section offsets, and unsupported directory nesting rather than guessing.
+- This is a reader foundation, not yet connected to the terrain tile audit/fetch planner. No z14–z16 regional elevation tiles are yet written into the sampler cache.
+- No tests, game build or executable packaging were run. The parser and network behaviour remain unverified at runtime.
+- Next: build a map-footprint-aware regional tile planner, acquire only required z13–z16 tiles via this reader, decode the archive tile payloads into the sampler's Terrarium cache, and preserve the global z12 fallback for uncovered tiles.

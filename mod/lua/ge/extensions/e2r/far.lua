@@ -894,7 +894,9 @@ local function buildLevel(L, P, cam, pause, out)
   -- 6.4 km stood as a painted sheet (user, 13.11).
   local HL = H
   if next(RQ) then
-    HL = {}
+    -- Most colour-map cells need no terrain lift (for example, bare ground or
+    -- a map tile without raised forest/building coverage). Keep HL aliased to H
+    -- until the first actual positive lift, then materialize the lifted array.
     for b = 0, ny do
       for a = 0, nx do
         local k = b * w + a + 1
@@ -914,10 +916,16 @@ local function buildLevel(L, P, cam, pause, out)
               local d = sqrt((sq[1] + a * s - circle[1]) ^ 2 + (sq[2] + b * s - circle[2]) ^ 2)
               lift = lift * max(0, min(1, (d - circle[4]) / 600))
             end
-            h = h + lift
+            if lift > 0 then
+              if HL == H then
+                HL = {}
+                for i = 1, (ny + 1) * w do HL[i] = H[i] end
+              end
+              h = h + lift
+            end
           end
         end
-        HL[k] = h
+        if HL ~= H then HL[k] = h end
       end
     end
   end
@@ -1013,14 +1021,15 @@ local function buildLevel(L, P, cam, pause, out)
     local k = b * w + a + 1
     local ref = map[k]
     if ref then return ref end
-    local n = TN[k]
+    local sharedNormal = HL == H
+    local n = sharedNormal and Nn[k] or TN[k]
     if not n then
       local h = HL[k]
       local hl, hr, hd, hu = sampleH(a - 1, b, true), sampleH(a + 1, b, true), sampleH(a, b - 1, true), sampleH(a, b + 1, true)
       local gx, gy = grade(h, hl, hr), grade(h, hd, hu)
       local l = sqrt(gx * gx + gy * gy + 1)
       n = POINT(-gx / l, -gy / l, 1 / l)
-      TN[k] = n
+      if sharedNormal then Nn[k] = n else TN[k] = n end
     end
     local x, y = sq[1] + a * s, sq[2] + b * s
     local u, v = texUV(R, x, y)

@@ -713,6 +713,47 @@ local function buildLevel(L, P, cam, pause, out)
   -- a node is needed when a quad round it is drawn: not deep in the hole, not past the view
   local inner = hole and {hole[1] + s, hole[2] + s, hole[3] - s, hole[4] - s}
   local view2 = (FAR.VIEW + 2 * s) ^ 2
+  -- Every terrain query made by this level lies on its quarter-step lattice:
+  -- mesh nodes, half-step seam probes, and quarter-step skirt probes. Cache raw
+  -- and bent samples for this build only. This lets the height pass feed the seam
+  -- and normal passes, and lets adjacent skirt edges share their DEM probes.
+  local rawRows, terrainRows = {}, {}
+  local function sampleIndex(x, y)
+    return floor((x - sq[1]) * 4 / s + .5), floor((y - sq[2]) * 4 / s + .5)
+  end
+  local function rawAt(x, y)
+    local ix, iy = sampleIndex(x, y)
+    local row = rawRows[ix]
+    if row then
+      local cached = row[iy]
+      if cached ~= nil then return cached ~= false and cached or nil end
+    else
+      row = {}
+      rawRows[ix] = row
+    end
+    local h = rasterHeightAt(x, y)
+    row[iy] = h == nil and false or h
+    return h
+  end
+  local function place(x, y, raw)
+    if circle then raw = raw - nearDrop(sqrt((x - circle[1]) ^ 2 + (y - circle[2]) ^ 2), circle[4]) end
+    return bent(raw, x, y, cam)
+  end
+  local function terrainAt(x, y)
+    local ix, iy = sampleIndex(x, y)
+    local row = terrainRows[ix]
+    if row then
+      local cached = row[iy]
+      if cached ~= nil then return cached ~= false and cached or nil end
+    else
+      row = {}
+      terrainRows[ix] = row
+    end
+    local raw = rawAt(x, y)
+    local h = raw and place(x, y, raw) or nil
+    row[iy] = h == nil and false or h
+    return h
+  end
   -- heights
   for b = 0, ny do
     local y = sq[2] + b * s
@@ -721,14 +762,9 @@ local function buildLevel(L, P, cam, pause, out)
       local x = sq[1] + a * s
       local h
       if not (inner and x > inner[1] and x < inner[3] and y > inner[2] and y < inner[4]) and (x - cam.x) ^ 2 + dy2 <= view2 then
-        h = rasterHeightAt(x, y)
+        h = rawAt(x, y)
       end
-      if h then
-        if circle then h = h - nearDrop(sqrt((x - circle[1]) ^ 2 + (y - circle[2]) ^ 2), circle[4]) end
-        H[b * w + a + 1] = bent(h, x, y, cam)
-      else
-        H[b * w + a + 1] = false
-      end
+      H[b * w + a + 1] = h and place(x, y, h) or false
     end
     pause()
   end
@@ -814,18 +850,6 @@ local function buildLevel(L, P, cam, pause, out)
   -- skirt later drops to the lowest, so the seam cannot open into a dark gap or a floating lip.
   -- raw DEM, then the same bend the node already has. Comparing bent samples would lift a rim
   -- toward a nearer, less curved point and open a lip above the ground.
-  local function rawAt(x, y)
-    return rasterHeightAt(x, y)
-  end
-  local function place(x, y, raw)
-    if circle then raw = raw - nearDrop(sqrt((x - circle[1]) ^ 2 + (y - circle[2]) ^ 2), circle[4]) end
-    return bent(raw, x, y, cam)
-  end
-  local function terrainAt(x, y)
-    local raw = rawAt(x, y)
-    if not raw then return nil end
-    return place(x, y, raw)
-  end
   if hole then
     local function touches(a, b, wantIn)
       if a < 0 or b < 0 or a >= nx or b >= ny then return false end

@@ -9,7 +9,6 @@ The game never calls this module. It runs only in the map builder while preparin
 """
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json
 import math
@@ -104,7 +103,7 @@ def fetch(path: Path):
     from PIL import Image
     path = Path(path)
     y, x = int(path.stem), int(path.parent.name)
-    cache = path.parents[3]
+    cache = path.parents[4]
     raw, miss, coarse, fine = _paths(cache, x, y)
 
     if _fresh_miss(miss):
@@ -165,7 +164,10 @@ def fetch(path: Path):
 
     if not coarse.is_file():
         # Coarse overview only. Fine sampling always prefers the lossless z13 children.
-        overview = rgb.resize((EARTHNG_SIZE, EARTHNG_SIZE), Image.Resampling.BOX)
+        source = np.asarray(rgb, dtype=np.float64)
+        heights = source[..., 0] * 256.0 + source[..., 1] + source[..., 2] / 256.0 - 32768.0
+        overview_heights = heights.reshape(EARTHNG_SIZE, 2, EARTHNG_SIZE, 2).mean(axis=(1, 3))
+        overview = PILImage.fromarray(_terrarium_rgb(overview_heights), mode="RGB")
         _atomic_png(overview, coarse)
 
 

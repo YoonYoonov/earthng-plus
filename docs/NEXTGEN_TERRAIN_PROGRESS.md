@@ -485,3 +485,12 @@ A broader pass through `mod/lua/ge/extensions/e2r/far.lua` targeted the repeated
 - Rewrote the depth expression using the identity `max(skirt, hp - lo, hq - lo) = max(skirt, max(hp, hq) - lo)`. Each skirt edge now scans its terrain profile once and applies the resulting shared depth to both endpoint vertices. The untextured path also no longer invokes the identical depth helper twice for the same wall.
 - This preserves the prior shared-depth behavior, edge sample positions/order, minimum skirt depth, mesh winding and wall endpoints. Combined with the per-level sample cache above, repeated edge profiles also reuse their quarter-step terrain samples across neighboring skirts.
 - Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run; the reduction in helper/probe work and visual seam behavior remain unmeasured.
+
+
+### 2026-12-26 — Inline far-LOD neighbor classification in rim and lift passes
+
+- Removed the per-node `touches()` function and its up to eight function calls from the hole-rim pass. The four adjacent quad indices are now calculated once per grid node, with explicit row/column bounds, and the same indices feed the inside/outside tests.
+- Replaced the four-iteration Lua loop in the textured-terrain lift pass with four direct neighbor reads. The same four quads are checked for hole-rim protection and their lift contributions are accumulated in the original order.
+- These are allocation/call-overhead reductions in two full-grid passes. The rim still activates only where a node touches both a hole quad and a visible non-hole quad; the lift still uses the same four adjacent quads, the same count divisor, and the same rim suppression.
+- No terrain samples, raster classes, lift values, normals, topology, LOD spacing, materials or pack/runtime formats were intentionally changed.
+- Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run. CPU savings and edge-case behavior still require in-game validation.

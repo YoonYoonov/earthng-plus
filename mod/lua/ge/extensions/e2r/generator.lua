@@ -540,7 +540,6 @@ function WATER.riverNodes(rings, rect, x0, y0, x1, y1, surface, demAt, level, in
 end
 local ECA_TREE = '/levels/east_coast_usa/art/shapes/trees/'
 local SNOWY_TREE = '/levels/snowy_mountain/art/shapes/trees/'
-local SNOWY_ROCK = '/levels/snowy_mountain/art/shapes/rocks/'
 local LAMP = '/art/shapes/objects/lamp1.dae'
 -- The bus shelter by where the tile is (issue #47): the game's own glass shelters (art_shapes.zip,
 -- in 0.39 too), West Coast's west of 100 W in North America, East Coast's east of it, the Italian
@@ -563,30 +562,11 @@ function BUS_STOP.yaw(fx, fy) return math.atan2(fy, -fx) end
 local TREES = {
   ECA_TREE .. 'trees_oak/tree_oak_sml_a.dae',
   ECA_TREE .. 'trees_oak/tree_oak_forest_a.dae',
-  ECA_TREE .. 'trees_oak/tree_oak_forest_b.dae',
-  ECA_TREE .. 'trees_oak/tree_oak_large_a.dae',
   ECA_TREE .. 'trees_oak/tree_oak_large_b.dae',
-  ECA_TREE .. 'trees_oak/tree_oak_large_c.dae',
   ECA_TREE .. 'trees_beech/tree_beech_small_c.dae',
   ECA_TREE .. 'trees_beech/tree_beech_forest_a.dae',
-  ECA_TREE .. 'trees_beech/tree_beech_forest_b.dae',
-  ECA_TREE .. 'trees_beech/tree_beech_large_c.dae',
-  '/assets/meshes/foliage/trees_library/beech/tree_beech_forest_a.dae',
-  '/assets/meshes/foliage/trees_library/beech/tree_beech_forest_b.dae',
-  '/assets/meshes/foliage/trees_library/beech/tree_beech_large_b.dae',
-  '/assets/meshes/foliage/trees_library/beech/tree_beech_large_c.dae',
-  '/assets/meshes/foliage/trees_library/oak/tree_oak_forest_a.dae',
-  '/assets/meshes/foliage/trees_library/oak/tree_oak_forest_b.dae',
-  '/assets/meshes/foliage/trees_library/oak/tree_oak_large_a.dae',
-  ECA_TREE .. 'trees_beech/tree_beech_overhang_a.dae',
   ECA_TREE .. 'trees_aspen/tree_aspen_small_a.dae',
-  ECA_TREE .. 'trees_aspen/tree_aspen_forest_a.dae',
   ECA_TREE .. 'trees_aspen/tree_aspen_forest_b.dae',
-  ECA_TREE .. 'trees_aspen/tree_aspen_large_a.dae',
-  ECA_TREE .. 'trees_aspen/tree_aspen_large_b.dae',
-  ECA_TREE .. 'trees_aspen/tree_aspen_overhang_a.dae',
-  ECA_TREE .. 'trees_aspen/tree_aspen_small_b.dae',
-  ECA_TREE .. 'trees_aspen/tree_aspen_small_d.dae',
   '/assets/meshes/foliage/trees_library/oak/tree_oak_sml_a.dae'}
 -- A single OSM tree node (not the forest lattice) uses the same diagnostic selection.
 -- Temporary visual test: mix three Pacific Northwest canopy species globally, with the
@@ -598,34 +578,10 @@ local TREE = TREES[1]
 local CONIFERS = {'/levels/italy/art/shapes/trees/trees_italy/scots_pine.dae',
   '/levels/italy/art/shapes/trees/trees_italy/scots_pine_filler.dae'}
 local BUSHES = {
-  ECA_TREE .. 'trees_beech/tree_beech_bush_a.dae',
   ECA_TREE .. 'trees_beech/tree_beech_bush_b.dae',
-  ECA_TREE .. 'trees_beech/tree_beech_bush_c.dae',
-  ECA_TREE .. 'trees_aspen/tree_aspen_bush_a.dae',
-  ECA_TREE .. 'trees_aspen/tree_aspen_bush_b.dae',
-  ECA_TREE .. 'trees_aspen/tree_aspen_bush_c.dae',
-  ECA_TREE .. 'trees_oak/tree_oak_bush_a.dae',
-  ECA_TREE .. 'trees_oak/tree_oak_bush_b.dae',
   ECA_TREE .. 'trees_oak/tree_oak_bush_c.dae',
-  ECA_TREE .. 'ECA_coast_bush/cork_oak_bush_large.dae',
-  ECA_TREE .. 'ECA_coast_bush/cork_oak_bush_medium.dae',
-  ECA_TREE .. 'ECA_coast_bush/generibush_small.dae',
-  ECA_TREE .. 'ECA_coast_bush/generibush.dae',
-  ECA_TREE .. 'ECA_coast_bush/maritime_pine_bush.dae',
-  ECA_TREE .. 'trees_beech/tree_beech_bush_d.dae',
-  ECA_TREE .. 'trees_beech/tree_beech_bush_e.dae',
   '/assets/meshes/foliage/trees_library/beech/tree_beech_bush_a.dae',
-  '/assets/meshes/foliage/trees_library/beech/tree_beech_bush_b.dae',
-  '/assets/meshes/foliage/trees_library/beech/tree_beech_bush_c.dae',
-  '/assets/meshes/foliage/trees_library/beech/tree_beech_bush_d.dae',
-  '/assets/meshes/foliage/trees_library/beech/tree_beech_bush_e.dae',
-  '/assets/meshes/foliage/trees_library/oak/tree_oak_bush_a.dae',
-  '/assets/meshes/foliage/trees_library/oak/tree_oak_bush_b.dae',
-  '/assets/meshes/foliage/trees_library/oak/tree_oak_bush_c.dae',
-  '/assets/meshes/foliage/trees_library/birch/tree_aspen_bush_a.dae',
-  SNOWY_TREE .. 'trees_birch/tree_aspen_bush_a.dae',
-  SNOWY_TREE .. 'trees_birch/tree_aspen_bush_b.dae',
-  SNOWY_TREE .. 'trees_birch/tree_aspen_bush_c.dae'}
+  '/assets/meshes/foliage/trees_library/birch/tree_aspen_bush_a.dae'}
 -- Stock tufts and stones from the player's install. GroundCover needs a TerrainBlock,
 -- so near scatter uses these meshes. Nothing is copied into the mod.
 local GRASS = {'/levels/east_coast_usa/art/shapes/groundcover/3d_grass_test/s_grass_green_short_01.dae',
@@ -651,7 +607,6 @@ local ROCKS = {'/levels/east_coast_usa/art/shapes/rocks/eca_rock_small.dae',
 -- own (first LOD): the forest variants stand 16-21 m and at a 1.55 scale made 30 m trees in
 -- every Kyiv yard; towns and gardens take the 8-12 m small variants instead.
 local ECA_GC = '/levels/east_coast_usa/art/shapes/groundcover/'
-local SNOWY_GC = '/levels/snowy_mountain/art/shapes/groundcover/'
 local VEG = {
   forest = TREES,
   town = {ECA_TREE .. 'trees_oak/tree_oak_sml_a.dae', ECA_TREE .. 'trees_oak/tree_oak_sml_b.dae',
@@ -670,44 +625,22 @@ local VEG = {
   -- Kyiv's and the villages' poplars: one in ten crowns of a tree row
   poplar = {'/levels/automation_test_track/art/shapes/trees/trees_poplar/s_poplar_large_01.dae',
     '/levels/automation_test_track/art/shapes/trees/trees_poplar/s_poplar_large_02.dae',
-    '/levels/automation_test_track/art/shapes/trees/trees_poplar/s_poplar_large_03.dae',
-    SNOWY_TREE .. 'trees_poplar/s_poplar_large_01.dae', SNOWY_TREE .. 'trees_poplar/s_poplar_large_02.dae',
-    SNOWY_TREE .. 'trees_poplar/s_poplar_large_03.dae'},
+    '/levels/automation_test_track/art/shapes/trees/trees_poplar/s_poplar_large_03.dae'},
   pine = CONIFERS,
   -- spruce and fir of the mountains: the Douglas fir stands in
   fir = {ECA_TREE .. 'trees_douglasfir/tree_douglasfir_large_a.dae', ECA_TREE .. 'trees_douglasfir/tree_douglasfir_large_c.dae',
-    SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_a.dae',
-    SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_b.dae',
-    SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_c.dae',
-    SNOWY_TREE .. 'trees_douglasfir/tree_tall_douglasfir_large_d.dae',
-    ECA_TREE .. 'trees_douglasfir/tree_douglasfir_small_a.dae', ECA_TREE .. 'trees_douglasfir/tree_douglasfir_small_c.dae',
-    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_large_a.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_large_b.dae',
-    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_large_c.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_large_d.dae',
-    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_small_a.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_small_b.dae',
-    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_small_c.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_small_d.dae'},
+    ECA_TREE .. 'trees_douglasfir/tree_douglasfir_small_a.dae', ECA_TREE .. 'trees_douglasfir/tree_douglasfir_small_c.dae'},
   bush = BUSHES,
   grass = GRASS, grassMesh = GRASS_MESH, rocks = ROCKS, tree = TREE,
   flowers = {ECA_GC .. 'Clover_closetop.dae', ECA_GC .. 'daisies_closetop.dae'},
   ferns = {ECA_GC .. 'lush_ferns_01_a.dae', ECA_GC .. 'lush_ferns_01_b.dae', ECA_GC .. 'lush_ferns_02_a.dae',
     ECA_GC .. 'lush_ferns_02_b.dae'},
-  -- Bilberry is a characteristic low shrub of boreal forest floors; keep these Snowy Mountain
-  -- meshes in the boreal fern scatter rather than mixing them into temperate understory.
-  borealFloor = {ECA_GC .. 'lush_ferns_01_a.dae', ECA_GC .. 'lush_ferns_01_b.dae',
-    ECA_GC .. 'lush_ferns_02_a.dae', ECA_GC .. 'lush_ferns_02_b.dae',
-    SNOWY_GC .. 's_gc_bilberry_plant_01.dae', SNOWY_GC .. 's_gc_bilberry_plant_02.dae',
-    SNOWY_GC .. 'lush_ferns_01_a.dae', SNOWY_GC .. 'lush_ferns_01_b.dae',
-    SNOWY_GC .. 'lush_ferns_02_a.dae', SNOWY_GC .. 'lush_ferns_02_b.dae'},
   -- the material files their shapes need (world.lua loads them; a game without one keeps going)
   materials = {'/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/main.materials.json',
     '/levels/east_coast_usa/art/shapes/trees/ECA_coast_bush/main.materials.json',
     '/levels/east_coast_usa/art/shapes/groundcover/main.materials.json',
     '/levels/automation_test_track/art/shapes/trees/trees_poplar/main.materials.json'},
 }
--- Snowy Mountain's aspen family: alternate forest, large and small crown forms.
-for _, name in ipairs({'tree_aspen_forest_a.dae', 'tree_aspen_forest_b.dae', 'tree_aspen_large_a.dae',
-  'tree_aspen_large_b.dae', 'tree_aspen_small_a.dae', 'tree_aspen_small_b.dae', 'tree_aspen_small_c.dae', 'tree_aspen_small_d.dae'}) do
-  VEG.forest[#VEG.forest + 1] = '/levels/snowy_mountain/art/shapes/trees/trees_birch/' .. name
-end
 -- Gardens: from this built-up share of the ground round a point, fully at gardenFrom +
 -- gardenRamp (a village street reads .04-.14). Firs from firFrom m above the sea, fully at
 -- firFrom + firRamp: the Polissia and steppe pinewoods stay pine, the Carpathians turn fir.
@@ -838,43 +771,21 @@ local JRI, ITA = '/levels/jungle_rock_island/art/shapes/', '/levels/italy/art/sh
 VEG.juniper = {UT .. 'trees/Juniper/Juniper_tree_01.dae', UT .. 'trees/Juniper/Juniper_tree_02.dae',   -- 4.5-7.5 m
   UT .. 'trees/Juniper/Juniper_tree_03.dae', UT .. 'trees/Juniper/Juniper_tree_04.dae', UT .. 'trees/Juniper/Juniper_ancient_01.dae'}
 -- shrubs of the open desert and steppe, in the Forest (1.4-2.9 m) with the Spanish bayonet yucca
-VEG.desertShrub = {  UT .. 'trees/Juniper/Juniper_bush_large_01.dae',
-  UT .. 'trees/Juniper/Juniper_bush_large_dry_01.dae',
-  UT .. 'trees/Juniper/Juniper_bush_large_dry_02.dae',
-  UT .. 'trees/Juniper/Juniper_bush_medium_01.dae',
-  UT .. 'trees/Juniper/Juniper_bush_small_02.dae',
-  UT .. 'trees/Juniper/Juniper_bush_small_dry_03.dae',
-  UT .. 'trees/Juniper/Juniper_bush_small_dry_01.dae', UT .. 'trees/Juniper/Juniper_bush_small_dry_02.dae',
+VEG.desertShrub = {UT .. 'trees/Juniper/Juniper_bush_small_dry_01.dae', UT .. 'trees/Juniper/Juniper_bush_small_dry_02.dae',
   UT .. 'trees/Juniper/Juniper_bush_small_01.dae', UT .. 'trees/Juniper/Juniper_bush_medium_01.dae',
-  JV .. 'trees/deserttrees/deserttree_bush_tiny.dae',
   JV .. 'trees/deserttrees/deserttree_bush_medium.dae', JV .. 'trees/deserttrees/deserttree_bush_medium_dead.dae',
   WCA .. 'trees/spanishbayonet1.dae'}
 -- the hot deserts' creosote and mesquite stand-ins, Spanish bayonet and a dry juniper now and then
-VEG.desertShrubHot = {  UT .. 'trees/Juniper/Juniper_bush_large_01.dae',
-  UT .. 'trees/Juniper/Juniper_bush_large_dry_01.dae',
-  UT .. 'trees/Juniper/Juniper_bush_large_dry_02.dae',
-  UT .. 'trees/Juniper/Juniper_bush_medium_01.dae',
-  UT .. 'trees/Juniper/Juniper_bush_small_02.dae',
-  UT .. 'trees/Juniper/Juniper_bush_small_dry_03.dae',
-  JV .. 'trees/deserttrees/deserttree_bush_tiny.dae', JV .. 'trees/deserttrees/deserttree_bush_medium.dae', JV .. 'trees/deserttrees/deserttree_bush_medium_dead.dae',
+VEG.desertShrubHot = {JV .. 'trees/deserttrees/deserttree_bush_medium.dae', JV .. 'trees/deserttrees/deserttree_bush_medium_dead.dae',
   JV .. 'trees/deserttrees/deserttree_bush_medium.dae', WCA .. 'trees/spanishbayonet1.dae', WCA .. 'trees/spanishbayonet2.dae',
-  UT .. 'trees/Juniper/Juniper_bush_small_dry_02.dae', WCA .. 'trees/spanishbayonet2.dae'}
+  UT .. 'trees/Juniper/Juniper_bush_small_dry_02.dae'}
 -- sagebrush, creosote, dead bushes and dry plants (0.4-1 m): groundcover, so detail.lua streams
 -- them round the camera like the grass
 VEG.desertPlants = {UT .. 'groundcover/s_gc_utah_grey_bush_01.dae', UT .. 'groundcover/s_gc_utah_grey_bush_02.dae',
   UT .. 'groundcover/s_gc_utah_grey_bush_03.dae', UT .. 'groundcover/s_gc_utah_grey_bush_04.dae',
-  JV .. 'groundcover/s_gc_jv_dry_bush_01.dae', JV .. 'groundcover/s_gc_jv_dry_bush_02.dae',
-  JV .. 'groundcover/s_gc_jv_dry_bush_03.dae', JV .. 'groundcover/s_gc_jv_dry_bush_04.dae',
+  JV .. 'groundcover/s_gc_jv_dry_bush_01.dae', JV .. 'groundcover/s_gc_jv_dry_bush_03.dae',
   JV .. 'groundcover/s_gc_jv_dry_plant_01.dae', JV .. 'groundcover/s_gc_jv_dry_plant_02.dae',
-  JV .. 'groundcover/s_gc_jv_dry_plant_03.dae',
-  UT .. 'groundcover/s_gc_dead_bush_01.dae',
-  SNOWY_GC .. 's_gc_dead_bush_01.dae', SNOWY_GC .. 's_gc_dead_bush_02.dae',
-  SNOWY_GC .. 's_gc_dry_plant_01.dae', SNOWY_GC .. 's_gc_dry_plant_02.dae',
-  SNOWY_GC .. 's_gc_fern_dry_01.dae', SNOWY_GC .. 's_gc_fern_dry_02.dae',
-  SNOWY_GC .. 's_gc_fern_dry_03.dae', SNOWY_GC .. 's_gc_fern_dry_04.dae',
-  UT .. 'groundcover/s_gc_dry_plant_01.dae',
-  UT .. 'groundcover/s_gc_dry_plant_02.dae',
-  UT .. 'groundcover/s_gc_dry_plant_03.dae'}
+  UT .. 'groundcover/s_gc_dead_bush_01.dae'}
 VEG.dryTufts = {JV .. 'groundcover/s_gc_dry_grass_01.dae', JV .. 'groundcover/s_gc_dry_grass_02.dae',
   JV .. 'groundcover/s_gc_dry_grass_03.dae', JV .. 'groundcover/s_gc_dry_grass_04.dae'}
 -- the long tufts of a lush hollow (detail.lua), where the game has them
@@ -906,95 +817,45 @@ VEG.desertRocks = {JV .. 'rocks/s_rocks_desert_small_01.dae', JV .. 'rocks/s_roc
   JV .. 'rocks/s_rocks_desert_small_05.dae', JV .. 'rocks/s_rocks_desert_tiny_01.dae', JV .. 'rocks/s_rocks_desert_small_01.dae',
   JV .. 'rocks/s_rocks_desert_tiny_01.dae', UT .. 'rocks/utah_rock_flat_a.dae', JV .. 'rocks/s_rocks_desert_medium_03.dae'}
 VEG.mountainRocks = {ROCKS[1], ROCKS[2], ROCKS[3], ROCKS[4], ITA .. 'rocks/italy_rockface_small_1.dae',
-  ITA .. 'rocks/italy_rockface_tiny_1.dae', SNOWY_ROCK .. 's_rocks_desert_moss/s_rocks_desert_small_01.dae',
-  SNOWY_ROCK .. 's_rocks_desert_moss/s_rocks_desert_small_03.dae',
-  SNOWY_ROCK .. 's_rocks_desert_moss/s_rocks_desert_small_05.dae',
-  SNOWY_ROCK .. 's_rocks_desert_moss/s_rocks_desert_small_07.dae',
-  SNOWY_ROCK .. 's_rocks_desert_moss/s_rocks_desert_tiny_01.dae',
-  SNOWY_ROCK .. 's_rocks_desert_moss/s_rocks_desert_medium_01.dae',
-  SNOWY_ROCK .. 's_rocks_desert_moss/s_rocks_desert_medium_03.dae',
-  '/levels/east_coast_usa/art/shapes/rocks/eca_rock_medium_2.dae',
+  ITA .. 'rocks/italy_rockface_tiny_1.dae', '/levels/east_coast_usa/art/shapes/rocks/eca_rock_medium_2.dae',
   ITA .. 'rocks/italy_rockface_boulder_1.dae'}
 VEG.oakWest = {WCA .. 'trees/trees_oak/oak_a.dae', WCA .. 'trees/trees_oak/oak_b.dae',             -- 7-10 m
   WCA .. 'trees/trees_oak/oak_c.dae', WCA .. 'trees/trees_oak/oak_d.dae'}
 VEG.pineWest = {WCA .. 'trees/trees_conifer/pine_radiata_small.dae', WCA .. 'trees/trees_conifer/pine_radiata_forest.dae',
-  WCA .. 'trees/trees_conifer/pine_radiata_large.dae', WCA .. 'trees/trees_conifer/pine_radiata_weathered.dae',
-  WCA .. 'trees/trees_conifer/BBZ_redwood1.dae', WCA .. 'trees/trees_conifer/BBZ_redwood2.dae',
-  WCA .. 'trees/trees_conifer/BBZ_redwood3.dae', WCA .. 'trees/trees_conifer/BBZ_redwood4.dae',
-  WCA .. 'trees/trees_conifer/BBZ_redwood5.dae', WCA .. 'trees/trees_conifer/redwood_broad.dae',
-  WCA .. 'trees/trees_conifer/redwood_tall.dae'}
-VEG.eucalyptus = {WCA .. 'trees/trees_eucalyptus/eucalyptus_double.dae', WCA .. 'trees/trees_eucalyptus/eucalyptus_tall.dae',
-  WCA .. 'trees/trees_eucalyptus/eucalyptus_group.dae'}
+  WCA .. 'trees/trees_conifer/pine_radiata_large.dae', WCA .. 'trees/trees_conifer/pine_radiata_weathered.dae'}
+VEG.eucalyptus = {WCA .. 'trees/trees_eucalyptus/eucalyptus_double.dae', WCA .. 'trees/trees_eucalyptus/eucalyptus_tall.dae'}
 VEG.chaparralWest = {WCA .. 'trees/trees_shrub/shrub_a.dae', WCA .. 'trees/trees_shrub/shrub_b.dae',   -- 3-5 m
   WCA .. 'trees/trees_shrub/shrub_c.dae', WCA .. 'trees/trees_shrub/shrub_d.dae', WCA .. 'trees/trees_shrub/shrub_e.dae',
   WCA .. 'trees/trees_shrub/shrub_f.dae', WCA .. 'trees/trees_shrub/shrub_g.dae', WCA .. 'trees/spanishbayonet1.dae'}
 VEG.med = {ITA .. 'trees/trees_italy/holm_oak.dae', ITA .. 'trees/trees_italy/holm_oak_city_small.dae',
-  WCA .. 'trees/trees_cypress/cypress_tree.dae',
-  SNOWY_TREE .. 'trees_cork_oak/cork_oak_medium.dae', SNOWY_TREE .. 'trees_cork_oak/cork_oak_large_1.dae',
-  ITA .. 'trees/trees_italy/holm_oak_city_tall.dae',
   ITA .. 'trees/trees_italy/cork_oak_medium.dae', ITA .. 'trees/trees_italy/cork_oak_large_1.dae',
   ITA .. 'trees/trees_italy/olive.dae', ITA .. 'trees/trees_italy/cypress_tree.dae'}
 VEG.medPine = {ITA .. 'trees/trees_italy/maritime_pine.dae', ITA .. 'trees/trees_italy/maritime_pine_2.dae'}
 VEG.chaparral = {ITA .. 'trees/trees_italy/holm_oak_bush.dae', ITA .. 'trees/trees_italy/cork_oak_bush_medium.dae',
   ITA .. 'trees/trees_italy/scraggly_bush.dae', ITA .. 'trees/trees_italy/maritime_pine_bush.dae',
-  ITA .. 'trees/trees_italy/generibush.dae', ITA .. 'trees/trees_italy/fluffy_bush.dae',
-  ITA .. 'trees/trees_italy/cork_oak_bush_large.dae', ITA .. 'trees/trees_italy/generibush_small.dae',
-  ITA .. 'trees/trees_italy/holm_oak_bush_huge.dae', ITA .. 'trees/trees_italy/tall_plant_bush.dae',
-  ITA .. 'trees/trees_italy/scraggly.dae', ITA .. 'trees/trees_italy/scraggly_2.dae',
-  ITA .. 'trees/trees_italy/tall_plant.dae'}
+  ITA .. 'trees/trees_italy/generibush.dae', ITA .. 'trees/trees_italy/fluffy_bush.dae'}
 VEG.palmFan = {WCA .. 'trees/trees_palm/fanpalm_full.dae', WCA .. 'trees/trees_palm/fanpalm_short.dae',   -- 10-21 m
   WCA .. 'trees/trees_palm/fanpalm_skirt.dae', WCA .. 'trees/trees_palm/fanpalm_slim.dae',
-  WCA .. 'trees/trees_palm/fanpalm_tall.dae', ITA .. 'trees/trees_italy/italy_palm_1.dae',
-  ITA .. 'trees/trees_italy/fanpalm_short.dae', ITA .. 'trees/trees_italy/fanpalm_slim.dae',
-  ITA .. 'trees/trees_italy/fanpalm_tall.dae', ITA .. 'trees/trees_italy/italy_palm_1_short.dae'}
-VEG.palmCoco = {JRI .. 'trees/trees_palm/palm_tiny.dae', JRI .. 'trees/trees_palm/palm_small.dae',
-  JRI .. 'trees/trees_palm/palm_short.dae', JRI .. 'trees/trees_palm/palm_medium.dae',
-  JRI .. 'trees/trees_palm/palm_tall.dae', JRI .. 'trees/trees_palm/palm_bend_sml.dae',
-  JRI .. 'trees/trees_palm/palm_bend.dae'}
+  WCA .. 'trees/trees_palm/fanpalm_tall.dae', ITA .. 'trees/trees_italy/italy_palm_1.dae'}
+VEG.palmCoco = {JRI .. 'trees/trees_palm/palm_small.dae', JRI .. 'trees/trees_palm/palm_short.dae',   -- 9-25 m
+  JRI .. 'trees/trees_palm/palm_medium.dae', JRI .. 'trees/trees_palm/palm_tall.dae', JRI .. 'trees/trees_palm/palm_bend_sml.dae'}
 VEG.tropical = {JRI .. 'trees/trees_tropical_1/tro_tree_1_huge.dae', JRI .. 'trees/trees_tropical_1/tro_tree_1_filler_02.dae',
-  JRI .. 'trees/trees_tropical_2/tro_tree_2_medium.dae', JRI .. 'trees/trees_tropical_2/tro_tree_2_tiny.dae',
-  JRI .. 'trees/trees_tropical_2/tro_tree_2_large.dae',
-  JRI .. 'trees/trees_tropical_2/tro_tree_2_tall.dae', JRI .. 'trees/trees_tropical_2/tro_tree_2_tall_02.dae',
+  JRI .. 'trees/trees_tropical_2/tro_tree_2_medium.dae',
   JRI .. 'trees/trees_tropical_2/tro_tree_2_filler.dae', JRI .. 'trees/trees_tropical_2/tro_tree_2_tiny.dae'}
 VEG.tropicalBush = {JRI .. 'trees/bush_tropical_1/tro_bush_huge.dae', JRI .. 'trees/bush_tropical_1/tro_bush_small.dae',
   JRI .. 'trees/bush_tropical_1/tro_tree_1_bush_large.dae', JRI .. 'trees/bush_tropical_2/tro_bush_2_small.dae',
-  JRI .. 'trees/bush_tropical_2/tro_bush_2_tiny.dae', JRI .. 'trees/bush_tropical_2/tro_bush_2_tiny_b.dae',
-  JRI .. 'trees/tropical_wide_leaves/tropical_plant_01_a.dae',
-  JRI .. 'trees/tropical_wide_leaves/tropical_plant_01_b.dae',
-  JRI .. 'trees/tropical_wide_leaves/tropical_plant_01_c.dae',
-  JRI .. 'trees/tropical_wide_leaves/tropical_plant_02_a.dae',
-  JRI .. 'trees/tropical_wide_leaves/tropical_plant_02_b.dae',
-  JRI .. 'trees/tropical_wide_leaves/tropical_plant_03_a.dae',
-  JRI .. 'trees/tropical_wide_leaves/tropical_plant_03_b.dae',
-  JRI .. 'trees/tropical_wide_leaves/tropical_plant_03_c.dae',
-  JRI .. 'trees/tropical_wide_leaves/tropical_plant_03_d.dae',
-  JRI .. 'trees/tropical_wide_leaves/tropical_plant_03_e.dae',
-  JRI .. 'trees/trees_tropical_2/tro_tree_2_bush_huge.dae'}
+  JRI .. 'trees/tropical_wide_leaves/tropical_plant_01_a.dae', JRI .. 'trees/tropical_wide_leaves/tropical_plant_02_a.dae',
+  JRI .. 'trees/tropical_wide_leaves/tropical_plant_03_a.dae', JRI .. 'trees/trees_tropical_2/tro_tree_2_bush_huge.dae'}
 -- dwarf shrubs of the tundra and the alpine belt; krummholz is the fir scaled down
 VEG.tundraShrub = {UT .. 'trees/Juniper/Juniper_bush_small_01.dae', UT .. 'trees/Juniper/Juniper_bush_small_02.dae',
-  ECA_TREE .. 'trees_douglasfir/tree_douglasfir_bush_a.dae',
-  ECA_TREE .. 'trees_douglasfir/tree_douglasfir_bush_b.dae',
-  SNOWY_TREE .. 'trees_shrub/shrub_a.dae', SNOWY_TREE .. 'trees_shrub/shrub_b.dae',
-  SNOWY_TREE .. 'trees_shrub/shrub_c.dae', SNOWY_TREE .. 'trees_shrub/shrub_d.dae',
-  SNOWY_TREE .. 'trees_shrub/shrub_e.dae', SNOWY_TREE .. 'trees_shrub/shrub_f.dae', SNOWY_TREE .. 'trees_shrub/shrub_g.dae',
-    SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_bush_a.dae', SNOWY_TREE .. 'trees_douglasfir/tree_douglasfir_bush_b.dae',
-  '/assets/meshes/foliage/bushes/generibush_small.dae'}
+  ECA_TREE .. 'trees_douglasfir/tree_douglasfir_bush_a.dae', '/assets/meshes/foliage/bushes/generibush_small.dae'}
 -- the material files of every level folder above (world.lua loads one when a tile first names it)
 VEG.stock = {
   [UT .. 'trees/Juniper/'] = UT .. 'trees/Juniper/main.materials.json',
   [UT .. 'groundcover/'] = UT .. 'groundcover/main.materials.json', [UT .. 'rocks/'] = UT .. 'rocks/main.materials.json',
   [JV .. 'trees/deserttrees/'] = JV .. 'trees/deserttrees/main.materials.json',
   [JV .. 'groundcover/'] = JV .. 'groundcover/main.materials.json', [JV .. 'rocks/'] = JV .. 'rocks/main.materials.json',
-  [SNOWY_GC] = SNOWY_GC .. 'main.materials.json',
-  [SNOWY_ROCK .. 's_rocks_desert_moss/'] = SNOWY_ROCK .. 'main.materials.json',
   [WCA .. 'trees/trees_oak/'] = WCA .. 'trees/trees_oak/main.materials.json',
-  [ECA_TREE .. 'trees_beech/'] = ECA_TREE .. 'trees_beech/main.materials.json',
-  [ECA_TREE .. 'trees_oak/'] = ECA_TREE .. 'trees_oak/main.materials.json',
-  -- Douglas fir deadwood uses both its family catalog and the shared cut/splinter definitions.
-  [ECA_TREE .. 'trees_douglasfir/'] = ECA_TREE .. 'trees_douglasfir/main.materials.json',
-  -- BeamNG shared foliage-library meshes reuse the corresponding East Coast tree catalogs.
-  ['/assets/meshes/foliage/trees_library/beech/'] = ECA_TREE .. 'trees_beech/main.materials.json',
-  ['/assets/meshes/foliage/trees_library/oak/'] = ECA_TREE .. 'trees_oak/main.materials.json',
   [WCA .. 'trees/trees_conifer/'] = WCA .. 'trees/trees_conifer/main.materials.json',
   [WCA .. 'trees/trees_eucalyptus/'] = WCA .. 'trees/trees_eucalyptus/main.materials.json',
   [WCA .. 'trees/trees_shrub/'] = WCA .. 'trees/trees_shrub/main.materials.json',
@@ -1002,8 +863,6 @@ VEG.stock = {
   [WCA .. 'trees/'] = WCA .. 'trees/main.materials.json',
   [SNOWY_TREE .. 'trees_douglasfir/'] = SNOWY_TREE .. 'trees_douglasfir/main.materials.json',
   [SNOWY_TREE .. 'trees_birch/'] = SNOWY_TREE .. 'trees_birch/main.materials.json',
-  [SNOWY_TREE .. 'trees_shrub/'] = SNOWY_TREE .. 'trees_shrub/main.materials.json',
-  [SNOWY_TREE .. 'trees_cork_oak/'] = SNOWY_TREE .. 'trees_cork_oak/main.materials.json',
   [SNOWY_TREE .. 'trees_poplar/'] = SNOWY_TREE .. 'trees_poplar/main.materials.json',
   [JRI .. 'trees/trees_palm/'] = JRI .. 'trees/trees_palm/main.materials.json',
   [JRI .. 'trees/trees_tropical_1/'] = JRI .. 'trees/trees_tropical_1/main.materials.json',
@@ -1015,7 +874,7 @@ VEG.stock = {
   [ITA .. 'rocks/'] = ITA .. 'rocks/main.materials.json',
 }
 -- A level's shared tree materials sit one folder up (JRI's leaves, West Coast's bark)
-VEG.stockParent = {[ECA_TREE] = ECA_TREE .. 'main.materials.json', [JRI .. 'trees/'] = JRI .. 'trees/main.materials.json', [UT .. 'trees/'] = UT .. 'trees/main.materials.json',
+VEG.stockParent = {[JRI .. 'trees/'] = JRI .. 'trees/main.materials.json', [UT .. 'trees/'] = UT .. 'trees/main.materials.json',
   [WCA .. 'trees/'] = WCA .. 'trees/main.materials.json', [JV .. 'trees/'] = JV .. 'trees/main.materials.json',
   [SNOWY_TREE] = SNOWY_TREE .. 'main.materials.json'}
 -- Materials a folder's shapes take from another folder (a material audit of every set against the
@@ -1030,11 +889,6 @@ VEG.stockExtra = {
   -- level's common tree file: every stump stood orange without it (1.12, beamng.log:
   -- [NO-MATERIAL] trunk_chopped, wood_splinters)
   [ECA_TREE .. 'trees_douglasfir/'] = {ECA_TREE .. 'common/main.materials.json'},
-  -- Shared leaf, blocker and supporting wood definitions used by these tree families.
-  [ECA_TREE .. 'trees_beech/'] = {ECA_TREE .. 'common/main.materials.json'},
-  [ECA_TREE .. 'trees_oak/'] = {ECA_TREE .. 'common/main.materials.json'},
-  ['/assets/meshes/foliage/trees_library/beech/'] = {ECA_TREE .. 'common/main.materials.json'},
-  ['/assets/meshes/foliage/trees_library/oak/'] = {ECA_TREE .. 'common/main.materials.json'},
 }
 -- Street furniture on the sidewalks of near tiles (experiment): stock props, solid items of the
 -- level's Forest (world.lua), where a TSStatic cost ~8 times the spawn time and its collision
@@ -1191,7 +1045,7 @@ local FLATS = {apartments = true, residential = true, dormitory = true}
 local HOUSES = {house = true, detached = true, semidetached_house = true, bungalow = true, farm = true}
 local SHOPS = {retail = true, commercial = true, supermarket = true, kiosk = true, mall = true}
 VEG.used = {}
-VEG.biomeSets = {juniper = true, desertShrub = true, desertShrubHot = true, desertPlants = true, dryTufts = true, borealFloor = true, desertRocks = true,
+VEG.biomeSets = {juniper = true, desertShrub = true, desertShrubHot = true, desertPlants = true, dryTufts = true, desertRocks = true,
   mountainRocks = true, oakWest = true, pineWest = true, eucalyptus = true, chaparralWest = true, med = true,
   medPine = true, chaparral = true, palmFan = true, palmCoco = true, tropical = true, tropicalBush = true, tundraShrub = true}
 -- A set, noted for the warm-up when it is another climate's
@@ -1225,21 +1079,12 @@ VEG.layers = {under = {step = 5.5, chance = .5, young = .35, old = 1.25, edge = 
   -- planted as the fill is
   herbs = {share = .4},
   wet = {reach = 24, bin = 12, wetland = {swamp = .7, bog = .14, marsh = .05, reedbed = .03, wet_meadow = .04, default = .1}},
-  -- Douglas fir deadwood is excluded: its dead meshes still show unresolved materials in-game.
-  deadwood = {
-    '/levels/east_coast_usa/art/shapes/trees/trees_beech/tree_beech_dead_a.dae',
-    ECA_TREE .. 'trees_beech/tree_beech_dead_b.dae',
-    '/assets/meshes/foliage/trees_library/beech/tree_beech_dead_a.dae',
-    '/assets/meshes/foliage/trees_library/beech/tree_beech_dead_b.dae',
-    '/assets/meshes/foliage/trees_library/oak/tree_oak_dead_a.dae',
-    '/assets/meshes/foliage/trees_library/oak/tree_oak_dead_b.dae',
-    SNOWY_GC .. 's_gc_dead_bush_01.dae', SNOWY_GC .. 's_gc_dead_bush_02.dae',
-    SNOWY_GC .. 's_gc_fir_dead_branches_01.dae', SNOWY_GC .. 's_gc_fir_dead_branches_02.dae',
-    ECA_TREE .. 'trees_oak/tree_oak_dead_a.dae',
+  deadwood = {'/levels/east_coast_usa/art/shapes/trees/trees_beech/tree_beech_dead_a.dae',
+    '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/fir_dead_branches.dae',
+    '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/tree_douglasfir_chopped.dae',
+    '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/tree_douglasfir_dead.dae',
     '/levels/east_coast_usa/art/shapes/trees/trees_oak/tree_oak_dead_b.dae',
-    JRI .. 'trees/trees_tropical_2/deadbranch_01.dae', JRI .. 'trees/trees_tropical_2/deadbranch_02.dae',
-    JRI .. 'trees/trees_tropical_2/deadbranch_03.dae', JRI .. 'trees/trees_tropical_2/deadbranch_04.dae',
-    JRI .. 'trees/trees_tropical_1/tro_tree_1_fallen.dae', JRI .. 'trees/trees_palm/deadpalm_01.dae', UT .. 'trees/Juniper/Juniper_dead_branch_01.dae'}}
+    '/levels/east_coast_usa/art/shapes/trees/trees_douglasfir/fir_dead_branches.dae'}}
 -- Every shape the generator may place, once, for world.lua's load-time warm-up: the temperate
 -- sets always, another climate's sets once a tile has used them
 function VEG.warm(...)
@@ -1289,12 +1134,6 @@ function VEG.stockFor(items, shapes, pause)
       if file then files[file] = true end
       if parent and (file or VEG.stockExtra[folder]) then files[parent] = true end
       for _, extra in ipairs(VEG.stockExtra[folder] or NONE) do files[extra] = true end
-    elseif type(shape) == 'string' and shape:sub(1, #'/assets/meshes/foliage/trees_library/') == '/assets/meshes/foliage/trees_library/' then
-      -- Shared-library meshes live outside /levels/, but use the level's tree material catalogs.
-      local folder = shape:match('^(.*/)[^/]*$')
-      local file = VEG.stock[folder]
-      if file then files[file] = true end
-      for _, extra in ipairs(VEG.stockExtra[folder] or NONE) do files[extra] = true end
     end
   end
   for file in pairs(files) do out[#out + 1] = file end
@@ -1333,7 +1172,7 @@ end
 VEG.fallback = {desertShrub = 'bush', desertShrubHot = 'desertShrub', chaparral = 'bush', chaparralWest = 'chaparral', tundraShrub = 'bush',
   tropicalBush = 'bush', desertPlants = 'grass', dryTufts = 'grass', desertRocks = 'rocks', mountainRocks = 'rocks',
   oakWest = 'town', med = 'town', medPine = 'pine', pineWest = 'pine', juniper = 'pine', palmFan = 'palmCoco',
-  palmCoco = 'town', tropical = 'forest', eucalyptus = 'town', borealFloor = 'ferns'}
+  palmCoco = 'town', tropical = 'forest', eucalyptus = 'town'}
 -- Road decals (fast_style 'strip' kinds) carry their own UVs: u across, v along the road.
 -- The worn line's paint is the middle two thirds of its texture, so a quad is markSpread
 -- times the painted width. An edge decal is edgeWidth wide with the asphalt side at u = 0;
@@ -26349,15 +26188,8 @@ local function build(cells, i, j, options)
       local F = bio.flora
       local species, height = F.layer(layer, keyHash(31, c.key) % 1000 / 1000, keyHash(212, c.key) % 1000 / 1000)
       if not species then return false end
-      local shape, scale, materials, modelSpan = F.plant(species, height, c.hash)
+      local shape, scale, materials = F.plant(species, height, c.hash)
       if not shape then return false end
-      -- A fallen model is kept clear by its scaled footprint, not just its scatter point.
-      -- The 20 m floor covers manifests whose declared height is only a botanical height;
-      -- larger declared models expand the exclusion circle further.
-      if layer == 'deadwood' and bio.roadWithin
-          and bio.roadWithin(x, y, 10 + math.max(20, modelSpan or height or 0) * (scale or 1) * .5) then
-        return false
-      end
       static(prefix .. '_' .. c.key, shape, x, y, z, c.hash % 6283 / 1000, scale, materials)
       if height and height >= 1.2 and height <= 7 then scene.items[#scene.items].small = math.floor(height * 10 + .5) / 10 end
       if fill then scene.items[#scene.items].fill = true end
@@ -26487,7 +26319,6 @@ local function build(cells, i, j, options)
         if g == 'desert' or g == 'steppe' or g == 'savanna' or g == 'mediterranean' then return false end
       elseif prefix == 'fern' then
         if g ~= 'temperate' and g ~= 'boreal' and g ~= 'rainforest' then return false end
-        if g == 'boreal' then return VEG.use('borealFloor') end
       elseif prefix == 'bush' then
         if p.arid then return VEG.use(p.hot and 'desertShrubHot' or 'desertShrub') end
         if g == 'mediterranean' then return VEG.use(p.west and 'chaparralWest' or 'chaparral') end
@@ -26991,7 +26822,7 @@ local function build(cells, i, j, options)
     local SEED = {grass = 11, bush = 12, rock = 13, flower = 14, fern = 15}
     -- chanceOf[kind]: a number, or function(x, y, owner) for a chance that depends on the place.
     -- pick(candidate, x, y, z, elevation): plants the candidate itself and returns true, or false.
-    local function scatter(prefix, spacingOf, chanceOf, shapes, cap, farCap, scaleMin, scaleMax, minNz, elevationOf, pick, footprint)
+    local function scatter(prefix, spacingOf, chanceOf, shapes, cap, farCap, scaleMin, scaleMax, minNz, elevationOf, pick)
       local seed = SEED[prefix] or 19
       local limit = cap
       if distant then limit = farCap or 0 end
@@ -27079,9 +26910,7 @@ local function build(cells, i, j, options)
           scale = lo + (keyHash(seed + 200, candidate.key) % 1000) / 1000 * (hi - lo)
           if prefix == 'rock' and h % 5 == 0 then shape = here[#here]; scale = scale * .8 end
         end
-        local yaw = h % 6283 / 1000
-        if footprint and not footprint(shape, scale, x, y, yaw, candidate) then return false end
-        static(prefix .. '_' .. candidate.key, shape, x, y, z, yaw, scale)
+        static(prefix .. '_' .. candidate.key, shape, x, y, z, h % 6283 / 1000, scale)
         return true
       end)
     end
@@ -27391,29 +27220,19 @@ local function build(cells, i, j, options)
         end)
       VEG.deadwood = VEG.layers.deadwood
       local dead = VEG.have('deadwood')
-      -- Deadwood's road exclusion is a rotation-safe bounding circle around the model.
-      -- The radius includes the old 10 m road-edge margin plus half the model's scaled span.
-      -- Stock fallback shapes use conservative spans by family; unknown shapes default to 20 m.
-      local function deadwoodSpan(shape)
-        if shape:find('dead_bush') then return 8 end
-        if shape:find('dead_branches') then return 16 end
-        if shape:find('chopped') then return 18 end
-        if shape:find('deadpalm') or shape:find('fallen') then return 24 end
-        if shape:find('dead_a') then return 16 end
-        if shape:find('dead_b') then return 13 end
-        return 20
-      end
-      local function deadwoodFits(shape, scale, x, y)
-        return not bio.roadWithin or not bio.roadWithin(x, y, 10 + deadwoodSpan(shape) * (scale or 1) * .5)
+      -- Fallen trunks can be much longer than their scatter point. Keep the whole deadwood
+      -- layer clear of mapped road edges, not merely the 3.5 m point clearance used by scatter().
+      -- This uses the generator's existing road-segment index; it adds no second road geometry.
+      local function deadwoodChance(x, y)
+        if bio.roadWithin and bio.roadWithin(x, y, 10) then return 0 end
+        return D.chance
       end
       if bio.flora.layer and bio.flora.layer('deadwood', 0, 0) then
-        -- The flora pack supplies the actual selected model and scale to bio.herb().
-        scatter('dead', {forest = D.step}, {forest = D.chance}, dead, D.cap, 0, .8, 1.25, .8, {forest = treeline},
+        -- the flora pack's own logs, stumps, snags and brushwood
+        scatter('dead', {forest = D.step}, {forest = deadwoodChance}, dead, D.cap, 0, .8, 1.25, .8, {forest = treeline},
           function(c, x, y, z) return bio.herb('deadwood', 'dead', c, x, y, z) end)
       elseif dead ~= VEG.have('forest') then
-        -- Stock deadwood has no per-model bounds manifest, so use conservative family spans.
-        scatter('dead', {forest = D.step}, {forest = D.chance}, dead, D.cap, 0, .8, 1.25, .8, {forest = treeline},
-          nil, deadwoodFits)
+        scatter('dead', {forest = D.step}, {forest = deadwoodChance}, dead, D.cap, 0, .8, 1.25, .8, {forest = treeline})
       end
     else
       scatter('bush', {forest = 14, park = 18},

@@ -271,3 +271,6 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - Re-audited upstream source semantics. Mapterhorn's `download_urls.json` archive entries expose archive name, MD5, size and max zoom, not a DSM/DTM classification. BeamNG.Earth uses a separate pinned class12 map to decide which global z12 tiles need DSM ground filtering and which may have national DTM coverage. The regional archive catalogue alone cannot safely classify regional tiles as DSM or bare-earth DTM.
 - Therefore no ground filter was enabled. Regional source class remains unknown until actual archive metadata or an authoritative source catalogue can establish it. This avoids silently carving buildings/trees or real landforms out of the wrong source.
 - No automated tests, executable build or game launch were run. Source-reviewed only.
+
+
+- Follow-up source review caught a missing per-tile archive lookup introduced while restructuring the audit loop. Restored the lookup and max-zoom guard before using the archive MD5 for provenance. The regional audit is not considered runtime-verified; this was a static control-flow correction.

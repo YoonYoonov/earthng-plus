@@ -594,3 +594,20 @@ NextGen Terrain is complete only when all of the following are true:
 ---
 
 **Working principle:** preserve EarthNG's world and identity; replace and upgrade the terrain subsystem underneath it. The target is not a visual imitation or a quick DEM swap. It is a verified, maintainable terrain pipeline with better data, better ground processing, better distant representation and no collateral damage to the rest of the mod.
+
+
+## 12. First implementation — Mapterhorn and offline map packs
+
+The first acquisition adapter is now present in `earthng/mapterhorn_dem.py` and wired into `country_fetch.fetch_dem`.
+
+- Default build-time source: Mapterhorn z12/512 WebP tiles.
+- Normalization: lossless 512px source quadrants become four EarthNG 256px z13 Terrarium PNG tiles; a z12 overview is also generated for coarse fallback.
+- Missing Mapterhorn coverage (HTTP 404) falls back to the existing AWS Terrarium z12 source.
+- Rollback/comparison: `EARTHNG_DEM_SOURCE=terrarium` selects the legacy AWS-only acquisition path.
+- The existing `fast_sources.Terrain`, `fast_profile.solve`, road/bridge/tunnel geometry and Lua runtime remain the downstream pipeline.
+- The map ZIP continues to contain finished sampled terrain grids and road profiles. Raw DEM downloads remain in the builder's persistent cache, outside the ZIP.
+- Mapterhorn and AWS fallback attribution are included in map-pack credits.
+
+See [NEXTGEN_TERRAIN_OFFLINE_PIPELINE.md](NEXTGEN_TERRAIN_OFFLINE_PIPELINE.md) for the full build/install/runtime contract.
+
+**Not yet implemented:** Mapterhorn's deeper regional PMTiles LiDAR archives, per-region licence/source registry, advanced DSM/DTM source fusion, and far-LOD work. The initial adapter is not yet validated through a packaged executable or in-game build.

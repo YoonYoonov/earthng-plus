@@ -1,6 +1,6 @@
 # Mapterhorn Regional Elevation — Integration Design
 
-Status: source audit complete; regional implementation not yet connected to EarthNG's sampler.
+Status: regional acquisition, recursive sampling, global DSM filtering and conservative overlap alignment implemented; runtime and visual validation pending.
 
 ## What BeamNG.Earth actually uses
 
@@ -175,3 +175,18 @@ The independently implemented NumPy pipeline follows the published method and pa
 Filtering runs after global acquisition, with a 96 px halo taken from the eight raw neighbouring WebP tiles. The antimeridian wraps horizontally; the outer Web-Mercator y edge is replicated; known 404 neighbours contribute zero-height ocean; an unacquired neighbour causes the centre tile to be skipped. This avoids applying morphology with an incomplete context. Raw WebP inputs are never modified. The filtered 512 px result is split into the four 256 px z13 PNG children and downsampled in height space for the z12 overview. A sidecar binds the outputs to the filter version, class-map SHA-256 and nine source-tile hashes/states.
 
 This is a generator-side enhancement only. Regional PMTiles, DTM candidates, unknown classes and AWS fallback remain unfiltered. No Lua runtime or ZIP format change is involved. The implementation has not been run or visually validated yet; do not treat the first generated terrain as quality-approved until the user tests representative flat cities, wooded areas, hills and mountains.
+
+
+## Current implementation state (supersedes earlier exploratory status notes)
+
+The regional PMTiles acquisition pipeline is now connected to the offline build: source z13–z16 tiles are read through release-bound PMTiles ranges, split into lossless 256 px EarthNG tiles, and sampled through the recursive z12–z17 terrain sampler. The final adaptive output grid is selected per map cell from actual source coverage. Regional acquisition remains best-effort, with global z12 fallback and no runtime network dependency.
+
+The global DSM ground filter is now connected after global tile acquisition. It runs only for explicitly classed global z12 GLO30 DSM tiles, with a neighbouring-tile halo. It does not process regional PMTiles, confirmed/possible DTM, unknown classes or AWS fallback.
+
+### Regional vertical alignment and datum limits
+
+The regional archive catalogue provides no authoritative per-tile vertical datum declaration. EarthNG Plus therefore does not assume that every regional tile is EGM2008, nor does it apply a fixed geoid correction. `earthng/mapterhorn_vertical.py` estimates a small overlap bias between a regional tile and its trusted global z13 reference. The reference must be classed as confirmed DTM or filtered GLO30 DSM; AWS fallback, unknown and possible-DTM references are excluded.
+
+The estimate uses a common 256×256 lattice, physical slope masks, a robust median residual and median absolute deviation. At least 256 samples are required, MAD must be at most 2.5 m, residuals are limited to 20 m, and only offsets within ±3 m are eligible. Accepted offsets are interpolated from neighbouring same-zoom tile-centre estimates to avoid per-tile hard steps. Raw regional WebP remains unchanged; normalized outputs can be regenerated, and stale corrections are removed if the overlap evidence disappears.
+
+This is conservative empirical alignment, not a geodetic datum transformation. It cannot prove the true vertical datum or correct spatially varying geoid differences. A source's official datum metadata and independent control points remain necessary for formal vertical accuracy. No tests or in-game validation have yet been performed.

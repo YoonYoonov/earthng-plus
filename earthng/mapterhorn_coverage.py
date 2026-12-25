@@ -22,6 +22,9 @@ BINDINGS_MAX_BYTES = 1 * 1024 * 1024
 MIRROR_HOSTS = ("data.source.coop", "download.mapterhorn.com")
 MIN_ZOOM = 13
 MAX_ZOOM = 30
+_BINDINGS_CACHE = None
+_BINDINGS_CACHE_AT = 0.0
+_BINDINGS_FAILED_AT = 0.0
 _NAME = re.compile(r"6-([0-9]+)-([0-9]+)\.pmtiles\Z")
 _MD5 = re.compile(r"[0-9a-f]{32}\Z")
 
@@ -193,16 +196,20 @@ def binding_etags(archive: dict, bindings: dict | None) -> dict:
 
 
 def load_bindings(cache, refresh=False) -> dict:
-    """Load optional release-binding metadata from a configured URL or local file.
-
-    EARTHNG_MAPTERHORN_BINDINGS is explicit: this repository has no trusted project CDN
-    binding endpoint of its own. Without it, only single-part MD5 ETags can pass.
-    """
+    """Load release-bound mirror ETags once per process, with stale-if-error caching."""
+    global _BINDINGS_CACHE, _BINDINGS_CACHE_AT, _BINDINGS_FAILED_AT
+    now = time.monotonic()
+    if not refresh and _BINDINGS_CACHE is not None and now - _BINDINGS_CACHE_AT < MAX_AGE_SECONDS:
+        return _BINDINGS_CACHE
+    if not refresh and _BINDINGS_FAILED_AT and now - _BINDINGS_FAILED_AT < 900:
+        return _BINDINGS_CACHE or {}
     configured = os.environ.get(
         "EARTHNG_MAPTERHORN_BINDINGS",
         "https://tiles.tgforever.net/dem/mapterhorn/archives.json",
     ).strip()
     if not configured:
+        _BINDINGS_CACHE = {}
+        _BINDINGS_CACHE_AT = now
         return {}
     path = Path(cache) / "terrain" / "mapterhorn" / RELEASE / "archive_bindings.json"
     body = None

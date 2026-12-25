@@ -16,10 +16,10 @@ Do not confuse “copy the terrain experience” with “replace the whole mod�
 
 ## 2. Current status
 
-**Overall status:** Baseline audit / infrastructure compatibility verified; terrain implementation not yet started  
-**Current phase:** Phase 0 — baseline audit (in progress); Phase 1 — reference audit (partially completed)  
-**Implementation status:** No terrain code has been changed as part of this initiative yet.  
-**Runtime status:** No experimental build has been installed or tested.  
+**Overall status:** First Mapterhorn DEM adapter implemented and wired into the map-builder Elevation stage; user-side build/game validation pending  
+**Current phase:** Phase 3 — source acquisition/normalization prototype (initial implementation); Phase 0–2 audit continues for runtime/LOD and licensing details  
+**Implementation status:** Added `earthng/mapterhorn_dem.py`; wired `country_fetch.fetch_dem` to use Mapterhorn by default with AWS Terrarium fallback and an environment-variable rollback path. Pack credits now reflect the selected source chain.  
+**Runtime status:** No packaged executable or in-game build has been produced or tested. The Lua runtime and ZIP pack schema remain unchanged.  
 **Release status:** Nothing merged or released.
 
 ## 3. Work completed
@@ -121,9 +121,9 @@ No confirmed blockers yet. The following are open investigations, not assumed fa
 
 ## 8. Next actions (do these in order)
 
-- [ ] Trace all imports/callers of `fast_dem.py` and `est_dem.py`.
-- [ ] Trace terrain profile/mosaic readers and region/country build pipeline.
-- [ ] Identify the exact generated terrain files and their manifest references.
+- [x] Trace the production DEM acquisition caller in `country_fetch.fetch_dem`; `est_dem` remains an optional regional refinement.
+- [x] Trace DEM -> `fast_sources.Terrain` / `fast_profile.solve` -> `build_country.py` terrain grid and road-profile export.
+- [x] Confirm the ZIP contains sampled elevation grids and solved road profiles; raw DEM cache stays outside the game ZIP.
 - [ ] Trace the Lua runtime from map load to terrain rendering/LOD/culling.
 - [ ] Record CRS, horizontal grid, pixel convention, vertical datum, units, interpolation and quantization.
 - [ ] Pin the BeamNG.Earth commit and trace its DEM, Mapterhorn, DSM filtering and far-LOD implementations.
@@ -152,3 +152,16 @@ At the end of every work session:
 ## 10. Change log
 
 - **2026-12-25:** Initial journal created. Branch created from `stable/0.2`; master plan and baseline notes added. No implementation changes or game tests performed.
+
+### 2026-12-25 — First Mapterhorn adapter and offline pipeline
+
+- Re-read the current branch progress log, master plan and infrastructure audit before implementation.
+- Verified branch head before editing: `bfe1c006a589b5c0a037223b065c156775024a19`.
+- Traced the actual player workflow from EarthNG.exe's `app_service.py` through `country_fetch._build_place`, `fetch_dem`, source indexing, road-profile solving and `build_country.py` pack export.
+- Confirmed the map builder runs acquisition before export; `build_country.py` writes sampled elevation grids and road profiles into the ZIP. Lua runtime does not need the raw DEM source.
+- Added `earthng/mapterhorn_dem.py`: downloads Mapterhorn z12/512 WebP tiles, splits them into four 256px z13 Terrarium PNG children without resampling the fine source samples, writes a z12 overview, and falls back to AWS Terrarium on Mapterhorn 404.
+- Wired `country_fetch.fetch_dem` to use Mapterhorn by default. `EARTHNG_DEM_SOURCE=terrarium` retains the AWS-only rollback/comparison path.
+- Added Mapterhorn and AWS fallback attribution entries to map-pack credits.
+- Added [NEXTGEN_TERRAIN_OFFLINE_PIPELINE.md](NEXTGEN_TERRAIN_OFFLINE_PIPELINE.md) documenting the build-time internet / game-time offline contract.
+- No packaged executable, full map build, automated suite or in-game test was run. The adapter is source-code implementation only; user-side build/game validation is pending.
+- Important scope limit: this first adapter reads Mapterhorn global z12 tiles only. It does not yet read deeper regional PMTiles LiDAR archives.

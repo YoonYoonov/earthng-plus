@@ -70,8 +70,13 @@ def audit(index: dict, cache) -> list[Path]:
     jobs = []
     for zoom in range(SOURCE_MIN_ZOOM, SOURCE_MAX_ZOOM + 1):
         keys = sorted(_tile_keys(index, zoom))
-        if zoom == 16 and len(keys) > MAX_Z16_SOURCE_TILES:
-            continue
+        if zoom == 16:
+            # Bound only tiles that actually have regional archive coverage. A large map with
+            # a small LiDAR pocket should still receive the deepest data in that pocket.
+            keys = [(x, y) for x, y in keys
+                    if (catalog.get(coverage.z6_parent(zoom, x, y)) or {}).get("max_zoom", 0) >= zoom]
+            if len(keys) > MAX_Z16_SOURCE_TILES:
+                continue
         for x, y in keys:
             archive = catalog.get(coverage.z6_parent(zoom, x, y))
             if archive is None or zoom > archive["max_zoom"]:

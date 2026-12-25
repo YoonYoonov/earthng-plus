@@ -377,7 +377,7 @@ def source_identity(source, dem, point=None, box=None):
     for x, y in dem_tiles(index['package_box']):
         # Fingerprint every supported child zoom. Regional tiles may cover only part of a
         # parent; hashing the exact files makes any local source update invalidate this index.
-        for zoom in range(12, 17):
+        for zoom in range(12, 18):
             factor = 1 << (zoom - 12)
             for a in range(x * factor, (x + 1) * factor):
                 folder = dem / 'terrain' / str(zoom) / str(a)
@@ -392,10 +392,10 @@ def source_identity(source, dem, point=None, box=None):
 
 
 def dem_zoom(dem, box):
-    """Deepest cached DEM zoom under box (z12–z16); missing tiles fall back recursively."""
+    """Deepest cached DEM zoom under box (z12–z17); missing tiles fall back recursively."""
     root = Path(dem) / 'terrain'
     parents = dem_tiles(box)
-    for zoom in range(16, 12, -1):
+    for zoom in range(17, 12, -1):
         factor = 1 << (zoom - 12)
         for x, y in parents:
             for a in range(x * factor, (x + 1) * factor):
@@ -413,7 +413,7 @@ class Terrain:
     Bilinear sampling crosses PNG boundaries. Missing tiles fail explicitly.
     Roads use a symmetric 5-tap spatial filter; no optional network downloads.
     zoom 13+: regional/local DEM tiles; any missing child tile is bilinearly upsampled from
-    its parent, recursively to the global z12 base. Native sampling is used for z12/z13 only.
+    its parent, recursively to the global z12 base. Python sampling supports through z17. Native sampling is used for z12/z13 only.
     """
     def __init__(self, cache, frame=None, zoom=12):
         self.cache, self.frame, self.zoom = Path(cache), frame or Frame(), zoom

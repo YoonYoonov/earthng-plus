@@ -168,3 +168,13 @@ At the end of every work session:
 
 - Follow-up cleanup: removed unused helper/imports from `mapterhorn_dem.py`; adapter remains build-time only.
 - Latest implementation commit at handoff: `27d516b3f8e214cd0320e289233d355469d2b0dc`.
+
+### 2026-12-25 — Regional Mapterhorn / LiDAR architecture audit
+
+- Re-read the current progress log, master plan and implementation files before continuing.
+- Inspected current BeamNG.Earth `server/dem.py`, `server/mtarchive.py`, `server/mtrelease.py`, `server/hrdem.py`, `server/dsmground.py`, and the native PMTiles v3 reader `native/earthfast/src/pmtiles.rs`.
+- Confirmed the upstream source split: global Mapterhorn z0–z12 512px WebP tiles; regional z13+ LiDAR in one PMTiles v3 archive per z6 tile. The archive list supplies max zoom, size and MD5; upstream uses release-bound ETags and HTTP Range reads against mirrors, preferring Source Cooperative and download.mapterhorn.com. The tile endpoint is fallback, not the intended bulk deep-zoom path.
+- Critical EarthNG limitation: `fast_sources.dem_zoom()` only selects z12/z13; `Terrain` only reads those grids and supports z13 -> z12 fallback; `source_identity()` fingerprints only z12 and z13 files; `build_country.py` exports 25 m base / 10 m fine grids. Therefore adding raw z15/z16 downloads without extending the sampler and output grid would not improve map detail.
+- Created [MAPTERHORN_REGIONAL_DATA_DESIGN.md](MAPTERHORN_REGIONAL_DATA_DESIGN.md) with the verified upstream architecture, EarthNG constraints, safe PMTiles acquisition requirements, adaptive sampler/output-grid plan, source-specific DSM/DTM processing and offline packaging contract.
+- No regional archive reader or DSM filter has been connected yet. No executable/game build or automated tests were run.
+- Next implementation milestone: extend the EarthNG sampler/source identity to support a controlled regional source zoom and parent fallback; then add release-bound PMTiles range acquisition and adaptive output resolution. Do not fetch deep tiles until the downstream sampler can consume them.

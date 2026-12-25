@@ -283,3 +283,13 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - Changed `fetch_dem()` so catalogue-summary and regional-audit failures caused by unavailable/invalid catalogue data are logged and treated as “global Mapterhorn only”. The global z12 audit/fetch path remains mandatory and unchanged; regional PMTiles remain optional.
 - The original cancellation/retry scheduler and bounded worker pool were retained. No Lua runtime, ZIP schema or offline behavior changed.
 - No automated tests, executable build or game launch were run. Source-reviewed only.
+
+
+### 2026-12-26 — Upstream class-map implementation audit
+
+- Inspected BeamNG.Earth's current `native/dempack/examples/class12.rs`, `coverage.rs` and `formats.rs`, in addition to the class-map notice and DSM filter.
+- The class map is a z12 global tile grid with four 2-bit classes packed per byte: Sea/unknown, GLO30 DSM, confirmed DTM, and possible DTM. It is not a classification field in the regional PMTiles archive list.
+- The builder reads a pinned Mapterhorn coverage-index PMTiles plus a separately pinned elevation-source registry. The registry identifies source IDs and whether each product is DSM or DTM. In index-only mode, national DTM candidates are marked “possible DTM”; exact DTM coverage requires per-source DPC2 polygon exports and rasterized coverage masks. GLO30 is explicitly required to be classified as DSM.
+- This confirms that “regional archive exists” is not enough to decide whether its samples are bare-earth. It also shows that upstream's global class map cannot be reproduced safely from `download_urls.json` alone. We need the coverage index, registry, exact polygon masks where available, and provenance/licence review before enabling source-aware filtering.
+- No upstream source code was copied into EarthNG Plus. No ground filter or class-map binary was added. The existing regional samples remain unfiltered.
+- No automated tests, executable build or game launch were run. Source and format review only.

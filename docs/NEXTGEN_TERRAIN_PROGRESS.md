@@ -448,3 +448,11 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - Made region concurrency depend on both available CPU capacity and the square of the requested step relative to 200 m. The 100 m default is limited to one region at a time; the historical 200 m step retains the previous CPU-based limit of up to four. This keeps the estimated aggregate raster working set near the old budget while preserving parallelism for coarser builds.
 - Added explicit validation that the raster step is finite and positive and the colour texel step is finite and non-negative before opening the pack. This prevents invalid zero/NaN values from reaching division and raster allocation paths.
 - Static source review only. No tests, native mapbuilder build, pack generation, memory benchmark or game launch were run. Actual peak memory at 100 m and total build time remain unmeasured.
+
+
+### 2026-12-26 — Reduce far-view LOD raster reduction overhead
+
+- Audited the runtime far-view rebuild path (`far.lua`). The raster mip reducer visits every destination pixel at every coarser class/built/roof mip. It previously iterated the Lua hash table with `pairs(count)` to clear per-pixel class counters, despite each 2×2 source footprint containing at most four distinct classes. It now tracks the classes touched by the current footprint and clears only those entries. Vote counts, class priority tie-breaking, built-share averaging and built-weighted roof averaging are unchanged.
+- Removed a duplicate identical `rawAt(x, y)` sample in the LOD seam-rim height pass. Replaced a per-node temporary direction table plus `ipairs` traversal with four direct neighbor samples. The same four positions are sampled in the same order and the same maximum height is selected.
+- These changes target Lua allocation and table-iteration overhead during far-raster mip creation and mesh seam preparation; they do not change raster contents, mesh topology, LOD spacing, materials, or pack compatibility.
+- Static source review only. No Lua execution, game launch, profiling capture, regression test or visual comparison was run; performance gains are expected from reduced interpreter work but remain unmeasured.

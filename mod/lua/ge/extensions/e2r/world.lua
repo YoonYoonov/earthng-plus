@@ -7569,6 +7569,20 @@ function LIMIT.poolStart()
   -- test_world.py --pool N / --no-pool (read here: the landing is asked for before the test's
   -- other switches are, and the first A/B ran both ways with the pool on)
   if test and test.pool ~= nil then n = tonumber(test.pool) or 0 end
+  -- BeamMP may remove or invalidate the hidden, locally spawned worker vehicles. Until that
+  -- lifecycle is supported and tested there, build tiles in this client's GE Lua coroutine
+  -- instead. native.lua already has this synchronous path when REMOTE.on is false.
+  local multiplayer = native.multiplayer and native.multiplayer()
+  if multiplayer then
+    n = 0
+    if S.poolStarted then
+      pcall(M.workers.stop)
+      S.poolStarted = nil
+    end
+    if rawget(_G, 'log') then
+      log('I', 'e2r_mp', 'Tile worker pool disabled under BeamMP; using local tile generation')
+    end
+  end
   -- test_world.py --no-park / --no-shell, or E2R_PARK = false / E2R_SHELL = false in the console
   -- before a landing: the pool and the collision as they were until 24.11, for an A/B on one planet
   if native.park and ((test and test.park == false) or rawget(_G, 'E2R_PARK') == false) then native.park(false) end

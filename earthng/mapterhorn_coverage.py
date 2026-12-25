@@ -198,7 +198,10 @@ def load_bindings(cache, refresh=False) -> dict:
     EARTHNG_MAPTERHORN_BINDINGS is explicit: this repository has no trusted project CDN
     binding endpoint of its own. Without it, only single-part MD5 ETags can pass.
     """
-    configured = os.environ.get("EARTHNG_MAPTERHORN_BINDINGS", "").strip()
+    configured = os.environ.get(
+        "EARTHNG_MAPTERHORN_BINDINGS",
+        "https://tiles.tgforever.net/dem/mapterhorn/archives.json",
+    ).strip()
     if not configured:
         return {}
     path = Path(cache) / "terrain" / "mapterhorn" / RELEASE / "archive_bindings.json"

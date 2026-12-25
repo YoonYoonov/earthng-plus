@@ -208,8 +208,7 @@ def load_bindings(cache, refresh=False) -> dict:
         "https://tiles.tgforever.net/dem/mapterhorn/archives.json",
     ).strip()
     if not configured:
-        _BINDINGS_CACHE = {}
-        _BINDINGS_CACHE_AT = now
+        _BINDINGS_CACHE, _BINDINGS_CACHE_AT, _BINDINGS_FAILED_AT = {}, now, 0.0
         return {}
     path = Path(cache) / "terrain" / "mapterhorn" / RELEASE / "archive_bindings.json"
     body = None
@@ -230,12 +229,18 @@ def load_bindings(cache, refresh=False) -> dict:
                 body = Path(configured).read_bytes()
             parsed = parse_bindings(body)
             path.parent.mkdir(parents=True, exist_ok=True)
-            temporary = path.with_name(path.name + f".{os.getpid()}.part")
+            temporary = path.with_name(f"{path.name}.{os.getpid()}.part")
             temporary.write_bytes(body)
             os.replace(temporary, path)
+            _BINDINGS_CACHE, _BINDINGS_CACHE_AT, _BINDINGS_FAILED_AT = parsed, now, 0.0
             return parsed
         except (OSError, ValueError):
+            _BINDINGS_FAILED_AT = now
             if path.is_file():
-                return parse_bindings(path.read_bytes())
+                parsed = parse_bindings(path.read_bytes())
+                _BINDINGS_CACHE, _BINDINGS_CACHE_AT = parsed, now
+                return parsed
             raise
-    return parse_bindings(body)
+    parsed = parse_bindings(body)
+    _BINDINGS_CACHE, _BINDINGS_CACHE_AT = parsed, now
+    return parsed

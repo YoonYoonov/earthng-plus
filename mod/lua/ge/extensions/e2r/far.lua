@@ -664,12 +664,25 @@ local function quad(m, a, b, c, d)
   tri(m, a, d, c)
 end
 
-local function finish(meshes)
+local function finish(meshes, order)
   local out, verts, faces = {}, 0, 0
-  for _, m in pairs(meshes) do
-    if #m.faces > 0 then
-      out[#out + 1] = m
-      verts, faces = verts + #m.verts, faces + #m.faces / 3
+  if order then
+    -- Terrain bands already know their first-use material order. Walk that compact
+    -- list instead of hashing every material key during every band finalization.
+    for i = 1, #order do
+      local m = meshes[order[i]]
+      if #m.faces > 0 then
+        out[#out + 1] = m
+        verts, faces = verts + #m.verts, faces + #m.faces / 3
+      end
+    end
+  else
+    for i = 1, #meshes do
+      local m = meshes[i]
+      if m and #m.faces > 0 then
+        out[#out + 1] = m
+        verts, faces = verts + #m.verts, faces + #m.faces / 3
+      end
     end
   end
   return out, verts, faces
@@ -1001,12 +1014,16 @@ local function buildLevel(L, P, cam, pause, out)
   local function mesh(name, textured)
     local set = bands[band]
     if not set then
-      set = {meshes = {}, refs = {}}
+      set = {meshes = {}, order = {}, refs = {}}
       bands[band] = set
     end
     activeSet = set
     local m = set.meshes[name]
-    if not m then m = newMesh(name, textured); set.meshes[name] = m end
+    if not m then
+      m = newMesh(name, textured)
+      set.meshes[name] = m
+      set.order[#set.order + 1] = name
+    end
     return m
   end
   local ox, oy = o.cx, o.cy
@@ -1211,18 +1228,23 @@ local function buildLevel(L, P, cam, pause, out)
     end
   end
   local built = {bands = {}, pos = {ox, oy, 0}, verts = 0, faces = 0}
-  for k, set in pairs(bands) do
-    -- the forest canopy's nodes sit CANOPY over the ground
-    local canopy, water = set.meshes.e2rfar_canopy, set.meshes.e2rfar_water
-    if canopy then for _, v in ipairs(canopy.verts) do v.z = v.z + FAR.CANOPY end end
-    if water then for _, v in ipairs(water.verts) do v.z = v.z - 2 end end
-    local list, verts, faces = finish(set.meshes)
-    if #list > 0 then
-      built.bands[#built.bands + 1] = {meshes = list, verts = verts, faces = faces, key = k}
-      built.verts, built.faces = built.verts + verts, built.faces + faces
+  -- rowBand is assigned monotonically from zero, so this is already the final
+  -- submission order. Avoid pairs() plus a comparison sort over the finished bands.
+  local lastBand = rowBand[ny - 1] or -1
+  for k = 0, lastBand do
+    local set = bands[k]
+    if set then
+      -- the forest canopy's nodes sit CANOPY over the ground
+      local canopy, water = set.meshes.e2rfar_canopy, set.meshes.e2rfar_water
+      if canopy then for _, v in ipairs(canopy.verts) do v.z = v.z + FAR.CANOPY end end
+      if water then for _, v in ipairs(water.verts) do v.z = v.z - 2 end end
+      local list, verts, faces = finish(set.meshes, set.order)
+      if #list > 0 then
+        built.bands[#built.bands + 1] = {meshes = list, verts = verts, faces = faces, key = k}
+        built.verts, built.faces = built.verts + verts, built.faces + faces
+      end
     end
   end
-  table.sort(built.bands, function(p, q) return p.key < q.key end)
   out[L] = built
 end
 

@@ -6,7 +6,6 @@ classify regional PMTiles tiles. Unknown/possible-DTM classes are never treated 
 from __future__ import annotations
 
 import hashlib
-import os
 from pathlib import Path
 import ssl
 import tempfile

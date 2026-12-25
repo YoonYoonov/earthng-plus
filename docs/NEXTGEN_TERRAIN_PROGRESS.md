@@ -333,3 +333,12 @@ The regional source payload is retained externally and the 512→4×256 conversi
 
 
 - Boundary-continuity follow-up: the interpolated correction is also materialized into already-present neighbouring regional tiles even when those neighbours have no independent offset estimate. Missing regional neighbours are treated as zero-correction continuation boundaries, so the correction fades toward the global fallback instead of stopping as a hard per-tile step. If a neighbour's evidence later changes, its derived PNGs are regenerated from raw WebP.
+
+
+### 2026-12-26 — Runtime decoder accepts regional-detail terrain grids
+
+- Traced the exported 1 km cell lattice through `build_country.compile_cell()`, `country_format`, and the Lua EGB2/EGB3 decoders.
+- Found a format-consumer mismatch: the adaptive exporter can emit 2.5 m terrain spacing (401×401 samples per 1 km cell), while `mod/lua/ge/extensions/e2r/cellformat.lua` rejected any grid dimension above 257. This would make the highest-resolution regional cells fail during runtime decoding even though the Python pack encoder accepted them.
+- Raised the Lua decoder's bounded grid dimension to 401 in all full-cell and terrain-only decode paths. The 1 km cell contract therefore supports the current maximum 2.5 m lattice without changing EGB2/EGB3 byte layout or the ZIP schema.
+- The runtime still yields periodically while decoding large grids; the existing 8,192-sample pause cadence remains in place.
+- Static source review only. No tests, pack build, executable build or game launch were run. The user's in-game verification is still required.

@@ -331,8 +331,7 @@ local function hasData(R, fx, fy)
   return at ~= nil and mip.cls[at] ~= NO_DATA
 end
 
-local function heightOf(R, fx, fy)
-  local gu, gv = fx / R.step - R.u0, fy / R.step - R.v0
+local function heightGrid(R, gu, gv)
   if gu < 0 or gv < 0 or gu > R.nu or gv > R.nv then return nil end
   local iu, iv = min(floor(gu), R.nu - 1), min(floor(gv), R.nv - 1)
   local tu, tv = gu - iu, gv - iv
@@ -352,34 +351,22 @@ local function heightOf(R, fx, fy)
   return ((a * (1 - tu) + b * tu) * (1 - tv) + (c * (1 - tu) + d * tu) * tv) / 4 - 500
 end
 
--- Class coverage and elevation are read together for mesh nodes. The old path
--- called rasterAt/hasData and then heightOf, converting the same coordinates
--- and locating the same source pixel twice for every node.
-local function rasterHeight(R, fx, fy)
-  local gu, gv = fx / R.step - R.u0, fy / R.step - R.v0
-  if gu < 0 or gv < 0 or gu > R.nu or gv > R.nv then return nil end
-  local cu, cv = floor(gu), floor(gv)
-  if cu >= R.nu then cu = R.nu - 1 end
-  if cv >= R.nv then cv = R.nv - 1 end
-  local cls = R.mips[0]
-  if cu < 0 or cv < 0 or cls.cls[cv * R.nu + cu] == NO_DATA then return nil end
-  local iu, iv = cu, cv
-  local tu, tv = gu - iu, gv - iv
-  local w, e = R.nu + 1, R.elev
-  local k = iv * w + iu
-  local a, b, c, d = e[k], e[k + 1], e[k + w], e[k + w + 1]
-  if a == 0 or b == 0 or c == 0 or d == 0 then
-    local best, bestD = 0, 9
-    if a ~= 0 and tu + tv < bestD then best, bestD = a, tu + tv end
-    if b ~= 0 and 1 - tu + tv < bestD then best, bestD = b, 1 - tu + tv end
-    if c ~= 0 and tu + 1 - tv < bestD then best, bestD = c, tu + 1 - tv end
-    if d ~= 0 and 2 - tu - tv < bestD then best = d end
-    if best == 0 then return nil end
-    return best / 4 - 500
-  end
-  return ((a * (1 - tu) + b * tu) * (1 - tv) + (c * (1 - tu) + d * tu) * tv) / 4 - 500
+local function heightOf(R, fx, fy)
+  return heightGrid(R, fx / R.step - R.u0, fy / R.step - R.v0)
 end
 
+-- Class coverage and elevation are read together for mesh nodes. The previous
+-- path called rasterAt/hasData and then heightOf, locating the same source
+-- pixel twice and repeating coordinate conversion for every node.
+local function rasterHeight(R, fx, fy)
+  local gu, gv = fx / R.step - R.u0, fy / R.step - R.v0
+  -- hasData() uses pixelOf(..., 0), whose upper bound is exclusive. Keep that
+  -- coverage rule even though heightGrid can interpolate the outer node edge.
+  local cu, cv = floor(gu), floor(gv)
+  local mip = R.mips[0]
+  if cu < 0 or cv < 0 or cu >= R.nu or cv >= R.nv or mip.cls[cv * R.nu + cu] == NO_DATA then return nil end
+  return heightGrid(R, gu, gv)
+end
 -- The other mounted regions in the landing frame: a box and an affine each way, fitted at the
 -- box's centre (regions of one UTM zone differ by a translation; across a zone border the turn of
 -- ~2 degrees bends less than a raster pixel over the view). A projection per sample point made a

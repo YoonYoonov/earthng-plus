@@ -77,6 +77,29 @@ not in Git. See [release verification](docs/RELEASE_CHECK.md) for the tested bui
 and performance limits. OSM completeness,
 terrain detail and performance vary between places.
 
+
+## Install the current source checkout (Windows testing)
+
+To test runtime changes from a development branch without rebuilding the standalone
+EarthNG.exe, close BeamNG.drive, update/extract the repository checkout, open a
+terminal in the repository root and run:
+
+```powershell
+python install.py
+```
+
+The installer uses the currently installed `earthng_planet.zip` as its baseline
+when the private developer assets are not present. It overlays the checkout's
+`mod/` runtime files, preserves the installed country/map packs, creates a backup
+of the previous planet ZIP, verifies the resulting archive and build markers, and
+installs the updated UI apps. Keep the existing planet installed; it is the baseline
+for this workflow. Restart BeamNG.drive after the installer reports success.
+
+This updates the in-game Lua/runtime mod. It does **not** rebuild or replace
+`EarthNG.exe` and therefore does not update the Python map-generation code embedded
+in an already-built executable. New DEM acquisition/sampling changes require a
+separate builder rebuild before they affect newly generated maps.
+
 ## Linux
 
 The mod runs in BeamNG.drive's native Linux client and in the Windows build under Steam

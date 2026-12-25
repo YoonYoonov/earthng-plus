@@ -56,10 +56,10 @@ def _global_reference(cache: Path, zoom: int, x: int, y: int, class_map, image_c
     reference = cache / "terrain" / "13" / str(gx) / f"{gy}.png"
     if not reference.is_file():
         return None
+    from PIL import Image
     cache_key = (gx, gy, source_class)
     cached = image_cache.get(cache_key)
     if cached is None:
-        from PIL import Image
         with Image.open(reference) as image:
             image.load()
             if image.size != (256, 256):

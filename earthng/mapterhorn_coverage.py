@@ -11,12 +11,15 @@ import os
 from pathlib import Path
 import re
 import time
+import urllib.error
 import urllib.request
 
 RELEASE = "0.0.13"
 LIST_URL = "https://download.mapterhorn.com/download_urls.json"
 MAX_BYTES = 4 * 1024 * 1024
 MAX_AGE_SECONDS = 7 * 86400
+BINDINGS_MAX_BYTES = 1 * 1024 * 1024
+MIRROR_HOSTS = ("data.source.coop", "download.mapterhorn.com")
 MIN_ZOOM = 13
 MAX_ZOOM = 30
 _NAME = re.compile(r"6-([0-9]+)-([0-9]+)\.pmtiles\Z")
@@ -148,3 +151,81 @@ def coverage_summary(index: dict, cache) -> dict:
         "max_zoom": max((item["max_zoom"] for item in selected), default=12),
         "catalog_archives": len(catalog),
     }
+
+
+def parse_bindings(body: bytes) -> dict:
+    """Parse optional mirror ETag bindings, keyed by archive name."""
+    if len(body) > BINDINGS_MAX_BYTES:
+        raise ValueError("Mapterhorn archive bindings exceed size limit")
+    doc = json.loads(body)
+    if not isinstance(doc, dict) or doc.get("format") != 1 or not isinstance(doc.get("archives"), dict):
+        raise ValueError("invalid Mapterhorn archive bindings document")
+    result = {}
+    for name, item in doc["archives"].items():
+        if not isinstance(name, str) or not _NAME.fullmatch(name) or not isinstance(item, dict):
+            continue
+        md5, size, mirrors = item.get("md5"), item.get("size"), item.get("mirrors")
+        if (not isinstance(md5, str) or not _MD5.fullmatch(md5.lower())
+                or not _valid_int(size, 1, 1 << 50) or not isinstance(mirrors, dict)):
+            continue
+        tags = {}
+        for host, tag in mirrors.items():
+            if (host in MIRROR_HOSTS and isinstance(tag, str)
+                    and re.fullmatch(r'"[!#-~]{0,126}"', tag)):
+                tags[host] = tag
+        if tags:
+            result[name] = {"md5": md5.lower(), "size": size, "mirrors": tags}
+    if doc["archives"] and not result:
+        raise ValueError("no valid entries in Mapterhorn archive bindings")
+    return result
+
+
+def binding_etags(archive: dict, bindings: dict | None) -> dict:
+    """Return only ETags tied to this exact list entry.
+
+    Without a project binding, the quoted MD5 is safe only for single-part object copies
+    whose server ETag is the full-file MD5. Multipart copies fail closed.
+    """
+    item = (bindings or {}).get(archive["name"])
+    if item and item["md5"] == archive["md5"] and item["size"] == archive["size"]:
+        return dict(item["mirrors"])
+    return {host: f'"{archive["md5"]}"' for host in MIRROR_HOSTS}
+
+
+def load_bindings(cache, refresh=False) -> dict:
+    """Load optional release-binding metadata from a configured URL or local file.
+
+    EARTHNG_MAPTERHORN_BINDINGS is explicit: this repository has no trusted project CDN
+    binding endpoint of its own. Without it, only single-part MD5 ETags can pass.
+    """
+    configured = os.environ.get("EARTHNG_MAPTERHORN_BINDINGS", "").strip()
+    if not configured:
+        return {}
+    path = Path(cache) / "terrain" / "mapterhorn" / RELEASE / "archive_bindings.json"
+    body = None
+    if path.is_file() and not refresh:
+        try:
+            if time.time() - path.stat().st_mtime < MAX_AGE_SECONDS:
+                body = path.read_bytes()
+        except OSError:
+            pass
+    if body is None:
+        try:
+            if configured.startswith(("https://", "http://")):
+                request = urllib.request.Request(configured, headers={
+                    "User-Agent": "EarthNG-Plus/NextGen-Terrain", "Accept": "application/json"})
+                with urllib.request.urlopen(request, timeout=30, context=__import__("tls").context()) as response:
+                    body = response.read(BINDINGS_MAX_BYTES + 1)
+            else:
+                body = Path(configured).read_bytes()
+            parsed = parse_bindings(body)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = path.with_name(path.name + f".{os.getpid()}.part")
+            temporary.write_bytes(body)
+            os.replace(temporary, path)
+            return parsed
+        except (OSError, ValueError):
+            if path.is_file():
+                return parse_bindings(path.read_bytes())
+            raise
+    return parse_bindings(body)

@@ -9,7 +9,6 @@ The game never calls this module. It runs only in the map builder while preparin
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import json
 import math
 import os
@@ -171,47 +170,3 @@ def fetch(path: Path):
         _atomic_png(overview, coarse)
 
 
-def fetch_all(index: dict, cache, emit=print, cancel=None, jobs=16):
-    pending = audit(index, cache)
-    emit(f"Mapterhorn: {len(pending)} source tiles")
-    if not pending:
-        return
-    from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
-
-    def one(path):
-        for attempt in range(6):
-            if cancel is not None and cancel.is_set():
-                raise InterruptedError("build stopped")
-            try:
-                fetch(path)
-                return
-            except Exception:
-                if attempt == 5:
-                    raise
-                if cancel is not None:
-                    if cancel.wait(2 + attempt * 2):
-                        raise InterruptedError("build stopped")
-                else:
-                    time.sleep(2 + attempt * 2)
-
-    with ThreadPoolExecutor(max_workers=jobs) as pool:
-        remaining = iter(pending)
-        active = {pool.submit(one, p) for p in pending[:2 * jobs]}
-        iterator = iter(pending[2 * jobs:])
-        completed = 0
-        try:
-            while active:
-                if cancel is not None and cancel.is_set():
-                    raise InterruptedError("build stopped")
-                done, active = wait(active, timeout=0.2, return_when=FIRST_COMPLETED)
-                for future in done:
-                    future.result()
-                    completed += 1
-                if done:
-                    emit(f"Elevation: {completed}/{len(pending)} Mapterhorn tiles")
-                for path in [next(iterator, None) for _ in range(len(done))]:
-                    if path is not None:
-                        active.add(pool.submit(one, path))
-        finally:
-            for future in active:
-                future.cancel()

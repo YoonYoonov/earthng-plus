@@ -851,19 +851,21 @@ local function buildLevel(L, P, cam, pause, out)
   -- raw DEM, then the same bend the node already has. Comparing bent samples would lift a rim
   -- toward a nearer, less curved point and open a lip above the ground.
   if hole then
-    local function touches(a, b, wantIn)
-      if a < 0 or b < 0 or a >= nx or b >= ny then return false end
-      local inside = inHole[b * nx + a + 1]
-      if wantIn then return inside end
-      return Q[b * nx + a + 1] and not inside
-    end
     for b = 0, ny do
+      local bm1, b0 = b - 1, b
+      local rowM, row0 = bm1 >= 0 and bm1 < ny and bm1 * nx or nil, b0 >= 0 and b0 < ny and b0 * nx or nil
       for a = 0, nx do
         local k = b * w + a + 1
         local h = H[k]
         if h then
-          local inn = touches(a - 1, b - 1, true) or touches(a, b - 1, true) or touches(a - 1, b, true) or touches(a, b, true)
-          local out = touches(a - 1, b - 1, false) or touches(a, b - 1, false) or touches(a - 1, b, false) or touches(a, b, false)
+          local am1, a0 = a - 1, a
+          local q00 = rowM and am1 >= 0 and am1 < nx and rowM + am1 + 1 or nil
+          local q10 = rowM and a0 >= 0 and a0 < nx and rowM + a0 + 1 or nil
+          local q01 = row0 and am1 >= 0 and am1 < nx and row0 + am1 + 1 or nil
+          local q11 = row0 and a0 >= 0 and a0 < nx and row0 + a0 + 1 or nil
+          local inn = (q00 and inHole[q00]) or (q10 and inHole[q10]) or (q01 and inHole[q01]) or (q11 and inHole[q11])
+          local out = (q00 and Q[q00] and not inHole[q00]) or (q10 and Q[q10] and not inHole[q10])
+            or (q01 and Q[q01] and not inHole[q01]) or (q11 and Q[q11] and not inHole[q11])
           if inn and out then
             local x, y = sq[1] + a * s, sq[2] + b * s
             local raw = rawAt(x, y)
@@ -899,11 +901,13 @@ local function buildLevel(L, P, cam, pause, out)
         local h = H[k]
         if h and a > 0 and b > 0 and a < nx and b < ny then
           local sum, n, rim = 0, 0, false
-          for i = 1, 4 do
-            local q = (i <= 2 and b - 1 or b) * nx + a + (i % 2 == 0 and 1 or 0)
-            if inHole[q] then rim = true end
-            if Q[q] then sum, n = sum + (LQ[q] or 0), n + 1 end
-          end
+          local q00 = (b - 1) * nx + a
+          local q10, q01, q11 = q00 + 1, q00 + nx, q00 + nx + 1
+          if inHole[q00] or inHole[q10] or inHole[q01] or inHole[q11] then rim = true end
+          if Q[q00] then sum, n = sum + (LQ[q00] or 0), n + 1 end
+          if Q[q10] then sum, n = sum + (LQ[q10] or 0), n + 1 end
+          if Q[q01] then sum, n = sum + (LQ[q01] or 0), n + 1 end
+          if Q[q11] then sum, n = sum + (LQ[q11] or 0), n + 1 end
           if not rim and n > 0 and sum > 0 then
             local lift = sum / 4
             if circle then

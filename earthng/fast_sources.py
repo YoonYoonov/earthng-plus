@@ -488,8 +488,16 @@ class Terrain:
                 raise FileNotFoundError(f'no_dem: {path}')
             else:
                 with Image.open(path) as im:
-                    rgb = np.asarray(im.convert('RGB'), dtype=float)
-                self.images[key] = rgb[:,:,0]*256 + rgb[:,:,1] + rgb[:,:,2]/256 - 32768
+                    rgb = np.asarray(im.convert('RGB'), dtype=np.uint8)
+                # Terrarium is a packed 24-bit integer with 1/256 m units. Every
+                # packed integer is exactly representable in float32, so regional
+                # tiles can use the same precision as Mosaic._grid() without
+                # quantizing any source sample. Keep the global z12 path float64.
+                dtype = np.float32 if self.zoom > 12 else np.float64
+                packed = ((rgb[:,:,0].astype(np.uint32) << 16)
+                          | (rgb[:,:,1].astype(np.uint32) << 8)
+                          | rgb[:,:,2].astype(np.uint32))
+                self.images[key] = packed.astype(dtype) / 256.0 - 32768.0
             if len(self.images) > 24:
                 self.images.popitem(last=False)
         self.images.move_to_end(key)

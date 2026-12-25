@@ -316,3 +316,6 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - The original raw WebP remains unchanged. Filtered z13 PNG children and z12 overview are written atomically; a sidecar records filter version, class-map hash and hashes/states of all nine source tiles so stale outputs are recomputed. Missing normalized outputs are repaired even if the sidecar matches.
 - The implementation is build-time only and does not change Lua runtime, ZIP schema or offline play behavior. The filter is best-effort: a missing class map or invalid/incomplete tile context logs a degradation and retains raw global heights.
 - No automated tests, executable build or game launch were run, per the requested workflow. Static source review only; numeric/visual quality and performance remain unverified in-game.
+
+
+- Performance follow-up: replaced the straightforward sliding-window extrema reductions with a vectorized linear-time van Herk/Gil-Werman running min/max. This keeps the morphology cost proportional to tile pixels rather than window width, which matters as the metric window grows toward high latitudes. No benchmark was run.

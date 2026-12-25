@@ -513,6 +513,13 @@ A broader pass through `mod/lua/ge/extensions/e2r/far.lua` targeted the repeated
 - Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run. Memory and CPU savings are not measured.
 
 
+### 2026-12-26 — Streamline far mesh finalization and submission order
+
+- Audited the far-view mesh preparation and handoff from the level builder to the hidden-object spawn path. The engine-facing mesh arrays must retain their current vertex, normal, UV and face layouts, so this pass does not rewrite or deduplicate geometry buffers.
+- Each terrain band now records material meshes in first-use order when they are created. Finalization walks that compact ordered list instead of hashing the material map with `pairs()`. The band list itself is emitted directly in monotonically assigned row-band order, removing the subsequent comparison sort.
+- `finish()` retains the existing array path used by landmark parts, while terrain bands use the explicit material order. Empty meshes are still omitted and vertex/face totals are accumulated from the same arrays.
+- Material grouping, band boundaries, mesh names, vertex/index order within each material, normals, UVs, winding, triangle counts, object positions, hidden-spawn/reveal lifecycle and the `createMesh({meshes})` API remain unchanged. No engine buffer ownership or copy assumptions were altered.
+- Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run. The reduction in hash traversal and sorting is expected to be small relative to geometry emission and `createMesh`; actual CPU/frame-time impact remains unmeasured.
 ### 2026-12-26 — Reduce far wall normal allocations
 
 - Reworked the shared `wall()` emitter to allocate four position vectors but only one normal vector per wall, assigning that same immutable normal value to the four vertex-normal slots. Face corners and vertex indices remain unchanged.

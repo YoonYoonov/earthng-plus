@@ -513,6 +513,12 @@ A broader pass through `mod/lua/ge/extensions/e2r/far.lua` targeted the repeated
 - Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run. Memory and CPU savings are not measured.
 
 
+### 2026-12-26 — Measure far mesh upload/copy time separately
+
+- Audited the final `ProceduralMesh:createMesh()` handoff. `spawnHidden()` passes a one-element mesh list whose mesh records contain Lua arrays of POINT, CORNER and UV values. The existing staging path explicitly drops `item.meshes` immediately after `createMesh()` with the comment that the engine has copied the arrays. This is the only in-repository evidence of the ownership contract; there is no local implementation or declaration of the engine API that would justify replacing those arrays with FFI buffers or reusing their storage.
+- Kept the engine-facing table layout and synchronous call unchanged. Added separate cumulative, maximum and slowest-six timing for the `createMesh()` call (`meshMs`, `meshMax`, `meshTop`) to `M.status()`. Existing `spawnMs`/`spawnTop` still measure the complete object creation and submission path, so the two measurements can now distinguish engine mesh-copy/build cost from surrounding scene-tree work.
+- No buffer pooling, FFI-array substitution, outer-list reuse, mesh merging or band-size changes were made: each would depend on undocumented engine behavior or alter the frame-budgeted submission lifecycle.
+- Static source review only. No Lua execution, game launch, regression test or profiling capture was run. The new counters will provide the evidence needed to decide whether a future storage/API change is worth the compatibility risk.
 ### 2026-12-26 — Append far quad faces in one batch
 
 - Continued the mesh-emission audit through the triangle-index writer. Every quad was emitted as two calls to `tri()`, and each call independently looked up the current face-array length before appending three corner references.

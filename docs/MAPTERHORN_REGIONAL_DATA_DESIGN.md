@@ -164,3 +164,14 @@ Until that evidence chain is available, retain raw regional samples and do not r
 The 4096×4096 tile grid uses two row-major bits per z12 tile: 0 sea/unknown, 1 GLO30 DSM, 2 confirmed DTM, 3 possible DTM. The published index-only class map uses the possible-DTM state for candidate national sources because exact polygon coverage was not supplied to that build. It must not be interpreted as confirmed bare-earth coverage.
 
 The reader deliberately returns no class for z13+ regional PMTiles tiles. The global class map describes global z12 source selection only; it cannot classify a regional archive tile. The binary remains in the generator cache and is not packaged into the game ZIP. No ground filtering is active yet. A future filter must process only explicitly classified DSM data with neighbouring tile context and no-data handling. Redistribution and derived-data licensing remain subject to review.
+
+
+## Classified global DSM ground filtering
+
+`earthng/mapterhorn_ground.py` applies a slope- and relief-aware morphological opening only to global z12 tiles explicitly classified as `glo30_dsm` by the pinned class map. It does not infer a class for missing/unknown tiles, possible-DTM tiles, or regional PMTiles. AWS fallback tiles are excluded using the global Mapterhorn miss marker.
+
+The independently implemented NumPy pipeline follows the published method and parameters: a 400 m morphological opening; a 2 m base cut threshold increased by 0.35 times the ground rise over half the opening window; a soft cut transition; a 45 m maximum lowering; local relief measured over 600 m after a 150 m opening; and protection for deep terrain cuts in the 35–55 m range. The filter uses the z12 tile's local Web-Mercator pixel size at its centre latitude.
+
+Filtering runs after global acquisition, with a 96 px halo taken from the eight raw neighbouring WebP tiles. The antimeridian wraps horizontally; the outer Web-Mercator y edge is replicated; known 404 neighbours contribute zero-height ocean; an unacquired neighbour causes the centre tile to be skipped. This avoids applying morphology with an incomplete context. Raw WebP inputs are never modified. The filtered 512 px result is split into the four 256 px z13 PNG children and downsampled in height space for the z12 overview. A sidecar binds the outputs to the filter version, class-map SHA-256 and nine source-tile hashes/states.
+
+This is a generator-side enhancement only. Regional PMTiles, DTM candidates, unknown classes and AWS fallback remain unfiltered. No Lua runtime or ZIP format change is involved. The implementation has not been run or visually validated yet; do not treat the first generated terrain as quality-approved until the user tests representative flat cities, wooded areas, hills and mountains.

@@ -1,3 +1,9 @@
+## Build 0.080 · return to the pre-collision/pre-bridge baseline (2026-12-25)
+
+- Restored runtime and turf-streaming sources to the Build 0.075 state, after the beech/oak deadwood restoration and before the bridge-deck and ground-collision experiments.
+- Reverted the Build 0.076 bridge terrain pass, Build 0.077 ground-streaming collision changes, Build 0.078 HUD event adjustment, and Build 0.079 tree-collision fallback change.
+- Build/package markers advanced to 0.080 for this rollback release. Stable/0.2 remains untouched. In-game verification is pending.
+
 ## Build 0.079 · disable collision on every tree fallback (2026-12-25)
 
 - Kept the Build 0.078 ground-streaming collision protection; the bridge-deck pressing pass remains disabled.

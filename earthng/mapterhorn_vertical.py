@@ -101,11 +101,14 @@ def _estimate(regional: np.ndarray, reference: np.ndarray, pixel_m: float):
     return {"offset_m": round(offset, 4), "mad_m": round(mad, 4), "samples": int(values.size)}
 
 
-def _offset_field(offsets: dict, zoom: int, x: int, y: int, fallback: float):
-    """Bilinearly interpolate tile-centre offsets so adjacent calibrated tiles meet continuously."""
+def _offset_field(offsets: dict, available: set, zoom: int, x: int, y: int, fallback: float):
+    """Interpolate tile-centre offsets; propagate across present neighbours and fade at missing edges."""
     def value(tx, ty):
-        item = offsets.get((zoom, tx, ty))
-        return float(item["offset_m"]) if item is not None else fallback
+        key = (zoom, tx, ty)
+        item = offsets.get(key)
+        if item is not None:
+            return float(item["offset_m"])
+        return 0.0 if key in available else -fallback
 
     rows = np.arange(512, dtype=np.float32)
     cols = np.arange(512, dtype=np.float32)
@@ -190,17 +193,30 @@ def apply(index: dict, cache, emit=print):
             except (OSError, ValueError):
                 continue
 
-    adjusted = skipped = 0
-    for key, estimate in sorted(candidates.items()):
+    adjusted = restored = 0
+    available = set(all_tiles)
+    affected = set()
+    for zoom, x, y in candidates:
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                key = (zoom, x + dx, y + dy)
+                if key in available:
+                    affected.add(key)
+
+    for key in sorted(affected):
         zoom, x, y = key
-        raw, outputs, provenance = references[key]
+        raw, outputs = all_tiles[key]
+        estimate = candidates.get(key)
+        fallback = float(estimate["offset_m"]) if estimate is not None else 0.0
         neighbourhood = []
         for dy in (-1, 0, 1):
             for dx in (-1, 0, 1):
                 item = candidates.get((zoom, x + dx, y + dy))
-                neighbourhood.append(item["offset_m"] if item else estimate["offset_m"])
+                neighbourhood.append(item["offset_m"] if item else 0.0)
         marker = raw.with_suffix(".vertical.json")
-        expected = {"version": VERSION, "estimate": estimate, "neighbour_offsets": neighbourhood}
+        raw_digest = estimate["raw_sha256"] if estimate is not None else _sha(raw)
+        expected = {"version": VERSION, "estimate": estimate, "raw_sha256": raw_digest,
+                    "neighbour_offsets": neighbourhood}
         try:
             if json.loads(marker.read_text(encoding="utf-8")) == expected and all(p.is_file() for p in outputs):
                 continue
@@ -213,7 +229,7 @@ def apply(index: dict, cache, emit=print):
             rgb_source = np.asarray(image.convert("RGB"), dtype=np.float32)
         regional_heights = (rgb_source[..., 0] * 256.0 + rgb_source[..., 1]
                             + rgb_source[..., 2] / 256.0 - 32768.0)
-        field = _offset_field(candidates, zoom, x, y, estimate["offset_m"])
+        field = _offset_field(candidates, available, zoom, x, y, fallback)
         corrected = regional_heights + field
         rgb = mapterhorn_dem._terrarium_rgb(corrected)
         for dx in (0, 1):
@@ -224,10 +240,10 @@ def apply(index: dict, cache, emit=print):
         _atomic_json(marker, expected)
         adjusted += 1
 
-    # If a former calibration is no longer supported by the current global overlap, restore
-    # the exact raw regional samples rather than leaving a stale vertical correction behind.
+    # A previous calibration may no longer be supported. Restore every tile outside the
+    # current correction neighbourhood from its untouched WebP samples.
     for key, (raw, outputs) in all_tiles.items():
-        if key in candidates:
+        if key in affected:
             continue
         marker = raw.with_suffix(".vertical.json")
         if not marker.is_file():
@@ -236,15 +252,14 @@ def apply(index: dict, cache, emit=print):
             from PIL import Image
             with Image.open(raw) as image:
                 image.load()
-                rgb = image.convert("RGB")
-            pixels = np.asarray(rgb, dtype=np.uint8)
+                pixels = np.asarray(image.convert("RGB"), dtype=np.uint8)
             for dx in (0, 1):
                 for dy in (0, 1):
                     crop = pixels[dy * 256:(dy + 1) * 256, dx * 256:(dx + 1) * 256]
                     mapterhorn_dem._atomic_png(Image.fromarray(crop, mode="RGB"), outputs[dx * 2 + dy])
             marker.unlink(missing_ok=True)
-            skipped += 1
+            restored += 1
         except (OSError, ValueError):
-            skipped += 1
+            restored += 1
 
-    return adjusted, skipped
+    return adjusted, restored

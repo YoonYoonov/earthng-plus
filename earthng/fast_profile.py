@@ -909,9 +909,12 @@ class Mosaic:
         # only the last few columns.
         for a, b in sorted(needed, key=lambda tile: (tile[1], tile[0])):
             if tx0 <= a <= tx1 and ty0 <= b <= ty1:
-                if self.terrain.has(a, b):
-                    grid[(b - ty0) * 256:(b - ty0 + 1) * 256,
-                         (a - tx0) * 256:(a - tx0 + 1) * 256] = self.terrain.image(a, b)
+                try:
+                    tile = self.terrain.image(a, b)
+                except FileNotFoundError:
+                    continue
+                grid[(b - ty0) * 256:(b - ty0 + 1) * 256,
+                     (a - tx0) * 256:(a - tx0 + 1) * 256] = tile
         return grid
 
     @staticmethod

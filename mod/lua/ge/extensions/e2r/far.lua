@@ -310,11 +310,17 @@ end
 -- --- sampling ----------------------------------------------------------------------------------
 
 local function mipForLevel(R, L)
+  -- The source step and runtime mesh steps are fixed for a loaded raster. Cache
+  -- this tiny lookup: it is used once per visible quad during every mesh build.
+  local cache = R.levelMips
+  if cache and cache[L] ~= nil then return cache[L] end
   -- A raster's native step need not match this runtime's mesh step (old packs use 200 m).
   -- Pick the class mip whose footprint is the closest coarser power-of-two mesh footprint.
   local ratio = FAR.BASE * 2 ^ L / R.step
-  if ratio <= 1 then return 0 end
-  return min(R.maxMip or 0, floor(math.log(ratio) / math.log(2) + 1e-6))
+  local mip = ratio <= 1 and 0 or min(R.maxMip or 0, floor(math.log(ratio) / math.log(2) + 1e-6))
+  if not cache then cache = {}; R.levelMips = cache end
+  cache[L] = mip
+  return mip
 end
 
 local function pixelOf(R, fx, fy, m)
@@ -349,10 +355,6 @@ local function heightGrid(R, gu, gv)
     return best / 4 - 500
   end
   return ((a * (1 - tu) + b * tu) * (1 - tv) + (c * (1 - tu) + d * tu) * tv) / 4 - 500
-end
-
-local function heightOf(R, fx, fy)
-  return heightGrid(R, fx / R.step - R.u0, fy / R.step - R.v0)
 end
 
 -- Class coverage and elevation are read together for mesh nodes. The previous
@@ -484,6 +486,51 @@ local function rasterHeightAt(x, y)
         local fx, fy = toRegion(o, x, y)
         local found, h = rasterHeight(o.R, fx, fy)
         if found then RS.last = o; return h end
+      end
+    end
+  end
+  return nil
+end
+
+-- Class sampling for a mesh quad. Resolve the coverage pixel and the selected
+-- LOD mip in one raster pass; the previous rasterAt()+pixelOf() sequence
+-- repeated the region lookup and base-pixel test for every quad.
+local function rasterClass(R, fx, fy, L)
+  local gu, gv = fx / R.step - R.u0, fy / R.step - R.v0
+  local bu, bv = floor(gu), floor(gv)
+  local base = R.mips[0]
+  if bu < 0 or bv < 0 or bu >= R.nu or bv >= R.nv or base.cls[bv * R.nu + bu] == NO_DATA then return false end
+  local m = mipForLevel(R, L)
+  local mip = R.mips[m]
+  local scale = 2 ^ m
+  local u, v = floor(gu / scale), floor(gv / scale)
+  if u < 0 or v < 0 or u >= mip.nu or v >= mip.nv then return false end
+  return true, v * mip.nu + u, mip
+end
+
+local function rasterClassAt(x, y, L)
+  local home = RS.home
+  if home then
+    local found, at, mip = rasterClass(home, x, y, L)
+    if found then return home, at, mip end
+  end
+  RS.blocks = RS.blocks or {}
+  local last = RS.last
+  if last and last.R then
+    local fx, fy = toRegion(last, x, y)
+    local found, at, mip = rasterClass(last.R, fx, fy, L)
+    if found then return last.R, at, mip end
+  end
+  for _, o in ipairs(candidates(x, y)) do
+    if o ~= last then
+      if o.R == nil then
+        o.R = loadRaster(o.r, RS.pause) or false
+        if o.R then o.R.other = o end
+      end
+      if o.R then
+        local fx, fy = toRegion(o, x, y)
+        local found, at, mip = rasterClass(o.R, fx, fy, L)
+        if found then RS.last = o; return o.R, at, mip end
       end
     end
   end
@@ -732,11 +779,9 @@ local function buildLevel(L, P, cam, pause, out)
       if skip or not (h00 and h10 and h01 and h11) then
         Q[k], T[k] = false, 0
       else
-        local R, fx, fy = rasterAt(x0 + s / 2, y0 + s / 2)
+        local R, at, mip = rasterClassAt(x0 + s / 2, y0 + s / 2, L)
         local c, top = 0, 0
-        if R then
-          local at, mip = pixelOf(R, fx, fy, mipForLevel(R, L))
-          if at then
+        if R and at then
             c = mip.cls[at]
             if c == NO_DATA then c = 0 end
             if R.texMat then
@@ -758,7 +803,6 @@ local function buildLevel(L, P, cam, pause, out)
                 if top < 3 then top = 0 end
               end
             end
-          end
         end
         Q[k], T[k] = c, top
       end

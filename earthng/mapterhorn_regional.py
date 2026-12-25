@@ -115,6 +115,15 @@ def fetch(path: Path, cache=None):
         if archive_meta is None or zoom > archive_meta["max_zoom"]:
             _write_miss(miss, "not-listed")
             return
+        try:
+            source = json.loads(provenance.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            source = {}
+        source_valid = source.get("release") == RELEASE and source.get("md5") == archive_meta["md5"]
+        if source_valid and all(p.is_file() for p in outputs):
+            return
+        if not source_valid:
+            raw.unlink(missing_ok=True)
         bindings = coverage.load_bindings(cache)
         archive = pmtiles.open_catalog_archive(archive_meta, cache, bindings)
         payload = raw.read_bytes() if raw.is_file() else archive.read_tile(zoom, x, y)
@@ -148,7 +157,7 @@ def fetch(path: Path, cache=None):
     for dx in (0, 1):
         for dy in (0, 1):
             target = outputs[dx * 2 + dy]
-            if target.is_file():
+            if target.is_file() and source_valid:
                 continue
             crop = rgb.crop((dx * OUTPUT_SIZE, dy * OUTPUT_SIZE,
                              (dx + 1) * OUTPUT_SIZE, (dy + 1) * OUTPUT_SIZE))

@@ -732,7 +732,7 @@ local function buildLevel(L, P, cam, pause, out)
       rawRows[ix] = row
     end
     local h = rasterHeightAt(x, y)
-    row[iy] = h == nil and false or h
+    if h == nil then row[iy] = false else row[iy] = h end
     return h
   end
   local function place(x, y, raw)
@@ -751,7 +751,7 @@ local function buildLevel(L, P, cam, pause, out)
     end
     local raw = rawAt(x, y)
     local h = raw and place(x, y, raw) or nil
-    row[iy] = h == nil and false or h
+    if h == nil then row[iy] = false else row[iy] = h end
     return h
   end
   -- heights

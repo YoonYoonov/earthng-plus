@@ -146,7 +146,9 @@ def _load_context(cache: Path, x: int, y: int, centre: np.ndarray):
                     tile, digest = None, "mapterhorn-404"
                 else:
                     return None, None
-            if tile is None:
+            if tile is None and digest == "mapterhorn-404":
+                mosaic[r0:r1, c0:c1] = 0.0
+            elif tile is None:
                 if dy == 0:
                     rr = np.clip(np.arange(r0, r1) - MARGIN, 0, TILE - 1)
                     cc = np.clip(np.arange(c0, c1) - MARGIN, 0, TILE - 1)
@@ -208,14 +210,17 @@ def apply(index: dict, cache, emit=print) -> tuple[int, int]:
         marker = _marker_path(raw)
         expected = {"version": VERSION, "class_sha256": mapterhorn_class.SHA256,
                     "inputs": hashes, "centre_sha256": centre_hash}
+        targets = [cache / "terrain" / "13" / str(2 * x + dx) / f"{2 * y + dy}.png"
+                   for dx in (0, 1) for dy in (0, 1)]
+        coarse_path = cache / "terrain" / "12" / str(x) / f"{y}.png"
         try:
-            if json.loads(marker.read_text(encoding="utf-8")) == expected:
+            if json.loads(marker.read_text(encoding="utf-8")) == expected and coarse_path.is_file() and all(p.is_file() for p in targets):
                 continue
         except (OSError, ValueError):
             pass
         try:
             result = ground(context, _pixel_size(y))[MARGIN:MARGIN + TILE, MARGIN:MARGIN + TILE]
-        except ValueError as exc:
+        except (ValueError, FloatingPointError) as exc:
             emit(f"Ground filter skipped z12/{x}/{y}: {exc}")
             skipped += 1
             continue
@@ -225,11 +230,11 @@ def apply(index: dict, cache, emit=print) -> tuple[int, int]:
         for dx in (0, 1):
             for dy in (0, 1):
                 crop = rgb[dy * 256:(dy + 1) * 256, dx * 256:(dx + 1) * 256]
-                target = cache / "terrain" / "13" / str(2 * x + dx) / f"{2 * y + dy}.png"
+                target = targets[dx * 2 + dy]
                 mapterhorn_dem._atomic_png(Image.fromarray(crop, mode="RGB"), target)
         overview = result.reshape(256, 2, 256, 2).mean(axis=(1, 3))
         coarse = Image.fromarray(mapterhorn_dem._terrarium_rgb(overview), mode="RGB")
-        mapterhorn_dem._atomic_png(coarse, cache / "terrain" / "12" / str(x) / f"{y}.png")
+        mapterhorn_dem._atomic_png(coarse, coarse_path)
         _atomic_json(marker, expected)
         filtered += 1
     return filtered, skipped

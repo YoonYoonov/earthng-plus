@@ -1599,75 +1599,6 @@ function M.resort(P, x0, y0, px, py)
   P.sx, P.sy = px, py
 end
 
--- A tile the car is on, or will reach in AHEAD.s seconds, joins an in-flight patch.
--- Its ground must not wait 11-26 seconds for the rest of the TerrainBlock to finish.
-M.AHEAD = {s = 4, least = 100, most = 250, solid = 80, under = 24}
-function M.landWanted(x, y, speed)
-  if not (M.GROUND and block and block.x0) then return false end
-  local A, span = M.AHEAD, (M.N - 1) * M.SQUARE
-  local reach = max(A.least, min(A.most, (speed or 0) * A.s))
-  for key, g in pairs(land.grids) do
-    if not (block.held and block.held[key] == g) and not (patch and patch.held and patch.held[key] == g) then
-      local x1, y1 = g.x0 + (g.n - 1) * g.step, g.y0 + (g.n - 1) * g.step
-      if g.x0 >= block.x0 and g.y0 >= block.y0 and x1 <= block.x0 + span and y1 <= block.y0 + span then
-        local dx, dy = max(g.x0 - x, 0, x - x1), max(g.y0 - y, 0, y - y1)
-        if dx * dx + dy * dy < reach * reach then return true end
-      end
-    end
-  end
-  return false
-end
-
--- Merge samples gathered beside the patch. A chunk already processed is queued again in full.
-function M.extend(P, r)
-  local N, C = M.N, M.PATCH_CHUNK
-  local per = floor((N + C - 1) / C)
-  local left = {}
-  for k = P.i, #P.chunks do
-    local c = P.chunks[k]
-    left[floor(c[2] / C) * per + floor(c[1] / C)] = c
-  end
-  for k = 1, #r.chunks do
-    local c = r.chunks[k]
-    local id = floor(c[2] / C) * per + floor(c[1] / C)
-    local was = left[id]
-    if was then
-      local list = was[5] or {}
-      for n = 1, #(c[5] or {}) do list[#list + 1] = c[5][n] end
-      was[5], was.all = list, true
-    else
-      c.all = true
-      P.chunks[#P.chunks + 1] = c
-    end
-    if P.done then P.done[id] = nil end
-  end
-  P.heights, P.layers, P.held, P.refresh = r.heights, r.layers, r.held, nil
-  P.sx, P.sy = nil, nil
-end
-
--- Chunks written since the last collision rebuild. Rebuild before the car reaches their unsolid
--- area, but wait while the next patch chunk is close enough to be included in that same rebuild.
-local unsolid = {}
-function M.solidified()
-  if next(unsolid) then unsolid = {} end
-end
-function M.solidDue(x, y)
-  if M.PHYSICS_FREE or not (block and block.x0) or not next(unsolid) then return false end
-  local C, side = M.PATCH_CHUNK, M.PATCH_CHUNK * M.SQUARE
-  local A, per = M.AHEAD, floor((M.N + C - 1) / C)
-  local near = false
-  for cy = floor((y - A.under - block.y0) / side), floor((y + A.under - block.y0) / side) do
-    for cx = floor((x - A.under - block.x0) / side), floor((x + A.under - block.x0) / side) do
-      if cx >= 0 and cy >= 0 and cx < per and unsolid[cy * per + cx] then near = true end
-    end
-  end
-  if not near then return false end
-  local c = patch and patch.chunks[patch.i]
-  if not c then return true end
-  local dx, dy = block.x0 + (c[1] + c[3]) * M.SQUARE / 2 - x, block.y0 + (c[2] + c[4]) * M.SQUARE / 2 - y
-  return dx * dx + dy * dy > A.solid * A.solid
-end
-
 local function patchStep()
   local P = patch
   diag.patchTotal = #P.chunks
@@ -1716,11 +1647,11 @@ local function patchStep()
       end
       -- A moved hidden block is updated in place: no terrainFile/postApply reload, which
       -- invalidates every active GroundCover cell. Rewrite only the changed nearby chunks.
-      if hOld ~= hk or c.all then
+      if hOld ~= hk then
         tb:setHeightGrid(x, y, hk * scale)
-        calls, P.raised = calls + 1, true
+        calls = calls + 1
       end
-      if olk ~= lk or c.all then
+      if olk ~= lk then
         setLayer(tb, x, y, lk)
         calls, P.layersDirty = calls + 1, true
       end
@@ -1748,11 +1679,6 @@ local function patchStep()
         end
       end
       calls, grown = calls + 2, grown + 1
-      if P.raised then
-        local C = M.PATCH_CHUNK
-        unsolid[floor(c[2] / C) * floor((N + C - 1) / C) + floor(c[1] / C)] = true
-        P.raised = nil
-      end
       -- (the block's rows stay as they were until the patch is all in: a move gathered meanwhile
       -- takes the chunks done here from the patch's rows, M.moveDiff, as their grass grew on them)
       if not P.refresh then
@@ -1990,7 +1916,6 @@ function M.step(p, now, tune)
       stats.error, patch, M.PATCH = tostring(calls), nil, false
       log('W', 'e2r.turf', 'patch: ' .. tostring(calls))
       if block then block.revision = -1 end
-      M.workBeside = nil
       -- A local still-layer refresh is only a fallback path; if updateGrid is unsupported,
       -- make one guarded full refresh rather than leaving the post-move lawn stale forever.
       if failedStill and flushGroundCoverGrids then
@@ -2004,10 +1929,8 @@ function M.step(p, now, tune)
       return false
     end
     M.patchCalls = calls
-    if not M.landing and M.solidDue(p.x, p.y) then M.physicsDirty = true end
-    -- Keep gathering while the car's next ground tile is folded into this patch.
-    if not (due or (work and (M.workMove or M.workBeside))
-        or (patch and block and block.revision ~= revision and M.landWanted(p.x, p.y, M.speed))) then return false end
+    -- (a move gathers beside the patch; the patch goes on until the move comes in)
+    if not (due or (work and M.workMove)) then return false end
   end
   if work and due and not M.workMove then
     -- (a gathering for the same place gives way to a move due: the move gathers it all)
@@ -2030,7 +1953,6 @@ function M.step(p, now, tune)
     end
     if coroutine.status(work) ~= 'dead' then return false end
     work = nil
-    M.workBeside = nil
     M.at = now
     diag.gatherFinishes = (diag.gatherFinishes or 0) + 1
     diag.lastGatherFinishedAt = now
@@ -2062,16 +1984,11 @@ function M.step(p, now, tune)
         local sx, sy = (p.x - x0) / M.SQUARE, (p.y - y0) / M.SQUARE
         local function d(c) return ((c[1] + c[3]) / 2 - sx) ^ 2 + ((c[2] + c[4]) / 2 - sy) ^ 2 end
         table.sort(r.chunks, function(a, b) return d(a) < d(b) end)
-        if patch then
-          M.extend(patch, r)
-          note('patch+' .. #r.chunks)
-        else
-          patch = {chunks = r.chunks, i = 1, heights = heights, layers = layers, n = r.changed, held = r.held}
-          note('patch' .. #r.chunks)
-        end
+        patch = {chunks = r.chunks, i = 1, heights = heights, layers = layers, n = r.changed, held = r.held}
+        note('patch' .. #r.chunks)
         stats.patchSamples = (stats.patchSamples or 0) + r.changed
       elseif r.held then
-        if patch and not patch.refresh then patch.held = r.held else setHeld(r.held) end
+        setHeld(r.held)
       end
       block.revision, stats.squares, stats.patches = M.gathered, squares, M.GROUND and land.count or count
       return false
@@ -2097,14 +2014,13 @@ function M.step(p, now, tune)
   if near then x0, y0 = mx, my
   elseif block then x0, y0 = block.x0, block.y0
   else x0, y0 = M.originFor(p.x, p.y) end
-  M.workMove, M.workBeside = near and true or false, patch ~= nil and not near or nil
+  M.workMove = near and true or false
   M.gathered, pending = revision, {}
   -- the same place: the block keeps its scale if the lawn fits, and only what changed goes in
   -- (an emptied block, out of sight, is written whole)
   local keep = M.PATCH and block and not near and block.heights and not block.empty and block or nil
   -- a move (or the block written again in place): the cells near the car over what changed
   local old = M.MOVE == 'diff' and block and block.heights and block or nil
-  local from = keep and patch and not patch.refresh and patch or keep
   M.workAt, M.workFrames, M.workMs = now, 0, 0
   diag.gatherStarts = (diag.gatherStarts or 0) + 1
   diag.lastGatherStartedAt = now
@@ -2114,7 +2030,7 @@ function M.step(p, now, tune)
     local r = {x0 = x0, y0 = y0, heights = heights, layers = layers, base = base, range = range, squares = squares,
       held = holds}
     if heights and kept then
-      r.chunks, r.changed = M.diff(from.heights, from.layers, heights, layers, pause)
+      r.chunks, r.changed = M.diff(keep.heights, keep.layers, heights, layers, pause)
     end
     if heights and old and not r.chunks then
       -- (the car where it is now: the gathering took a second or so)

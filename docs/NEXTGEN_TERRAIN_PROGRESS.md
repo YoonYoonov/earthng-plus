@@ -165,3 +165,6 @@ At the end of every work session:
 - Added [NEXTGEN_TERRAIN_OFFLINE_PIPELINE.md](NEXTGEN_TERRAIN_OFFLINE_PIPELINE.md) documenting the build-time internet / game-time offline contract.
 - No packaged executable, full map build, automated suite or in-game test was run. The adapter is source-code implementation only; user-side build/game validation is pending.
 - Important scope limit: this first adapter reads Mapterhorn global z12 tiles only. It does not yet read deeper regional PMTiles LiDAR archives.
+
+- Follow-up cleanup: removed unused helper/imports from `mapterhorn_dem.py`; adapter remains build-time only.
+- Latest implementation commit at handoff: `27d516b3f8e214cd0320e289233d355469d2b0dc`.

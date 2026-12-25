@@ -42,7 +42,6 @@ def _tile_keys(index: dict, zoom: int, catalog: dict, limit: int) -> set[tuple[i
     """
     n = 1 << zoom
     shift = zoom - 6
-    factor = 1 << shift
     keys = set()
     coverages = [entry["coverage"] for entry in index.get("tiles", {}).values()]
     for west, south, east, north in coverages:

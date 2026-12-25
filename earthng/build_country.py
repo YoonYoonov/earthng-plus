@@ -197,6 +197,36 @@ class Despiked:
         return np.where(np.abs(centre - median) > self.SPIKE, median, centre).ravel()
 
 
+def _seal_grid_edges(terrain, xs, ys, heights):
+    """Use the world-point despiker on every cell perimeter.
+
+    Interior grid despiking uses a 5x5 window at the output lattice spacing for efficiency.
+    Adjacent cells can have different spacings (25, 10, 5 or 2.5 m), so that window would
+    represent a different physical area on either side of a shared edge. Re-sampling only
+    the perimeter through Despiked.sample() fixes its neighbourhood at 25 m everywhere:
+    both cells then write exactly the same heights at their shared world coordinates.
+    """
+    if not isinstance(terrain, Despiked) or len(xs) < 2 or len(ys) < 2:
+        return heights
+    nx, ny = len(xs), len(ys)
+    edge = np.concatenate((
+        np.column_stack((xs, np.full(nx, ys[0]))),
+        np.column_stack((xs, np.full(nx, ys[-1]))),
+        np.column_stack((np.full(ny, xs[0]), ys)),
+        np.column_stack((np.full(ny, xs[-1]), ys)),
+    ))
+    sampled = np.asarray(terrain.sample(edge), dtype=float)
+    if not np.isfinite(sampled).all():
+        raise ValueError('non-finite terrain edge')
+    grid = np.asarray(heights, dtype=float).reshape(ny, nx).copy()
+    at = 0
+    grid[0, :] = sampled[at:at + nx]; at += nx
+    grid[-1, :] = sampled[at:at + nx]; at += nx
+    grid[:, 0] = sampled[at:at + ny]; at += ny
+    grid[:, -1] = sampled[at:at + ny]
+    return grid.ravel()
+
+
 def _scenery(store, rect, depth=0):
     """Scenery under rect. A padded cell at a package's ragged edge (coast, border) may lie in
     no single OSM tile; its quarters are read from whichever tiles hold them, and a quarter
@@ -292,6 +322,7 @@ def compile_cell(store, rect, include=None):
     ys = np.arange(rect[1], rect[3]+step, step, dtype=float)
     if isinstance(store.terrain, Despiked):
         heights = store.terrain.grid(xs, ys)
+        heights = _seal_grid_edges(store.terrain, xs, ys, heights)
     else:
         heights = np.asarray(store.terrain.sample(np.array([(x, y) for y in ys for x in xs])), dtype=float)
     if not np.isfinite(heights).all():

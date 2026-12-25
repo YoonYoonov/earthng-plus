@@ -564,6 +564,10 @@ def fetch_dem(index, dem, emit=print, cancel=None):
     source_name = os.environ.get('EARTHNG_DEM_SOURCE', 'mapterhorn').strip().lower()
     if source_name == 'mapterhorn':
         import mapterhorn_dem as provider
+        import mapterhorn_coverage
+        summary = mapterhorn_coverage.coverage_summary(index, dem)
+        emit(f"Mapterhorn regional coverage: {summary['archives']} LiDAR archives intersect this map "
+             f"(deepest listed zoom z{summary['max_zoom']}; release {summary['release']}).")
         missing = provider.audit(index, dem)
         fetch_one = provider.fetch
         label = 'Mapterhorn source tiles'

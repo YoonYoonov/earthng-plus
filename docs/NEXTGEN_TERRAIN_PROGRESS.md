@@ -360,3 +360,12 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - Switched the main road/bridge/tunnel profile solve and footbridge bank/deck solve to this sampler. This does not flatten bridges onto the terrain: bridge and tunnel profile constraints, clearances and shared nodes are untouched; only their underlying ground observations now use the same spike-cleaned surface.
 - Bumped the source-index generator version from `fast-35` to `fast-36` so cached road profiles are rebuilt instead of silently reusing profiles solved against the old surface.
 - Static source review only. No tests, profile benchmark, pack build or game launch were run. The additional 25-neighbour sampling cost and in-game road seating still need user-side validation.
+
+
+### 2026-12-26 — Adaptive terrain resolution across neighbouring cell seams
+
+- Revisited the mixed-resolution boundary after the fixed-physical-window edge despiker. The edge sampler made heights use a consistent 25 m neighbourhood, but adjacent cells could still export different vertex spacing when one cell contained z16/z17 LiDAR and its neighbour did not.
+- Updated `grid_step()` to inspect DEM coverage in a one-`CELL` expanded footprint before selecting the cell's output spacing. This makes the decision symmetric: cells on both sides of a boundary use the finer spacing whenever either cell's immediate neighbourhood contains that higher-resolution source.
+- The refinement is deliberately limited to the immediate cell ring. It does not force unrelated parts of a large country package to use LiDAR density, and it does not change terrain samples, filtering, road profiles, Lua runtime, ZIP schema or offline behaviour.
+- The existing 25 m, 10 m, 5 m and 2.5 m spacing tiers remain unchanged; only the area receiving a finer tier expands locally to keep neighbouring cell edge lattices compatible.
+- Static source review only. No tests, pack build, executable build, benchmark or game launch were run. Exported grid dimensions, memory cost and visual seam quality still require in-game verification.

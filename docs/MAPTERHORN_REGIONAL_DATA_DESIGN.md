@@ -121,3 +121,8 @@ BeamNG.Earth's current ground-removal pass is not a generic blur. It uses a morp
 EarthNG Plus must not run this filter indiscriminately over all Mapterhorn PNGs. The same operation on a bare-earth DTM could erase real narrow landforms; on mixed coastal/no-data tiles it could create false slopes; independently filtering each tile could create visible seams. Before implementation, the acquisition pipeline needs an explicit per-tile source class (DSM, DTM, unknown), a land/valid-data mask, neighbour context across tile boundaries, and a provenance/version key for the derived ground surface. Keep raw WebP and unfiltered normalized samples so the derived surface can always be regenerated.
 
 The safe first target is known global Mapterhorn DSM coverage only. Unknown source classification must retain raw elevations rather than guess. Regional LiDAR/DTM remains unfiltered unless its metadata explicitly says otherwise.
+
+
+## PMTiles cache concurrency and memory bounds
+
+The archive reader's shared header, root-directory and leaf-directory cache files are now published through unique same-directory temporary files and atomic replacement. A PID-only temporary filename is not unique across threads in one process, and the regional builder has multiple workers that may request the same archive concurrently. The parsed-directory LRU is bounded to 16 entries (at most 256 MiB of compressed-directory input at the configured 16 MiB per-directory cap, plus parsed Python-object overhead). All range reads retain release-bound `If-Match`, strong ETag and exact `Content-Range` validation.

@@ -502,3 +502,12 @@ A broader pass through `mod/lua/ge/extensions/e2r/far.lua` targeted the repeated
 - Reused the current mesh-band record (`activeSet`) during node emission. `mesh()` already resolves or creates the current band; `node()` and `tnode()` now take their vertex-reference maps from that resolved record instead of looking up `bands[band]` again. The active record is refreshed on every mesh request, so changing row bands cannot leave a stale reference.
 - These changes target the dense raised-geometry path and repeated per-node mesh bookkeeping. They do not alter neighbor classification, vertex positions, normals, UVs, face winding, material assignment, band boundaries, or mesh topology.
 - Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run. Actual CPU and allocation savings remain unmeasured.
+
+
+### 2026-12-26 — Avoid redundant lifted-height arrays and normal calculations
+
+- The textured terrain lift pass now runs only when both textured quads and raised-coverage samples exist. A textured raster alone no longer forces a full-grid lift scan when there are no forest/building lift candidates.
+- `HL` now aliases `H` until the first strictly positive computed lift. Only then is a lifted-height array materialized (seeded from the original heights); subsequent lifted samples are written into it. If all candidate lifts are zero, the original height array remains the only height array.
+- Textured and untextured nodes now share the same cached normal table when `HL` and `H` are the same array. When actual terrain lift creates a distinct height array, the separate lifted-normal cache remains in use, preserving the correct gradients.
+- Height values, lift attenuation near the camera, rim suppression, normal sampling, vertex positions and material/mesh topology are unchanged. The optimization removes work and allocations only in the no-effective-lift case; scenes with actual lift retain separate height and normal data.
+- Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run. Memory and CPU savings are not measured.

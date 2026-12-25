@@ -274,3 +274,12 @@ The regional source payload is retained externally and the 512→4×256 conversi
 
 
 - Follow-up source review caught a missing per-tile archive lookup introduced while restructuring the audit loop. Restored the lookup and max-zoom guard before using the archive MD5 for provenance. The regional audit is not considered runtime-verified; this was a static control-flow correction.
+
+
+### 2026-12-26 — Regional catalogue failure isolation
+
+- Re-audited the elevation-stage integration against the original stable/0.2 implementation. The global Mapterhorn z12 provider is independent of the regional PMTiles catalogue, but the new coverage summary and regional audit both load that catalogue before/after global acquisition.
+- Found a failure-mode regression: if the regional catalogue was unavailable on a first build (no cached copy), its exception could abort the pack even though the global z12 source was available. This contradicted the intended best-effort regional overlay contract.
+- Changed `fetch_dem()` so catalogue-summary and regional-audit failures caused by unavailable/invalid catalogue data are logged and treated as “global Mapterhorn only”. The global z12 audit/fetch path remains mandatory and unchanged; regional PMTiles remain optional.
+- The original cancellation/retry scheduler and bounded worker pool were retained. No Lua runtime, ZIP schema or offline behavior changed.
+- No automated tests, executable build or game launch were run. Source-reviewed only.

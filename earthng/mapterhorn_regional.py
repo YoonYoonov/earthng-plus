@@ -53,7 +53,8 @@ def _paths(cache, zoom, x, y):
 def _fresh_miss(path: Path) -> bool:
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
-        return time.time() - float(doc["checked_at"]) < MISS_TTL_SECONDS
+        ttl = float(doc.get("ttl_seconds", MISS_TTL_SECONDS))
+        return time.time() - float(doc["checked_at"]) < ttl
     except (OSError, ValueError, KeyError, TypeError):
         return False
 
@@ -82,10 +83,10 @@ def audit(index: dict, cache) -> list[Path]:
     return jobs
 
 
-def _write_miss(path: Path, url: str):
+def _write_miss(path: Path, url: str, ttl=MISS_TTL_SECONDS):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + f".{os.getpid()}.part")
-    temporary.write_text(json.dumps({"checked_at": time.time(), "source": url}), encoding="utf-8")
+    temporary.write_text(json.dumps({"checked_at": time.time(), "source": url, "ttl_seconds": ttl}), encoding="utf-8")
     os.replace(temporary, path)
 
 
@@ -104,15 +105,20 @@ def fetch(path: Path, cache=None):
     if _fresh_miss(miss):
         return
 
-    catalog = coverage.load_catalog(cache)
-    archive_meta = catalog.get(coverage.z6_parent(zoom, x, y))
-    if archive_meta is None or zoom > archive_meta["max_zoom"]:
-        _write_miss(miss, "not-listed")
+    try:
+        catalog = coverage.load_catalog(cache)
+        archive_meta = catalog.get(coverage.z6_parent(zoom, x, y))
+        if archive_meta is None or zoom > archive_meta["max_zoom"]:
+            _write_miss(miss, "not-listed")
+            return
+        bindings = coverage.load_bindings(cache)
+        archive = pmtiles.open_catalog_archive(archive_meta, cache, bindings)
+        payload = raw.read_bytes() if raw.is_file() else archive.read_tile(zoom, x, y)
+    except (OSError, ValueError) as exc:
+        # Regional archives are an enhancement, never a hard dependency: the already-fetched
+        # global z12 source remains the deterministic fallback for this map.
+        _write_miss(miss, f"archive-unavailable:{type(exc).__name__}:{exc}", ttl=900)
         return
-
-    bindings = coverage.load_bindings(cache)
-    archive = pmtiles.open_catalog_archive(archive_meta, cache, bindings)
-    payload = raw.read_bytes() if raw.is_file() else archive.read_tile(zoom, x, y)
     if payload is None:
         _write_miss(miss, f"pmtiles:{archive_meta['name']}:{zoom}/{x}/{y}")
         return
@@ -125,11 +131,15 @@ def fetch(path: Path, cache=None):
         temporary.write_bytes(payload)
         os.replace(temporary, raw)
 
-    with Image.open(raw) as image:
-        image.load()
-        if image.size != (SOURCE_SIZE, SOURCE_SIZE):
-            raise ValueError(f"regional tile {zoom}/{x}/{y} is {image.size}, expected 512x512")
-        rgb = image.convert("RGB")
+    try:
+        with Image.open(raw) as image:
+            image.load()
+            if image.size != (SOURCE_SIZE, SOURCE_SIZE):
+                raise ValueError(f"regional tile {zoom}/{x}/{y} is {image.size}, expected 512x512")
+            rgb = image.convert("RGB")
+    except (OSError, ValueError):
+        raw.unlink(missing_ok=True)
+        raise
 
     for dx in (0, 1):
         for dy in (0, 1):

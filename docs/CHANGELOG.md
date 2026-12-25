@@ -1,3 +1,9 @@
+## Build 0.083 · make build-number HUD fully static (2026-12-25)
+
+- Removed the Build Number HUD's Grass Debug event listener and all runtime data dependency. The app now renders the build ID as a static literal, updated once per build.
+- Synchronized the static HUD label, `release_info.lua`, installer `EXPECTED_BUILD_ID` and Performance Monitor report marker to 0.083.
+- Build-number display is independent of Grass Debug visibility and telemetry. In-game confirmation is still required.
+
 ## Build 0.082 · repair runtime fast-art paths (2026-12-25)
 
 - Updated runtime texture lookups for houses, home trim/decorations, the building kit, sidewalks and outbuilding materials from retired fast-art v10/v12 paths to the active v14 pack. The installer migrates v10–v13 assets into v14 and removes the old directories, so stale lookups made the house/kit art appear unavailable and forced fallback rendering.

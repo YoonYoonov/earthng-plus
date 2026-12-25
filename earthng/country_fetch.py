@@ -709,9 +709,16 @@ class _DemAhead:
         self.started = time.monotonic()
 
         def run():
-            import fast_dem
             try:
-                self.count = sum(1 for p in fast_dem.audit(index, dem) if not p.exists())
+                source_name = os.environ.get('EARTHNG_DEM_SOURCE', 'mapterhorn').strip().lower()
+                if source_name == 'mapterhorn':
+                    import mapterhorn_dem as provider
+                    self.count = len(provider.audit(index, dem))
+                elif source_name in ('terrarium', 'aws'):
+                    import fast_dem as provider
+                    self.count = sum(1 for path in provider.audit(index, dem) if not path.is_file())
+                else:
+                    raise ValueError(f'unknown EARTHNG_DEM_SOURCE: {source_name!r}')
                 fetch_dem(index, dem, emit=lambda _line: None, cancel=self)
             except Exception as exc:       # the Elevation stage asks again for what is missing
                 self.error = exc

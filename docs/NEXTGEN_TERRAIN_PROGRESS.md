@@ -398,3 +398,11 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - Replaced that round trip with a direct assignment from `Terrain.image(a, b)` into the matching mosaic slice. `Terrain.image()` already returns the exact 256×256 elevation tile, including the existing nearest-ancestor upsampling path for missing high-zoom tiles.
 - This removes two 256×256 coordinate arrays and the redundant pixel-index/grouping work per tile. Tile contents, fallback behavior, mosaic layout, interpolation, road/bridge/tunnel profiles and output formats are unchanged.
 - Static source review only. No tests, numerical comparison, benchmark, pack build, executable build or game launch were run; performance impact remains unmeasured.
+
+### 2026-12-26 — Reduce regional DEM image decode and cache memory
+
+- Reviewed `Terrain.image()` after the profile-mosaic direct-copy optimization. PNGs were expanded to three float64 RGB channels before Terrarium conversion, while the high-zoom profile mosaic stores its regional source grid as float32.
+- Changed z13+ image decoding to read RGB as uint8, pack the three channels into the original 24-bit Terrarium integer, then convert the packed value directly to float32 metres. A 24-bit integer is exactly representable in float32, and division by 256 preserves Terrarium's 1/256 m sample increments exactly; no source-height quantization is introduced.
+- Kept z12 decoding as float64. Tile addressing, fallback selection, bilinear interpolation, source data, road profiles, Lua runtime, ZIP schema and offline behaviour are unchanged.
+- This halves the cached elevation-array storage for real regional PNG tiles and avoids allocating a float64 RGB image during decode. Upsampled fallback tiles retain their existing interpolation dtype and behavior.
+- Static reasoning/review only. No tests, bitwise comparison, benchmark, pack build, executable build or game launch were run; runtime memory and performance effects remain unmeasured.

@@ -317,3 +317,10 @@ class RangeArchive:
                 os.replace(temporary, leaf_path)
             entries = parse_directory(leaf_bytes, h["internal_compression"])
         raise ArchiveMismatch("PMTiles directory nesting exceeds supported depth")
+
+
+def open_catalog_archive(archive: dict, cache, bindings: dict | None = None) -> RangeArchive:
+    """Create a reader using only ETags bound to this exact catalogue archive entry."""
+    from mapterhorn_coverage import binding_etags
+    tags = binding_etags(archive, bindings)
+    return RangeArchive(archive["name"], archive["size"], archive["md5"], tags, cache)

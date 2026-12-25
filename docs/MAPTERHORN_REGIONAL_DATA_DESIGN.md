@@ -126,3 +126,12 @@ The safe first target is known global Mapterhorn DSM coverage only. Unknown sour
 ## PMTiles cache concurrency and memory bounds
 
 The archive reader's shared header, root-directory and leaf-directory cache files are now published through unique same-directory temporary files and atomic replacement. A PID-only temporary filename is not unique across threads in one process, and the regional builder has multiple workers that may request the same archive concurrently. The parsed-directory LRU is bounded to 16 entries (at most 256 MiB of compressed-directory input at the configured 16 MiB per-directory cap, plus parsed Python-object overhead). All range reads retain release-bound `If-Match`, strong ETag and exact `Content-Range` validation.
+
+
+## Bounded regional acquisition planning
+
+Regional tile planning now intersects the map's OSM coverage cells with the z6 archive catalogue before expanding to z13–z16 tile coordinates. This avoids materializing large sets of tiles that are guaranteed to have no archive. Candidate ceilings are z13: 65,536; z14: 32,768; z15: 16,384; z16: 4,096. A pass that exceeds its ceiling is skipped as a whole; the global z12 fallback and other bounded zoom passes remain available. The one-source-tile interpolation halo may cross a z6 archive edge only when the neighbouring archive is listed and supports that zoom.
+
+## Source classification evidence and limitation
+
+The release `download_urls.json` entries contain archive name, MD5, size and maximum zoom. They do not declare whether the regional elevation samples are DSM or bare-earth DTM. BeamNG.Earth's current global z12 ground-filter decision uses a separate pinned class12 map; the archive list is not that classification map. Consequently, the current EarthNG acquisition code cannot infer DSM/DTM semantics from the archive catalogue and must leave regional source class as unknown. Do not apply a DSM ground filter to these regional tiles until authoritative per-source metadata or a validated classification layer is available. The global z12 layer likewise needs its class map integrated before claiming source-aware filtering parity with upstream.

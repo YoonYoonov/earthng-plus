@@ -330,3 +330,6 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - Accepted tile-centre offsets are bilinearly interpolated from same-zoom neighbours to avoid independent hard steps between adjacent calibrated regional tiles. Calibration sidecars bind results to regional raw bytes, global reference PNG, source class, confidence and neighbour offsets. If a previously accepted correction is no longer supported, normalized outputs are restored from the untouched raw WebP.
 - This is empirical overlap alignment, not a formal vertical datum transformation. The regional data's true vertical datum remains unknown until authoritative per-source metadata is available. The correction must be evaluated visually and against control elevations before treating it as production-grade.
 - No automated tests, benchmark, executable build or game launch were run. Static review only.
+
+
+- Boundary-continuity follow-up: the interpolated correction is also materialized into already-present neighbouring regional tiles even when those neighbours have no independent offset estimate. Missing regional neighbours are treated as zero-correction continuation boundaries, so the correction fades toward the global fallback instead of stopping as a hard per-tile step. If a neighbour's evidence later changes, its derived PNGs are regenerated from raw WebP.

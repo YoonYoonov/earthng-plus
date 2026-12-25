@@ -611,3 +611,14 @@ The first acquisition adapter is now present in `earthng/mapterhorn_dem.py` and 
 See [NEXTGEN_TERRAIN_OFFLINE_PIPELINE.md](NEXTGEN_TERRAIN_OFFLINE_PIPELINE.md) for the full build/install/runtime contract.
 
 **Not yet implemented:** Mapterhorn's deeper regional PMTiles LiDAR archives, per-region licence/source registry, advanced DSM/DTM source fusion, and far-LOD work. The initial adapter is not yet validated through a packaged executable or in-game build.
+
+
+## 13. Regional Mapterhorn archives — verified constraints
+
+See [MAPTERHORN_REGIONAL_DATA_DESIGN.md](MAPTERHORN_REGIONAL_DATA_DESIGN.md).
+
+The upstream project separates global Mapterhorn z0–z12 512 px tiles from regional z13+ LiDAR archives in PMTiles v3. Archive access is release/MD5/ETag bound and uses HTTP Range reads. Do not use the deep tile endpoint as a bulk downloader when the regional archives are available.
+
+EarthNG currently only samples z12/z13 and exports 25 m / 10 m grids. Regional LiDAR cannot improve final output until the sampler, source identity/invalidation and adaptive output grid are extended. This is now an explicit prerequisite, not an optional optimization.
+
+The regional PMTiles reader, release metadata cache, source-specific DSM/DTM processing and adaptive output resolution remain unimplemented.

@@ -223,3 +223,6 @@ At the end of every work session:
 - Regional cache entries are release-scoped and carry an archive-MD5 provenance sidecar so a changed archive cannot silently reuse old normalized PNGs. Regional HTTP concurrency is capped at eight workers.
 - The game still receives only the normalized offline terrain cache through the existing pack builder; no runtime network dependency or companion server was added.
 - No tests, game build or executable packaging were run. The PMTiles parser, mirror bindings endpoint, WebP decode and end-to-end terrain integration remain unverified at runtime.
+
+- Follow-up hardening: root-directory byte ranges are now cached alongside the initial header and leaf directories; parsed PMTiles directories are shared through a bounded process-local LRU. This avoids repeating root/leaf range reads and directory parsing for every tile in the same archive.
+- Regional workers are capped at eight concurrent requests to avoid overwhelming the public archive mirrors.

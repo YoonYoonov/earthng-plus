@@ -15,6 +15,7 @@ from pathlib import Path
 from functools import lru_cache
 import re
 import struct
+import tempfile
 import zlib
 import urllib.error
 import urllib.request
@@ -37,6 +38,28 @@ PMT_COMPRESSION_GZIP = 2
 PMT_TILE_COMPRESSION_NONE = 1
 PMT_TILE_TYPE_WEBP = 4
 _STRONG_ETAG = re.compile(r'"[!#-~]{0,126}"\Z')
+
+
+def _atomic_write(path: Path, data: bytes):
+    """Atomically publish cache bytes using a unique same-directory temporary file.
+
+    Multiple tile workers may populate the same archive header/root/leaf cache concurrently.
+    PID-only temporary names collide between threads in the same process.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=path.name + ".", suffix=".part", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
 
 
 class ArchiveUnavailable(OSError):
@@ -118,7 +141,7 @@ def parse_header(data: bytes, expected_size: int | None = None) -> dict:
     return h
 
 
-@lru_cache(maxsize=128)
+@lru_cache(maxsize=16)
 def parse_directory(data: bytes, compression: int) -> list[tuple[int, int, int, int]]:
     raw = _decompress_directory(data, compression)
     count, pos = _varint(raw, 0)
@@ -281,9 +304,7 @@ class RangeArchive:
         if len(body) < HEADER_BYTES:
             raise ArchiveMismatch("archive header is truncated")
         parse_header(body, self.size)
-        tmp = self.head_path.with_name(self.head_path.name + f".{os.getpid()}.part")
-        tmp.write_bytes(body)
-        os.replace(tmp, self.head_path)
+        _atomic_write(self.head_path, body)
         return body
 
     def read_tile(self, z: int, x: int, y: int) -> bytes | None:
@@ -299,9 +320,7 @@ class RangeArchive:
                 self._root_bytes = self.root_path.read_bytes()
             else:
                 self._root_bytes = self._range(start, end)
-                temporary = self.root_path.with_name(self.root_path.name + f".{os.getpid()}.part")
-                temporary.write_bytes(self._root_bytes)
-                os.replace(temporary, self.root_path)
+                _atomic_write(self.root_path, self._root_bytes)
         h = self.header
         if h["internal_compression"] not in (PMT_COMPRESSION_NONE, PMT_COMPRESSION_GZIP):
             raise ArchiveMismatch(f"unsupported PMTiles internal compression {h['internal_compression']}")
@@ -337,10 +356,7 @@ class RangeArchive:
                 leaf_bytes = leaf_path.read_bytes()
             else:
                 leaf_bytes = self._range(start, end)
-                leaf_path.parent.mkdir(parents=True, exist_ok=True)
-                temporary = leaf_path.with_name(leaf_path.name + f".{os.getpid()}.part")
-                temporary.write_bytes(leaf_bytes)
-                os.replace(temporary, leaf_path)
+                _atomic_write(leaf_path, leaf_bytes)
             entries = parse_directory(leaf_bytes, h["internal_compression"])
         raise ArchiveMismatch("PMTiles directory nesting exceeds supported depth")
 

@@ -24,7 +24,7 @@ import shapely
 from shapely.geometry import LineString, MultiPoint, Point
 from shapely.ops import transform
 
-VERSION = 'fast-35'         # source index cache: road heights by the exact profile solve (fast_profile.EXACT)
+VERSION = 'fast-36'         # source index cache: road heights by the exact profile solve (fast_profile.EXACT)
 GEOMETRY = 'fast-33'         # mesh/material semantics; bump to reject tiles built by older code
 TILE = 500.0
 ROAD_LIFT = 0.12            # road surface over its profile (the ground mesh sits 0.25 under the DEM)
@@ -1028,7 +1028,7 @@ def _prepare(source, output, dem, emit=print, point=None, cancelled=None, box=No
             every_xy = np.concatenate([np.asarray(seg['xy']) for seg in segments])
         mosaic = fast_profile.Mosaic(terrain, every_xy)
         del every_xy
-        profiles, node_h = fast_profile.solve(segments, lambda q: mosaic.sample(q, missing=True), emit=emit)
+        profiles, node_h = fast_profile.solve(segments, lambda q: mosaic.sample_despiked(q, missing=True), emit=emit)
         for seg, (ps, ph) in zip(segments, profiles):
             seg['prof'] = [np.round(ps, 2).tolist(), np.round(ph, 3).tolist()]
         del mosaic, profiles
@@ -1036,7 +1036,7 @@ def _prepare(source, output, dem, emit=print, point=None, cancelled=None, box=No
         node_h = {}
     emit(f'profile ready: {time.perf_counter()-started:.1f}s')
     check()
-    for seg in foot_segments(feet, decks, frame, segments, lambda q, m=fast_profile.Mosaic(terrain): m.sample(q, missing=True), emit):
+    for seg in foot_segments(feet, decks, frame, segments, lambda q, m=fast_profile.Mosaic(terrain): m.sample_despiked(q, missing=True), emit):
         seg['id'] = len(segments) + 1
         pts = np.asarray(seg['xy'])
         segments.append(seg); arcs.append((pts, np.r_[0., np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]))

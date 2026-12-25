@@ -241,3 +241,13 @@ At the end of every work session:
 ### Current quality boundary
 
 The regional source payload is retained externally and the 512→4×256 conversion is a lossless crop. The sampler can now consume EarthNG z17 tiles, sourced from Mapterhorn z16 where the archive-covered footprint is at most 4,096 tiles. Exported terrain grids use 2.5 m spacing when z16/z17 is selected. This is a meaningful detail increase, but the result is not yet proven visually equivalent to BeamNG.Earth: its dynamic near/far LOD, source-specific DTM/DSM treatment, vertical-datum reconciliation and broader z16 coverage still need implementation and in-game comparison.
+
+
+### 2026-12-26 — Per-cell output-grid selection hardening
+
+- Re-read the current branch and traced build_country.compile_cell() through terrain grid generation. Confirmed the selected step directly controls the exported cell terrain dimensions and sampled heights.
+- Found and fixed a quality/performance bug in the first adaptive-grid implementation: when the package-wide DEM zoom was z16/z17 because of one small LiDAR pocket, cells outside that pocket were always assigned 5 m, even when they only had global z12/z13 data. grid_step(store, rect) now resolves the deepest cached DEM zoom for each cell and applies the existing 25 m (z12), 10 m (z13), 5 m (z14/z15), or 2.5 m (z16/z17) spacing locally.
+- This prevents a tiny high-resolution patch from inflating the entire map's exported terrain mesh. The cell's terrain sampling remains at the package-selected recursive zoom, with parent fallback for missing children.
+- Re-audited the upstream DSM-ground pipeline. BeamNG.Earth applies its morphological ground filter to global z12 surface-model tiles with a 96-pixel neighbour halo, and uses source classification / regional DTM knowledge to avoid treating every elevation tile identically. Its regional LiDAR DTM is not blindly passed through the DSM filter.
+- Decision: do not apply a generic smoothing/ground-removal filter to all EarthNG tiles. That would risk erasing real ridges, altering bare-earth LiDAR, flattening coastal terrain and introducing tile-edge seams. The next implementation must first add explicit source semantics (DSM vs DTM/unknown), land/no-data handling and neighbour-aware processing; only known DSM coverage should be filtered. Preserve original source tiles so filtering can be rebuilt or disabled.
+- No tests, game build or executable packaging were run. This was a source-level correction and upstream architecture review only.

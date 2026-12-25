@@ -106,34 +106,29 @@ def _offset_field(offsets: dict, zoom: int, x: int, y: int, fallback: float):
 
     rows = np.arange(512, dtype=np.float32)
     cols = np.arange(512, dtype=np.float32)
-    # Tile centres sit at local coordinate 0.5. Interpolate independently on each side.
-    wx = np.where(cols < 256, (cols + 0.5) / 512.0, (cols - 255.5) / 512.0)
-    wy = np.where(rows < 256, (rows + 0.5) / 512.0, (rows - 255.5) / 512.0)
-    left = np.where(cols < 256, value(x - 1, y), value(x, y))
-    right = np.where(cols < 256, value(x, y), value(x + 1, y))
-    top_left = value(x - 1, y - 1)
-    top = value(x, y - 1)
-    top_right = value(x + 1, y - 1)
-    bottom_left = value(x - 1, y + 1)
-    bottom = value(x, y + 1)
-    bottom_right = value(x + 1, y + 1)
+    wx = np.where(cols < 256, 0.5 + (cols + 0.5) / 512.0,
+                  (cols - 255.5) / 512.0)
+    wy = np.where(rows < 256, 0.5 + (rows + 0.5) / 512.0,
+                  (rows - 255.5) / 512.0)
 
-    # Interpolate horizontal offset at the upper and lower tile-centre rows.
-    upper = np.empty(512, dtype=np.float32)
-    lower = np.empty(512, dtype=np.float32)
-    for col in range(512):
-        if col < 256:
-            upper[col] = top_left + wx[col] * (top - top_left)
-            lower[col] = bottom_left + wx[col] * (bottom - bottom_left)
-        else:
-            upper[col] = top + wx[col] * (top_right - top)
-            lower[col] = bottom + wx[col] * (bottom_right - bottom)
+    def horizontal(yrow):
+        result = np.empty(512, dtype=np.float32)
+        for col in range(512):
+            if col < 256:
+                result[col] = value(x - 1, yrow) + wx[col] * (value(x, yrow) - value(x - 1, yrow))
+            else:
+                result[col] = value(x, yrow) + wx[col] * (value(x + 1, yrow) - value(x, yrow))
+        return result
+
+    upper = horizontal(y - 1)
+    middle = horizontal(y)
+    lower = horizontal(y + 1)
     field = np.empty((512, 512), dtype=np.float32)
     for row in range(512):
         if row < 256:
-            field[row] = upper + wy[row] * (np.where(cols < 256, left, right) - upper)
+            field[row] = upper + wy[row] * (middle - upper)
         else:
-            field[row] = lower + wy[row] * (np.where(cols < 256, left, right) - lower)
+            field[row] = middle + wy[row] * (lower - middle)
     return field
 
 
@@ -155,8 +150,8 @@ def apply(index: dict, cache, emit=print):
     class_map = mapterhorn_class.load(cache)
     catalog = coverage.load_catalog(cache)
     candidates = {}
-    raw_tiles = {}
     references = {}
+    all_tiles = {}
 
     for zoom in range(regional.SOURCE_MIN_ZOOM, regional.SOURCE_MAX_ZOOM + 1):
         keys = regional._tile_keys(index, zoom, catalog, regional.MAX_SOURCE_TILES[zoom])
@@ -166,6 +161,7 @@ def apply(index: dict, cache, emit=print):
             raw, miss, outputs, provenance = regional._paths(cache, zoom, x, y)
             if not raw.is_file() or miss.is_file():
                 continue
+            all_tiles[(zoom, x, y)] = (raw, outputs)
             try:
                 payload = raw.read_bytes()
                 from PIL import Image
@@ -187,7 +183,6 @@ def apply(index: dict, cache, emit=print):
                 estimate.update({"raw_sha256": hashlib.sha256(payload).hexdigest(),
                                  "reference_sha256": reference_sha, "global_class": source_class})
                 candidates[key] = estimate
-                raw_tiles[key] = regional_heights
                 references[key] = (raw, outputs, provenance)
             except (OSError, ValueError):
                 continue
@@ -209,11 +204,15 @@ def apply(index: dict, cache, emit=print):
         except (OSError, ValueError):
             pass
 
-        regional_heights = raw_tiles[key]
+        from PIL import Image
+        with Image.open(raw) as image:
+            image.load()
+            rgb_source = np.asarray(image.convert("RGB"), dtype=np.float32)
+        regional_heights = (rgb_source[..., 0] * 256.0 + rgb_source[..., 1]
+                            + rgb_source[..., 2] / 256.0 - 32768.0)
         field = _offset_field(candidates, zoom, x, y, estimate["offset_m"])
         corrected = regional_heights + field
         rgb = mapterhorn_dem._terrarium_rgb(corrected)
-        from PIL import Image
         for dx in (0, 1):
             for dy in (0, 1):
                 crop = rgb[dy * 256:(dy + 1) * 256, dx * 256:(dx + 1) * 256]
@@ -221,5 +220,28 @@ def apply(index: dict, cache, emit=print):
                 mapterhorn_dem._atomic_png(Image.fromarray(crop, mode="RGB"), target)
         _atomic_json(marker, expected)
         adjusted += 1
+
+    # If a former calibration is no longer supported by the current global overlap, restore
+    # the exact raw regional samples rather than leaving a stale vertical correction behind.
+    for key, (raw, outputs) in all_tiles.items():
+        if key in candidates:
+            continue
+        marker = raw.with_suffix(".vertical.json")
+        if not marker.is_file():
+            continue
+        try:
+            from PIL import Image
+            with Image.open(raw) as image:
+                image.load()
+                rgb = image.convert("RGB")
+            pixels = np.asarray(rgb, dtype=np.uint8)
+            for dx in (0, 1):
+                for dy in (0, 1):
+                    crop = pixels[dy * 256:(dy + 1) * 256, dx * 256:(dx + 1) * 256]
+                    mapterhorn_dem._atomic_png(Image.fromarray(crop, mode="RGB"), outputs[dx * 2 + dy])
+            marker.unlink(missing_ok=True)
+            skipped += 1
+        except (OSError, ValueError):
+            skipped += 1
 
     return adjusted, skipped

@@ -412,8 +412,8 @@ class Terrain:
 
     Bilinear sampling crosses PNG boundaries. Missing tiles fail explicitly.
     Roads use a symmetric 5-tap spatial filter; no optional network downloads.
-    zoom 13: a local DEM's ~10 m tiles (est_dem); where none was burnt, the z12 tile
-    bilinearly upsampled, so the two meet without a step.
+    zoom 13+: regional/local DEM tiles; any missing child tile is bilinearly upsampled from
+    its parent, recursively to the global z12 base. Native sampling is used for z12/z13 only.
     """
     def __init__(self, cache, frame=None, zoom=12):
         self.cache, self.frame, self.zoom = Path(cache), frame or Frame(), zoom
@@ -429,8 +429,8 @@ class Terrain:
         if self._native is None:
             import native_tool
             kernels = native_tool.kernels()
-            self._native = (kernels and self.zoom <= 13 and kernels.dem(self.cache, self.zoom, self.frame.crs, self.frame.cx,
-                                                                    self.frame.cy, LIFT)) or False
+            self._native = ((kernels and kernels.dem(self.cache, self.zoom, self.frame.crs, self.frame.cx,
+                                                    self.frame.cy, LIFT)) if kernels and self.zoom <= 13 else False)
         return self._native or None
 
     def has(self, a, b):
@@ -439,7 +439,7 @@ class Terrain:
         return self.zoom > 12 and self.coarse.has(a // 2, b // 2)
 
     def upsampled(self, a, b):
-        """z13 tile a/b from the z12 heights: pixel X of z13 is pixel X/2 of z12."""
+        """A missing child tile sampled from its parent; global pixel coordinates halve per zoom."""
         gx, gy = np.meshgrid(np.arange(a * 256, a * 256 + 256) / 2, np.arange(b * 256, b * 256 + 256) / 2)
         ix, iy = np.floor(gx).astype(int).ravel(), np.floor(gy).astype(int).ravel()
         u, v, n = (gx.ravel() - ix), (gy.ravel() - iy), ix.size

@@ -906,10 +906,8 @@ class Mosaic:
         for a, b in sorted(needed):
             if tx0 <= a <= tx1 and ty0 <= b <= ty1:
                 if self.terrain.has(a, b):
-                    ix = np.arange(a * 256, a * 256 + 256); iy = np.arange(b * 256, b * 256 + 256)
-                    gx, gy = np.meshgrid(ix, iy)
                     grid[(b - ty0) * 256:(b - ty0 + 1) * 256,
-                         (a - tx0) * 256:(a - tx0 + 1) * 256] = self.terrain.pixels(gx.ravel(), gy.ravel()).reshape(256, 256)
+                         (a - tx0) * 256:(a - tx0 + 1) * 256] = self.terrain.image(a, b)
         return grid
 
     @staticmethod

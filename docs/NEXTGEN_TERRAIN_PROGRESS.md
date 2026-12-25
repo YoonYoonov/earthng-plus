@@ -390,3 +390,11 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - This is safe for the current build lifecycle because DEM acquisition and normalization finish before the terrain sampler is constructed; source tiles are treated as immutable for that sampler's lifetime. The bounded cache limits memory use for large country packages.
 - Tile addressing, fallback selection, interpolated heights, source identity, road profiles, Lua runtime, pack schema and offline behaviour are unchanged.
 - Static source review only. No tests, benchmark, pack build, executable build or game launch were run; the reduction in filesystem calls and memory overhead remain unmeasured.
+
+
+### 2026-12-26 — Avoid per-pixel coordinate arrays when assembling profile mosaics
+
+- Reviewed the Python fallback in `fast_profile.Mosaic._grid()`. For every required 256×256 DEM tile it created two full meshgrid coordinate arrays, flattened them, passed them through `Terrain.pixels()` (which recalculated tile indices), then reshaped the returned samples back into the original tile.
+- Replaced that round trip with a direct assignment from `Terrain.image(a, b)` into the matching mosaic slice. `Terrain.image()` already returns the exact 256×256 elevation tile, including the existing nearest-ancestor upsampling path for missing high-zoom tiles.
+- This removes two 256×256 coordinate arrays and the redundant pixel-index/grouping work per tile. Tile contents, fallback behavior, mosaic layout, interpolation, road/bridge/tunnel profiles and output formats are unchanged.
+- Static source review only. No tests, numerical comparison, benchmark, pack build, executable build or game launch were run; performance impact remains unmeasured.

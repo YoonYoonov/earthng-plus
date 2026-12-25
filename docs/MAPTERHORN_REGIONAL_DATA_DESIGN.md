@@ -138,3 +138,8 @@ The release `download_urls.json` entries contain archive name, MD5, size and max
 
 
 The first bounded-planner source review also caught and corrected a missing local archive lookup in the audit loop before the change was considered complete. The loop now re-resolves the exact z6 archive entry for each planned coordinate before comparing its MD5 provenance or scheduling a fetch.
+
+
+## Regional catalogue failure isolation
+
+The global Mapterhorn z12 tile endpoint is independent of the regional PMTiles release catalogue. A missing or malformed regional catalogue must therefore disable only the optional high-resolution overlay, not abort a map build that can still use global elevation. The elevation stage now catches catalogue-summary and regional-audit `OSError`/`ValueError` failures, logs the degradation and proceeds with the global z12 terrain. The global provider's own fetch errors remain subject to the normal build retry/failure behavior.

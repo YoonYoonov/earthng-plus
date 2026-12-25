@@ -29,7 +29,7 @@ def _xy(lon: float, lat: float, zoom: int) -> tuple[float, float]:
             min(n - 1e-9, max(0.0, (1.0 - math.asinh(math.tan(math.radians(lat))) / math.pi) * 0.5 * n))
 
 
-def _tile_keys(index: dict, zoom: int) -> set[tuple[int, int]]:
+def _tile_keys(index: dict, zoom: int, coverage=None, catalog=None, limit=None) -> set[tuple[int, int]]:
     n = 1 << zoom
     keys = set()
     for entry in index.get("tiles", {}).values():
@@ -39,7 +39,13 @@ def _tile_keys(index: dict, zoom: int) -> set[tuple[int, int]]:
         # One source-tile halo keeps bilinear terrain sampling continuous at the build boundary.
         for x in range(max(0, math.floor(x0) - 1), min(n - 1, math.floor(x1) + 1) + 1):
             for y in range(max(0, math.floor(y0) - 1), min(n - 1, math.floor(y1) + 1) + 1):
+                if catalog is not None:
+                    archive = catalog.get(coverage.z6_parent(zoom, x, y))
+                    if archive is None or zoom > archive["max_zoom"]:
+                        continue
                 keys.add((x, y))
+                if limit is not None and len(keys) > limit:
+                    return keys
     return keys
 
 
@@ -63,20 +69,19 @@ def _fresh_miss(path: Path) -> bool:
 
 
 def audit(index: dict, cache) -> list[Path]:
-    """Jobs are raw-tile cache paths; only catalogue-covered z13–z15 tiles are considered."""
+    """Jobs are raw-tile cache paths; only catalogue-covered z13–z16 tiles are considered."""
     import mapterhorn_coverage as coverage
 
     catalog = coverage.load_catalog(cache)
     jobs = []
     for zoom in range(SOURCE_MIN_ZOOM, SOURCE_MAX_ZOOM + 1):
-        keys = sorted(_tile_keys(index, zoom))
-        if zoom == 16:
+        keys = sorted(_tile_keys(index, zoom, coverage if zoom == 16 else None,
+                                  catalog if zoom == 16 else None,
+                                  MAX_Z16_SOURCE_TILES if zoom == 16 else None))
+        if zoom == 16 and len(keys) > MAX_Z16_SOURCE_TILES:
             # Bound only tiles that actually have regional archive coverage. A large map with
             # a small LiDAR pocket should still receive the deepest data in that pocket.
-            keys = [(x, y) for x, y in keys
-                    if (catalog.get(coverage.z6_parent(zoom, x, y)) or {}).get("max_zoom", 0) >= zoom]
-            if len(keys) > MAX_Z16_SOURCE_TILES:
-                continue
+            continue
         for x, y in keys:
             archive = catalog.get(coverage.z6_parent(zoom, x, y))
             if archive is None or zoom > archive["max_zoom"]:

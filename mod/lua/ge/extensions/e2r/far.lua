@@ -605,9 +605,9 @@ local function tri(m, a, b, c)
 end
 
 -- a vertical wall from P to Q (anti-clockwise round the solid seen from above), bottom b to top t
-local function wall(m, px, py, pb, pt, qx, qy, qb, qt, sharedNormal)
+local function wall(m, px, py, pb, pt, qx, qy, qb, qt, sharedNormal, edgeLength)
   local dx, dy = qx - px, qy - py
-  local l = sqrt(dx * dx + dy * dy)
+  local l = edgeLength or sqrt(dx * dx + dy * dy)
   if l < 1e-6 then return end
   -- All four vertices of this wall have the same normal. Reuse shared
   -- cardinal vectors for grid-aligned edges; arbitrary polygon edges get one
@@ -654,7 +654,7 @@ local function windowBand(m, px, py, qx, qy, z0, h)
   local gh = rowH * 0.55
   for r = 0, rows - 1 do
     local zb = base + r * rowH
-    wall(m, ax, ay, zb, zb + gh, bx, by, zb, zb + gh, normal)
+    wall(m, ax, ay, zb, zb + gh, bx, by, zb, zb + gh, normal, l)
   end
 end
 

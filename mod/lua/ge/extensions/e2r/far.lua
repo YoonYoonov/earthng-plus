@@ -893,7 +893,7 @@ local function buildLevel(L, P, cam, pause, out)
   -- level 0's sunk canopy; it came in from 1.4 km past them, and the woods from the far ring to
   -- 6.4 km stood as a painted sheet (user, 13.11).
   local HL = H
-  if next(RQ) then
+  if next(RQ) and next(LQ) then
     -- Most colour-map cells need no terrain lift (for example, bare ground or
     -- a map tile without raised forest/building coverage). Keep HL aliased to H
     -- until the first actual positive lift, then materialize the lifted array.
@@ -1012,6 +1012,7 @@ local function buildLevel(L, P, cam, pause, out)
   end
   -- node (a, b) on raster R's colour map (its material), lifted
   local TN = {}
+  local sharedNormals = HL == H
   local function tnode(R, a, b)
     local name = R.texMat
     local m = mesh(name, true)
@@ -1021,15 +1022,14 @@ local function buildLevel(L, P, cam, pause, out)
     local k = b * w + a + 1
     local ref = map[k]
     if ref then return ref end
-    local sharedNormal = HL == H
-    local n = sharedNormal and Nn[k] or TN[k]
+    local n = sharedNormals and Nn[k] or TN[k]
     if not n then
       local h = HL[k]
       local hl, hr, hd, hu = sampleH(a - 1, b, true), sampleH(a + 1, b, true), sampleH(a, b - 1, true), sampleH(a, b + 1, true)
       local gx, gy = grade(h, hl, hr), grade(h, hd, hu)
       local l = sqrt(gx * gx + gy * gy + 1)
       n = POINT(-gx / l, -gy / l, 1 / l)
-      if sharedNormal then Nn[k] = n else TN[k] = n end
+      if sharedNormals then Nn[k] = n else TN[k] = n end
     end
     local x, y = sq[1] + a * s, sq[2] + b * s
     local u, v = texUV(R, x, y)

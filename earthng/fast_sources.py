@@ -418,6 +418,10 @@ class Terrain:
     def __init__(self, cache, frame=None, zoom=12):
         self.cache, self.frame, self.zoom = Path(cache), frame or Frame(), zoom
         self.images = OrderedDict()
+        # DEM acquisition is complete before a Terrain instance is created. Cache both
+        # present and absent tile lookups so sparse high-zoom mosaics do not repeat the
+        # same filesystem walk through every parent zoom for each sampling block.
+        self._has_cache = OrderedDict()
         self.coarse = Terrain(cache, self.frame, zoom - 1) if zoom > 12 else None
         self._native = None
 
@@ -434,9 +438,17 @@ class Terrain:
         return self._native or None
 
     def has(self, a, b):
-        if (self.cache / 'terrain' / str(self.zoom) / str(a) / f'{b}.png').exists():
-            return True
-        return self.zoom > 12 and self.coarse.has(a // 2, b // 2)
+        key = (a, b)
+        if key in self._has_cache:
+            self._has_cache.move_to_end(key)
+            return self._has_cache[key]
+        present = (self.cache / 'terrain' / str(self.zoom) / str(a) / f'{b}.png').is_file()
+        if not present and self.zoom > 12:
+            present = self.coarse.has(a // 2, b // 2)
+        self._has_cache[key] = present
+        if len(self._has_cache) > 8192:
+            self._has_cache.popitem(last=False)
+        return present
 
     def upsampled(self, a, b):
         """Sample a missing tile directly from its nearest cached ancestor.

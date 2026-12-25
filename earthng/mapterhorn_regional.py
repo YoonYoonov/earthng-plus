@@ -18,6 +18,7 @@ SOURCE_MAX_ZOOM = 14
 SOURCE_SIZE = 512
 OUTPUT_SIZE = 256
 MISS_TTL_SECONDS = 30 * 86400
+RELEASE = '0.0.13'
 
 
 def _xy(lon: float, lat: float, zoom: int) -> tuple[float, float]:
@@ -43,11 +44,12 @@ def _tile_keys(index: dict, zoom: int) -> set[tuple[int, int]]:
 
 def _paths(cache, zoom, x, y):
     cache = Path(cache)
-    raw = cache / "terrain" / "mapterhorn" / "regional" / str(zoom) / str(x) / f"{y}.webp"
-    miss = cache / "terrain" / "mapterhorn" / "regional-miss" / str(zoom) / str(x) / f"{y}.json"
+    raw = cache / "terrain" / "mapterhorn" / "regional" / RELEASE / str(zoom) / str(x) / f"{y}.webp"
+    miss = cache / "terrain" / "mapterhorn" / "regional-miss" / RELEASE / str(zoom) / str(x) / f"{y}.json"
+    provenance = raw.with_suffix(".source.json")
     outputs = [cache / "terrain" / str(zoom + 1) / str(2 * x + dx) / f"{2 * y + dy}.png"
                for dx in (0, 1) for dy in (0, 1)]
-    return raw, miss, outputs
+    return raw, miss, outputs, provenance
 
 
 def _fresh_miss(path: Path) -> bool:
@@ -70,8 +72,12 @@ def audit(index: dict, cache) -> list[Path]:
             archive = catalog.get(coverage.z6_parent(zoom, x, y))
             if archive is None or zoom > archive["max_zoom"]:
                 continue
-            raw, miss, outputs = _paths(cache, zoom, x, y)
-            if all(p.is_file() for p in outputs):
+            raw, miss, outputs, provenance = _paths(cache, zoom, x, y)
+            try:
+                source = json.loads(provenance.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                source = {}
+            if source.get("release") == RELEASE and source.get("md5") == archive["md5"] and all(p.is_file() for p in outputs):
                 continue
             if _fresh_miss(miss):
                 continue
@@ -99,9 +105,7 @@ def fetch(path: Path, cache=None):
     path = Path(path)
     zoom, x, y = int(path.parents[1].name), int(path.parent.name), int(path.stem)
     cache = Path(cache) if cache is not None else path.parents[5]
-    raw, miss, outputs = _paths(cache, zoom, x, y)
-    if all(p.is_file() for p in outputs):
-        return
+    raw, miss, outputs, provenance = _paths(cache, zoom, x, y)
     if _fresh_miss(miss):
         return
 
@@ -152,4 +156,8 @@ def fetch(path: Path, cache=None):
             temporary = target.with_name(f"{target.stem}.{os.getpid()}.part.png")
             crop.save(temporary, format="PNG", optimize=False)
             os.replace(temporary, target)
+    provenance.parent.mkdir(parents=True, exist_ok=True)
+    provenance_tmp = provenance.with_name(provenance.name + f".{os.getpid()}.part")
+    provenance_tmp.write_text(json.dumps({"release": RELEASE, "md5": archive_meta["md5"]}), encoding="utf-8")
+    os.replace(provenance_tmp, provenance)
     miss.unlink(missing_ok=True)

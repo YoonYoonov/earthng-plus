@@ -508,10 +508,23 @@ def _write_json(archive, path, value):
 
 # The data every pack is built from; build_country(credits=) adds the optional sources
 # (est_dem.credit, est_roads.CREDIT). A pack shared without this repo still names them.
-CREDITS = ({'source': 'OpenStreetMap contributors', 'data': 'map data', 'license': 'ODbL-1.0',
-            'url': 'https://www.openstreetmap.org/copyright'},
-           {'source': 'Terrarium elevation tiles (AWS Terrain Tiles)', 'data': 'elevation',
-            'url': 'https://registry.opendata.aws/terrain-tiles/'})
+_OSM_CREDIT = {'source': 'OpenStreetMap contributors', 'data': 'map data', 'license': 'ODbL-1.0',
+               'url': 'https://www.openstreetmap.org/copyright'}
+_AWS_DEM_CREDIT = {'source': 'Terrarium elevation tiles (AWS Terrain Tiles)', 'data': 'fallback elevation',
+                   'url': 'https://registry.opendata.aws/terrain-tiles/'}
+_MAPTERHORN_DEM_CREDIT = {'source': 'Mapterhorn elevation data and contributing providers', 'data': 'elevation',
+                          'url': 'https://mapterhorn.com/attribution/'}
+
+
+def elevation_credits():
+    """Credits for the source chain used by this build, including Mapterhorn's AWS fallback."""
+    source = os.environ.get('EARTHNG_DEM_SOURCE', 'mapterhorn').strip().lower()
+    if source == 'mapterhorn':
+        return [_MAPTERHORN_DEM_CREDIT, _AWS_DEM_CREDIT]
+    return [_AWS_DEM_CREDIT]
+
+
+CREDITS = (_OSM_CREDIT, *elevation_credits())
 
 
 def _credits_text(title, credits):
@@ -1259,7 +1272,7 @@ def build_country(country_id, title, version, regions, out, bbox=None, emit=prin
                 manifest['look'] = look
             if include:
                 manifest['include'] = include
-            manifest['credits'] = [*CREDITS, *(credits or ())]
+            manifest['credits'] = [*(_OSM_CREDIT,), *elevation_credits(), *(credits or ())]
             for key, value in (extra or {}).items():
                 manifest.setdefault(key, value)
             if photo_index is not None:

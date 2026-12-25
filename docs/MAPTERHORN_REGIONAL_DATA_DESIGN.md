@@ -78,3 +78,9 @@ The existing `mapterhorn_dem.py` currently consumes the global z12/512 tile endp
 EarthNG's `fast_sources.Terrain` now supports recursive z12–z16 tile sampling with parent fallback, and source-index identity tracks cached tiles through z16. `dem_zoom()` selects the deepest zoom found in the selected region. The existing native sampler is deliberately limited to z12/z13; z14+ currently uses the Python path. Map-pack terrain sampling selects a 5 m output grid for z14+ data.
 
 This does not fetch or create regional tiles yet. It makes the downstream pipeline capable of consuming normalized 256 px Terrarium PNGs at z14–z16 once a release-bound PMTiles reader and normalizer are implemented.
+
+## Implemented: release coverage metadata
+
+`earthng/mapterhorn_coverage.py` now reads the pinned `0.0.13` `download_urls.json` catalogue, validates archive names and metadata, caches the last known-good list, and resolves z6 archive coverage / maximum zoom. The builder reports the number of regional archives intersecting the selected map and the deepest listed zoom.
+
+This is a discovery step only. It does not fetch PMTiles bytes, and the sampler continues to use the global/local tiles currently present in its cache. A release-bound PMTiles range reader remains required before regional archive data can be consumed.

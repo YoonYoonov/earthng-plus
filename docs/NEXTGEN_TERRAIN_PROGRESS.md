@@ -303,3 +303,6 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - The API deliberately returns unknown for z13+ regional tiles. The global z12 classification must not be inherited by a regional PMTiles tile merely because it occupies the same geographic area.
 - The class map is cached outside game packs and is not added to ZIP/runtime assets. No DSM ground filter is enabled yet; source-aware filtering still needs neighbour halo, nodata handling, per-row metric scale and visual/quantitative validation. Redistribution/licence implications of derived classification data remain subject to review.
 - No tests, executable build or game launch were run. This is a source-level implementation and review only.
+
+
+- Follow-up static review corrected the frame-signature check to compare the four Zstandard magic bytes directly. The class-map reader is pinned to immutable upstream commit `8c09ea1d64a49fd1f9ee9e0eda95ba7edce76d9b`; the payload SHA-256 remains the published `13d9af…498a1`. No runtime test was run.

@@ -17,7 +17,7 @@ local floor, max, min, sqrt, abs = math.floor, math.max, math.min, math.sqrt, ma
 local okData, DATA = pcall(require, 'ge/extensions/e2r/kit_cells')
 if not okData or type(DATA) ~= 'table' then DATA = {cells = {}, bands = {}, walls = {}} end
 M.data = DATA
-M.ART = '/e2r_stream/fast-art/v10/real/kit_cells.color.dds'
+M.ART = '/e2r_stream/fast-art/v14/real/kit_cells.color.dds'
 M.CELLS, M.CELLS2, M.TRIM = 'kit_cells', 'kit_cells2', 'kit_trim'
 
 local HMOD = 2147483647

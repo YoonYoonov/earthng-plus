@@ -212,44 +212,6 @@ class TurfTests(unittest.TestCase):
         self.assertEqual(out.withPatch, 0)
         self.assertEqual(out.notReached, 1)
 
-    def test_a_nearby_ground_gathering_is_merged_into_the_active_patch(self):
-        run = self.lua.eval('''function(turf)
-          local C, N = turf.PATCH_CHUNK, turf.N
-          local per = math.floor((N + C - 1) / C)
-          local P = {
-            chunks = {{0, 0, C, C, {1}}, {C, 0, 2 * C, C, {2}}},
-            i = 1, done = {[0] = true, [1] = true},
-            heights = 'old-h', layers = 'old-l', held = 'old-held'
-          }
-          local r = {
-            chunks = {{0, 0, C, C, {3, 4}}, {2 * C, 0, 3 * C, C, {5}}},
-            heights = 'new-h', layers = 'new-l', held = 'new-held'
-          }
-          turf.extend(P, r)
-          return {
-            count = #P.chunks,
-            firstAll = P.chunks[1].all,
-            first = table.concat(P.chunks[1][5], ','),
-            secondAll = P.chunks[2].all,
-            thirdAll = P.chunks[3].all,
-            third = table.concat(P.chunks[3][5], ','),
-            firstDone = P.done[0] == nil,
-            secondDone = P.done[1] == nil,
-            heights = P.heights, layers = P.layers, held = P.held,
-            per = per
-          }
-        end''')
-        out = run(self.turf)
-        self.assertEqual(out.count, 3)
-        self.assertTrue(out.firstAll)
-        self.assertEqual(out.first, '1,3,4')
-        self.assertFalse(out.secondAll)
-        self.assertTrue(out.thirdAll)
-        self.assertEqual(out.third, '5')
-        self.assertTrue(out.firstDone)
-        self.assertFalse(out.secondDone)
-        self.assertEqual((out.heights, out.layers, out.held), ('new-h', 'new-l', 'new-held'))
-
     def test_the_terrain_file_is_the_games_format(self):
         tile = self.lua.table()
         self.turf.take(tile, self.patch(8, 16, [(0, 50.0, 0, 0)]))

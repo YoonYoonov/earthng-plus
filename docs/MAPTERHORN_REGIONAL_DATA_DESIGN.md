@@ -163,7 +163,7 @@ Until that evidence chain is available, retain raw regional samples and do not r
 
 The 4096×4096 tile grid uses two row-major bits per z12 tile: 0 sea/unknown, 1 GLO30 DSM, 2 confirmed DTM, 3 possible DTM. The published index-only class map uses the possible-DTM state for candidate national sources because exact polygon coverage was not supplied to that build. It must not be interpreted as confirmed bare-earth coverage.
 
-The reader deliberately returns no class for z13+ regional PMTiles tiles. The global class map describes global z12 source selection only; it cannot classify a regional archive tile. The binary remains in the generator cache and is not packaged into the game ZIP. No ground filtering is active yet. A future filter must process only explicitly classified DSM data with neighbouring tile context and no-data handling. Redistribution and derived-data licensing remain subject to review.
+The reader deliberately returns no class for z13+ regional PMTiles tiles. The global class map describes global z12 source selection only; it cannot classify a regional archive tile. The binary remains in the generator cache and is not packaged into the game ZIP. At the time this reader was first added, ground filtering was not yet active; the later “Classified global DSM ground filtering” section documents its subsequent implementation. Redistribution and derived-data licensing remain subject to review.
 
 
 ## Classified global DSM ground filtering

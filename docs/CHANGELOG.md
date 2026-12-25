@@ -1,3 +1,9 @@
+## Build 0.084 · keep terrain below bridge decks (2026-12-25)
+
+- Ported the upstream bridge-deck ground-pressing fix: the terrain lattice is pressed below ordinary bridge strips, to the underside clearance of the deck, so hillside DEM ground cannot protrude through the road surface.
+- Bridge pressing is limited to the deck footprint; railway tracks and surrounding terrain are not changed.
+- Added a regression test for a bridge running along a hillside. Static/test-suite confirmation is recorded separately from in-game verification.
+
 ## Build 0.083 · make build-number HUD fully static (2026-12-25)
 
 - Removed the Build Number HUD's Grass Debug event listener and all runtime data dependency. The app now renders the build ID as a static literal, updated once per build.

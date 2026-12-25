@@ -1,3 +1,7 @@
+## Build 0.081 · 2026-12-25
+- Restored `generator.lua` byte-for-byte from the preserved `stable/0.2` Build 0.034 snapshot for a building-generation regression test. All later generator changes relative to that stable snapshot are rolled back in this test build.
+- Build markers advanced to 0.081. The stable/0.2 branch itself is unchanged.
+
 ## Build 0.080 · return to the pre-collision/pre-bridge baseline (2026-12-25)
 
 - Restored runtime and turf-streaming sources to the Build 0.075 state, after the beech/oak deadwood restoration and before the bridge-deck and ground-collision experiments.

@@ -375,24 +375,37 @@ def source_identity(source, dem, point=None, box=None):
     h = hashlib.sha256(VERSION.encode() + (b'' if fast_profile.EXACT else b'-cg')
                        + json.dumps(index, sort_keys=True).encode())
     for x, y in dem_tiles(index['package_box']):
-        # the z12 tile and its z13 children (a local DEM burnt finer, est_dem)
-        for zoom, a, b in [(12, x, y)] + [(13, 2 * x + i, 2 * y + j) for i in (0, 1) for j in (0, 1)]:
-            p = dem / 'terrain' / str(zoom) / str(a) / f'{b}.png'
-            if p.exists():
-                st = p.stat()
-                h.update(f'{zoom}/{a}/{b}:{st.st_size}:{st.st_mtime_ns}'.encode())
+        # Fingerprint every supported child zoom. Regional tiles may cover only part of a
+        # parent; hashing the exact files makes any local source update invalidate this index.
+        for zoom in range(12, 17):
+            factor = 1 << (zoom - 12)
+            for a in range(x * factor, (x + 1) * factor):
+                folder = dem / 'terrain' / str(zoom) / str(a)
+                if not folder.is_dir():
+                    continue
+                for b in range(y * factor, (y + 1) * factor):
+                    p = folder / f'{b}.png'
+                    if p.is_file():
+                        st = p.stat()
+                        h.update(f'{zoom}/{a}/{b}:{st.st_size}:{st.st_mtime_ns}'.encode())
     return VERSION + '-' + h.hexdigest()[:16], index
 
 
 def dem_zoom(dem, box):
-    """13 when a local DEM was burnt into z13 tiles under the box (est_dem), else 12."""
-    for x, y in dem_tiles(box):
-        for i in (0, 1):
-            for j in (0, 1):
-                if (Path(dem) / 'terrain' / '13' / str(2 * x + i) / f'{2 * y + j}.png').exists():
-                    return 13
+    """Deepest cached DEM zoom under box (z12–z16); missing tiles fall back recursively."""
+    root = Path(dem) / 'terrain'
+    parents = dem_tiles(box)
+    for zoom in range(16, 12, -1):
+        factor = 1 << (zoom - 12)
+        for x, y in parents:
+            for a in range(x * factor, (x + 1) * factor):
+                folder = root / str(zoom) / str(a)
+                if not folder.is_dir():
+                    continue
+                for b in range(y * factor, (y + 1) * factor):
+                    if (folder / f'{b}.png').is_file():
+                        return zoom
     return 12
-
 
 class Terrain:
     """Vectorized, offline Terrarium samples with a tile-independent pixel grid.
@@ -405,7 +418,7 @@ class Terrain:
     def __init__(self, cache, frame=None, zoom=12):
         self.cache, self.frame, self.zoom = Path(cache), frame or Frame(), zoom
         self.images = OrderedDict()
-        self.coarse = Terrain(cache, self.frame) if zoom == 13 else None
+        self.coarse = Terrain(cache, self.frame, zoom - 1) if zoom > 12 else None
         self._native = None
 
     def __getstate__(self):
@@ -416,14 +429,14 @@ class Terrain:
         if self._native is None:
             import native_tool
             kernels = native_tool.kernels()
-            self._native = (kernels and kernels.dem(self.cache, self.zoom, self.frame.crs, self.frame.cx,
-                                                    self.frame.cy, LIFT)) or False
+            self._native = (kernels and self.zoom <= 13 and kernels.dem(self.cache, self.zoom, self.frame.crs, self.frame.cx,
+                                                                    self.frame.cy, LIFT)) or False
         return self._native or None
 
     def has(self, a, b):
         if (self.cache / 'terrain' / str(self.zoom) / str(a) / f'{b}.png').exists():
             return True
-        return self.zoom == 13 and self.coarse.has(a // 2, b // 2)
+        return self.zoom > 12 and self.coarse.has(a // 2, b // 2)
 
     def upsampled(self, a, b):
         """z13 tile a/b from the z12 heights: pixel X of z13 is pixel X/2 of z12."""
@@ -437,7 +450,7 @@ class Terrain:
         key = (a, b)
         if key not in self.images:
             path = self.cache / 'terrain' / str(self.zoom) / str(a) / f'{b}.png'
-            if not path.exists() and self.zoom == 13:
+            if not path.exists() and self.zoom > 12:
                 self.images[key] = self.upsampled(a, b)
             elif not path.exists():
                 raise FileNotFoundError(f'no_dem: {path}')
@@ -456,7 +469,7 @@ class Terrain:
         if (tx == a0).all() and (ty == b0).all():     # the usual case: one PNG
             return self.image(a0, b0)[y % 256, x % 256]
         out = np.empty(len(x), dtype=float)
-        keys = tx * 65536 + ty                          # z12/z13 tile indices are 0..8191
+        keys = tx * 65536 + ty                          # supported tile indices stay below 65536
         for key in np.unique(keys).tolist():
             mask = keys == key
             a, b = divmod(key, 65536)

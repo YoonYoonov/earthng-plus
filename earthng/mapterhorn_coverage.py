@@ -19,8 +19,8 @@ MAX_BYTES = 4 * 1024 * 1024
 MAX_AGE_SECONDS = 7 * 86400
 MIN_ZOOM = 13
 MAX_ZOOM = 30
-_NAME = re.compile(r"6-([0-9]+)-([0-9]+)\.pmtiles\\Z")
-_MD5 = re.compile(r"[0-9a-f]{32}\\Z")
+_NAME = re.compile(r"6-([0-9]+)-([0-9]+)\.pmtiles\Z")
+_MD5 = re.compile(r"[0-9a-f]{32}\Z")
 
 
 def _valid_int(value, minimum, maximum):

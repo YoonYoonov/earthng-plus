@@ -251,3 +251,13 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - Re-audited the upstream DSM-ground pipeline. BeamNG.Earth applies its morphological ground filter to global z12 surface-model tiles with a 96-pixel neighbour halo, and uses source classification / regional DTM knowledge to avoid treating every elevation tile identically. Its regional LiDAR DTM is not blindly passed through the DSM filter.
 - Decision: do not apply a generic smoothing/ground-removal filter to all EarthNG tiles. That would risk erasing real ridges, altering bare-earth LiDAR, flattening coastal terrain and introducing tile-edge seams. The next implementation must first add explicit source semantics (DSM vs DTM/unknown), land/no-data handling and neighbour-aware processing; only known DSM coverage should be filtered. Preserve original source tiles so filtering can be rebuilt or disabled.
 - No tests, game build or executable packaging were run. This was a source-level correction and upstream architecture review only.
+
+
+### 2026-12-26 — PMTiles cache concurrency hardening
+
+- Re-audited the current PMTiles reader against BeamNG.Earth's archive implementation. Confirmed the upstream binding format is `format: 1` with per-archive MD5, size and per-mirror strong ETags; the configured default CDN host resolves to `tiles.tgforever.net`, matching the current default binding URL.
+- Found a same-process race in the shared PMTiles cache: multiple regional workers can request the same archive header/root/leaf range concurrently, while PID-only temporary filenames collide between threads.
+- Added a same-directory atomic cache writer using unique temporary files, flush/fsync and `os.replace` for header, root-directory and leaf-directory cache entries. Concurrent writers can no longer overwrite each other's temporary file.
+- Reduced the parsed-directory LRU from 128 to 16 entries. The old theoretical upper bound was up to 2 GiB at the 16 MiB per-directory safety limit; the new bound is 256 MiB, before Python object overhead.
+- Kept the archive release/MD5 namespace and strict If-Match/ETag/Content-Range checks unchanged. This hardening affects only build-time cache reliability; game runtime and ZIP format are untouched.
+- No automated tests, executable build or game launch were run. The change is source-reviewed only.

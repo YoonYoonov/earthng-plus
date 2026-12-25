@@ -6,6 +6,7 @@ the archive reader must enforce the release's integrity/ETag bindings before usi
 from __future__ import annotations
 
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -132,11 +133,14 @@ def coverage_summary(index: dict, cache) -> dict:
     parents = set()
     for entry in index.get("tiles", {}).values():
         west, south, east, north = entry["coverage"]
-        for lon, lat in ((west, south), (west, north), (east, south), (east, north)):
-            lat = max(-85.0511287798, min(85.0511287798, lat))
-            x = int((lon + 180.0) / 360.0 * 64)
-            y = int((1.0 - __import__("math").asinh(__import__("math").tan(__import__("math").radians(lat))) / __import__("math").pi) / 2.0 * 64)
-            parents.add((max(0, min(63, x)), max(0, min(63, y))))
+        south = max(-85.0511287798, min(85.0511287798, south))
+        north = max(-85.0511287798, min(85.0511287798, north))
+        x0 = max(0, min(63, math.floor((west + 180.0) / 360.0 * 64)))
+        x1 = max(0, min(63, math.floor((east + 180.0) / 360.0 * 64)))
+        y0 = max(0, min(63, math.floor((1.0 - math.asinh(math.tan(math.radians(north))) / math.pi) / 2.0 * 64)))
+        y1 = max(0, min(63, math.floor((1.0 - math.asinh(math.tan(math.radians(south))) / math.pi) / 2.0 * 64)))
+        parents.update((x, y) for x in range(min(x0, x1), max(x0, x1) + 1)
+                       for y in range(min(y0, y1), max(y0, y1) + 1))
     selected = [catalog[key] for key in sorted(parents) if key in catalog]
     return {
         "release": RELEASE,

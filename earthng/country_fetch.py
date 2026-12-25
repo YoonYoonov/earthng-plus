@@ -658,6 +658,17 @@ def fetch_dem(index, dem, emit=print, cancel=None):
              f"z{regional.SOURCE_MAX_ZOOM + 1}).")
         run_jobs(regional_jobs, lambda path: regional.fetch(path, dem), 'regional LiDAR tiles', workers=8)
 
+        # Regional archive metadata does not declare a vertical datum. Reconcile only small,
+        # high-confidence offsets measured against trusted global overlap; never guess a geoid shift.
+        try:
+            import mapterhorn_vertical as vertical
+            adjusted, restored = vertical.apply(index, dem, emit)
+            emit(f'Regional vertical alignment: {adjusted} tiles aligned, {restored} stale corrections restored; '
+                 f'large/uncertain offsets left untouched.')
+        except (OSError, ValueError) as exc:
+            emit(f'Regional vertical alignment unavailable; keeping acquired elevations '
+                 f'({type(exc).__name__}: {exc}).')
+
 
 def dem_ahead_index(box=None, outline=None):
     """An index-like {'tiles': {key: {'coverage'}}} of the cells a cut may keep, known before the

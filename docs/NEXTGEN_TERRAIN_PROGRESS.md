@@ -419,7 +419,7 @@ The regional source payload is retained externally and the 512→4×256 conversi
 ### 2026-12-26 — Reduce vertical-alignment reference I/O and interpolation overhead
 
 - Reviewed the regional vertical-alignment pass. At z14–z16, multiple regional tiles share the same global z13 reference, but the previous implementation reopened and SHA-256 hashed that same PNG for every child tile.
-- Added a 32-entry per-build LRU of decoded global reference heights and their SHA-256 fingerprints. A shared parent reference is now decoded and hashed once while the cache remains bounded (about 2 MiB of float32 height data at full occupancy, excluding Python overhead).
+- Added a 32-entry per-build LRU of decoded global reference heights and their SHA-256 fingerprints. A shared parent reference is now decoded and hashed once while the cache remains bounded (about 8 MiB of float32 height data at full occupancy, excluding Python overhead).
 - Replaced the nested Python loops that built the 512×512 correction field with equivalent vectorized NumPy interpolation along X and Y. The same tile-centre offsets, neighbour propagation and zero-fade boundary convention are retained; only evaluation overhead changes.
 - No source selection, confidence thresholds, correction limits, provenance rules, output PNG format, runtime, ZIP schema or offline behavior changed.
 - Static source review only. No tests, numerical equivalence comparison, benchmark, pack build, executable build or game launch were run. The performance effect and in-game vertical continuity remain unverified.

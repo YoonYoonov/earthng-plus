@@ -8,7 +8,7 @@ angular.module('beamng.apps')
     scope: true,
     link: function (scope) {
       scope.build = '--';
-      scope.$on('EarthNGGrassDebugUpdate', function (event, payload) {
+      scope.$on('EarthNGBuildNumberUpdate', function (event, payload) {
         if (!payload || payload.build == null) return;
         scope.$evalAsync(function () {
           scope.build = String(payload.build);

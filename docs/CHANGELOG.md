@@ -1,3 +1,10 @@
+## Build 0.078 · isolate ground-streaming collision fix (2026-12-25)
+
+- Retained the Build 0.077 speed-aware ground gathering, active-patch merging and collision rebuild tracking.
+- Reverted only the Build 0.076 bridge-deck terrain pressing pass for this A/B test; bridge behavior returns to the pre-0.076 implementation.
+- Fixed the compact build-number HUD so it receives its own once-per-second build event and no longer depends on the grass diagnostics panel being visible.
+- Build markers synchronized to 0.078. This build is intended to isolate collision-streaming behavior; in-game FPS and collision validation are pending.
+
 ## Build 0.077 · prevent collision gaps during fast tile streaming (2026-12-25)
 
 - Ported the 1.4.2 ground-streaming fix: when a TerrainBlock patch is in progress, tiles containing the car or within its speed-scaled look-ahead are gathered alongside it and merged into the active patch instead of waiting for the full patch to finish.

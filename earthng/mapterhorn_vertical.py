@@ -156,7 +156,6 @@ def apply(index: dict, cache, emit=print):
     class_map = mapterhorn_class.load(cache)
     catalog = coverage.load_catalog(cache)
     candidates = {}
-    references = {}
     all_tiles = {}
 
     for zoom in range(regional.SOURCE_MIN_ZOOM, regional.SOURCE_MAX_ZOOM + 1):
@@ -164,7 +163,7 @@ def apply(index: dict, cache, emit=print):
         if len(keys) > regional.MAX_SOURCE_TILES[zoom]:
             continue
         for x, y in sorted(keys):
-            raw, miss, outputs, provenance = regional._paths(cache, zoom, x, y)
+            raw, miss, outputs, _provenance = regional._paths(cache, zoom, x, y)
             if not raw.is_file() or miss.is_file():
                 continue
             all_tiles[(zoom, x, y)] = (raw, outputs)
@@ -189,7 +188,6 @@ def apply(index: dict, cache, emit=print):
                 estimate.update({"raw_sha256": hashlib.sha256(payload).hexdigest(),
                                  "reference_sha256": reference_sha, "global_class": source_class})
                 candidates[key] = estimate
-                references[key] = (raw, outputs, provenance)
             except (OSError, ValueError):
                 continue
 

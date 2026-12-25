@@ -352,6 +352,34 @@ local function heightOf(R, fx, fy)
   return ((a * (1 - tu) + b * tu) * (1 - tv) + (c * (1 - tu) + d * tu) * tv) / 4 - 500
 end
 
+-- Class coverage and elevation are read together for mesh nodes. The old path
+-- called rasterAt/hasData and then heightOf, converting the same coordinates
+-- and locating the same source pixel twice for every node.
+local function rasterHeight(R, fx, fy)
+  local gu, gv = fx / R.step - R.u0, fy / R.step - R.v0
+  if gu < 0 or gv < 0 or gu > R.nu or gv > R.nv then return nil end
+  local cu, cv = floor(gu), floor(gv)
+  if cu >= R.nu then cu = R.nu - 1 end
+  if cv >= R.nv then cv = R.nv - 1 end
+  local cls = R.mips[0]
+  if cu < 0 or cv < 0 or cls.cls[cv * R.nu + cu] == NO_DATA then return nil end
+  local iu, iv = cu, cv
+  local tu, tv = gu - iu, gv - iv
+  local w, e = R.nu + 1, R.elev
+  local k = iv * w + iu
+  local a, b, c, d = e[k], e[k + 1], e[k + w], e[k + w + 1]
+  if a == 0 or b == 0 or c == 0 or d == 0 then
+    local best, bestD = 0, 9
+    if a ~= 0 and tu + tv < bestD then best, bestD = a, tu + tv end
+    if b ~= 0 and 1 - tu + tv < bestD then best, bestD = b, 1 - tu + tv end
+    if c ~= 0 and tu + 1 - tv < bestD then best, bestD = c, tu + 1 - tv end
+    if d ~= 0 and 2 - tu - tv < bestD then best = d end
+    if best == 0 then return nil end
+    return best / 4 - 500
+  end
+  return ((a * (1 - tu) + b * tu) * (1 - tv) + (c * (1 - tu) + d * tu) * tv) / 4 - 500
+end
+
 -- The other mounted regions in the landing frame: a box and an affine each way, fitted at the
 -- box's centre (regions of one UTM zone differ by a translation; across a zone border the turn of
 -- ~2 degrees bends less than a raster pixel over the view). A projection per sample point made a
@@ -438,6 +466,37 @@ local function rasterAt(x, y)
       if o.R then
         local fx, fy = toRegion(o, x, y)
         if hasData(o.R, fx, fy) then RS.last = o; return o.R, fx, fy end
+      end
+    end
+  end
+  return nil
+end
+
+-- Fast path for elevation-only sampling: test coverage and interpolate from
+-- the same coordinate transform, without a second raster lookup.
+local function rasterHeightAt(x, y)
+  local home = RS.home
+  if home then
+    local h = rasterHeight(home, x, y)
+    if h ~= nil then return h end
+  end
+  RS.blocks = RS.blocks or {}
+  local last = RS.last
+  if last and last.R then
+    local fx, fy = toRegion(last, x, y)
+    local h = rasterHeight(last.R, fx, fy)
+    if h ~= nil then return h end
+  end
+  for _, o in ipairs(candidates(x, y)) do
+    if o ~= last then
+      if o.R == nil then
+        o.R = loadRaster(o.r, RS.pause) or false
+        if o.R then o.R.other = o end
+      end
+      if o.R then
+        local fx, fy = toRegion(o, x, y)
+        local h = rasterHeight(o.R, fx, fy)
+        if h ~= nil then RS.last = o; return h end
       end
     end
   end
@@ -628,8 +687,7 @@ local function buildLevel(L, P, cam, pause, out)
       local x = sq[1] + a * s
       local h
       if not (inner and x > inner[1] and x < inner[3] and y > inner[2] and y < inner[4]) and (x - cam.x) ^ 2 + dy2 <= view2 then
-        local R, fx, fy = rasterAt(x, y)
-        h = R and heightOf(R, fx, fy)
+        h = rasterHeightAt(x, y)
       end
       if h then
         if circle then h = h - nearDrop(sqrt((x - circle[1]) ^ 2 + (y - circle[2]) ^ 2), circle[4]) end
@@ -726,8 +784,7 @@ local function buildLevel(L, P, cam, pause, out)
   -- raw DEM, then the same bend the node already has. Comparing bent samples would lift a rim
   -- toward a nearer, less curved point and open a lip above the ground.
   local function rawAt(x, y)
-    local R, fx, fy = rasterAt(x, y)
-    return R and heightOf(R, fx, fy)
+    return rasterHeightAt(x, y)
   end
   local function place(x, y, raw)
     if circle then raw = raw - nearDrop(sqrt((x - circle[1]) ^ 2 + (y - circle[2]) ^ 2), circle[4]) end
@@ -1072,7 +1129,35 @@ local function buildLandmarks(p, cam, minD, pause, out)
     m, top, glass = nil, nil, nil
   end
   local src = RS.source
-  local picked = {}
+  -- Keep only the best visible landmarks while scanning. Sorting every candidate
+  -- before discarding all but LANDMARK_MAX made dense metro regions allocate and
+  -- sort many thousands of records that could never reach the mesh.
+  local picked, limit = {}, FAR.LANDMARK_MAX
+  local function keep(q)
+    local score, n = q[9], #picked
+    if n < limit then
+      n = n + 1
+      picked[n] = q
+      local i = n
+      while i > 1 do
+        local parent = floor(i / 2)
+        if picked[parent][9] <= score then break end
+        picked[i], picked[parent] = picked[parent], picked[i]
+        i = parent
+      end
+    elseif score > picked[1][9] then
+      picked[1] = q
+      local i = 1
+      while true do
+        local left, right = i * 2, i * 2 + 1
+        if left > n then break end
+        local child = right <= n and picked[right][9] < picked[left][9] and right or left
+        if picked[i][9] <= picked[child][9] then break end
+        picked[i], picked[child] = picked[child], picked[i]
+        i = child
+      end
+    end
+  end
   for _, R in ipairs(RS.list) do
     local fl, same = R.markFloats, R.region == src.region
     if not same and not R.other then fl = nil end
@@ -1080,14 +1165,15 @@ local function buildLandmarks(p, cam, minD, pause, out)
       local b = 8 * k
       local x, y, h = fl[b], fl[b + 1], fl[b + 3]
       if not same then x, y = fromRegion(R.other, x, y) end
-      local d = sqrt((x - p.x) ^ 2 + (y - p.y) ^ 2)
+      local dx, dy = x - p.x, y - p.y
+      local d = sqrt(dx * dx + dy * dy)
       if d > minD and d < FAR.VIEW and h >= 40 and h > d * FAR.LANDMARK_SIGHT then
-        picked[#picked + 1] = {x, y, bent(fl[b + 2], x, y, cam), h, fl[b + 4], fl[b + 5], fl[b + 6], d}
+        keep({x, y, bent(fl[b + 2], x, y, cam), h, fl[b + 4], fl[b + 5], fl[b + 6], d, h / d})
       end
       if k % 512 == 511 then pause() end
     end
   end
-  table.sort(picked, function(a, b) return a[4] / a[8] > b[4] / b[8] end)
+  table.sort(picked, function(a, b) return a[9] > b[9] end)
   local ox, oy = snap(p.x, 1000), snap(p.y, 1000)
   for n = 1, min(#picked, FAR.LANDMARK_MAX) do
     if not m then m, top, glass = newMesh('e2rfar_tower'), newMesh('e2rfar_tower_top'), newMesh('e2rfar_glass') end
@@ -1101,8 +1187,7 @@ local function buildLandmarks(p, cam, minD, pause, out)
     end
     -- the box stands on the coarse ground. A base taken from the fine valley floor sank
     -- the building into the coarser surface that bridges the valley.
-    local Rg, fx, fy = rasterAt(q[1], q[2])
-    local gh = Rg and heightOf(Rg, fx, fy)
+    local gh = rasterHeightAt(q[1], q[2])
     local gz = gh and bent(gh, q[1], q[2], cam)
     local z0 = (gz and max(z, gz) or z) - 1
     local z1 = z0 + h

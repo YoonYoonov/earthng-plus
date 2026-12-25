@@ -382,3 +382,11 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - Changed `Terrain.upsampled()` to walk up the parent chain until it finds the nearest cached ancestor tile, then map target pixel coordinates directly into that ancestor's lattice and perform one bilinear interpolation. If interpolation crosses a missing tile at the ancestor zoom, the existing sampler fallback handles that neighbour.
 - The target zoom, tile addressing, Terrarium values, and final 256×256 output remain unchanged. The optimization avoids generating intermediate zoom images; it does not change source selection or package-wide zoom policy.
 - Static reasoning/review only. No tests, numerical comparison, benchmark, pack build, executable build or game launch were run. Exact floating-point equivalence and performance gains remain unverified.
+
+### 2026-12-26 — Cache sparse DEM tile availability lookups
+
+- Reviewed the remaining package-wide high-zoom sampler overhead after direct-to-ancestor interpolation. Terrain.has still walked the filesystem once per zoom level for every tile query, even when the same absent z17/z16 tiles were revisited by adjacent profile-mosaic blocks.
+- Added a per-Terrain LRU cache for present and absent tile-availability results, bounded to 8,192 entries per zoom sampler. The cache includes ancestor fallback results, so repeated queries avoid repeated filesystem metadata calls through the parent chain.
+- This is safe for the current build lifecycle because DEM acquisition and normalization finish before the terrain sampler is constructed; source tiles are treated as immutable for that sampler's lifetime. The bounded cache limits memory use for large country packages.
+- Tile addressing, fallback selection, interpolated heights, source identity, road profiles, Lua runtime, pack schema and offline behaviour are unchanged.
+- Static source review only. No tests, benchmark, pack build, executable build or game launch were run; the reduction in filesystem calls and memory overhead remain unmeasured.

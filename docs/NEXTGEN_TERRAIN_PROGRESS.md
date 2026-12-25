@@ -298,10 +298,10 @@ The regional source payload is retained externally and the 512→4×256 conversi
 ### 2026-12-26 — Pinned global source-class map reader
 
 - Added `earthng/mapterhorn_class.py` for the upstream Mapterhorn 0.0.13 z12 class map. The download URL is pinned to a specific BeamNG.Earth Git commit, and the payload must match the published SHA-256 before it is cached.
-- Implemented a bounded decoder for the exact Zstandard frame profile used by the upstream encoder: single-segment frame, fixed 4-byte content size, raw and RLE blocks only, 128 KiB maximum block and exact 2 MiB decoded output. Unsupported compressed/reserved blocks, descriptors, lengths and trailing bytes fail closed.
+- Implemented a bounded decoder for the exact Zstandard frame profile used by the upstream encoder: single-segment frame, fixed 4-byte content size, raw and RLE blocks only, 128 KiB maximum block and exact 4 MiB decoded output. Unsupported compressed/reserved blocks, descriptors, lengths and trailing bytes fail closed.
 - Added row-major two-bit lookup for the 4096×4096 z12 grid. Class labels distinguish sea/unknown, GLO30 DSM, confirmed DTM and possible DTM. The published index-only map marks candidate national DTM coverage as possible DTM; it does not claim exact DTM coverage.
 - The API deliberately returns unknown for z13+ regional tiles. The global z12 classification must not be inherited by a regional PMTiles tile merely because it occupies the same geographic area.
-- The class map is cached outside game packs and is not added to ZIP/runtime assets. No DSM ground filter is enabled yet; source-aware filtering still needs neighbour halo, nodata handling, per-row metric scale and visual/quantitative validation. Redistribution/licence implications of derived classification data remain subject to review.
+- The class map is cached outside game packs and is not added to ZIP/runtime assets. At the time this class-map reader was first added, DSM filtering was not yet enabled; see the later classified-ground-filter entry below for the subsequent implementation and its remaining validation requirements. Redistribution/licence implications of derived classification data remain subject to review.
 - No tests, executable build or game launch were run. This is a source-level implementation and review only.
 
 

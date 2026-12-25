@@ -353,7 +353,7 @@ local function fixedCell(data, first, last, ox, oy, rect, pause, keep, grid)
     nx, ny, heights, wi = grid.nx, grid.ny, grid.heights, grid.after
   else
     nx, ny = u(), u()
-    if nx < 2 or ny < 2 or nx > 257 or ny > 257 then error('invalid source elevation grid') end
+    if nx < 2 or ny < 2 or nx > 401 or ny > 401 then error('invalid source elevation grid') end
     heights = fixedHeights(data, gridAt, last, nx * ny, s(), pause)
     if grid then grid.nx, grid.ny, grid.heights, grid.after = nx, ny, heights, wi end
   end
@@ -423,7 +423,7 @@ function M.cell(data, first, last, ox, oy, rect, pause, keep, grid)
     nx, ny, heights, pos = grid.nx, grid.ny, grid.heights, grid.after
   else
     nx, ny = u(), u()
-    if nx < 2 or ny < 2 or nx > 257 or ny > 257 then error('invalid source elevation grid') end
+    if nx < 2 or ny < 2 or nx > 401 or ny > 401 then error('invalid source elevation grid') end
     local h = 0
     heights = {}
     for k = 1, nx * ny do
@@ -476,21 +476,21 @@ function M.terrain(data, first, last, rect, pause)
       vals[k] = v
     end
     local nx, ny, zb = vals[1], vals[2], vals[3]
-    if nx < 2 or ny < 2 or nx > 257 or ny > 257 then error('invalid source elevation grid') end
+    if nx < 2 or ny < 2 or nx > 401 or ny > 401 then error('invalid source elevation grid') end
     local heights, low = fixedHeights(data, at, last, nx * ny, zb % 2 == 0 and zb / 2 or -(zb + 1) / 2, pause)
     local cell = {terrain = {rect = rect, nx = nx, ny = ny, heights = heights}, low = low}
     for _, kind in ipairs(KINDS) do cell[kind] = {} end
     return cell
   end
   local nx, ny = u(), u()
-  if nx < 2 or ny < 2 or nx > 257 or ny > 257 then error('invalid source elevation grid') end
+  if nx < 2 or ny < 2 or nx > 401 or ny > 401 then error('invalid source elevation grid') end
   local heights, h, low = {}, 0, math.huge
   for k = 1, nx * ny do
     local v = u()
     h = h + (v % 2 == 0 and v / 2 or -(v + 1) / 2)
     heights[k] = h / 10
     if heights[k] < low then low = heights[k] end
-    -- Terrain-only cells can have the same 257×257 grid as full cells. Yield at the
+    -- Terrain-only cells can have the same 401×401 grid as full cells. Yield at the
     -- same interval so one vista or foreign cell cannot monopolise a frame.
     if pause and k % 8192 == 0 then pause() end
   end

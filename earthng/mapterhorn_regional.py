@@ -1,0 +1,145 @@
+"""Selective Mapterhorn regional-LiDAR acquisition for EarthNG's 256 px sampler.
+
+Mapterhorn regional PMTiles contain 512 px WebP tiles at source zoom z13+. One source tile is
+split losslessly into four 256 px EarthNG tiles at zoom z+1. The current offline build caps
+regional acquisition at source z14 (EarthNG z15): this already supplies ~3 m pixels at mid
+latitudes without turning a whole-country build into a multi-terabyte near-field download.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+from pathlib import Path
+import time
+
+SOURCE_MIN_ZOOM = 13
+SOURCE_MAX_ZOOM = 14
+SOURCE_SIZE = 512
+OUTPUT_SIZE = 256
+MISS_TTL_SECONDS = 30 * 86400
+
+
+def _xy(lon: float, lat: float, zoom: int) -> tuple[float, float]:
+    lat = max(-85.0511287798, min(85.0511287798, lat))
+    n = 1 << zoom
+    return (min(n - 1e-9, max(0.0, (lon + 180.0) / 360.0 * n)),
+            min(n - 1e-9, max(0.0, (1.0 - math.asinh(math.tan(math.radians(lat))) / math.pi) * 0.5 * n))
+
+
+def _tile_keys(index: dict, zoom: int) -> set[tuple[int, int]]:
+    n = 1 << zoom
+    keys = set()
+    for entry in index.get("tiles", {}).values():
+        west, south, east, north = entry["coverage"]
+        x0, y0 = _xy(west, north, zoom)
+        x1, y1 = _xy(east, south, zoom)
+        # One source-tile halo keeps bilinear terrain sampling continuous at the build boundary.
+        for x in range(max(0, math.floor(x0) - 1), min(n - 1, math.floor(x1) + 1) + 1):
+            for y in range(max(0, math.floor(y0) - 1), min(n - 1, math.floor(y1) + 1) + 1):
+                keys.add((x, y))
+    return keys
+
+
+def _paths(cache, zoom, x, y):
+    cache = Path(cache)
+    raw = cache / "terrain" / "mapterhorn" / "regional" / str(zoom) / str(x) / f"{y}.webp"
+    miss = cache / "terrain" / "mapterhorn" / "regional-miss" / str(zoom) / str(x) / f"{y}.json"
+    outputs = [cache / "terrain" / str(zoom + 1) / str(2 * x + dx) / f"{2 * y + dy}.png"
+               for dx in (0, 1) for dy in (0, 1)]
+    return raw, miss, outputs
+
+
+def _fresh_miss(path: Path) -> bool:
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        return time.time() - float(doc["checked_at"]) < MISS_TTL_SECONDS
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def audit(index: dict, cache) -> list[Path]:
+    """Jobs are raw-tile cache paths; only catalogue-covered z13/z14 tiles are considered."""
+    import mapterhorn_coverage as coverage
+
+    catalog = coverage.load_catalog(cache)
+    jobs = []
+    for zoom in range(SOURCE_MIN_ZOOM, SOURCE_MAX_ZOOM + 1):
+        for x, y in sorted(_tile_keys(index, zoom)):
+            archive = catalog.get(coverage.z6_parent(zoom, x, y))
+            if archive is None or zoom > archive["max_zoom"]:
+                continue
+            raw, miss, outputs = _paths(cache, zoom, x, y)
+            if all(p.is_file() for p in outputs):
+                continue
+            if _fresh_miss(miss):
+                continue
+            if not raw.is_file():
+                jobs.append(raw)
+            else:
+                # A raw tile can be left by an interrupted normalization. Re-decode it.
+                jobs.append(raw)
+    return jobs
+
+
+def _write_miss(path: Path, url: str):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + f".{os.getpid()}.part")
+    temporary.write_text(json.dumps({"checked_at": time.time(), "source": url}), encoding="utf-8")
+    os.replace(temporary, path)
+
+
+def fetch(path: Path, cache=None):
+    """Fetch one PMTiles tile and split its 512 px WebP into four lossless 256 px Terrarium PNGs."""
+    from PIL import Image
+    import mapterhorn_coverage as coverage
+    import mapterhorn_pmtiles as pmtiles
+
+    path = Path(path)
+    zoom, x, y = int(path.parents[1].name), int(path.parent.name), int(path.stem)
+    cache = Path(cache) if cache is not None else path.parents[5]
+    raw, miss, outputs = _paths(cache, zoom, x, y)
+    if all(p.is_file() for p in outputs):
+        return
+    if _fresh_miss(miss):
+        return
+
+    catalog = coverage.load_catalog(cache)
+    archive_meta = catalog.get(coverage.z6_parent(zoom, x, y))
+    if archive_meta is None or zoom > archive_meta["max_zoom"]:
+        _write_miss(miss, "not-listed")
+        return
+
+    bindings = coverage.load_bindings(cache)
+    archive = pmtiles.open_catalog_archive(archive_meta, cache, bindings)
+    payload = raw.read_bytes() if raw.is_file() else archive.read_tile(zoom, x, y)
+    if payload is None:
+        _write_miss(miss, f"pmtiles:{archive_meta['name']}:{zoom}/{x}/{y}")
+        return
+    if len(payload) > pmtiles.MAX_TILE_BYTES:
+        raise ValueError(f"regional WebP tile exceeds safety limit: {zoom}/{x}/{y}")
+
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    if not raw.is_file():
+        temporary = raw.with_name(raw.stem + f".{os.getpid()}.part.webp")
+        temporary.write_bytes(payload)
+        os.replace(temporary, raw)
+
+    with Image.open(raw) as image:
+        image.load()
+        if image.size != (SOURCE_SIZE, SOURCE_SIZE):
+            raise ValueError(f"regional tile {zoom}/{x}/{y} is {image.size}, expected 512x512")
+        rgb = image.convert("RGB")
+
+    for dx in (0, 1):
+        for dy in (0, 1):
+            target = outputs[dx * 2 + dy]
+            if target.is_file():
+                continue
+            crop = rgb.crop((dx * OUTPUT_SIZE, dy * OUTPUT_SIZE,
+                             (dx + 1) * OUTPUT_SIZE, (dy + 1) * OUTPUT_SIZE))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            temporary = target.with_name(f"{target.stem}.{os.getpid()}.part.png")
+            crop.save(temporary, format="PNG", optimize=False)
+            os.replace(temporary, target)
+    miss.unlink(missing_ok=True)

@@ -319,3 +319,14 @@ The regional source payload is retained externally and the 512→4×256 conversi
 
 
 - Performance follow-up: replaced the straightforward sliding-window extrema reductions with a vectorized linear-time van Herk/Gil-Werman running min/max. This keeps the morphology cost proportional to tile pixels rather than window width, which matters as the metric window grows toward high latitudes. No benchmark was run.
+
+
+### 2026-12-26 — Conservative regional vertical alignment
+
+- Added `earthng/mapterhorn_vertical.py` and connected it after all regional PMTiles tiles have been acquired and normalized.
+- Mapterhorn's regional archive catalogue does not declare per-tile vertical datums. The implementation therefore does **not** apply a guessed EGM2008/geoid conversion. It estimates only a small local bias from overlapping regional and global surfaces, using a common 256×256 lattice, physical slope masks (metres per metre), robust median residual and MAD confidence.
+- The global comparison surface is accepted only when the pinned class map identifies its z12 ancestor as confirmed DTM or GLO30 DSM. For GLO30 DSM, a completed ground-filter sidecar is mandatory. AWS fallback, unknown and possible-DTM global references are rejected.
+- Corrections are capped at ±3 m and require at least 256 low-slope samples, MAD ≤2.5 m, and a residual mask ≤20 m. Larger or ambiguous offsets are left untouched rather than being mislabelled as datum shifts.
+- Accepted tile-centre offsets are bilinearly interpolated from same-zoom neighbours to avoid independent hard steps between adjacent calibrated regional tiles. Calibration sidecars bind results to regional raw bytes, global reference PNG, source class, confidence and neighbour offsets. If a previously accepted correction is no longer supported, normalized outputs are restored from the untouched raw WebP.
+- This is empirical overlap alignment, not a formal vertical datum transformation. The regional data's true vertical datum remains unknown until authoritative per-source metadata is available. The correction must be evaluated visually and against control elevations before treating it as production-grade.
+- No automated tests, benchmark, executable build or game launch were run. Static review only.

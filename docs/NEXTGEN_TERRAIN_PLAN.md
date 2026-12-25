@@ -634,3 +634,9 @@ This does not yet read PMTiles. Archive acquisition remains gated on a verified 
 Added a fail-closed Python reader for Mapterhorn regional PMTiles archives. It supports header/root and leaf directory range reads, Hilbert tile lookup, gzip/plain directory decoding, and individual tile payload retrieval. Mirror reads require per-host strong ETags, conditional `If-Match`, exact range validation and the catalogue's archive size. Optional format-1 ETag bindings can be configured through `EARTHNG_MAPTERHORN_BINDINGS`; without them, only single-part objects whose ETag equals the catalogue MD5 can be used.
 
 The reader is not yet connected to the map build tile planner. The next implementation phase is selective z13–z16 acquisition and normalization, with global Mapterhorn z12 fallback for every uncovered or unavailable region.
+
+## 16. Regional tile acquisition in the offline builder
+
+The build now has a first end-to-end regional acquisition path. It reads release-bound Mapterhorn PMTiles v3 archives through conditional HTTP Range requests, retrieves individual 512×512 WebP elevation tiles, and losslessly splits each into four 256×256 Terrarium PNGs at EarthNG zoom z+1. The first supported acquisition range is Mapterhorn z13–z14, producing EarthNG z14–z15 tiles. The existing recursive sampler consumes these files without runtime changes.
+
+The published archive binding catalogue is used by default; the environment variable `EARTHNG_MAPTERHORN_BINDINGS` can override it. The regional layer is best-effort and follows the global z12 acquisition, so missing tiles, unbound mirrors or unavailable archives fall back to the global source. Raw regional cache and normalized outputs are release/checksum scoped. The first implementation caps acquisition at source z14 to bound map-build size; deeper z15/z16 coverage is a future selective near-road/near-landing pass, not a whole-country bulk fetch.

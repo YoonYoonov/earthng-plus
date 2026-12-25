@@ -453,7 +453,8 @@ class Terrain:
                 break
             source, sx, sy = source.coarse, sx // 2, sy // 2
         if source is None:
-            raise FileNotFoundError(f'no_dem: {self.cache / "terrain" / str(self.zoom) / str(a) / f"{b}.png"}')
+            missing = self.cache / 'terrain' / str(self.zoom) / str(a) / f'{b}.png'
+            raise FileNotFoundError(f'no_dem: {missing}')
         factor = 1 << (self.zoom - source.zoom)
         gx, gy = np.meshgrid(
             np.arange(a * 256, a * 256 + 256, dtype=float) / factor,

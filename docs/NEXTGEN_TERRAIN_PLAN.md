@@ -622,3 +622,9 @@ The upstream project separates global Mapterhorn z0–z12 512 px tiles from regi
 EarthNG currently only samples z12/z13 and exports 25 m / 10 m grids. Regional LiDAR cannot improve final output until the sampler, source identity/invalidation and adaptive output grid are extended. This is now an explicit prerequisite, not an optional optimization.
 
 The regional PMTiles reader, release metadata cache, source-specific DSM/DTM processing and adaptive output resolution remain unimplemented.
+
+## 14. Regional archive coverage discovery
+
+Added `earthng/mapterhorn_coverage.py` for pinned release `0.0.13`. The build stage now reads and validates the regional archive catalogue and reports the z6 LiDAR archives intersecting the selected map. This metadata is cached and stale metadata is retained on transient network failure.
+
+This does not yet read PMTiles. Archive acquisition remains gated on a verified release-bound mirror/ETag mechanism and a correct PMTiles v3 range reader.

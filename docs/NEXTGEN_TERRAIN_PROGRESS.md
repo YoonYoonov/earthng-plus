@@ -513,6 +513,13 @@ A broader pass through `mod/lua/ge/extensions/e2r/far.lua` targeted the repeated
 - Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run. Memory and CPU savings are not measured.
 
 
+### 2026-12-26 — Append far quad faces in one batch
+
+- Continued the mesh-emission audit through the triangle-index writer. Every quad was emitted as two calls to `tri()`, and each call independently looked up the current face-array length before appending three corner references.
+- Replaced the paired calls in ordinary quads, vertical walls and textured terrain skirts with one local face-array lookup and six sequential writes. Removed the now-unused `tri()` helper.
+- Preserved the exact corner sequence for every surface: ordinary quad `(a,c,b)` then `(a,d,c)`; wall `(a,b,c)` then `(a,c,d)`; textured skirt `(A,B,C)` then `(A,C,D)`. No vertex, normal, UV, material, index value, winding, topology or face count changes are intended.
+- This removes one helper call and one array-length lookup per quad pair, without changing the engine-facing array representation or `createMesh` ownership assumptions.
+- Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run. Actual CPU savings remain unmeasured.
 ### 2026-12-26 — Streamline far mesh finalization and submission order
 
 - Audited the far-view mesh preparation and handoff from the level builder to the hidden-object spawn path. The engine-facing mesh arrays must retain their current vertex, normal, UV and face layouts, so this pass does not rewrite or deduplicate geometry buffers.

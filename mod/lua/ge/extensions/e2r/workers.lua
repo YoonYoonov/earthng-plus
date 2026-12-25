@@ -64,6 +64,31 @@ end)
 
 local function exists() return rawget(_G, 'core_vehicles') ~= nil and rawget(_G, 'be') ~= nil end
 
+-- BeamMP or a level transition can invalidate a worker vehicle while its pool entry survives.
+-- Never let one stale userdata abort the level's onUpdate; fail its in-flight jobs so native.lua
+-- can fall back to its in-process builder for those tiles.
+local function loseWorker(k, w, reason)
+  if not w or w.state == 'broken' then return end
+  w.state = 'broken'
+  byId[w.id] = nil
+  stats.workerLost = (stats.workerLost or 0) + 1
+  stats.lastWorkerError = 'worker ' .. tostring(w.id) .. ': ' .. tostring(reason)
+  for id, job in pairs(jobs) do
+    if job.worker == k and job.state == 'running' then
+      job.state = 'error'
+      job.parts[#job.parts + 1] = {kind = 'error', a = stats.lastWorkerError}
+      stats.failed = stats.failed + 1
+    end
+  end
+end
+
+local function queue(k, w, command)
+  if not w or w.state == 'broken' or not w.veh then return false end
+  local ok, err = pcall(function() w.veh:queueLuaCommand(command) end)
+  if not ok then loseWorker(k, w, err); return false end
+  return true
+end
+
 local function removeFolder()
   if not (FS and FS.findFiles) then return end
   local ok, files = pcall(function() return FS:findFiles(M.FOLDER, '*', -1, false, false) end)
@@ -134,9 +159,10 @@ function M.reload(list)
   reloads = {sent = 0, answered = 0, failed = 0, said = {}}
   for k, w in pairs(pool) do
     if w.state ~= 'loading' and w.state ~= 'broken' then
-      w.veh:queueLuaCommand(string.format('if e2rTileWorker and e2rTileWorker.reload then e2rTileWorker.reload(%s, %q, %d) end',
-        serialize(list), NOTIFY, k))
-      reloads.sent = reloads.sent + 1
+      if queue(k, w, string.format('if e2rTileWorker and e2rTileWorker.reload then e2rTileWorker.reload(%s, %q, %d) end',
+        serialize(list), NOTIFY, k)) then
+        reloads.sent = reloads.sent + 1
+      end
     end
   end
   return reloads
@@ -213,7 +239,10 @@ function M.submit(args)
   w.state, w.sent = 'busy', w.sent + 1
   jobs[id] = {worker = k, parts = {}, state = 'running', timer = hptimer(), key = args.i .. '_' .. args.j}
   stats.jobs = stats.jobs + 1
-  w.veh:queueLuaCommand('if e2rTileWorker then e2rTileWorker.job(' .. serialize(args) .. ') end')
+  if not queue(k, w, 'if e2rTileWorker then e2rTileWorker.job(' .. serialize(args) .. ') end') then
+    -- queue() has already attached an error part to this job.
+    return id
+  end
   return id
 end
 
@@ -250,7 +279,9 @@ function M.go(id, stop)
   -- (one command a stop: the worker counts them)
   for _ = (job.went or 0) + 1, stop do
     w.state, w.sent = 'busy', w.sent + 1
-    w.veh:queueLuaCommand('if e2rTileWorker then e2rTileWorker.go(' .. id .. ') end')
+    if not queue(job.worker, w, 'if e2rTileWorker then e2rTileWorker.go(' .. id .. ') end') then
+      return false
+    end
   end
   job.went = stop
   return true
@@ -265,7 +296,7 @@ function M.cancel(id)
     if w then
       -- (the worker says "free" when the cancel leaves it nothing to run)
       w.sent = w.sent + 1
-      w.veh:queueLuaCommand('if e2rTileWorker then e2rTileWorker.cancel(' .. id .. ') end')
+      queue(job.worker, w, 'if e2rTileWorker then e2rTileWorker.cancel(' .. id .. ') end')
       if job.parked then
         w.parked = math.max(0, w.parked - 1)
         stats.parkedDropped = (stats.parkedDropped or 0) + 1
@@ -370,7 +401,7 @@ function M.update(landing, need, noTick)
           if part.kind ~= 'ready' then stats.broken = tostring(part.a) end
           -- (an A/B of the VM's collector: test_world.py --workers '{"GC_TUNE": {...}}', tileworker.lua GC)
           if w and part.kind == 'ready' and type(M.GC_TUNE) == 'table' then
-            w.veh:queueLuaCommand('if e2rTileWorker and e2rTileWorker.tuneGC then e2rTileWorker.tuneGC(' .. serialize(M.GC_TUNE) .. ') end')
+            queue(part.worker, w, 'if e2rTileWorker and e2rTileWorker.tuneGC then e2rTileWorker.tuneGC(' .. serialize(M.GC_TUNE) .. ') end')
           end
         end
       elseif part.kind == 'parked' then
@@ -562,10 +593,11 @@ function M.tick(landing, need, boostMs)
   local peek = M.PEEK and ctl.peek % M.PEEK == 0
   for _, w in pairs(pool) do
     if w.state == 'busy' then
-      w.veh:queueLuaCommand(tick)
-      M.sliced, M.boosted = M.sliced + slice + boost, M.boosted + boost
+      if queue(k, w, tick) then
+        M.sliced, M.boosted = M.sliced + slice + boost, M.boosted + boost
+      end
     elseif peek and w.state == 'idle' then
-      w.veh:queueLuaCommand('if e2rTileWorker and e2rTileWorker.peek then e2rTileWorker.peek() end')
+      queue(k, w, 'if e2rTileWorker and e2rTileWorker.peek then e2rTileWorker.peek() end')
     end
   end
   if boost > 0 then

@@ -439,12 +439,31 @@ class Terrain:
         return self.zoom > 12 and self.coarse.has(a // 2, b // 2)
 
     def upsampled(self, a, b):
-        """A missing child tile sampled from its parent; global pixel coordinates halve per zoom."""
-        gx, gy = np.meshgrid(np.arange(a * 256, a * 256 + 256) / 2, np.arange(b * 256, b * 256 + 256) / 2)
+        """Sample a missing tile directly from its nearest cached ancestor.
+
+        Recursively materializing every intermediate zoom made a sparse z17 package
+        synthesize z16, z15, ... tiles even where only the global z12 source exists.
+        Bilinear interpolation is preserved by mapping target pixel coordinates directly
+        into the nearest available ancestor's pixel lattice.
+        """
+        source, sx, sy = self.coarse, a // 2, b // 2
+        while source is not None:
+            path = source.cache / 'terrain' / str(source.zoom) / str(sx) / f'{sy}.png'
+            if path.is_file():
+                break
+            source, sx, sy = source.coarse, sx // 2, sy // 2
+        if source is None:
+            raise FileNotFoundError(f'no_dem: {self.cache / "terrain" / str(self.zoom) / str(a) / f"{b}.png"}')
+        factor = 1 << (self.zoom - source.zoom)
+        gx, gy = np.meshgrid(
+            np.arange(a * 256, a * 256 + 256, dtype=float) / factor,
+            np.arange(b * 256, b * 256 + 256, dtype=float) / factor)
         ix, iy = np.floor(gx).astype(int).ravel(), np.floor(gy).astype(int).ravel()
-        u, v, n = (gx.ravel() - ix), (gy.ravel() - iy), ix.size
-        p = self.coarse.pixels(np.concatenate([ix, ix + 1, ix, ix + 1]), np.concatenate([iy, iy, iy + 1, iy + 1]))
-        return ((p[:n] * (1 - u) + p[n:2 * n] * u) * (1 - v) + (p[2 * n:3 * n] * (1 - u) + p[3 * n:] * u) * v).reshape(256, 256)
+        u, v, n = gx.ravel() - ix, gy.ravel() - iy, ix.size
+        p = source.pixels(np.concatenate([ix, ix + 1, ix, ix + 1]),
+                          np.concatenate([iy, iy, iy + 1, iy + 1]))
+        return ((p[:n] * (1 - u) + p[n:2 * n] * u) * (1 - v)
+                + (p[2 * n:3 * n] * (1 - u) + p[3 * n:] * u) * v).reshape(256, 256)
 
     def image(self, a, b):
         key = (a, b)

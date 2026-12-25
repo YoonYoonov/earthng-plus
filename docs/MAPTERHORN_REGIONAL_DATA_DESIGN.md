@@ -143,3 +143,15 @@ The first bounded-planner source review also caught and corrected a missing loca
 ## Regional catalogue failure isolation
 
 The global Mapterhorn z12 tile endpoint is independent of the regional PMTiles release catalogue. A missing or malformed regional catalogue must therefore disable only the optional high-resolution overlay, not abort a map build that can still use global elevation. The elevation stage now catches catalogue-summary and regional-audit `OSError`/`ValueError` failures, logs the degradation and proceeds with the global z12 terrain. The global provider's own fetch errors remain subject to the normal build retry/failure behavior.
+
+
+## Upstream class-map format and evidence chain
+
+A source review of BeamNG.Earth's current `native/dempack/examples/class12.rs`, `native/dempack/src/coverage.rs` and `native/dempack/src/formats.rs` clarified what a safe classification layer actually requires:
+
+- The global z12 map stores four 2-bit classes per byte in row-major tile order: `Sea`/unknown (0), `G` (GLO30 DSM, 1), `D` (confirmed DTM, 2), and `P` (possible DTM, 3).
+- The builder pins and hashes both a Mapterhorn coverage-index PMTiles and a separate source registry. The registry maps source IDs to product types (DSM/DTM) and carries resolution/licence/attribution metadata. GLO30 is explicitly required to be DSM.
+- Index-only mode marks national DTM candidates as possible DTM. Exact DTM classification requires the corresponding DPC2 exports, whose GeoPackage polygon coverage is rasterized to tile masks. Partial coverage remains possible DTM; only full tile coverage is classified as confirmed DTM.
+- Therefore neither the regional archive catalogue nor the mere presence of a high-zoom tile can identify its vertical surface semantics. A safe EarthNG implementation needs the pinned source registry and authoritative per-source coverage, with an explicit unknown state. The upstream class map's provenance notice records hashes for its inputs and output; licensing/redistribution must be reviewed before reusing its binary or derived data.
+
+Until that evidence chain is available, retain raw regional samples and do not run the DSM ground filter on them.

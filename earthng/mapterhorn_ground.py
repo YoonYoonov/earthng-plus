@@ -35,14 +35,22 @@ def _odd_window(metres: float, px_m: float) -> int:
 
 
 def _extreme_axis(array: np.ndarray, width: int, axis: int, maximum: bool) -> np.ndarray:
+    """Linear-time van Herk/Gil-Werman running min/max with edge-replicated padding."""
     if width <= 1:
         return array
     radius = width // 2
+    length = array.shape[axis]
+    base = length + 2 * radius
+    padded_length = base + (-base % width)
     pads = [(0, 0)] * array.ndim
-    pads[axis] = (radius, radius)
-    padded = np.pad(array, pads, mode="edge")
-    windows = np.lib.stride_tricks.sliding_window_view(padded, width, axis=axis)
-    return (np.maximum if maximum else np.minimum).reduce(windows, axis=-1)
+    pads[axis] = (radius, radius + padded_length - base)
+    padded = np.moveaxis(np.pad(array, pads, mode="edge"), axis, -1)
+    blocks = padded.reshape(*padded.shape[:-1], padded_length // width, width)
+    op = np.maximum if maximum else np.minimum
+    prefix = op.accumulate(blocks, axis=-1).reshape(padded.shape)
+    suffix = op.accumulate(blocks[..., ::-1], axis=-1)[..., ::-1].reshape(padded.shape)
+    result = op(suffix[..., :length], prefix[..., width - 1:width - 1 + length])
+    return np.moveaxis(result, -1, axis)
 
 
 def _erode(array: np.ndarray, width: int) -> np.ndarray:

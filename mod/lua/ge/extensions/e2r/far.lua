@@ -599,15 +599,21 @@ local function tri(m, a, b, c)
 end
 
 -- a vertical wall from P to Q (anti-clockwise round the solid seen from above), bottom b to top t
-local function wall(m, px, py, pb, pt, qx, qy, qb, qt)
+local function wall(m, px, py, pb, pt, qx, qy, qb, qt, sharedNormal)
   local dx, dy = qx - px, qy - py
   local l = sqrt(dx * dx + dy * dy)
   if l < 1e-6 then return end
   local nx, ny = dy / l, -dx / l
-  local a = vert(m, px, py, pb, nx, ny, 0)
-  local b = vert(m, px, py, pt, nx, ny, 0)
-  local c = vert(m, qx, qy, qt, nx, ny, 0)
-  local d = vert(m, qx, qy, qb, nx, ny, 0)
+  -- All four vertices of this wall have the same normal. Store one vector
+  -- object for the four normal slots instead of allocating four identical ones.
+  local normal = sharedNormal or POINT(nx, ny, 0)
+  local k = #m.verts
+  m.verts[k + 1], m.verts[k + 2] = POINT(px, py, pb), POINT(px, py, pt)
+  m.verts[k + 3], m.verts[k + 4] = POINT(qx, qy, qt), POINT(qx, qy, qb)
+  m.normals[k + 1], m.normals[k + 2] = normal, normal
+  m.normals[k + 3], m.normals[k + 4] = normal, normal
+  local a, b = CORNER(k, k, 0), CORNER(k + 1, k + 1, 0)
+  local c, d = CORNER(k + 2, k + 2, 0), CORNER(k + 3, k + 3, 0)
   tri(m, a, b, c)
   tri(m, a, c, d)
 end
@@ -619,6 +625,7 @@ local function windowBand(m, px, py, qx, qy, z0, h)
   local l = sqrt(dx * dx + dy * dy)
   if l < 8 or h < 24 then return end
   local nx, ny = dy / l, -dx / l
+  local normal = POINT(nx, ny, 0)
   local inset = min(l * 0.12, 5)
   local push = 0.35
   local ax = px + dx / l * inset + nx * push
@@ -632,7 +639,7 @@ local function windowBand(m, px, py, qx, qy, z0, h)
   local gh = rowH * 0.55
   for r = 0, rows - 1 do
     local zb = base + r * rowH
-    wall(m, ax, ay, zb, zb + gh, bx, by, zb, zb + gh)
+    wall(m, ax, ay, zb, zb + gh, bx, by, zb, zb + gh, normal)
   end
 end
 

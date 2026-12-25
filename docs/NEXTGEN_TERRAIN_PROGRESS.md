@@ -494,3 +494,11 @@ A broader pass through `mod/lua/ge/extensions/e2r/far.lua` targeted the repeated
 - These are allocation/call-overhead reductions in two full-grid passes. The rim still activates only where a node touches both a hole quad and a visible non-hole quad; the lift still uses the same four adjacent quads, the same count divisor, and the same rim suppression.
 - No terrain samples, raster classes, lift values, normals, topology, LOD spacing, materials or pack/runtime formats were intentionally changed.
 - Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run. CPU savings and edge-case behavior still require in-game validation.
+
+
+### 2026-12-26 — Reduce raised-terrain and mesh-band emission overhead
+
+- Removed the per-quad `lower()` closure from the raised forest/town wall pass. Each of the four neighbor states is now evaluated inline with the same out-of-grid, missing-quad, relative-height and forest-class conditions. Existing edge orientation and wall endpoint heights are preserved.
+- Reused the current mesh-band record (`activeSet`) during node emission. `mesh()` already resolves or creates the current band; `node()` and `tnode()` now take their vertex-reference maps from that resolved record instead of looking up `bands[band]` again. The active record is refreshed on every mesh request, so changing row bands cannot leave a stale reference.
+- These changes target the dense raised-geometry path and repeated per-node mesh bookkeeping. They do not alter neighbor classification, vertex positions, normals, UVs, face winding, material assignment, band boundaries, or mesh topology.
+- Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run. Actual CPU and allocation savings remain unmeasured.

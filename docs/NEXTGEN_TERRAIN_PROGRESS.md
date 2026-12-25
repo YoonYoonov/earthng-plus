@@ -342,3 +342,11 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - Raised the Lua decoder's bounded grid dimension to 401 in all full-cell and terrain-only decode paths. The 1 km cell contract therefore supports the current maximum 2.5 m lattice without changing EGB2/EGB3 byte layout or the ZIP schema.
 - The runtime still yields periodically while decoding large grids; the existing 8,192-sample pause cadence remains in place.
 - Static source review only. No tests, pack build, executable build or game launch were run. The user's in-game verification is still required.
+
+
+### 2026-12-26 — Adaptive-grid cell-edge continuity
+
+- Traced the per-cell grid through `compile_cell()` and found a second consequence of mixed output spacing: `Despiked.grid()` uses a 5×5 median window measured in the current cell's lattice step. At a shared boundary between, for example, a 2.5 m LiDAR cell and a 25 m global cell, the same world point could therefore be despiked over different physical neighbourhoods.
+- Added `_seal_grid_edges()` to re-sample only the four perimeter edges through the existing world-point `Despiked.sample()`, whose neighbourhood is fixed at 25 m. Shared cell edges now use the same coordinates and same physical filter regardless of either cell's interior grid spacing. Interior sampling retains the faster lattice-based 5×5 path.
+- The perimeter correction is applied before the existing coastline/harbour shaping. The native compiler is not used for mixed high-resolution packages (its DEM kernel remains limited to z12/z13), so the adaptive Python path receives this edge treatment.
+- Static source review only. No tests, pack build or game launch were run. Coastline-specific seam behaviour and the visual result still require in-game validation.

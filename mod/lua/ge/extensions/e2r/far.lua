@@ -967,10 +967,14 @@ local function buildLevel(L, P, cam, pause, out)
     end
   end
   local bands = {}
-  local band = 0
+  local band, activeSet = 0, nil
   local function mesh(name, textured)
     local set = bands[band]
-    if not set then set = {meshes = {}, refs = {}}; bands[band] = set end
+    if not set then
+      set = {meshes = {}, refs = {}}
+      bands[band] = set
+    end
+    activeSet = set
     local m = set.meshes[name]
     if not m then m = newMesh(name, textured); set.meshes[name] = m end
     return m
@@ -979,7 +983,7 @@ local function buildLevel(L, P, cam, pause, out)
   -- node (a, b) of a quad of the current band in material `name` (shared within the band)
   local function node(name, a, b)
     local m = mesh(name)
-    local refsBy = bands[band].refs
+    local refsBy = activeSet.refs
     local map = refsBy[name]
     if not map then map = {}; refsBy[name] = map end
     local k = b * w + a + 1
@@ -1003,7 +1007,7 @@ local function buildLevel(L, P, cam, pause, out)
   local function tnode(R, a, b)
     local name = R.texMat
     local m = mesh(name, true)
-    local refsBy = bands[band].refs
+    local refsBy = activeSet.refs
     local map = refsBy[name]
     if not map then map = {}; refsBy[name] = map end
     local k = b * w + a + 1

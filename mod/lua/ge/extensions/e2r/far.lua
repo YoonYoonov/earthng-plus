@@ -1,7 +1,7 @@
 -- The far view (далечінь): the land past the DEM horizon, so a driver sees where the hills,
 -- forests, rivers and towns lie. Read from the pack's far rasters (earthng-far-v1,
--- earthng-mapbuilder far: 200 m nodes of the cells' own elevation, a cover class and the built-up
--- share of every 200 m pixel, and the tall buildings) and drawn as nested square levels round the
+-- earthng-mapbuilder far: 100 m nodes of the cells' own elevation, a cover class and the built-up
+-- share of every 100 m pixel, and the tall buildings) and drawn as nested square levels round the
 -- camera (a geometry clipmap): level L steps BASE * 2^L m over N quads a side, a level covers the
 -- hole of the next one, and level 0 begins where the 5 km DEM horizon (native.lua) ends.
 --

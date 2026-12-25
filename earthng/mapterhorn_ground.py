@@ -202,8 +202,13 @@ def apply(index: dict, cache, emit=print) -> tuple[int, int]:
         if not raw.is_file() or _miss_path(cache, x, y).is_file():
             skipped += 1
             continue
-        centre, centre_hash = _read_heights(raw)
-        context, hashes = _load_context(cache, x, y, centre)
+        try:
+            centre, centre_hash = _read_heights(raw)
+            context, hashes = _load_context(cache, x, y, centre)
+        except (OSError, ValueError) as exc:
+            emit(f"Ground filter skipped z12/{x}/{y}: {exc}")
+            skipped += 1
+            continue
         if context is None:
             skipped += 1
             continue

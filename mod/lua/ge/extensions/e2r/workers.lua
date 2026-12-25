@@ -118,13 +118,13 @@ local function spawnOne(k)
   pool[k] = {veh = veh, id = id, state = 'loading', sent = 0, parked = 0}
   byId[id] = k
   stats.spawned = stats.spawned + 1
-  veh:queueLuaCommand(string.format(
+  if not queue(k, pool[k], string.format(
     -- (and its modules at once: the generator's chunk is ~150 ms of a VM, and the first job paid
     -- it inside a slice while driving, out/perf p2-d1)
     "local ok, w = pcall(function() return assert(loadfile(%q))() end) rawset(_G, 'e2rTileWorker', ok and w or nil) "
     .. "if ok and w.warm then pcall(w.warm) end "
     .. "obj:queueGameEngineLua(string.format('%s(%d, 0, %%q, %%q)', ok and 'ready' or 'broken', ok and '' or tostring(w)))",
-    SCRIPT, NOTIFY, k))
+    SCRIPT, NOTIFY, k)) then return false end
   return true
 end
 
@@ -175,7 +175,7 @@ function M.is(id) return byId[id] ~= nil end
 function M.count()
   local ready, free = 0, 0
   for _, w in pairs(pool) do
-    if w.state ~= 'loading' then ready = ready + 1 end
+    if w.state ~= 'loading' and w.state ~= 'broken' then ready = ready + 1 end
     if w.state == 'idle' then free = free + 1 end
   end
   return ready, free

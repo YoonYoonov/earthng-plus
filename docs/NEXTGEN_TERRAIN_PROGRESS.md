@@ -540,3 +540,13 @@ A broader pass through `mod/lua/ge/extensions/e2r/far.lua` targeted the repeated
 - `windowBand()` now creates its wall normal once and passes it to every glazing row. It also passes the already-computed edge length, avoiding a repeated square root for each window row.
 - This affects building/forest side walls, terrain skirts built through `wall()`, and glazing bands. Textured terrain skirts emitted by `twall()` retain their separate UV-aware path. Positions, normal values, UVs, winding, face counts and topology are unchanged; only normal-object reuse and redundant edge-length work change.
 - Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run. Allocation and CPU savings are not measured.
+
+
+### 2026-12-26 — Make the NextGen runtime installable through the existing `install.py` workflow
+
+- Audited the current installer rather than introducing a second packaging path. The normal player-checkout fallback already takes the installed `earthng_planet.zip` as its baseline and overlays every file under `mod/`, excluding only generated country/map/far raster data and selected developer-only UI apps. The NextGen `far.lua` runtime is included by that overlay; the 100 m raster data and Python DEM builder are not.
+- Strengthened `verify_archive_markers()`: a successful install now requires the exact runtime build ID, grass telemetry marker, far-view 100 m base step, five LOD levels, and the separate `createMesh()` timing telemetry. It also checks that the independently installed build-number HUD source displays the same build ID. This makes an incomplete/stale runtime package fail before it is reported as installed.
+- Bumped the runtime build ID and in-game HUD from 0.084 to 0.085, synchronized with `install.py`.
+- Documented the one-command source-checkout workflow in the README: close the game, update the checkout, run `python install.py`, then restart BeamNG. The installer keeps the existing planet ZIP as baseline, creates a backup and atomically replaces the installed ZIP.
+- Important boundary: this workflow installs the NextGen Lua runtime and UI changes into the existing planet ZIP. It does not rebuild the standalone `EarthNG.exe` or replace its embedded Python DEM builder. New Python acquisition/sampling changes therefore require a separate builder rebuild before they affect newly generated map packs.
+- No game launch, full pack build or automated test was run. Installer logic and file inclusion were reviewed statically; the first real installation and in-game smoke test remain for the user.

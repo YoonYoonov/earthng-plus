@@ -477,3 +477,11 @@ A broader pass through `mod/lua/ge/extensions/e2r/far.lua` targeted the repeated
 - Cache lifetime is strictly one `buildLevel()` invocation. It cannot retain stale data across camera moves, raster reloads or later rebuilds. Missing samples are cached explicitly, and the lattice key is integer-indexed relative to the level origin to avoid string allocation and floating-point string-key ambiguity.
 - No DEM source selection, interpolation, coverage bounds, near-horizon drop, Earth curvature, normal difference rules, mesh topology, LOD spacing, materials, pack schema or offline behavior were intentionally changed. The memoization only avoids repeating identical coordinate queries within one level build.
 - Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run. Memory cost and actual frame-time reduction remain unmeasured.
+
+
+### 2026-12-26 — Remove duplicate far-LOD skirt edge scans
+
+- Continued the same far-level hot-path audit through the hole-rim skirt builder. Both textured and untextured skirt paths computed the lowest terrain along an edge twice, once for each endpoint, even though both calls used the exact same edge and therefore the exact same five terrain probes.
+- Rewrote the depth expression using the identity `max(skirt, hp - lo, hq - lo) = max(skirt, max(hp, hq) - lo)`. Each skirt edge now scans its terrain profile once and applies the resulting shared depth to both endpoint vertices. The untextured path also no longer invokes the identical depth helper twice for the same wall.
+- This preserves the prior shared-depth behavior, edge sample positions/order, minimum skirt depth, mesh winding and wall endpoints. Combined with the per-level sample cache above, repeated edge profiles also reuse their quarter-step terrain samples across neighboring skirts.
+- Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run; the reduction in helper/probe work and visual seam behavior remain unmeasured.

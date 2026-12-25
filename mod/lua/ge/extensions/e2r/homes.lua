@@ -24,7 +24,7 @@ local NONE = {}
 local floor, min, max, sqrt, abs, tan, rad, cos, sin, pi = math.floor, math.min, math.max, math.sqrt, math.abs,
   math.tan, math.rad, math.cos, math.sin, math.pi
 
-M.ART = '/e2r_stream/fast-art/v10/real/home_trim.color.dds'
+M.ART = '/e2r_stream/fast-art/v14/real/home_trim.color.dds'
 M.KIND = 'home_trim'
 -- the paint atlas (fast_art.home_art): 8 x 4 cells
 M.CELL = {white = 0, cream = 1, grey = 2, anthracite = 3, darkbrown = 4, brown = 5, wood = 6, blue = 7,
@@ -41,7 +41,7 @@ do
   if ok and type(t) == 'table' and type(t.cells) == 'table' then DECO = t.cells end
 end
 M.DECO = DECO
-M.DECO_ART = '/e2r_stream/fast-art/v10/real/home_deco.color.dds'
+M.DECO_ART = '/e2r_stream/fast-art/v14/real/home_deco.color.dds'
 M.DECO_KIND = 'home_deco'
 
 local HMOD = 2147483647
@@ -307,7 +307,7 @@ function M.decoOn(options)
   if rawget(_G, 'E2R_HOME_DECO') == false then return false end
   if M.decoFound == nil then
     M.decoFound = FS and FS:fileExists(M.DECO_ART)
-      and FS:fileExists('/e2r_stream/fast-art/v10/real/home_deco_o.data.dds') or false
+      and FS:fileExists('/e2r_stream/fast-art/v14/real/home_deco_o.data.dds') or false
   end
   return M.decoFound
 end
@@ -315,7 +315,7 @@ end
 function M.doorsOn(options)
   if options.homeDeco ~= nil then return options.homeDeco and options.homeDoors ~= false end
   if M.doorsFound == nil then
-    M.doorsFound = FS and FS:fileExists('/e2r_stream/fast-art/v10/real/home_doors.json') or false
+    M.doorsFound = FS and FS:fileExists('/e2r_stream/fast-art/v14/real/home_doors.json') or false
   end
   return M.doorsFound
 end

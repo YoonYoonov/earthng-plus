@@ -1,3 +1,8 @@
+## Build 0.082 · repair runtime fast-art paths (2026-12-25)
+
+- Updated runtime texture lookups for houses, home trim/decorations, the building kit, sidewalks and outbuilding materials from retired fast-art v10/v12 paths to the active v14 pack. The installer migrates v10–v13 assets into v14 and removes the old directories, so stale lookups made the house/kit art appear unavailable and forced fallback rendering.
+- Build markers synchronized to 0.082. In-game visual confirmation is still required.
+
 ## Build 0.081 · 2026-12-25
 - Restored `generator.lua` byte-for-byte from the preserved `stable/0.2` Build 0.034 snapshot for a building-generation regression test. All later generator changes relative to that stable snapshot are rolled back in this test build.
 - Build markers advanced to 0.081. The stable/0.2 branch itself is unchanged.

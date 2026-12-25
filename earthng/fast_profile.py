@@ -957,3 +957,35 @@ class Mosaic:
         if not missing and not np.isfinite(z).all():
             raise FileNotFoundError('no_dem: profile stations outside the downloaded DEM')
         return z + LIFT
+
+    def sample_despiked(self, xy, missing=False, chunk_size=20000):
+        """Sample the same fixed-25 m, 5x5 spike filter used by build_country.Despiked.
+
+        Road, bridge and tunnel profiles must be solved against the ground surface that
+        the cell exporter writes, not the unfiltered DEM. Chunking bounds the 25x
+        neighbourhood array for country-scale road graphs. At incomplete DEM edges,
+        retain a finite centre sample rather than inventing a median from partial data.
+        """
+        xy = np.asarray(xy, dtype=float).reshape(-1, 2)
+        if not len(xy):
+            return np.array([], dtype=float)
+        offsets = np.array([(dx, dy) for dy in range(-2, 3) for dx in range(-2, 3)],
+                           dtype=float) * 25.0
+        out = np.full(len(xy), np.nan, dtype=float)
+        for start in range(0, len(xy), chunk_size):
+            stop = min(len(xy), start + chunk_size)
+            part = xy[start:stop]
+            around = (part[:, None, :] + offsets[None, :, :]).reshape(-1, 2)
+            values = self.sample(around, missing=True).reshape(len(part), 25)
+            centre = values[:, 12]
+            complete = np.isfinite(values).all(axis=1)
+            out[start:stop] = centre
+            if complete.any():
+                rows = values[complete]
+                median = np.median(rows, axis=1)
+                replace = np.abs(rows[:, 12] - median) > 40.0
+                selected = np.flatnonzero(complete)[replace]
+                out[start + selected] = median[replace]
+        if not missing and not np.isfinite(out).all():
+            raise FileNotFoundError('no_dem: profile stations outside the downloaded DEM')
+        return out

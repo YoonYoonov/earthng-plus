@@ -556,18 +556,32 @@ DEM_THREADS = 32
 
 
 def fetch_dem(index, dem, emit=print, cancel=None):
-    """Terrarium heights under every tile of a cut index, DEM_THREADS downloads at a time."""
-    import fast_dem
+    """Fetch and normalize the selected DEM source into EarthNG's offline Terrarium cache.
 
-    missing = [path for path in fast_dem.audit(index, dem) if not path.exists()]
-    emit(f'DEM: {len(missing)} tiles')
+    Mapterhorn is the default source. Set EARTHNG_DEM_SOURCE=terrarium to retain the legacy
+    AWS-only path while comparing builds. Both paths leave the game pack self-contained.
+    """
+    source_name = os.environ.get('EARTHNG_DEM_SOURCE', 'mapterhorn').strip().lower()
+    if source_name == 'mapterhorn':
+        import mapterhorn_dem as provider
+        missing = provider.audit(index, dem)
+        fetch_one = provider.fetch
+        label = 'Mapterhorn source tiles'
+    elif source_name in ('terrarium', 'aws'):
+        import fast_dem as provider
+        missing = [path for path in provider.audit(index, dem) if not path.exists()]
+        fetch_one = provider.fetch
+        label = 'AWS Terrarium tiles'
+    else:
+        raise ValueError(f'unknown EARTHNG_DEM_SOURCE: {source_name!r}')
+    emit(f'Elevation ({source_name}): {len(missing)} {label}')
 
     def one(path):
         if cancel is not None and cancel.is_set():
             return
         for attempt in range(6):
             try:
-                fast_dem.fetch(path)
+                fetch_one(path)
                 return
             except Exception:
                 if attempt == 5:

@@ -16,8 +16,8 @@ Do not confuse “copy the terrain experience” with “replace the whole mod�
 
 ## 2. Current status
 
-**Overall status:** Planning / baseline audit started  
-**Current phase:** Phase 0 — Branch and baseline freeze  
+**Overall status:** Baseline audit / infrastructure compatibility verified; terrain implementation not yet started  
+**Current phase:** Phase 0 — baseline audit (in progress); Phase 1 — reference audit (partially completed)  
 **Implementation status:** No terrain code has been changed as part of this initiative yet.  
 **Runtime status:** No experimental build has been installed or tested.  
 **Release status:** Nothing merged or released.
@@ -40,6 +40,17 @@ Do not confuse “copy the terrain experience” with “replace the whole mod�
 - `earthng/est_dem.py` integrates Estonia's Maa- ja Ruumiamet 10 m DTM into cached Terrarium tiles, reprojects it, feathers the edges and preserves original tiles for repeatable burns.
 - `earthng/build_copernicus_dem_resolve_zonal.py` analyses Copernicus DEM data against a RESOLVE/tile-intersection workflow. Its existence alone does not establish that Copernicus is the active runtime DEM source.
 - The complete production path from downloaded DEM to final terrain mesh/assets and Lua runtime has not yet been traced in this phase.
+
+### 2026-12-25 — Infrastructure adaptation audit
+
+- Inspected `earthng/fast_profile.py`: it already solves the complete road graph against the active DEM, with shared junction-node heights, grade smoothing, bridge-span constraints, bridge/road clearance and tunnel/underpass constraints.
+- Inspected `earthng/fast_sources.py`: source-index generation invokes `fast_profile.solve()` using a DEM mosaic. The source identity hashes the DEM tile file size/mtime and solver mode, so changed DEM tiles invalidate the dependent source index when regenerated.
+- Inspected `earthng/build_country.py`: solved road profiles are exported as interpolated XYZ road points; terrain grids are exported separately.
+- Inspected `mod/lua/ge/extensions/e2r/generator.lua`: runtime terrain is pulled toward ground-road profiles, while bridges and tunnels are excluded from that pull. The ground mesh is also lowered where road/junction geometry would otherwise intersect it. Tunnels have separate span classification, tubes, portals and terrain-bore handling.
+- Inspected `earthng/test_bridge_structures.py` and `earthng/test_terrain.py` as code references only; no tests were run.
+- Inspected BeamNG.Earth `server/grading.py` and `server/roadmesh.py` at upstream revision `8c09ea1d64a49fd1f9ee9e0eda95ba7edce76d9b`. Its grading approach is a useful comparison, not a drop-in replacement.
+- Created [INFRASTRUCTURE_ADAPTATION_AUDIT.md](INFRASTRUCTURE_ADAPTATION_AUDIT.md).
+- Decision: preserve EarthNG's existing road/bridge/tunnel pipeline. The first implementation priority is to replace/improve terrain input and force dependent profile/index rebuilds. Compare explicit BeamNG-style grading with the existing runtime ground-pull path before changing it.
 
 ## 4. Current architecture understanding (incomplete)
 

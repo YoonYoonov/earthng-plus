@@ -628,3 +628,9 @@ The regional PMTiles reader, release metadata cache, source-specific DSM/DTM pro
 Added `earthng/mapterhorn_coverage.py` for pinned release `0.0.13`. The build stage now reads and validates the regional archive catalogue and reports the z6 LiDAR archives intersecting the selected map. This metadata is cached and stale metadata is retained on transient network failure.
 
 This does not yet read PMTiles. Archive acquisition remains gated on a verified release-bound mirror/ETag mechanism and a correct PMTiles v3 range reader.
+
+## 15. PMTiles v3 reader foundation
+
+Added a fail-closed Python reader for Mapterhorn regional PMTiles archives. It supports header/root and leaf directory range reads, Hilbert tile lookup, gzip/plain directory decoding, and individual tile payload retrieval. Mirror reads require per-host strong ETags, conditional `If-Match`, exact range validation and the catalogue's archive size. Optional format-1 ETag bindings can be configured through `EARTHNG_MAPTERHORN_BINDINGS`; without them, only single-part objects whose ETag equals the catalogue MD5 can be used.
+
+The reader is not yet connected to the map build tile planner. The next implementation phase is selective z13–z16 acquisition and normalization, with global Mapterhorn z12 fallback for every uncovered or unavailable region.

@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from functools import lru_cache
 import re
 import struct
 import zlib
@@ -117,6 +118,7 @@ def parse_header(data: bytes, expected_size: int | None = None) -> dict:
     return h
 
 
+@lru_cache(maxsize=128)
 def parse_directory(data: bytes, compression: int) -> list[tuple[int, int, int, int]]:
     raw = _decompress_directory(data, compression)
     count, pos = _varint(raw, 0)

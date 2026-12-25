@@ -116,7 +116,7 @@ BeamNG.Earth's current near-terrain path can use Mapterhorn source z16 (512 px) 
 
 ## DSM ground filtering policy
 
-BeamNG.Earth's current ground-removal pass is not a generic blur. It uses a morphological opening over a roughly 400 m window, slope-aware thresholds, local-relief protection, a maximum cut and a neighbouring-tile halo. The upstream implementation applies it to known global surface-model (DSM) tiles at z12; regional national LiDAR products that are already bare-earth DTM are not treated as DSM. Source classification and hole handling are part of the decision.
+BeamNG.Earth's current ground-removal pass is not a generic blur. It uses a morphological opening over a roughly 400 m window, slope-aware thresholds, local-relief protection, a maximum cut and a neighbouring-tile halo. The upstream implementation applies it only where its separate class12 map identifies global z12 surface-model (DSM) tiles. Other classes and known bare-earth sources receive different handling; the regional archive list itself does not establish that every archive is a DTM. Source classification and hole handling are part of the decision.
 
 EarthNG Plus must not run this filter indiscriminately over all Mapterhorn PNGs. The same operation on a bare-earth DTM could erase real narrow landforms; on mixed coastal/no-data tiles it could create false slopes; independently filtering each tile could create visible seams. Before implementation, the acquisition pipeline needs an explicit per-tile source class (DSM, DTM, unknown), a land/valid-data mask, neighbour context across tile boundaries, and a provenance/version key for the derived ground surface. Keep raw WebP and unfiltered normalized samples so the derived surface can always be regenerated.
 
@@ -135,3 +135,6 @@ Regional tile planning now intersects the map's OSM coverage cells with the z6 a
 ## Source classification evidence and limitation
 
 The release `download_urls.json` entries contain archive name, MD5, size and maximum zoom. They do not declare whether the regional elevation samples are DSM or bare-earth DTM. BeamNG.Earth's current global z12 ground-filter decision uses a separate pinned class12 map; the archive list is not that classification map. Consequently, the current EarthNG acquisition code cannot infer DSM/DTM semantics from the archive catalogue and must leave regional source class as unknown. Do not apply a DSM ground filter to these regional tiles until authoritative per-source metadata or a validated classification layer is available. The global z12 layer likewise needs its class map integrated before claiming source-aware filtering parity with upstream.
+
+
+The first bounded-planner source review also caught and corrected a missing local archive lookup in the audit loop before the change was considered complete. The loop now re-resolves the exact z6 archive entry for each planned coordinate before comparing its MD5 provenance or scheduling a fetch.

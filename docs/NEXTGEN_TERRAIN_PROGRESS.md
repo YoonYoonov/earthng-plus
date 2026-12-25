@@ -16,9 +16,9 @@ Do not confuse “copy the terrain experience” with “replace the whole mod�
 
 ## 2. Current status
 
-**Overall status:** First Mapterhorn DEM adapter implemented and wired into the map-builder Elevation stage; user-side build/game validation pending  
-**Current phase:** Phase 3 — source acquisition/normalization prototype (initial implementation); Phase 0–2 audit continues for runtime/LOD and licensing details  
-**Implementation status:** Added `earthng/mapterhorn_dem.py`; wired `country_fetch.fetch_dem` to use Mapterhorn by default with AWS Terrarium fallback and an environment-variable rollback path. Pack credits now reflect the selected source chain.  
+**Overall status:** Global Mapterhorn adapter wired; regional LiDAR coverage catalogue and recursive sampler foundation implemented; PMTiles archive reader remains in progress  
+**Current phase:** Phase 3 — global source acquisition and regional coverage discovery; Phase 0–2 runtime/LOD and licensing audits remain open  
+**Implementation status:** Added `mapterhorn_dem.py` for global z12 tiles, `mapterhorn_coverage.py` for pinned z6 regional archive metadata, recursive z12–z16 sampling, and coverage reporting in the map-builder. Regional PMTiles tile bytes are not yet acquired.  
 **Runtime status:** No packaged executable or in-game build has been produced or tested. The Lua runtime and ZIP pack schema remain unchanged.  
 **Release status:** Nothing merged or released.
 
@@ -188,3 +188,13 @@ At the end of every work session:
 - `build_country.grid_step()` now selects a 5 m terrain output grid when z14+ data is present; z13 remains 10 m and global z12 remains 25 m.
 - This is a downstream-consumer foundation only: no z14–z16 regional tiles are downloaded or generated yet. PMTiles release metadata, archive integrity bindings, range reader and high-resolution tile normalization remain the next implementation work.
 - No tests, executable build or game launch were run, per the agreed workflow. Source-code review only.
+
+### 2026-12-25 — Pinned regional LiDAR coverage catalogue
+
+- Added `earthng/mapterhorn_coverage.py` for Mapterhorn release `0.0.13`.
+- The catalogue loader fetches `download_urls.json`, validates the release identifier, z6 archive names, coordinate bounds, MD5 shape, byte size and zoom range, and caches the last known-good metadata for seven days with stale-if-network-error behaviour.
+- Added z6 parent lookup and per-tile maximum-zoom lookup helpers. Coverage summary checks every z6 cell intersecting the OSM package's geographic tile bounds.
+- Wired the builder's Elevation stage to report how many regional LiDAR archives intersect the selected map and the deepest listed zoom.
+- This step is metadata discovery only. It does not download PMTiles archives or claim that LiDAR elevations are already being sampled.
+- Source review caught and corrected a regex escaping issue before handoff. No game build, tests or executable packaging were run.
+- Next: implement safe PMTiles archive range reads with release-bound mirror validation; do not read unbound archive bytes.

@@ -72,3 +72,9 @@ All regional archive downloads, metadata, range-read caches and intermediate ras
 ## Current implementation boundary
 
 The existing `mapterhorn_dem.py` currently consumes the global z12/512 tile endpoint, splits its samples into EarthNG's z13/256 tiles, and falls back to AWS Terrarium when Mapterhorn has no tile. It does not yet read PMTiles, use a regional coverage index, apply DSM filtering, or raise the output grid above 10 m.
+
+## Implemented downstream foundation
+
+EarthNG's `fast_sources.Terrain` now supports recursive z12–z16 tile sampling with parent fallback, and source-index identity tracks cached tiles through z16. `dem_zoom()` selects the deepest zoom found in the selected region. The existing native sampler is deliberately limited to z12/z13; z14+ currently uses the Python path. Map-pack terrain sampling selects a 5 m output grid for z14+ data.
+
+This does not fetch or create regional tiles yet. It makes the downstream pipeline capable of consuming normalized 256 px Terrarium PNGs at z14–z16 once a release-bound PMTiles reader and normalizer are implemented.

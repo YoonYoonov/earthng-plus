@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import os
+from collections import OrderedDict
 from pathlib import Path
 
 import numpy as np
@@ -33,7 +34,7 @@ def _sha(path: Path) -> str:
     return h.hexdigest()
 
 
-def _global_reference(cache: Path, zoom: int, x: int, y: int, class_map):
+def _global_reference(cache: Path, zoom: int, x: int, y: int, class_map, image_cache):
     """Return a trusted global z13 reference tile and its source fingerprint, or None."""
     import mapterhorn_dem
 
@@ -55,13 +56,23 @@ def _global_reference(cache: Path, zoom: int, x: int, y: int, class_map):
     reference = cache / "terrain" / "13" / str(gx) / f"{gy}.png"
     if not reference.is_file():
         return None
-    from PIL import Image
-    with Image.open(reference) as image:
-        image.load()
-        if image.size != (256, 256):
-            return None
-        rgb = np.asarray(image.convert("RGB"), dtype=np.float32)
-    heights = rgb[..., 0] * 256.0 + rgb[..., 1] + rgb[..., 2] / 256.0 - 32768.0
+    cache_key = (gx, gy, source_class)
+    cached = image_cache.get(cache_key)
+    if cached is None:
+        from PIL import Image
+        with Image.open(reference) as image:
+            image.load()
+            if image.size != (256, 256):
+                return None
+            rgb = np.asarray(image.convert("RGB"), dtype=np.float32)
+        heights = rgb[..., 0] * 256.0 + rgb[..., 1] + rgb[..., 2] / 256.0 - 32768.0
+        cached = (heights, _sha(reference))
+        image_cache[cache_key] = cached
+        if len(image_cache) > 32:
+            image_cache.popitem(last=False)
+    else:
+        image_cache.move_to_end(cache_key)
+    heights, reference_sha = cached
 
     # A regional z>13 tile occupies one sub-quadrant of its z13 global ancestor.
     if shift:
@@ -77,7 +88,7 @@ def _global_reference(cache: Path, zoom: int, x: int, y: int, class_map):
     n = 1 << zoom
     latitude = math.degrees(math.atan(math.sinh(math.pi * (1.0 - 2.0 * (y + 0.5) / n))))
     pixel_m = 40075016.686 * math.cos(math.radians(latitude)) / (n * 256)
-    return heights, _sha(reference), source_class, pixel_m
+    return heights, reference_sha, source_class, pixel_m
 
 
 def _estimate(regional: np.ndarray, reference: np.ndarray, pixel_m: float):
@@ -118,24 +129,18 @@ def _offset_field(offsets: dict, available: set, zoom: int, x: int, y: int, fall
                   (rows - 255.5) / 512.0)
 
     def horizontal(yrow):
-        result = np.empty(512, dtype=np.float32)
-        for col in range(512):
-            if col < 256:
-                result[col] = value(x - 1, yrow) + wx[col] * (value(x, yrow) - value(x - 1, yrow))
-            else:
-                result[col] = value(x, yrow) + wx[col] * (value(x + 1, yrow) - value(x, yrow))
-        return result
+        left, centre, right = value(x - 1, yrow), value(x, yrow), value(x + 1, yrow)
+        return np.where(cols < 256,
+                        left + wx * (centre - left),
+                        centre + wx * (right - centre)).astype(np.float32, copy=False)
 
     upper = horizontal(y - 1)
     middle = horizontal(y)
     lower = horizontal(y + 1)
-    field = np.empty((512, 512), dtype=np.float32)
-    for row in range(512):
-        if row < 256:
-            field[row] = upper + wy[row] * (middle - upper)
-        else:
-            field[row] = middle + wy[row] * (lower - middle)
-    return field
+    return np.where(rows[:, None] < 256,
+                    upper[None, :] + wy[:, None] * (middle - upper)[None, :],
+                    middle[None, :] + wy[:, None] * (lower - middle)[None, :]).astype(
+                        np.float32, copy=False)
 
 
 def _atomic_json(path: Path, value):
@@ -157,6 +162,9 @@ def apply(index: dict, cache, emit=print):
     catalog = coverage.load_catalog(cache)
     candidates = {}
     all_tiles = {}
+    # Many z14–z16 tiles share one global z13 reference. Keep a small bounded LRU so
+    # each parent image is decoded and hashed once without retaining a country's DEM.
+    image_cache = OrderedDict()
 
     for zoom in range(regional.SOURCE_MIN_ZOOM, regional.SOURCE_MAX_ZOOM + 1):
         keys = regional._tile_keys(index, zoom, catalog, regional.MAX_SOURCE_TILES[zoom])
@@ -177,7 +185,7 @@ def apply(index: dict, cache, emit=print):
                     rgb = np.asarray(image.convert("RGB"), dtype=np.float32)
                 regional_heights = (rgb[..., 0] * 256.0 + rgb[..., 1]
                                     + rgb[..., 2] / 256.0 - 32768.0)
-                reference = _global_reference(cache, zoom, x, y, class_map)
+                reference = _global_reference(cache, zoom, x, y, class_map, image_cache)
                 if reference is None:
                     continue
                 reference_heights, reference_sha, source_class, pixel_m = reference

@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import re
 import struct
+import zlib
 import urllib.error
 import urllib.request
 from urllib.parse import urlparse
@@ -30,6 +31,10 @@ MAX_DIRECTORY_BYTES = 16 * 1024 * 1024
 MAX_DIRECTORY_ENTRIES = 1_000_000
 MAX_TILE_BYTES = 16 * 1024 * 1024
 MAX_DEPTH = 4
+PMT_COMPRESSION_NONE = 1
+PMT_COMPRESSION_GZIP = 2
+PMT_TILE_COMPRESSION_NONE = 1
+PMT_TILE_TYPE_WEBP = 4
 _STRONG_ETAG = re.compile(r'"[!#-~]{0,126}"\Z')
 
 
@@ -57,16 +62,19 @@ def _varint(data: bytes, pos: int) -> tuple[int, int]:
 
 
 def _decompress_directory(data: bytes, compression: int) -> bytes:
-    if compression == 1:  # gzip
-        try:
-            result = gzip.decompress(data)
-        except (OSError, EOFError) as exc:
-            raise ValueError(f"invalid gzip PMTiles directory: {exc}") from None
-    elif compression == 0:  # none
+    if compression == PMT_COMPRESSION_NONE:
         result = data
+    elif compression == PMT_COMPRESSION_GZIP:
+        try:
+            decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
+            result = decoder.decompress(data, MAX_DIRECTORY_BYTES + 1)
+            if len(result) <= MAX_DIRECTORY_BYTES:
+                result += decoder.flush(MAX_DIRECTORY_BYTES + 1 - len(result))
+            if len(result) > MAX_DIRECTORY_BYTES or not decoder.eof or decoder.unused_data:
+                raise ValueError("gzip directory exceeds limit, is truncated, or has trailing data")
+        except zlib.error as exc:
+            raise ValueError(f"invalid gzip PMTiles directory: {exc}") from None
     else:
-        # Brotli and Zstandard are intentionally rejected until the builder bundles and pins
-        # their decoders. Silently interpreting compressed bytes as a directory is unsafe.
         raise ValueError(f"unsupported PMTiles internal compression: {compression}")
     if len(result) > MAX_DIRECTORY_BYTES:
         raise ValueError("decompressed PMTiles directory exceeds safety limit")
@@ -91,10 +99,10 @@ def parse_header(data: bytes, expected_size: int | None = None) -> dict:
         raise ValueError("invalid PMTiles clustered flag")
     if h["min_zoom"] < 6 or h["max_zoom"] > 30 or h["min_zoom"] > h["max_zoom"]:
         raise ValueError("invalid PMTiles zoom range")
-    if h["root_length"] <= 0 or h["root_length"] > HEAD_BYTES - HEADER_BYTES:
-        raise ValueError("PMTiles root directory is not contained in the first 16 KiB")
-    if h["root_offset"] < HEADER_BYTES or h["root_offset"] + h["root_length"] > HEAD_BYTES:
-        raise ValueError("PMTiles root directory offset is outside the initial header range")
+    if h["root_length"] <= 0 or h["root_length"] > MAX_DIRECTORY_BYTES:
+        raise ValueError("invalid PMTiles root directory length")
+    if h["root_offset"] < HEADER_BYTES:
+        raise ValueError("PMTiles root directory overlaps its header")
     sections = (
         (h["root_offset"], h["root_length"]),
         (h["metadata_offset"], h["metadata_length"]),
@@ -222,6 +230,8 @@ class RangeArchive:
         self.mirrors, self.timeout = tuple(mirrors), timeout
         self.head_path = self.cache / "head.bin"
         self.header = None
+        self._head_bytes = None
+        self._root_bytes = None
 
     def _range(self, start: int, end: int) -> bytes:
         if not (0 <= start < end <= self.size) or end - start > max(MAX_RANGE_BYTES, HEAD_BYTES):
@@ -262,7 +272,7 @@ class RangeArchive:
     def _head(self):
         if self.head_path.is_file():
             body = self.head_path.read_bytes()
-            if len(body) == HEAD_BYTES:
+            if len(body) == min(HEAD_BYTES, self.size):
                 return body
         body = self._range(0, min(HEAD_BYTES, self.size))
         if len(body) < HEADER_BYTES:
@@ -278,13 +288,21 @@ class RangeArchive:
             head = self._head()
             self.header = parse_header(head, self.size)
             self._head_bytes = head
+            h = self.header
+            start, end = h["root_offset"], h["root_offset"] + h["root_length"]
+            if end <= len(head):
+                self._root_bytes = head[start:end]
+            else:
+                self._root_bytes = self._range(start, end)
         h = self.header
+        if h["internal_compression"] not in (PMT_COMPRESSION_NONE, PMT_COMPRESSION_GZIP):
+            raise ArchiveMismatch(f"unsupported PMTiles internal compression {h['internal_compression']}")
+        if h["tile_compression"] != PMT_TILE_COMPRESSION_NONE or h["tile_type"] != PMT_TILE_TYPE_WEBP:
+            raise ArchiveMismatch(f"unexpected regional tile encoding: compression={h['tile_compression']} type={h['tile_type']}")
         if z < h["min_zoom"] or z > h["max_zoom"]:
             return None
         target = tile_id(z, x, y)
-        entries = parse_directory(
-            self._head_bytes[h["root_offset"]:h["root_offset"] + h["root_length"]],
-            h["internal_compression"])
+        entries = parse_directory(self._root_bytes, h["internal_compression"])
         for depth in range(MAX_DEPTH):
             entry = find_entry(entries, target)
             if entry is None:

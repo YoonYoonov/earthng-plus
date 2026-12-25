@@ -306,3 +306,13 @@ The regional source payload is retained externally and the 512→4×256 conversi
 
 
 - Follow-up static review corrected the frame-signature check to compare the four Zstandard magic bytes directly. The class-map reader is pinned to immutable upstream commit `8c09ea1d64a49fd1f9ee9e0eda95ba7edce76d9b`; the payload SHA-256 remains the published `13d9af…498a1`. No runtime test was run.
+
+
+### 2026-12-26 — Classified global DSM ground filter
+
+- Added `earthng/mapterhorn_ground.py`, an independent NumPy implementation of the documented slope/relief-aware morphological ground filter for the global z12 surface model. Parameters follow the upstream published method: 400 m opening, 2 m base threshold, slope factor 0.35, 45 m maximum cut, 600 m relief window, 150 m relief opening, and hill/terrain protection thresholds.
+- The filter runs only after all global Mapterhorn source tiles have completed acquisition. It reads a 96 px halo from the eight raw neighbouring z12 WebP tiles, wraps x at the Web-Mercator antimeridian, repeats the edge beyond the polar tile range, and treats known Mapterhorn 404 neighbours as zero-height ocean. A missing, not-yet-acquired neighbour causes that centre tile to be skipped rather than filtered with an incomplete halo.
+- Only tiles explicitly classed `glo30_dsm` by the pinned class map are eligible. Confirmed DTM, possible DTM, sea/unknown, AWS fallback (identified by the Mapterhorn miss marker), and all regional PMTiles remain untouched. Regional samples are never passed through this filter.
+- The original raw WebP remains unchanged. Filtered z13 PNG children and z12 overview are written atomically; a sidecar records filter version, class-map hash and hashes/states of all nine source tiles so stale outputs are recomputed. Missing normalized outputs are repaired even if the sidecar matches.
+- The implementation is build-time only and does not change Lua runtime, ZIP schema or offline play behavior. The filter is best-effort: a missing class map or invalid/incomplete tile context logs a degradation and retains raw global heights.
+- No automated tests, executable build or game launch were run, per the requested workflow. Static source review only; numeric/visual quality and performance remain unverified in-game.

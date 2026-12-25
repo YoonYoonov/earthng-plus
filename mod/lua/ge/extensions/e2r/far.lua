@@ -1121,7 +1121,7 @@ local function buildLevel(L, P, cam, pause, out)
             local px, py = sq[1] + pa * s, sq[2] + pb * s
             local qx, qy = sq[1] + qa * s, sq[2] + qb * s
             local hp, hq = HL[pb * w + pa + 1], HL[qb * w + qa + 1]
-            return max(edgeDepth(px, py, qx, qy, hp), edgeDepth(px, py, qx, qy, hq))
+            return edgeDepth(px, py, qx, qy, max(hp, hq))
           end
           if a > 0 and inHole[k - 1] then twall(R, a, b + 1, a, b, td(a, b + 1, a, b)) end
           if a < nx - 1 and inHole[k + 1] then twall(R, a + 1, b, a + 1, b + 1, td(a + 1, b, a + 1, b + 1)) end
@@ -1134,23 +1134,23 @@ local function buildLevel(L, P, cam, pause, out)
           local x1, y1 = x0 + s, y0 + s
           local h00, h10, h11, h01 = H[b * w + a + 1], H[b * w + a + 2], H[(b + 1) * w + a + 2], H[(b + 1) * w + a + 1]
           local function wd(xa, ya, za, xb, yb, zb)
-            return max(edgeDepth(xa + ox, ya + oy, xb + ox, yb + oy, za), edgeDepth(xa + ox, ya + oy, xb + ox, yb + oy, zb))
+            return edgeDepth(xa + ox, ya + oy, xb + ox, yb + oy, max(za, zb))
           end
           if a > 0 and inHole[k - 1] then
-            local d0, d1 = wd(x0, y0, h00, x0, y1, h01), wd(x0, y0, h00, x0, y1, h01)
-            wall(m, x0, y1, h01 - d1, h01, x0, y0, h00 - d0, h00)
+            local d = wd(x0, y0, h00, x0, y1, h01)
+            wall(m, x0, y1, h01 - d, h01, x0, y0, h00 - d, h00)
           end
           if a < nx - 1 and inHole[k + 1] then
-            local d0, d1 = wd(x1, y0, h10, x1, y1, h11), wd(x1, y0, h10, x1, y1, h11)
-            wall(m, x1, y0, h10 - d0, h10, x1, y1, h11 - d1, h11)
+            local d = wd(x1, y0, h10, x1, y1, h11)
+            wall(m, x1, y0, h10 - d, h10, x1, y1, h11 - d, h11)
           end
           if b > 0 and inHole[k - nx] then
-            local d0, d1 = wd(x0, y0, h00, x1, y0, h10), wd(x0, y0, h00, x1, y0, h10)
-            wall(m, x0, y0, h00 - d0, h00, x1, y0, h10 - d1, h10)
+            local d = wd(x0, y0, h00, x1, y0, h10)
+            wall(m, x0, y0, h00 - d, h00, x1, y0, h10 - d, h10)
           end
           if b < ny - 1 and inHole[k + nx] then
-            local d0, d1 = wd(x1, y1, h11, x0, y1, h01), wd(x1, y1, h11, x0, y1, h01)
-            wall(m, x1, y1, h11 - d0, h11, x0, y1, h01 - d1, h01)
+            local d = wd(x1, y1, h11, x0, y1, h01)
+            wall(m, x1, y1, h11 - d, h11, x0, y1, h01 - d, h01)
           end
         end
       end

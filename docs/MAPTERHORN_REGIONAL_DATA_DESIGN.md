@@ -112,3 +112,12 @@ The regional builder now reads Mapterhorn's 512×512 Terrarium WebP tiles throug
 The recursive Python sampler and source identity fingerprint now include z17. Native sampling remains restricted to z12/z13. Cells whose own footprint intersects z16/z17 sampler data are exported at 2.5 m; cells without deep coverage remain at 5 m for z14/z15. This is a quality/performance compromise, not a claim that the final mesh preserves every sub-metre source feature. The original WebP is retained in the external build cache, and the 512→4×256 conversion does not resample pixels.
 
 BeamNG.Earth's current near-terrain path can use Mapterhorn source z16 (512 px) and a roughly 2 m terrain lattice. EarthNG Plus is approaching that input detail in bounded areas, but does not yet have equivalent dynamic near/far terrain LOD or an unbounded z16 pass.
+
+
+## DSM ground filtering policy
+
+BeamNG.Earth's current ground-removal pass is not a generic blur. It uses a morphological opening over a roughly 400 m window, slope-aware thresholds, local-relief protection, a maximum cut and a neighbouring-tile halo. The upstream implementation applies it to known global surface-model (DSM) tiles at z12; regional national LiDAR products that are already bare-earth DTM are not treated as DSM. Source classification and hole handling are part of the decision.
+
+EarthNG Plus must not run this filter indiscriminately over all Mapterhorn PNGs. The same operation on a bare-earth DTM could erase real narrow landforms; on mixed coastal/no-data tiles it could create false slopes; independently filtering each tile could create visible seams. Before implementation, the acquisition pipeline needs an explicit per-tile source class (DSM, DTM, unknown), a land/valid-data mask, neighbour context across tile boundaries, and a provenance/version key for the derived ground surface. Keep raw WebP and unfiltered normalized samples so the derived surface can always be regenerated.
+
+The safe first target is known global Mapterhorn DSM coverage only. Unknown source classification must retain raw elevations rather than guess. Regional LiDAR/DTM remains unfiltered unless its metadata explicitly says otherwise.

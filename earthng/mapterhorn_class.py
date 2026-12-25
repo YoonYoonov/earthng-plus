@@ -12,8 +12,8 @@ import tempfile
 import urllib.request
 
 RELEASE = "0.0.13"
-URL = "https://raw.githubusercontent.com/TecnaGamer/BeamNG.Earth/main/server/data/class12.bin"
-NOTICE_URL = "https://raw.githubusercontent.com/TecnaGamer/BeamNG.Earth/main/server/data/class12.NOTICE.md"
+URL = "https://raw.githubusercontent.com/TecnaGamer/BeamNG.Earth/8c09ea1d64a49fd1f9ee9e0eda95ba7edce76d9b/server/data/class12.bin"
+NOTICE_URL = "https://raw.githubusercontent.com/TecnaGamer/BeamNG.Earth/8c09ea1d64a49fd1f9ee9e0eda95ba7edce76d9b/server/data/class12.NOTICE.md"
 SHA256 = "13d9af370da8bbb0fa800ef391134166e7c4c110f22cdfce0b975c1360c498a1"
 REGISTRY_SHA256 = "820b664450c80c40293e1ce7a33a2d15fe347bf670282d7ebe9dbea79883c3a3"
 COVERAGE_INDEX_SHA256 = "b21777a5dd56af562fae1bc9fc965dd87f8b9aea081f16ee92e8849ea4163061"

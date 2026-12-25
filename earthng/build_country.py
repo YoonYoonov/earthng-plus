@@ -333,13 +333,17 @@ def compile_cell(store, rect, include=None):
 
 
 def grid_step(store, rect=None):
-    """Choose output spacing from the deepest DEM actually present under this cell."""
+    """Choose output spacing from local DEM coverage, including one cell of seam context."""
     terrain = getattr(store.terrain, 'terrain', store.terrain)
     zoom = getattr(terrain, 'zoom', 12)
     if rect is not None and isinstance(zoom, int) and zoom >= 14:
-        # dem_zoom() for the whole package may be raised by one small LiDAR pocket.
-        # Resolve this cell independently so unrelated global terrain is not over-refined.
-        zoom = sources.dem_zoom(terrain.cache, store.frame.geo_bbox(rect))
+        # A cell's interior and its shared edges must use the same lattice spacing as its
+        # neighbours. If a LiDAR patch reaches a neighbouring cell, refine both sides of
+        # their boundary; otherwise the coarse edge would interpolate across vertices that
+        # exist only on the fine side. One CELL of context is enough to make this decision
+        # symmetric for adjacent cells without spreading refinement across the whole map.
+        seam = [rect[0] - CELL, rect[1] - CELL, rect[2] + CELL, rect[3] + CELL]
+        zoom = sources.dem_zoom(terrain.cache, store.frame.geo_bbox(seam))
     if isinstance(zoom, int) and zoom >= 16:
         return GRID_REGIONAL
     if isinstance(zoom, int) and zoom >= 14:

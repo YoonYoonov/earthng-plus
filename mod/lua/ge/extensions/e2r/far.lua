@@ -1087,16 +1087,30 @@ local function buildLevel(L, P, cam, pause, out)
               vert(topM, x1, y1, z, 0, 0, 1), vert(topM, x0, y1, z, 0, 0, 1))
             h00, h10, h11, h01 = z - t, z - t, z - t, z - t
           end
-          local function lower(na, nb)
-            if na < 0 or nb < 0 or na >= nx or nb >= ny then return true end
-            local nk = nb * nx + na + 1
-            return not Q[nk] or T[nk] < t - .5 or (forest and Q[nk] ~= FOREST)
+          -- Test the four neighboring cells inline. Defining lower() for every
+          -- raised quad created a short-lived closure in this dense mesh pass.
+          local sink, edge = 3, t - .5
+          local kn, ke, ks, kw
+          if b == 0 then kn = true else
+            local nk = (b - 1) * nx + a + 1
+            kn = not Q[nk] or T[nk] < edge or (forest and Q[nk] ~= FOREST)
           end
-          local sink = 3
-          if lower(a, b - 1) then wall(sideM, x0, y0, H[b * w + a + 1] - sink, h00 + t, x1, y0, H[b * w + a + 2] - sink, h10 + t) end
-          if lower(a + 1, b) then wall(sideM, x1, y0, H[b * w + a + 2] - sink, h10 + t, x1, y1, H[(b + 1) * w + a + 2] - sink, h11 + t) end
-          if lower(a, b + 1) then wall(sideM, x1, y1, H[(b + 1) * w + a + 2] - sink, h11 + t, x0, y1, H[(b + 1) * w + a + 1] - sink, h01 + t) end
-          if lower(a - 1, b) then wall(sideM, x0, y1, H[(b + 1) * w + a + 1] - sink, h01 + t, x0, y0, H[b * w + a + 1] - sink, h00 + t) end
+          if a == nx - 1 then ke = true else
+            local nk = b * nx + a + 2
+            ke = not Q[nk] or T[nk] < edge or (forest and Q[nk] ~= FOREST)
+          end
+          if b == ny - 1 then ks = true else
+            local nk = (b + 1) * nx + a + 1
+            ks = not Q[nk] or T[nk] < edge or (forest and Q[nk] ~= FOREST)
+          end
+          if a == 0 then kw = true else
+            local nk = b * nx + a
+            kw = not Q[nk] or T[nk] < edge or (forest and Q[nk] ~= FOREST)
+          end
+          if kn then wall(sideM, x0, y0, h00 - sink, h00 + t, x1, y0, h10 - sink, h10 + t) end
+          if ke then wall(sideM, x1, y0, h10 - sink, h10 + t, x1, y1, h11 - sink, h11 + t) end
+          if ks then wall(sideM, x1, y1, h11 - sink, h11 + t, x0, y1, h01 - sink, h01 + t) end
+          if kw then wall(sideM, x0, y1, h01 - sink, h01 + t, x0, y0, h00 - sink, h00 + t) end
         end
       end
       if b % 8 == 7 then pause() end

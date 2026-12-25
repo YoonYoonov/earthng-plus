@@ -9168,6 +9168,7 @@ function M.onUpdate(dtReal, dtSim)
 end
 
 local grassDebugPublishAt = 0
+local buildNumberPublishAt = 0
 local grassDebugVisible = false
 function M.setGrassDebugVisible(visible)
   grassDebugVisible = visible == true
@@ -9306,7 +9307,20 @@ local function publishGrassDebug()
   end
 end
 
+local function publishBuildNumber()
+  local now = os.clock()
+  if now - buildNumberPublishAt < 1.0 then return end
+  buildNumberPublishAt = now
+  local info = M.releaseInfo or {}
+  if type(guihooks) == 'table' and type(guihooks.trigger) == 'function' then
+    pcall(guihooks.trigger, 'EarthNGBuildNumberUpdate', {
+      build = tostring(info.build or 'development')
+    })
+  end
+end
+
 function M.tick(dt)
+  publishBuildNumber()
   if grassDebugVisible then publishGrassDebug() end
   S.pairsFrame = 0
   if (S.shapeWait or 0) > 0 then S.shapeWait = S.shapeWait - 1 end

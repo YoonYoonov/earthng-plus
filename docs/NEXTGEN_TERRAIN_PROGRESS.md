@@ -16,10 +16,10 @@ Do not confuse “copy the terrain experience” with “replace the whole mod�
 
 ## 2. Current status
 
-**Overall status:** Global Mapterhorn adapter wired; regional LiDAR coverage catalogue and recursive sampler foundation implemented; PMTiles archive reader remains in progress  
-**Current phase:** Phase 3 — global source acquisition and regional coverage discovery; Phase 0–2 runtime/LOD and licensing audits remain open  
-**Implementation status:** Added `mapterhorn_dem.py` for global z12 tiles, `mapterhorn_coverage.py` for pinned z6 regional archive metadata, recursive z12–z16 sampling, and coverage reporting in the map-builder. Regional PMTiles tile bytes are not yet acquired.  
-**Runtime status:** No packaged executable or in-game build has been produced or tested. The Lua runtime and ZIP pack schema remain unchanged.  
+**Overall status:** Global Mapterhorn adapter wired; release-pinned regional PMTiles reader and selective LiDAR acquisition integrated into the offline build; recursive sampler supports z12–z17  
+**Current phase:** Phase 3 — global and regional source acquisition; Phase 0–2 runtime/LOD and licensing audits remain open  
+**Implementation status:** Added `mapterhorn_dem.py` for global z12 tiles, `mapterhorn_coverage.py` for release-pinned z6 regional archive metadata, `mapterhorn_pmtiles.py` for verified range reads, and `mapterhorn_regional.py` for selective regional WebP-to-Terrarium normalization. The Python sampler supports z12–z17; the deepest z16 source pass is capped at 4,096 covered tiles.  
+**Runtime status:** No packaged executable or in-game build has been produced or tested. Terrain export now uses a 2.5 m grid when z16/z17 sampler data is selected. The Lua runtime and ZIP pack schema remain unchanged.  
 **Release status:** Nothing merged or released.
 
 ## 3. Work completed
@@ -237,3 +237,7 @@ At the end of every work session:
 - Bumped the source-index cache version from fast-34 to fast-35 so existing solved indexes are not silently reused after the sampler-depth change.
 - This is still not a claim of BeamNG.Earth parity: source z16 is bounded by the 4,096 covered-tile cap, the exported mesh is 2.5 m rather than BeamNG.Earth's approximately 2 m near-terrain lattice, and no dynamic in-game terrain LOD has been added. Those are explicit next quality/performance tasks.
 - No tests, game build or executable packaging were run, per the requested workflow. The new z16/z17 path, output size/performance, and runtime appearance remain unverified in-game.
+
+### Current quality boundary
+
+The regional source payload is retained externally and the 512→4×256 conversion is a lossless crop. The sampler can now consume EarthNG z17 tiles, sourced from Mapterhorn z16 where the archive-covered footprint is at most 4,096 tiles. Exported terrain grids use 2.5 m spacing when z16/z17 is selected. This is a meaningful detail increase, but the result is not yet proven visually equivalent to BeamNG.Earth: its dynamic near/far LOD, source-specific DTM/DSM treatment, vertical-datum reconciliation and broader z16 coverage still need implementation and in-game comparison.

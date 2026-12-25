@@ -350,3 +350,13 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - Added `_seal_grid_edges()` to re-sample only the four perimeter edges through the existing world-point `Despiked.sample()`, whose neighbourhood is fixed at 25 m. Shared cell edges now use the same coordinates and same physical filter regardless of either cell's interior grid spacing. Interior sampling retains the faster lattice-based 5×5 path.
 - The perimeter correction is applied before the existing coastline/harbour shaping. The native compiler is not used for mixed high-resolution packages (its DEM kernel remains limited to z12/z13), so the adaptive Python path receives this edge treatment.
 - Static source review only. No tests, pack build or game launch were run. Coastline-specific seam behaviour and the visual result still require in-game validation.
+
+
+### 2026-12-26 — Road, bridge and footbridge profiles use the despiked terrain surface
+
+- Audited the road-profile solve and confirmed that the existing solver already preserves bridge spans, abutments, tunnel mouths, underpasses, grade limits, shared graph nodes and clearance constraints. Those semantics remain unchanged.
+- Found a surface-consistency gap: the solve sampled the raw smoothed DEM, while exported terrain and scenery use `Despiked.sample()` to replace isolated elevation spikes. A spike could therefore affect a road/bridge/tunnel profile even though the ground mesh removes it.
+- Added chunked `Mosaic.sample_despiked()` using the same 5×5 neighbourhood at fixed 25 m spacing and the same 40 m spike threshold as the exported ground sampler. Incomplete neighbourhoods retain the centre sample, matching the Python despiker's NaN behaviour.
+- Switched the main road/bridge/tunnel profile solve and footbridge bank/deck solve to this sampler. This does not flatten bridges onto the terrain: bridge and tunnel profile constraints, clearances and shared nodes are untouched; only their underlying ground observations now use the same spike-cleaned surface.
+- Bumped the source-index generator version from `fast-35` to `fast-36` so cached road profiles are rebuilt instead of silently reusing profiles solved against the old surface.
+- Static source review only. No tests, profile benchmark, pack build or game launch were run. The additional 25-neighbour sampling cost and in-game road seating still need user-side validation.

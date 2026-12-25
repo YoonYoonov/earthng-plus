@@ -1599,7 +1599,7 @@ local function spawnItem(it, group, pause, tile, layer)
     elseif itemName:find('grass', 1, true) then result.grassSpawned = (result.grassSpawned or 0) + 1
     elseif itemName:find('rock', 1, true) then result.rockSpawned = (result.rockSpawned or 0) + 1 end
     obj:setField('shapeName', 0, it.shape)
-    obj:setField('collisionType', 0, vegetationShape(it.shape) and 'None' or (it.collision or 'Collision Mesh'))
+    obj:setField('collisionType', 0, it.collision or 'Collision Mesh')
     obj:setField('decalType', 0, it.decal or 'None')
     obj.useInstanceRenderData = true
     obj:setPosRot(it.pos[1], it.pos[2], it.pos[3], it.rot[1], it.rot[2], it.rot[3], it.rot[4])
@@ -5235,8 +5235,6 @@ function LIMIT.reloadCollision()
     if not restored and ok then ok, err = false, restoreErr end
   end
   if not ok then error(err) end
-  -- The collision now includes every terrain chunk written since the previous rebuild.
-  if detail.turf and detail.turf.solidified then detail.turf.solidified() end
 end
 
 -- The block became the wheels' ground over a car that stood on the net under it (turf.lua
@@ -9168,7 +9166,6 @@ function M.onUpdate(dtReal, dtSim)
 end
 
 local grassDebugPublishAt = 0
-local buildNumberPublishAt = 0
 local grassDebugVisible = false
 function M.setGrassDebugVisible(visible)
   grassDebugVisible = visible == true
@@ -9307,20 +9304,7 @@ local function publishGrassDebug()
   end
 end
 
-local function publishBuildNumber()
-  local now = os.clock()
-  if now - buildNumberPublishAt < 1.0 then return end
-  buildNumberPublishAt = now
-  local info = M.releaseInfo or {}
-  if type(guihooks) == 'table' and type(guihooks.trigger) == 'function' then
-    pcall(guihooks.trigger, 'EarthNGBuildNumberUpdate', {
-      build = tostring(info.build or 'development')
-    })
-  end
-end
-
 function M.tick(dt)
-  publishBuildNumber()
   if grassDebugVisible then publishGrassDebug() end
   S.pairsFrame = 0
   if (S.shapeWait or 0) > 0 then S.shapeWait = S.shapeWait - 1 end

@@ -155,3 +155,12 @@ A source review of BeamNG.Earth's current `native/dempack/examples/class12.rs`, 
 - Therefore neither the regional archive catalogue nor the mere presence of a high-zoom tile can identify its vertical surface semantics. A safe EarthNG implementation needs the pinned source registry and authoritative per-source coverage, with an explicit unknown state. The upstream class map's provenance notice records hashes for its inputs and output; licensing/redistribution must be reviewed before reusing its binary or derived data.
 
 Until that evidence chain is available, retain raw regional samples and do not run the DSM ground filter on them.
+
+
+## Pinned global z12 class-map reader
+
+`earthng/mapterhorn_class.py` now provides a build-time reader for the upstream Mapterhorn 0.0.13 class map. The source URL is pinned to a specific BeamNG.Earth commit and the compressed payload is accepted only when its SHA-256 matches the hash in the upstream class-map notice. The decoder intentionally supports only the upstream encoder's simple single-segment Zstandard frame with raw/RLE blocks, fixed content size and strict output bounds; it does not accept arbitrary compressed Zstandard input.
+
+The 4096×4096 tile grid uses two row-major bits per z12 tile: 0 sea/unknown, 1 GLO30 DSM, 2 confirmed DTM, 3 possible DTM. The published index-only class map uses the possible-DTM state for candidate national sources because exact polygon coverage was not supplied to that build. It must not be interpreted as confirmed bare-earth coverage.
+
+The reader deliberately returns no class for z13+ regional PMTiles tiles. The global class map describes global z12 source selection only; it cannot classify a regional archive tile. The binary remains in the generator cache and is not packaged into the game ZIP. No ground filtering is active yet. A future filter must process only explicitly classified DSM data with neighbouring tile context and no-data handling. Redistribution and derived-data licensing remain subject to review.

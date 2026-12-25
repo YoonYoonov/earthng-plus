@@ -562,6 +562,12 @@ end
 POINT = POINT or function(x, y, z) return {x = x, y = y, z = z} end
 CORNER = CORNER or function(v, n, u) return {v = v, n = n, u = u} end
 MESHUV = MESHUV or function(u, v) return {u = u, v = v} end
+-- Axis-aligned far walls dominate the raised grid. Their normals are immutable
+-- and can be shared across every wall instead of allocating one vector per edge.
+local WALL_NORMALS = {
+  north = POINT(0, -1, 0), east = POINT(1, 0, 0),
+  south = POINT(0, 1, 0), west = POINT(-1, 0, 0),
+}
 
 local UV0 = {MESHUV(0, 0)}
 
@@ -603,10 +609,19 @@ local function wall(m, px, py, pb, pt, qx, qy, qb, qt, sharedNormal)
   local dx, dy = qx - px, qy - py
   local l = sqrt(dx * dx + dy * dy)
   if l < 1e-6 then return end
-  local nx, ny = dy / l, -dx / l
-  -- All four vertices of this wall have the same normal. Store one vector
-  -- object for the four normal slots instead of allocating four identical ones.
-  local normal = sharedNormal or POINT(nx, ny, 0)
+  -- All four vertices of this wall have the same normal. Reuse shared
+  -- cardinal vectors for grid-aligned edges; arbitrary polygon edges get one
+  -- per-wall vector, or reuse the caller's vector for repeated window bands.
+  local normal = sharedNormal
+  if not normal then
+    if abs(dx) < 1e-9 then
+      normal = dy > 0 and WALL_NORMALS.east or WALL_NORMALS.west
+    elseif abs(dy) < 1e-9 then
+      normal = dx > 0 and WALL_NORMALS.north or WALL_NORMALS.south
+    else
+      normal = POINT(dy / l, -dx / l, 0)
+    end
+  end
   local k = #m.verts
   m.verts[k + 1], m.verts[k + 2] = POINT(px, py, pb), POINT(px, py, pt)
   m.verts[k + 3], m.verts[k + 4] = POINT(qx, qy, qt), POINT(qx, qy, qb)

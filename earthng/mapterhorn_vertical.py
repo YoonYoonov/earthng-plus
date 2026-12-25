@@ -74,15 +74,18 @@ def _global_reference(cache: Path, zoom: int, x: int, y: int, class_map):
             return None
         with Image.fromarray(crop.astype(np.float32), mode="F") as image:
             heights = np.asarray(image.resize((256, 256), Image.Resampling.BILINEAR), dtype=np.float32)
-    return heights, _sha(reference), source_class
+    n = 1 << zoom
+    latitude = math.degrees(math.atan(math.sinh(math.pi * (1.0 - 2.0 * (y + 0.5) / n))))
+    pixel_m = 40075016.686 * math.cos(math.radians(latitude)) / (n * 256)
+    return heights, _sha(reference), source_class, pixel_m
 
 
-def _estimate(regional: np.ndarray, reference: np.ndarray):
+def _estimate(regional: np.ndarray, reference: np.ndarray, pixel_m: float):
     """Estimate global-minus-regional bias on stable, low-slope overlap samples."""
     # Compare both surfaces on a common 256x256 lattice.
     coarse = regional.reshape(256, 2, 256, 2).mean(axis=(1, 3))
-    rg_y, rg_x = np.gradient(coarse)
-    ref_y, ref_x = np.gradient(reference)
+    rg_y, rg_x = np.gradient(coarse, pixel_m, pixel_m)
+    ref_y, ref_x = np.gradient(reference, pixel_m, pixel_m)
     rg_slope = np.hypot(rg_x, rg_y)
     ref_slope = np.hypot(ref_x, ref_y)
     residual = reference - coarse
@@ -175,8 +178,8 @@ def apply(index: dict, cache, emit=print):
                 reference = _global_reference(cache, zoom, x, y, class_map)
                 if reference is None:
                     continue
-                reference_heights, reference_sha, source_class = reference
-                estimate = _estimate(regional_heights, reference_heights)
+                reference_heights, reference_sha, source_class, pixel_m = reference
+                estimate = _estimate(regional_heights, reference_heights, pixel_m)
                 if estimate is None or abs(estimate["offset_m"]) < MIN_APPLY_OFFSET_M:
                     continue
                 key = (zoom, x, y)

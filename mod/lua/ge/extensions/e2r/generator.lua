@@ -5983,7 +5983,7 @@ function ROADS.YARD.paving(tags, town)
   local Y = ROADS.YARD
   if not town then return 'sidewalk' end
   if Y.art == nil then
-    Y.art = not FS or FS:fileExists('/e2r_stream/fast-art/v12/real/sidewalk_tile.color.dds') or false
+    Y.art = not FS or FS:fileExists('/e2r_stream/fast-art/v14/real/sidewalk_tile.color.dds') or false
   end
   if not Y.art then return 'sidewalk' end
   return Y.main[(LINKLESS[tags.highway or ''])] and 'sidewalk_tile' or 'sidewalk_asphalt'
@@ -8253,7 +8253,7 @@ end
 -- ZIP built before them, whose materials do not know these kinds.
 function BLD.drawnArt()
   if BLD.artFound == nil then
-    BLD.artFound = not FS or FS:fileExists('/e2r_stream/fast-art/v12/real/sh_render.color.dds') or false
+    BLD.artFound = not FS or FS:fileExists('/e2r_stream/fast-art/v14/real/sh_render.color.dds') or false
   end
   return BLD.artFound
 end
@@ -8262,7 +8262,7 @@ end
 -- roofs, a few house walls). A planet built without them draws outbuildings as before.
 function BLD.ownArt()
   if BLD.ownFound == nil then
-    BLD.ownFound = FS and FS:fileExists('/e2r_stream/fast-art/v12/real/sh_o_cinder.color.dds') or false
+    BLD.ownFound = FS and FS:fileExists('/e2r_stream/fast-art/v14/real/sh_o_cinder.color.dds') or false
   end
   return BLD.ownFound
 end
@@ -8306,7 +8306,7 @@ BLD.SMALL.cells = {cols = 4, rows = 2, px = 512, gutter = 6.5, gate = 6, shed = 
 
 function BLD.ownCells()
   if BLD.cellsFound == nil then
-    BLD.cellsFound = FS and FS:fileExists('/e2r_stream/fast-art/v12/real/ob_cells.color.dds') or false
+    BLD.cellsFound = FS and FS:fileExists('/e2r_stream/fast-art/v14/real/ob_cells.color.dds') or false
   end
   return BLD.cellsFound
 end

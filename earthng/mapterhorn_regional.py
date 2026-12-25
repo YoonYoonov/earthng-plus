@@ -108,6 +108,9 @@ def audit(index: dict, cache) -> list[Path]:
             # global z12 source remains the fallback wherever no regional tile is acquired.
             continue
         for x, y in sorted(keys):
+            archive = catalog.get(coverage.z6_parent(zoom, x, y))
+            if archive is None or zoom > archive["max_zoom"]:
+                continue
             raw, miss, outputs, provenance = _paths(cache, zoom, x, y)
             try:
                 source = json.loads(provenance.read_text(encoding="utf-8"))

@@ -369,3 +369,10 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - The refinement is deliberately limited to the immediate cell ring. It does not force unrelated parts of a large country package to use LiDAR density, and it does not change terrain samples, filtering, road profiles, Lua runtime, ZIP schema or offline behaviour.
 - The existing 25 m, 10 m, 5 m and 2.5 m spacing tiers remain unchanged; only the area receiving a finer tier expands locally to keep neighbouring cell edge lattices compatible.
 - Static source review only. No tests, pack build, executable build, benchmark or game launch were run. Exported grid dimensions, memory cost and visual seam quality still require in-game verification.
+
+### 2026-12-26 — Include z12/z13 transitions in adaptive seam refinement
+
+- A follow-up review found that the neighbouring-cell coverage check was gated on package zoom ≥14. That protected z14+ LiDAR transitions but skipped the existing z12/z13 transition (25 m versus 10 m), leaving the same class of edge-lattice mismatch possible in packages whose deepest source was only z13.
+- Lowered the gate to package zoom ≥13. `grid_step()` now queries the expanded local footprint for all adaptive tiers; the local coverage result still selects the unchanged 25 m, 10 m, 5 m or 2.5 m spacing.
+- No source sampling, filtering, profile solving, Lua runtime, pack schema or offline behaviour changed.
+- Static review only. No tests, pack build, executable build, benchmark or game launch were run.

@@ -364,8 +364,8 @@ local function rasterHeight(R, fx, fy)
   -- coverage rule even though heightGrid can interpolate the outer node edge.
   local cu, cv = floor(gu), floor(gv)
   local mip = R.mips[0]
-  if cu < 0 or cv < 0 or cu >= R.nu or cv >= R.nv or mip.cls[cv * R.nu + cu] == NO_DATA then return nil end
-  return heightGrid(R, gu, gv)
+  if cu < 0 or cv < 0 or cu >= R.nu or cv >= R.nv or mip.cls[cv * R.nu + cu] == NO_DATA then return false end
+  return true, heightGrid(R, gu, gv)
 end
 -- The other mounted regions in the landing frame: a box and an affine each way, fitted at the
 -- box's centre (regions of one UTM zone differ by a translation; across a zone border the turn of
@@ -464,15 +464,15 @@ end
 local function rasterHeightAt(x, y)
   local home = RS.home
   if home then
-    local h = rasterHeight(home, x, y)
-    if h ~= nil then return h end
+    local found, h = rasterHeight(home, x, y)
+    if found then return h end
   end
   RS.blocks = RS.blocks or {}
   local last = RS.last
   if last and last.R then
     local fx, fy = toRegion(last, x, y)
-    local h = rasterHeight(last.R, fx, fy)
-    if h ~= nil then return h end
+    local found, h = rasterHeight(last.R, fx, fy)
+    if found then return h end
   end
   for _, o in ipairs(candidates(x, y)) do
     if o ~= last then
@@ -482,8 +482,8 @@ local function rasterHeightAt(x, y)
       end
       if o.R then
         local fx, fy = toRegion(o, x, y)
-        local h = rasterHeight(o.R, fx, fy)
-        if h ~= nil then RS.last = o; return h end
+        local found, h = rasterHeight(o.R, fx, fy)
+        if found then RS.last = o; return h end
       end
     end
   end

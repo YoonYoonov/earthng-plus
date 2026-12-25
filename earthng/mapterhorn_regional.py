@@ -65,10 +65,11 @@ def _tile_keys(index: dict, zoom: int, catalog: dict, limit: int) -> set[tuple[i
                 tx0, ty0 = _xy(iw, inorth, zoom)
                 tx1, ty1 = _xy(ie, isouth, zoom)
                 # One source-tile halo keeps bilinear sampling continuous at the build boundary.
-                for x in range(max(px * factor, math.floor(tx0) - 1),
-                               min((px + 1) * factor - 1, math.floor(tx1) + 1) + 1):
-                    for y in range(max(py * factor, math.floor(ty0) - 1),
-                                   min((py + 1) * factor - 1, math.floor(ty1) + 1) + 1):
+                for x in range(max(0, math.floor(tx0) - 1), min(n - 1, math.floor(tx1) + 1) + 1):
+                    for y in range(max(0, math.floor(ty0) - 1), min(n - 1, math.floor(ty1) + 1) + 1):
+                        neighbour = catalog.get((x >> shift, y >> shift))
+                        if neighbour is None or zoom > neighbour["max_zoom"]:
+                            continue
                         keys.add((x, y))
                         if len(keys) > limit:
                             return keys

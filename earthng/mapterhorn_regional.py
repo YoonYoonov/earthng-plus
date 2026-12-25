@@ -2,7 +2,7 @@
 
 Mapterhorn regional PMTiles contain 512 px WebP tiles at source zoom z13+. One source tile is
 split losslessly into four 256 px EarthNG tiles at zoom z+1. The current offline build caps
-regional acquisition at source z14 (EarthNG z15): this already supplies ~3 m pixels at mid
+regional acquisition at source z15 (EarthNG z16): this already supplies ~3 m pixels at mid
 latitudes without turning a whole-country build into a multi-terabyte near-field download.
 """
 from __future__ import annotations
@@ -14,7 +14,7 @@ from pathlib import Path
 import time
 
 SOURCE_MIN_ZOOM = 13
-SOURCE_MAX_ZOOM = 14
+SOURCE_MAX_ZOOM = 15
 SOURCE_SIZE = 512
 OUTPUT_SIZE = 256
 MISS_TTL_SECONDS = 30 * 86400
@@ -62,7 +62,7 @@ def _fresh_miss(path: Path) -> bool:
 
 
 def audit(index: dict, cache) -> list[Path]:
-    """Jobs are raw-tile cache paths; only catalogue-covered z13/z14 tiles are considered."""
+    """Jobs are raw-tile cache paths; only catalogue-covered z13–z15 tiles are considered."""
     import mapterhorn_coverage as coverage
 
     catalog = coverage.load_catalog(cache)

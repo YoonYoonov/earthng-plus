@@ -190,3 +190,6 @@ The regional archive catalogue provides no authoritative per-tile vertical datum
 The estimate uses a common 256×256 lattice, physical slope masks, a robust median residual and median absolute deviation. At least 256 samples are required, MAD must be at most 2.5 m, residuals are limited to 20 m, and only offsets within ±3 m are eligible. Accepted offsets are interpolated from neighbouring same-zoom tile-centre estimates to avoid per-tile hard steps. Raw regional WebP remains unchanged; normalized outputs can be regenerated, and stale corrections are removed if the overlap evidence disappears.
 
 This is conservative empirical alignment, not a geodetic datum transformation. It cannot prove the true vertical datum or correct spatially varying geoid differences. A source's official datum metadata and independent control points remain necessary for formal vertical accuracy. No tests or in-game validation have yet been performed.
+
+
+For continuity, the correction field is materialized into neighbouring regional tiles that have no independent offset estimate, using their zero offset as an interpolation anchor. Where a regional neighbour is absent, the field fades toward zero at the source boundary. This avoids applying an abrupt constant correction to only one tile in a connected regional patch.

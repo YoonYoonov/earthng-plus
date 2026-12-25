@@ -1,0 +1,74 @@
+# Mapterhorn Regional Elevation — Integration Design
+
+Status: source audit complete; regional implementation not yet connected to EarthNG's sampler.
+
+## What BeamNG.Earth actually uses
+
+The current BeamNG.Earth implementation separates the global surface from regional high-resolution archives:
+
+- Global Mapterhorn coverage is supplied at z0–z12 by 512 px WebP tiles.
+- Regional elevation archives are PMTiles v3 files, one archive per Web-Mercator z6 tile with LiDAR coverage.
+- The release's `download_urls.json` identifies each archive by name, byte size, MD5 and maximum zoom. Current upstream code expects zooms 13 through each archive's `max_zoom`.
+- The same archives are mirrored at Source Cooperative and download.mapterhorn.com.
+- Upstream prefers checksum/ETag-bound archive copies and HTTP Range reads. The tile endpoint is only a fallback; do not build a high-volume downloader that blindly requests every deep tile from it.
+- PMTiles stores tiles in Hilbert order behind a root directory and leaf directories. A tile lookup is not a simple byte offset; the header, directory varints, leaf pointers and range boundaries must be parsed correctly.
+
+Reference implementation files (read-only research):
+- `server/dem.py`: release pinning, global/deep tile selection, coverage map, source fallback and cache identity.
+- `server/mtarchive.py`: release archive metadata, bindings, PMTiles directory lookups, integrity-bound mirrors and range reads.
+- `server/mtrelease.py`: release pin and coverage-list URL.
+- `native/earthfast/src/pmtiles.rs`: PMTiles v3 header/directory parser, Hilbert tile IDs and range planning.
+- `server/dsmground.py`: DSM-to-ground filtering.
+- `server/hrdem.py`: separate NRCan HRDEM COG integration.
+
+## Critical EarthNG constraint discovered
+
+EarthNG's current terrain sampler is not a general zoom pyramid:
+
+- `fast_sources.dem_zoom()` returns only z12 or z13.
+- `fast_sources.Terrain` reads 256 px Terrarium tiles at the selected zoom; its only fallback is z13 -> bilinear z12.
+- `source_identity()` fingerprints z12 tiles and their four z13 children.
+- `build_country.py` uses `GRID=25` and `GRID_FINE=10` metres; the fine grid is selected only when a z13 tile exists.
+
+Therefore downloading z15/z16 LiDAR files alone would not improve the final map. The current pipeline cannot sample those zooms, and its exported fine grid is still 10 m. Claiming that deeper archives are integrated before changing these constraints would be misleading.
+
+## Recommended integration strategy
+
+### Stage A — safe regional source acquisition
+1. Pin a Mapterhorn release and persist its `download_urls.json` with the build cache.
+2. Parse and validate the z6 coverage index, archive names, MD5, size and max zoom.
+3. Read PMTiles v3 through HTTP Range requests against a mirror whose ETag is bound to the release. Reject unbound or changed mirrors; fall back rather than accepting unverifiable bytes.
+4. Cache raw archive metadata, leaf directories and individual decoded source tiles under a release/MD5-specific cache namespace.
+5. Keep the game ZIP independent of all remote archives.
+
+### Stage B — extend EarthNG's offline sampler
+1. Generalize `fast_sources.Terrain` to sample a selected source zoom and parent fallback, while keeping deterministic tile-edge sampling.
+2. Extend `source_identity()` so every source tile/coverage/release/algorithm version affecting the sample invalidates the dependent index.
+3. Select the deepest reliable source available under each region, not one zoom globally for an entire country.
+4. Resample/aggregate high-resolution source data into the map's chosen output grid. Do not pretend that upsampling a 10 m grid creates 1 m terrain.
+5. Keep a global Mapterhorn z12 fallback for gaps and regions without LiDAR.
+
+### Stage C — increase output detail where worthwhile
+1. Add an adaptive terrain grid resolution (current 25 m / 10 m).
+2. Decide whether regional LiDAR should produce 2 m, 5 m or 10 m output based on actual source coverage and map-pack/runtime cost.
+3. Extend the pack manifest to record per-region resolution and source provenance.
+4. Ensure roads and other infrastructure are solved against the exact same final terrain mosaic.
+
+## DSM / DTM processing
+
+Mapterhorn's global z12 layer is a surface model in some regions. BeamNG.Earth applies a context-aware morphological ground filter to remove narrow buildings and tree stands while preserving hills and mountains. Regional LiDAR products can be bare-earth DTM and should not receive that filter blindly.
+
+EarthNG should apply source-specific processing:
+- DSM: ground filtering with neighbouring tile context and explicit no-data handling.
+- DTM: preserve measured ground; only perform seam/noise correction justified by source metadata.
+- Source transitions: blend with a controlled feather and vertical-datum reconciliation, never average incompatible datums without conversion.
+
+The upstream `dsmground.py` parameters are a research reference, not approved defaults for EarthNG's 10 m output. They require adaptation and visual review before production use.
+
+## Offline contract
+
+All regional archive downloads, metadata, range-read caches and intermediate rasters belong to the generator's persistent cache. The final ZIP contains only the generated terrain grids and other runtime assets. The game must never read PMTiles or contact a remote source.
+
+## Current implementation boundary
+
+The existing `mapterhorn_dem.py` currently consumes the global z12/512 tile endpoint, splits its samples into EarthNG's z13/256 tiles, and falls back to AWS Terrarium when Mapterhorn has no tile. It does not yet read PMTiles, use a regional coverage index, apply DSM filtering, or raise the output grid above 10 m.

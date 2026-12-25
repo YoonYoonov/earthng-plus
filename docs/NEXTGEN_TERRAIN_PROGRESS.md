@@ -261,3 +261,13 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - Reduced the parsed-directory LRU from 128 to 16 entries. The old theoretical upper bound was up to 2 GiB at the 16 MiB per-directory safety limit; the new bound is 256 MiB, before Python object overhead.
 - Kept the archive release/MD5 namespace and strict If-Match/ETag/Content-Range checks unchanged. This hardening affects only build-time cache reliability; game runtime and ZIP format are untouched.
 - No automated tests, executable build or game launch were run. The change is source-reviewed only.
+
+
+### 2026-12-26 — Regional acquisition planner bounds
+
+- Reworked regional z13–z16 planning to intersect each OSM footprint cell with the z6 archive catalogue before enumerating source tiles. The previous path enumerated every tile in the map footprint at each zoom and only then discarded tiles whose z6 parent had no archive; on large country extracts this could allocate millions of guaranteed misses.
+- Added explicit per-zoom candidate ceilings: z13 65,536; z14 32,768; z15 16,384; z16 4,096. If a zoom pass exceeds its ceiling, that pass is skipped rather than partially downloading an arbitrary prefix. Other zoom passes and the global z12 fallback remain available.
+- Preserved the one-source-tile sampling halo across z6 archive boundaries, but only where the neighbouring archive is listed and supports that zoom.
+- Re-audited upstream source semantics. Mapterhorn's `download_urls.json` archive entries expose archive name, MD5, size and max zoom, not a DSM/DTM classification. BeamNG.Earth uses a separate pinned class12 map to decide which global z12 tiles need DSM ground filtering and which may have national DTM coverage. The regional archive catalogue alone cannot safely classify regional tiles as DSM or bare-earth DTM.
+- Therefore no ground filter was enabled. Regional source class remains unknown until actual archive metadata or an authoritative source catalogue can establish it. This avoids silently carving buildings/trees or real landforms out of the wrong source.
+- No automated tests, executable build or game launch were run. Source-reviewed only.

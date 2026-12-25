@@ -511,3 +511,12 @@ A broader pass through `mod/lua/ge/extensions/e2r/far.lua` targeted the repeated
 - Textured and untextured nodes now share the same cached normal table when `HL` and `H` are the same array. When actual terrain lift creates a distinct height array, the separate lifted-normal cache remains in use, preserving the correct gradients.
 - Height values, lift attenuation near the camera, rim suppression, normal sampling, vertex positions and material/mesh topology are unchanged. The optimization removes work and allocations only in the no-effective-lift case; scenes with actual lift retain separate height and normal data.
 - Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run. Memory and CPU savings are not measured.
+
+
+### 2026-12-26 — Reduce far wall normal allocations
+
+- Reworked the shared `wall()` emitter to allocate four position vectors but only one normal vector per wall, assigning that same immutable normal value to the four vertex-normal slots. Face corners and vertex indices remain unchanged.
+- Added four immutable cardinal normal vectors for axis-aligned wall edges, which dominate the raised terrain grid. Those walls now reuse one of four shared vectors across meshes instead of allocating a normal object per edge. Arbitrary diagonal edges still receive a correctly calculated per-wall normal.
+- `windowBand()` now creates its wall normal once and passes it to every glazing row. It also passes the already-computed edge length, avoiding a repeated square root for each window row.
+- This affects building/forest side walls, terrain skirts built through `wall()`, and glazing bands. Textured terrain skirts emitted by `twall()` retain their separate UV-aware path. Positions, normal values, UVs, winding, face counts and topology are unchanged; only normal-object reuse and redundant edge-length work change.
+- Static source review only. No Lua execution, game launch, regression test, profiling capture, pack build or visual comparison was run. Allocation and CPU savings are not measured.

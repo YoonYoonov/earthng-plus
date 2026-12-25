@@ -104,7 +104,7 @@ def fetch(path: Path, cache=None):
 
     path = Path(path)
     zoom, x, y = int(path.parents[1].name), int(path.parent.name), int(path.stem)
-    cache = Path(cache) if cache is not None else path.parents[5]
+    cache = Path(cache) if cache is not None else path.parents[6]
     raw, miss, outputs, provenance = _paths(cache, zoom, x, y)
     if _fresh_miss(miss):
         return

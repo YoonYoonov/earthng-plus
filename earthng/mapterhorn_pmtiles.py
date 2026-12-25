@@ -229,6 +229,7 @@ class RangeArchive:
         self.cache.mkdir(parents=True, exist_ok=True)
         self.mirrors, self.timeout = tuple(mirrors), timeout
         self.head_path = self.cache / "head.bin"
+        self.root_path = self.cache / "root.bin"
         self.header = None
         self._head_bytes = None
         self._root_bytes = None
@@ -292,8 +293,13 @@ class RangeArchive:
             start, end = h["root_offset"], h["root_offset"] + h["root_length"]
             if end <= len(head):
                 self._root_bytes = head[start:end]
+            elif self.root_path.is_file() and self.root_path.stat().st_size == h["root_length"]:
+                self._root_bytes = self.root_path.read_bytes()
             else:
                 self._root_bytes = self._range(start, end)
+                temporary = self.root_path.with_name(self.root_path.name + f".{os.getpid()}.part")
+                temporary.write_bytes(self._root_bytes)
+                os.replace(temporary, self.root_path)
         h = self.header
         if h["internal_compression"] not in (PMT_COMPRESSION_NONE, PMT_COMPRESSION_GZIP):
             raise ArchiveMismatch(f"unsupported PMTiles internal compression {h['internal_compression']}")

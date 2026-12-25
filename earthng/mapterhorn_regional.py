@@ -29,23 +29,49 @@ def _xy(lon: float, lat: float, zoom: int) -> tuple[float, float]:
             min(n - 1e-9, max(0.0, (1.0 - math.asinh(math.tan(math.radians(lat))) / math.pi) * 0.5 * n))
 
 
-def _tile_keys(index: dict, zoom: int, coverage=None, catalog=None, limit=None) -> set[tuple[int, int]]:
+# Per-zoom request ceilings keep country-sized builds from enumerating millions of
+# candidate tiles. A pass over its ceiling is skipped as a whole; lower zoom passes remain.
+MAX_SOURCE_TILES = {13: 65536, 14: 32768, 15: 16384, 16: MAX_Z16_SOURCE_TILES}
+
+
+def _tile_keys(index: dict, zoom: int, catalog: dict, limit: int) -> set[tuple[int, int]]:
+    """Enumerate only map-footprint tiles inside listed z6 archives.
+
+    Intersect at z6 first. Enumerating every z13–z16 tile in a country's bbox and filtering
+    by archive afterwards can allocate millions of guaranteed misses on large extracts.
+    """
     n = 1 << zoom
+    shift = zoom - 6
+    factor = 1 << shift
     keys = set()
-    for entry in index.get("tiles", {}).values():
-        west, south, east, north = entry["coverage"]
-        x0, y0 = _xy(west, north, zoom)
-        x1, y1 = _xy(east, south, zoom)
-        # One source-tile halo keeps bilinear terrain sampling continuous at the build boundary.
-        for x in range(max(0, math.floor(x0) - 1), min(n - 1, math.floor(x1) + 1) + 1):
-            for y in range(max(0, math.floor(y0) - 1), min(n - 1, math.floor(y1) + 1) + 1):
-                if catalog is not None:
-                    archive = catalog.get(coverage.z6_parent(zoom, x, y))
-                    if archive is None or zoom > archive["max_zoom"]:
-                        continue
-                keys.add((x, y))
-                if limit is not None and len(keys) > limit:
-                    return keys
+    coverages = [entry["coverage"] for entry in index.get("tiles", {}).values()]
+    for west, south, east, north in coverages:
+        # The map tile may span several z6 parents. Visit only those parents, then clip
+        # the source-zoom range to the actual intersection with each archive square.
+        x0, y0 = _xy(west, north, 6)
+        x1, y1 = _xy(east, south, 6)
+        for px in range(max(0, math.floor(x0)), min(63, math.floor(x1)) + 1):
+            for py in range(max(0, math.floor(y0)), min(63, math.floor(y1)) + 1):
+                archive = catalog.get((px, py))
+                if archive is None or zoom > archive["max_zoom"]:
+                    continue
+                aw, ae = px * 360.0 / 64.0 - 180.0, (px + 1) * 360.0 / 64.0 - 180.0
+                an = math.degrees(math.atan(math.sinh(math.pi * (1.0 - 2.0 * py / 64.0))))
+                ass = math.degrees(math.atan(math.sinh(math.pi * (1.0 - 2.0 * (py + 1) / 64.0))))
+                iw, isouth = max(west, aw), max(south, ass)
+                ie, inorth = min(east, ae), min(north, an)
+                if iw > ie or isouth > inorth:
+                    continue
+                tx0, ty0 = _xy(iw, inorth, zoom)
+                tx1, ty1 = _xy(ie, isouth, zoom)
+                # One source-tile halo keeps bilinear sampling continuous at the build boundary.
+                for x in range(max(px * factor, math.floor(tx0) - 1),
+                               min((px + 1) * factor - 1, math.floor(tx1) + 1) + 1):
+                    for y in range(max(py * factor, math.floor(ty0) - 1),
+                                   min((py + 1) * factor - 1, math.floor(ty1) + 1) + 1):
+                        keys.add((x, y))
+                        if len(keys) > limit:
+                            return keys
     return keys
 
 
@@ -75,17 +101,13 @@ def audit(index: dict, cache) -> list[Path]:
     catalog = coverage.load_catalog(cache)
     jobs = []
     for zoom in range(SOURCE_MIN_ZOOM, SOURCE_MAX_ZOOM + 1):
-        keys = sorted(_tile_keys(index, zoom, coverage if zoom == 16 else None,
-                                  catalog if zoom == 16 else None,
-                                  MAX_Z16_SOURCE_TILES if zoom == 16 else None))
-        if zoom == 16 and len(keys) > MAX_Z16_SOURCE_TILES:
-            # Bound only tiles that actually have regional archive coverage. A large map with
-            # a small LiDAR pocket should still receive the deepest data in that pocket.
+        limit = MAX_SOURCE_TILES[zoom]
+        keys = _tile_keys(index, zoom, catalog, limit)
+        if len(keys) > limit:
+            # Skip only this over-budget zoom. Other bounded passes still run, and the
+            # global z12 source remains the fallback wherever no regional tile is acquired.
             continue
-        for x, y in keys:
-            archive = catalog.get(coverage.z6_parent(zoom, x, y))
-            if archive is None or zoom > archive["max_zoom"]:
-                continue
+        for x, y in sorted(keys):
             raw, miss, outputs, provenance = _paths(cache, zoom, x, y)
             try:
                 source = json.loads(provenance.read_text(encoding="utf-8"))

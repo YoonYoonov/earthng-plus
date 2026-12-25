@@ -104,3 +104,11 @@ The build uses the published archive binding catalogue at `https://tiles.tgforev
 The current cap at source z14 is deliberate: it gives roughly 3 m source pixels at mid-latitudes and keeps the first offline build bounded. Source z15/z16 are reserved for a future selective near-road/near-landing detail pass; fetching them uniformly across a country-sized map would be excessive.
 
 Regional acquisition runs after the global z12 pass and is best-effort. Missing archive tiles and unavailable archives are cached as misses, so the global terrain remains the fallback. No runtime network access is introduced.
+
+## Higher-detail regional acquisition: source z15/z16
+
+The regional builder now reads Mapterhorn's 512×512 Terrarium WebP tiles through source z15, splitting them losslessly into EarthNG's 256×256 z16 sampler tiles. Source z16 is enabled only when the map footprint intersects no more than 4,096 archive-covered z16 tiles; this bounds the deepest acquisition pass without suppressing a small LiDAR-covered area inside a larger map. Source z16 tiles become EarthNG z17 tiles.
+
+The recursive Python sampler and source identity fingerprint now include z17. Native sampling remains restricted to z12/z13. When the selected sampler zoom is z16 or z17, the exported terrain grid is sampled at 2.5 m; z14/z15 remain at 5 m. This is a quality/performance compromise, not a claim that the final mesh preserves every sub-metre source feature. The original WebP is retained in the external build cache, and the 512→4×256 conversion does not resample pixels.
+
+BeamNG.Earth's current near-terrain path can use Mapterhorn source z16 (512 px) and a roughly 2 m terrain lattice. EarthNG Plus is approaching that input detail in bounded areas, but does not yet have equivalent dynamic near/far terrain LOD or an unbounded z16 pass.

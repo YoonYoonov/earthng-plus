@@ -210,3 +210,16 @@ At the end of every work session:
 - This is a reader foundation, not yet connected to the terrain tile audit/fetch planner. No z14–z16 regional elevation tiles are yet written into the sampler cache.
 - No tests, game build or executable packaging were run. The parser and network behaviour remain unverified at runtime.
 - Next: build a map-footprint-aware regional tile planner, acquire only required z13–z16 tiles via this reader, decode the archive tile payloads into the sampler's Terrarium cache, and preserve the global z12 fallback for uncovered tiles.
+
+### 2026-12-26 — Regional PMTiles acquisition wired into the offline build
+
+- Corrected the PMTiles v3 compression enum handling: internal compression `1` is uncompressed and `2` is gzip; Mapterhorn's regional archive tiles use tile compression `1` and tile type `4` (WebP).
+- Removed the invalid assumption that the root directory must fit inside the initial 16 KiB. The reader now fetches a separate bounded root range when required.
+- Added bounded gzip decompression and explicit validation of Mapterhorn's WebP tile encoding.
+- Configured the published BeamNG.Earth archive binding document as the default binding source (`https://tiles.tgforever.net/dem/mapterhorn/archives.json`); `EARTHNG_MAPTERHORN_BINDINGS` still overrides it. Successful/stale bindings are cached in-process and on disk.
+- Added `earthng/mapterhorn_regional.py`: it plans regional z13/z14 source tiles intersecting the OSM map footprint (one source-tile halo), resolves their z6 archive, reads the individual 512x512 WebP tile from PMTiles, and losslessly crops it into four 256x256 Terrarium PNGs at EarthNG z14/z15.
+- The initial offline regional acquisition is intentionally capped at source z14 (EarthNG z15). At mid-latitudes this gives approximately 3 m source pixels while avoiding an uncontrolled whole-country download of z15/z16 near-field tiles. Higher zoom acquisition can be introduced later as a bounded near-road/near-landing detail pass.
+- Wired regional acquisition after global Mapterhorn z12 acquisition in `country_fetch.fetch_dem`. Regional failures and missing tiles are recorded with short/long retry windows; they do not fail the build because the global z12 source remains the sampler fallback.
+- Regional cache entries are release-scoped and carry an archive-MD5 provenance sidecar so a changed archive cannot silently reuse old normalized PNGs. Regional HTTP concurrency is capped at eight workers.
+- The game still receives only the normalized offline terrain cache through the existing pack builder; no runtime network dependency or companion server was added.
+- No tests, game build or executable packaging were run. The PMTiles parser, mirror bindings endpoint, WebP decode and end-to-end terrain integration remain unverified at runtime.

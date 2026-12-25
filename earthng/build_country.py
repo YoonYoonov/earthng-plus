@@ -45,7 +45,8 @@ FIXED_CELLS = os.environ.get('EARTHNG_CELLS_V3', '').strip() in ('1', 'yes', 'on
 CELL = 1000
 HALO = 100
 GRID = 25
-GRID_FINE = 10       # metres of a cell's elevation grid over a local ~10 m DEM (z13, est_dem)
+GRID_FINE = 10       # metres over the existing local ~10 m DEM (z13)
+GRID_REGIONAL = 5    # metres when regional high-resolution DEM tiles (z14+) are present
 MARGIN = 4000             # metres a region exports beyond its core box: driving room
 GRID_STEP = (1.5, 1.0)    # degrees of a region core: ~105 x 111 km in Ukraine
 PAD = (0.12, 0.08)        # source window beyond the core: MARGIN + HALO + tile buffer
@@ -304,6 +305,8 @@ def grid_step(store):
     """GRID, or GRID_FINE when the store reads a finer local DEM."""
     terrain = getattr(store.terrain, 'terrain', store.terrain)
     zoom = getattr(terrain, 'zoom', 12)
+    if isinstance(zoom, int) and zoom >= 14:
+        return GRID_REGIONAL
     return GRID_FINE if isinstance(zoom, int) and zoom > 12 else GRID
 
 

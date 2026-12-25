@@ -302,16 +302,14 @@ def compile_cell(store, rect, include=None):
 
 
 def grid_step(store, rect=None):
-    """Choose output spacing from the DEM actually present under this cell."""
+    """Choose output spacing from the deepest DEM actually present under this cell."""
     terrain = getattr(store.terrain, 'terrain', store.terrain)
     zoom = getattr(terrain, 'zoom', 12)
+    if rect is not None and isinstance(zoom, int) and zoom >= 14:
+        # dem_zoom() for the whole package may be raised by one small LiDAR pocket.
+        # Resolve this cell independently so unrelated global terrain is not over-refined.
+        zoom = sources.dem_zoom(terrain.cache, store.frame.geo_bbox(rect))
     if isinstance(zoom, int) and zoom >= 16:
-        # A sparse z16/z17 LiDAR patch must not force every cell in a country-sized
-        # package onto a 2.5 m mesh. Refine only cells whose own geographic box has it.
-        if rect is not None:
-            local_zoom = sources.dem_zoom(terrain.cache, store.frame.geo_bbox(rect))
-            if local_zoom < 16:
-                return 5.0
         return GRID_REGIONAL
     if isinstance(zoom, int) and zoom >= 14:
         return 5.0

@@ -336,12 +336,11 @@ def grid_step(store, rect=None):
     """Choose output spacing from local DEM coverage, including one cell of seam context."""
     terrain = getattr(store.terrain, 'terrain', store.terrain)
     zoom = getattr(terrain, 'zoom', 12)
-    if rect is not None and isinstance(zoom, int) and zoom >= 14:
-        # A cell's interior and its shared edges must use the same lattice spacing as its
-        # neighbours. If a LiDAR patch reaches a neighbouring cell, refine both sides of
-        # their boundary; otherwise the coarse edge would interpolate across vertices that
-        # exist only on the fine side. One CELL of context is enough to make this decision
-        # symmetric for adjacent cells without spreading refinement across the whole map.
+    if rect is not None and isinstance(zoom, int) and zoom >= 13:
+        # Include the neighbouring cell ring for every adaptive tier, not only LiDAR tiers.
+        # Otherwise a z13 tile beside a z12-only cell could leave a 10 m / 25 m edge mismatch.
+        # The package-wide zoom is only a cheap gate: the expanded local footprint decides
+        # whether this particular cell needs 10 m, 5 m or 2.5 m output spacing.
         seam = [rect[0] - CELL, rect[1] - CELL, rect[2] + CELL, rect[3] + CELL]
         zoom = sources.dem_zoom(terrain.cache, store.frame.geo_bbox(seam))
     if isinstance(zoom, int) and zoom >= 16:

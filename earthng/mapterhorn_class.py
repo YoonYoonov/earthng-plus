@@ -41,7 +41,7 @@ def _decode_pinned_zstd(data: bytes) -> bytes:
     upstream class-map encoder. Compressed blocks, dictionaries, checksums and
     alternate frame descriptors fail closed rather than requiring a native codec.
     """
-    if len(data) < 9 or data[:4] != b"\\x28\\xb5\\x2f\\xfd" or data[4] != 0xA0:
+    if len(data) < 9 or data[:4] != bytes.fromhex("28b52ffd") or data[4] != 0xA0:
         raise ValueError("unsupported Mapterhorn class12 Zstandard frame")
     expected = int.from_bytes(data[5:9], "little")
     if expected != RAW_SIZE:

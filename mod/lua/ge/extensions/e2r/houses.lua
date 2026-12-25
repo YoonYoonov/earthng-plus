@@ -29,7 +29,7 @@ end
 local LIB = data('house_lib') or {cells = {}, walls = {}, roofs = {}}
 local KIT = data('kit_cells') or {cells = {}}
 M.lib = LIB
-M.ART = '/e2r_stream/fast-art/v10/real/house_cells.color.dds'
+M.ART = '/e2r_stream/fast-art/v14/real/house_cells.color.dds'
 -- the material of a cell by its seventh number
 M.ATLAS = {[0] = 'kit_cells', 'kit_cells2', 'house_cells', 'house_cells2'}
 

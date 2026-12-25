@@ -16,6 +16,7 @@ import re
 import struct
 import urllib.error
 import urllib.request
+from urllib.parse import urlparse
 
 MIRRORS = (
     "https://data.source.coop/mapterhorn/mapterhorn/{name}",
@@ -199,7 +200,7 @@ def _content_range(value: str, start: int, end: int, size: int):
 class RangeArchive:
     """A single PMTiles archive pinned by an externally verified strong ETag."""
 
-    def __init__(self, name: str, size: int, md5: str, etag: str,
+    def __init__(self, name: str, size: int, md5: str, etags: dict | str,
                  cache, mirrors=MIRRORS, timeout=30):
         if not re.fullmatch(r"6-[0-9]+-[0-9]+\.pmtiles", name):
             raise ValueError("invalid regional archive name")
@@ -207,9 +208,15 @@ class RangeArchive:
             raise ValueError("invalid regional archive size")
         if not re.fullmatch(r"[0-9a-f]{32}", md5):
             raise ValueError("invalid regional archive MD5")
-        if not isinstance(etag, str) or not _STRONG_ETAG.fullmatch(etag):
-            raise ValueError("a strong release-bound ETag is required")
-        self.name, self.size, self.md5, self.etag = name, size, md5, etag
+        if isinstance(etags, str):
+            etags = {urlparse(template.format(name=name)).hostname: etags for template in mirrors}
+        if not isinstance(etags, dict) or not etags or any(
+                host not in ("data.source.coop", "download.mapterhorn.com")
+                or not isinstance(tag, str) or not _STRONG_ETAG.fullmatch(tag)
+                for host, tag in etags.items()):
+            raise ValueError("strong release-bound ETags are required for at least one trusted mirror")
+        self.name, self.size, self.md5 = name, size, md5
+        self.etags = dict(etags)
         self.cache = Path(cache) / "terrain" / "mapterhorn" / "archives" / md5
         self.cache.mkdir(parents=True, exist_ok=True)
         self.mirrors, self.timeout = tuple(mirrors), timeout
@@ -222,10 +229,13 @@ class RangeArchive:
         last_error = None
         for template in self.mirrors:
             url = template.format(name=self.name)
+            etag = self.etags.get(urlparse(url).hostname)
+            if etag is None:
+                continue
             request = urllib.request.Request(url, headers={
                 "User-Agent": USER_AGENT,
                 "Range": f"bytes={start}-{end - 1}",
-                "If-Match": self.etag,
+                "If-Match": etag,
                 "Accept-Encoding": "identity",
             })
             try:
@@ -233,7 +243,7 @@ class RangeArchive:
                                            context=__import__("tls").context()) as response:
                     if response.status != 206:
                         raise ArchiveMismatch(f"HTTP {response.status}, expected 206")
-                    if response.headers.get("ETag", "").strip() != self.etag:
+                    if response.headers.get("ETag", "").strip() != etag:
                         raise ArchiveMismatch("mirror ETag differs from the release binding")
                     _content_range(response.headers.get("Content-Range", ""), start, end, self.size)
                     body = response.read(end - start + 1)

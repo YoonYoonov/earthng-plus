@@ -226,3 +226,14 @@ At the end of every work session:
 
 - Follow-up hardening: root-directory byte ranges are now cached alongside the initial header and leaf directories; parsed PMTiles directories are shared through a bounded process-local LRU. This avoids repeating root/leaf range reads and directory parsing for every tile in the same archive.
 - Regional workers are capped at eight concurrent requests to avoid overwhelming the public archive mirrors.
+
+### 2026-12-26 — Preserve LiDAR detail through sampler z17
+
+- Rechecked the actual BeamNG.Earth DEM implementation. Its Mapterhorn source tiles are 512×512 Terrarium-encoded WebP; its near terrain reads regional LiDAR as deep as source z16, while distant terrain uses coarser levels. The source tile's 512 pixels are meaningful samples, not a 512-to-256 resize request.
+- Kept the original regional WebP payload in the release/checksum-scoped cache. The existing four-way split is lossless at the pixel level: a 512×512 tile becomes four 256×256 child tiles at zoom z+1; no height resampling occurs during this step.
+- Extended regional acquisition from source z13–z14 through z15, producing EarthNG z14–z16 tiles. Source z16 is also enabled where the number of actually archive-covered source tiles is at most 4,096; it produces EarthNG z17. The z16 planner stops once the cap is exceeded and only counts tiles whose z6 archive advertises that zoom.
+- Extended the Python recursive sampler and source fingerprint to z17. Native kernels remain limited to the already supported z12/z13 path; z14+ continues through the Python sampler.
+- Increased the exported terrain grid to 2.5 m when the selected sampler zoom is z16 or z17. z14/z15 remain at 5 m and the existing global/fine fallback behavior is unchanged. This improves the output mesh sampling density where the deepest LiDAR is present, at the cost of larger terrain grids and longer builds.
+- Bumped the source-index cache version from fast-34 to fast-35 so existing solved indexes are not silently reused after the sampler-depth change.
+- This is still not a claim of BeamNG.Earth parity: source z16 is bounded by the 4,096 covered-tile cap, the exported mesh is 2.5 m rather than BeamNG.Earth's approximately 2 m near-terrain lattice, and no dynamic in-game terrain LOD has been added. Those are explicit next quality/performance tasks.
+- No tests, game build or executable packaging were run, per the requested workflow. The new z16/z17 path, output size/performance, and runtime appearance remain unverified in-game.

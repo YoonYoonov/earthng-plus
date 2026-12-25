@@ -1,3 +1,7 @@
+## Build 0.081 · 2026-12-25
+- Restored the runtime source snapshot preserved on `stable/0.2` (Build 0.034) for regression testing. This is a rollback test build; no new generation, tunnel, foundation-cut or pedestrian-surface behavior is introduced beyond that stable snapshot.
+- Build markers advanced to 0.081 so the installer can distinguish this package from the original 0.034 release.
+
 ## Build 0.034 · 2026-12-24
 - Replaced the green grass material on graded-road shoulders (grades 2–4: gravel, dirt/earth and broken surfaces) with a muted crumbly-soil PBR material using BeamNG's existing `dirt_crumbly` maps.
 - Kept paved-road verges, grade-5 overgrown roads, central rut overlays, road geometry and collision unchanged. The shoulder texture repeats every 4.0 m to keep detail readable without looking noisy.

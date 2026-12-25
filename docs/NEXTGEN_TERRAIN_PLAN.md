@@ -244,6 +244,13 @@ Build explicit handling for spikes, pits, striping, water surfaces, voids, tile 
 
 ## 8. EarthNG terrain geometry and structural integration
 
+### 8.0 Existing infrastructure adaptation implementation
+
+The infrastructure audit is recorded in [INFRASTRUCTURE_ADAPTATION_AUDIT.md](INFRASTRUCTURE_ADAPTATION_AUDIT.md). The current branch already has a graph-wide DEM-driven road profile solver (`earthng/fast_profile.py`), profile export in `earthng/build_country.py`, runtime ground-to-road reconciliation in `generator.lua`, and separate bridge/tunnel handling. These systems must be preserved and fed the new DEM; they must not be replaced wholesale merely because BeamNG.Earth has a `grading.py` module.
+
+A DEM change must invalidate/rebuild the source index and its solved road profiles. BeamNG-style grading is a targeted improvement candidate to compare against the existing `pulled()` and ground-mesh lowering path, not an assumed drop-in replacement. The existing road geometry, materials, junctions, bridge structures and tunnel meshes remain the default.
+
+
 This is the most important compatibility boundary: the new ground surface must not destroy the existing generated world.
 
 ### 8.1 Preserve XY, reconcile Z

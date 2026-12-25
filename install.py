@@ -38,7 +38,7 @@ EXCLUDED_FILES = {"earthng/planet/guide.json"}
 EXCLUDED_PREFIXES += ("ui/modules/apps/EarthNGSurfaceProbe/", "ui/modules/apps/EarthNGGrassDebug/", "ui/modules/apps/EarthNGBuildNumber/", "ui/modules/apps/EarthNGPerformanceMonitor/")
 OBSOLETE_ARCHIVE_PATHS = ("EarthNGSunDebug/", "e2r_sun_debug.lua", "e2r/sun/debug.lua", "ui/modules/apps/EarthNGModInfo/")
 
-EXPECTED_BUILD_ID = "0.084"
+EXPECTED_BUILD_ID = "0.085"
 EXPECTED_GRASS_EVENT = "EarthNGGrassDebugUpdate"
 RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
 WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"
@@ -230,11 +230,12 @@ def patch_installed_planet(base_zip: Path, output_zip: Path, lang: str) -> Path:
 
 
 def verify_archive_markers(archive_path: Path, stage: str) -> None:
-    """Fail unless the exact dev marker files are present in this ZIP."""
+    """Fail unless the exact dev and NextGen runtime markers are present."""
     with zipfile.ZipFile(archive_path, "r") as archive:
         try:
             release_info = archive.read(RELEASE_INFO_PATH).decode("utf-8")
             world_lua = archive.read(WORLD_LUA_PATH).decode("utf-8")
+            far_lua = archive.read("lua/ge/extensions/e2r/far.lua").decode("utf-8")
         except KeyError as exc:
             raise RuntimeError(f"{stage}: archive is missing {exc.args[0]}") from exc
     missing = []
@@ -242,9 +243,15 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
         missing.append(f"{RELEASE_INFO_PATH} does not contain {EXPECTED_BUILD_ID}")
     if EXPECTED_GRASS_EVENT not in world_lua:
         missing.append(f"{WORLD_LUA_PATH} does not contain {EXPECTED_GRASS_EVENT}")
+    for marker in ("BASE = 100", "LEVELS = 5", "meshMs = stats.meshMs"):
+        if marker not in far_lua:
+            missing.append(f"far.lua is missing NextGen runtime marker {marker!r}")
+    build_number_app = ROOT / "mod" / "ui" / "modules" / "apps" / "EarthNGBuildNumber" / "app.js"
+    if not build_number_app.is_file() or f"BUILD {EXPECTED_BUILD_ID}" not in build_number_app.read_text(encoding="utf-8"):
+        missing.append(f"EarthNGBuildNumber/app.js does not show BUILD {EXPECTED_BUILD_ID}")
     if missing:
         raise RuntimeError(f"{stage}: DEV marker verification failed: " + "; ".join(missing))
-    say(f"{stage}: verified build marker {EXPECTED_BUILD_ID} and grass telemetry marker.")
+    say(f"{stage}: verified build {EXPECTED_BUILD_ID}, far LOD (100 m / 5 levels), mesh telemetry and grass telemetry.")
 
 def inspect_basemap_images(archive_path: Path, stage: str) -> int:
     """Check the picker's content-addressed PNG tiles, without rejecting recoverable bad tiles."""

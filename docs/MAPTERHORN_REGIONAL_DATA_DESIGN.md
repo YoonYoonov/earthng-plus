@@ -84,3 +84,11 @@ This does not fetch or create regional tiles yet. It makes the downstream pipeli
 `earthng/mapterhorn_coverage.py` now reads the pinned `0.0.13` `download_urls.json` catalogue, validates archive names and metadata, caches the last known-good list, and resolves z6 archive coverage / maximum zoom. The builder reports the number of regional archives intersecting the selected map and the deepest listed zoom.
 
 This is a discovery step only. It does not fetch PMTiles bytes, and the sampler continues to use the global/local tiles currently present in its cache. A release-bound PMTiles range reader remains required before regional archive data can be consumed.
+
+## Implemented: PMTiles v3 range-reader foundation
+
+`earthng/mapterhorn_pmtiles.py` now parses the PMTiles v3 header and directory format and retrieves one raster tile by its Web-Mercator z/x/y coordinate. It supports gzip and uncompressed internal directories, Hilbert tile IDs, run-length entries, and leaf directories. Header/root and leaf byte ranges are cached separately; the archive itself is never downloaded wholesale.
+
+The HTTP reader is release-pinned: a caller must provide strong per-mirror ETags, requests use `If-Match`, and the reader validates HTTP 206, ETag, exact Content-Range, and total archive size. `mapterhorn_coverage.py` validates the optional format-1 binding document and maps each archive to its host-specific ETags. Configure `EARTHNG_MAPTERHORN_BINDINGS` with a trusted binding JSON file or HTTPS endpoint. Without one, the implementation tries the quoted archive MD5 as ETag; only a single-part object whose ETag is its full MD5 will pass.
+
+Unsupported internal compression is rejected. This is intentionally a fail-closed parser foundation: no archive tile is yet wired into the map build's terrain audit/fetch pipeline, and no z14–z16 tile cache population is claimed.

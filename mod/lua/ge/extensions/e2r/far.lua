@@ -155,10 +155,10 @@ for k, c in ipairs(PRIORITY) do RANK[c] = k end
 local function reduce(src, nu, nv)
   local mu, mv = math.ceil(nu / 2), math.ceil(nv / 2)
   local cls, built, roof = ffi.new('uint8_t[?]', mu * mv), ffi.new('uint8_t[?]', mu * mv), ffi.new('uint8_t[?]', mu * mv)
-  local count = {}
+  local count, touched = {}, {}
   for v = 0, mv - 1 do
     for u = 0, mu - 1 do
-      for k in pairs(count) do count[k] = nil end
+      local touchedN = 0
       local bsum, rsum, n, best, bestN = 0, 0, 0, NO_DATA, 0
       for dv = 0, 1 do
         local sv = 2 * v + dv
@@ -169,7 +169,13 @@ local function reduce(src, nu, nv)
               local at = sv * nu + su
               local c = src.cls[at]
               if c ~= NO_DATA then
-                local k = (count[c] or 0) + 1
+                local k = count[c]
+                if k == nil then
+                  k = 0
+                  touchedN = touchedN + 1
+                  touched[touchedN] = c
+                end
+                k = k + 1
                 count[c] = k
                 if k > bestN or (k == bestN and (RANK[c] or 99) < (RANK[best] or 99)) then best, bestN = c, k end
                 local b = src.built[at]
@@ -183,6 +189,12 @@ local function reduce(src, nu, nv)
       cls[at] = best
       built[at] = n > 0 and floor(bsum / n + .5) or 0
       roof[at] = bsum > 0 and floor(rsum / bsum + .5) or 0
+      -- A 2x2 source block contains at most four distinct classes. Clear only those
+      -- counters rather than iterating the entire hash table for every destination pixel.
+      for i = 1, touchedN do
+        count[touched[i]] = nil
+        touched[i] = nil
+      end
     end
   end
   return {cls = cls, built = built, roof = roof, nu = mu, nv = mv}
@@ -742,13 +754,18 @@ local function buildLevel(L, P, cam, pause, out)
           local out = touches(a - 1, b - 1, false) or touches(a, b - 1, false) or touches(a - 1, b, false) or touches(a, b, false)
           if inn and out then
             local x, y = sq[1] + a * s, sq[2] + b * s
-            local raw, hi = rawAt(x, y), rawAt(x, y)
+            local raw = rawAt(x, y)
+            local hi = raw
             if hi then
-              for _, d in ipairs({{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) do
-                local z = rawAt(x + d[1] * s * .5, y + d[2] * s * .5)
-                if z and z > hi then hi = z end
-              end
-              if raw and hi > raw + .05 then H[k] = place(x, y, hi) end
+              local z = rawAt(x - s * .5, y)
+              if z and z > hi then hi = z end
+              z = rawAt(x + s * .5, y)
+              if z and z > hi then hi = z end
+              z = rawAt(x, y - s * .5)
+              if z and z > hi then hi = z end
+              z = rawAt(x, y + s * .5)
+              if z and z > hi then hi = z end
+              if hi > raw + .05 then H[k] = place(x, y, hi) end
             end
           end
         end

@@ -53,8 +53,8 @@ enum Command {
         /// only these region ids
         #[arg(long)]
         region: Vec<String>,
-        /// raster step, m (a whole fraction of the cell)
-        #[arg(long, default_value_t = 200.0)]
+        /// raster step, m (default 100 m; a whole fraction of the cell)
+        #[arg(long, default_value_t = 100.0)]
         step: f64,
         /// colour map texel, m (a whole fraction of the step); 0 writes no colour map
         #[arg(long, default_value_t = 25.0)]

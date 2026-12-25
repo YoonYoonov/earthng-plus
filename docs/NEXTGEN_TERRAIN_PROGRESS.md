@@ -376,3 +376,9 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - Lowered the gate to package zoom ≥13. `grid_step()` now queries the expanded local footprint for all adaptive tiers; the local coverage result still selects the unchanged 25 m, 10 m, 5 m or 2.5 m spacing.
 - No source sampling, filtering, profile solving, Lua runtime, pack schema or offline behaviour changed.
 - Static review only. No tests, pack build, executable build, benchmark or game launch were run.
+### 2026-12-26 — Avoid materializing every missing intermediate DEM zoom
+
+- Reviewed the package-wide maximum-zoom fallback and found that a missing z17 tile was synthesized recursively through z16, z15, z14 and so on, even when the nearest real source was only z12. This created unnecessary intermediate 256×256 arrays and repeated interpolation work in sparse high-resolution packages.
+- Changed `Terrain.upsampled()` to walk up the parent chain until it finds the nearest cached ancestor tile, then map target pixel coordinates directly into that ancestor's lattice and perform one bilinear interpolation. If interpolation crosses a missing tile at the ancestor zoom, the existing sampler fallback handles that neighbour.
+- The target zoom, tile addressing, Terrarium values, and final 256×256 output remain unchanged. The optimization avoids generating intermediate zoom images; it does not change source selection or package-wide zoom policy.
+- Static reasoning/review only. No tests, numerical comparison, benchmark, pack build, executable build or game launch were run. Exact floating-point equivalence and performance gains remain unverified.

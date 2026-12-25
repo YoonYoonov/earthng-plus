@@ -423,3 +423,11 @@ The regional source payload is retained externally and the 512→4×256 conversi
 - Replaced the nested Python loops that built the 512×512 correction field with equivalent vectorized NumPy interpolation along X and Y. The same tile-centre offsets, neighbour propagation and zero-fade boundary convention are retained; only evaluation overhead changes.
 - No source selection, confidence thresholds, correction limits, provenance rules, output PNG format, runtime, ZIP schema or offline behavior changed.
 - Static source review only. No tests, numerical equivalence comparison, benchmark, pack build, executable build or game launch were run. The performance effect and in-game vertical continuity remain unverified.
+
+
+### 2026-12-26 — Harden optional regional acquisition and prefetch reporting
+
+- Audited the DEM-ahead worker after switching the default provider from AWS Terrarium to Mapterhorn. Its progress count still called the legacy AWS audit, so the displayed count could describe unrelated z12 files while the worker actually fetched Mapterhorn jobs. The count now uses the same provider selection as the real fetch: Mapterhorn's normalized-output-aware audit, or the legacy AWS missing-file count when explicitly selected.
+- Found that regional LiDAR acquisition was described as optional/best-effort, but a failed PMTiles mirror or malformed regional archive could still escape the worker pool after retries and abort the entire map build despite the already-acquired global DEM fallback. Regional acquisition now logs expected I/O/archive failures and continues with available elevation. Explicit build cancellation still propagates and stops the build.
+- Rechecked the dependent source-index fingerprint: it includes every existing normalized PNG at z12–z17 under the package footprint, using file size and nanosecond mtime. The global ground-filter and regional vertical-alignment stages atomically replace these PNGs, so a subsequent source-index calculation sees their changed mtimes and rebuilds dependent road/bridge/tunnel profiles. No extra version bump is needed for these data changes.
+- Static source review only. No tests, network acquisition, pack build, executable build, benchmark or game launch were run. The user's in-game validation remains pending.

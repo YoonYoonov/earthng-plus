@@ -1599,7 +1599,7 @@ local function spawnItem(it, group, pause, tile, layer)
     elseif itemName:find('grass', 1, true) then result.grassSpawned = (result.grassSpawned or 0) + 1
     elseif itemName:find('rock', 1, true) then result.rockSpawned = (result.rockSpawned or 0) + 1 end
     obj:setField('shapeName', 0, it.shape)
-    obj:setField('collisionType', 0, it.collision or 'Collision Mesh')
+    obj:setField('collisionType', 0, vegetationShape(it.shape) and 'None' or (it.collision or 'Collision Mesh'))
     obj:setField('decalType', 0, it.decal or 'None')
     obj.useInstanceRenderData = true
     obj:setPosRot(it.pos[1], it.pos[2], it.pos[3], it.rot[1], it.rot[2], it.rot[3], it.rot[4])

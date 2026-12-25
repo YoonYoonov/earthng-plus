@@ -656,7 +656,16 @@ def fetch_dem(index, dem, emit=print, cancel=None):
         emit(f"Regional LiDAR: z{regional.SOURCE_MIN_ZOOM}–z{regional.SOURCE_MAX_ZOOM} "
              f"({len(regional_jobs)} source tiles; normalized to EarthNG z{regional.SOURCE_MIN_ZOOM + 1}–"
              f"z{regional.SOURCE_MAX_ZOOM + 1}).")
-        run_jobs(regional_jobs, lambda path: regional.fetch(path, dem), 'regional LiDAR tiles', workers=8)
+        try:
+            run_jobs(regional_jobs, lambda path: regional.fetch(path, dem),
+                     'regional LiDAR tiles', workers=8)
+        except InterruptedError:
+            raise
+        except (OSError, ValueError) as exc:
+            # Regional archives are an optional detail layer. A failed mirror, stale binding or
+            # malformed archive must not abort a build that already has the global DEM fallback.
+            emit(f'Regional LiDAR acquisition incomplete; continuing with available global/regional '
+                 f'elevation ({type(exc).__name__}: {exc}).')
 
         # Regional archive metadata does not declare a vertical datum. Reconcile only small,
         # high-confidence offsets measured against trusted global overlap; never guess a geoid shift.

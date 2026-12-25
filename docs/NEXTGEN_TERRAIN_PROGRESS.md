@@ -178,3 +178,13 @@ At the end of every work session:
 - Created [MAPTERHORN_REGIONAL_DATA_DESIGN.md](MAPTERHORN_REGIONAL_DATA_DESIGN.md) with the verified upstream architecture, EarthNG constraints, safe PMTiles acquisition requirements, adaptive sampler/output-grid plan, source-specific DSM/DTM processing and offline packaging contract.
 - No regional archive reader or DSM filter has been connected yet. No executable/game build or automated tests were run.
 - Next implementation milestone: extend the EarthNG sampler/source identity to support a controlled regional source zoom and parent fallback; then add release-bound PMTiles range acquisition and adaptive output resolution. Do not fetch deep tiles until the downstream sampler can consume them.
+
+### 2026-12-25 — Recursive regional DEM sampler foundation
+
+- Extended `fast_sources.Terrain` from the fixed z12/z13 pair to recursive z12–z16 sampling. A missing child tile is bilinearly sampled from its parent, recursively, so sparse regional coverage can coexist with the global fallback without holes.
+- `dem_zoom()` now selects the deepest cached zoom present under the requested region (z12–z16).
+- `source_identity()` now fingerprints cached child tiles through z16 so a regional tile change invalidates the dependent source index and road-profile solve.
+- Native EarthNG sampling remains enabled for z12/z13; deeper zooms use the Python sampler until the native extension is explicitly extended. This avoids passing unsupported zooms into the current native kernel.
+- `build_country.grid_step()` now selects a 5 m terrain output grid when z14+ data is present; z13 remains 10 m and global z12 remains 25 m.
+- This is a downstream-consumer foundation only: no z14–z16 regional tiles are downloaded or generated yet. PMTiles release metadata, archive integrity bindings, range reader and high-resolution tile normalization remain the next implementation work.
+- No tests, executable build or game launch were run, per the agreed workflow. Source-code review only.

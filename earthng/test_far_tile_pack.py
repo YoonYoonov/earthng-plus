@@ -124,7 +124,9 @@ class CapturingKernels:
 
     def far_local_mesh(self, elev, full, reference, origin, size, spacing, max_error, quantum=None):
         self.args = (elev.copy(), full.copy(), reference.copy(), origin, size, spacing, max_error, quantum)
-        return mesh()
+        result = mesh()
+        result["surface"] = full.copy()
+        return result
 
 
 class TerrainTileProducerTests(unittest.TestCase):
@@ -180,7 +182,7 @@ class TerrainTileProducerTests(unittest.TestCase):
         a["surface"], b["surface"] = coarse, fine
         items = [
             {"level": 5, "bounds": [0.0, 0.0, 4.0, 4.0], "max_error": 1.0, "mesh": a},
-            {"level": 4, "bounds": [4.0, 0.0, 2.0, 2.0], "max_error": 1.0, "mesh": b},
+            {"level": 4, "bounds": [4.0, 0.0, 6.0, 2.0], "max_error": 1.0, "mesh": b},
         ]
         report = pack.validate_tile_seams(items, tolerance=0.01)
         self.assertEqual(report["pairs"], 1)

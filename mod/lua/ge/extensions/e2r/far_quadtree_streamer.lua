@@ -118,8 +118,8 @@ local function decodedTileBytes(tile)
   if type(tile) ~= 'table' then return 0 end
   local vertices, triangles = tonumber(tile.vertexCount) or 0, tonumber(tile.triangleCount) or 0
   if vertices < 1 or triangles < 1 then return 0 end
-  -- positions + normals + both UV sets are ten float32 values per vertex;
-  -- triangle indices are three uint32 values per face.
+  -- Prepared EGM1 stores positions, normals and one UV set (32 bytes/vertex);
+  -- raw EGFT stores both UV sets (40 bytes/vertex). Both retain uint32 indices.
   return math.floor(vertices * (tile.prepared and 32 or 40) + triangles * 12)
 end
 

@@ -77,9 +77,10 @@ M.waterfx = require('ge/extensions/e2r/waterfx')     -- the water's look by the 
 M.palette = require('ge/extensions/e2r/palette')     -- the land's colours by place (palette.lua)
 M.far = NATIVE and require('ge/extensions/e2r/far') or nil   -- the land to the horizon (far.lua)
 
--- NextGen's first in-game integration is a hidden prewarm/telemetry pass. It deliberately
--- leaves the proven legacy far renderer visible until multi-LOD coverage and the A/B hand-off
--- have been validated. Enable from the Lua console with setNextGenFarPreviewEnabled(true).
+-- NextGen's default in-game integration is hidden prewarm/telemetry. The legacy far
+-- renderer remains visible unless an explicit readiness-gated hand-off is requested after
+-- complete coverage. Enable prewarm with setNextGenFarPreviewEnabled(true), then use
+-- setNextGenFarHandoffEnabled(true) only after nextGenFarPreviewStats.ready becomes true.
 M.nextGenFarPreviewEnabled = false
 
 function M.setNextGenFarHandoffEnabled(enabled)
@@ -160,7 +161,16 @@ function M.updateNextGenFarPreview(p, source)
     return
   end
   if M.nextGenFarRegion ~= region then
-    if M.nextGenFarHandoffEnabled then M.setNextGenFarHandoffEnabled(false) end
+    if M.nextGenFarHandoffEnabled then
+      local rolledBack = M.setNextGenFarHandoffEnabled(false)
+      if not rolledBack then
+        local active = M.nextGenFarStreamer
+        if active then pcall(active.shutdown, active) end
+        M.farEnabled = true
+        if M.far and M.far.setNextGenVisibility then pcall(M.far.setNextGenVisibility, false) end
+        M.nextGenFarHandoffEnabled = false
+      end
+    end
     local previous = M.nextGenFarStreamer
     if previous then pcall(previous.shutdown, previous) end
     M.nextGenFarStreamer, M.nextGenFarRegion = nil, region

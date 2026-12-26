@@ -199,7 +199,9 @@ def validate_archive(archive, namespace=None):
     if not isinstance(tiles, list) or not tiles or manifest.get("tileCount") != len(tiles):
         raise ValueError("far manifest tile count is invalid")
     seen = set()
+    observed_levels = set()
     for record in tiles:
+        observed_levels.add(record.get("level"))
         path = record.get("path")
         if not isinstance(path, str) or path in seen or path != tile_path(record["level"], record["x"], record["y"], namespace):
             raise ValueError("far manifest contains an invalid or duplicate tile path")
@@ -218,6 +220,11 @@ def validate_archive(archive, namespace=None):
         expected = HEADER.size + vertices * (3 + 3 + 2 + 2) * 4 + triangles * 3 * 4
         if len(payload) != expected or vertices != record["vertexCount"] or triangles != record["triangleCount"]:
             raise ValueError(f"far tile payload size/count mismatch: {path}")
+    if "levels" in manifest:
+        declared = manifest.get("levels")
+        actual = sorted(observed_levels)
+        if declared != actual or manifest.get("minLevel") != actual[0] or manifest.get("maxLevel") != actual[-1]:
+            raise ValueError("far manifest LOD level metadata does not match its tiles")
     return manifest
 
 

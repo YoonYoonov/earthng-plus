@@ -792,7 +792,7 @@ function M.tick(ms, queuedAt)
   job.setDeadline(t + ms / 1000)
   local before = job.where
   -- (builds of several tiles take turns in this VM: the generator keeps each one's scratch state)
-  local ok, err = (generator and generator.resumeBuild or coroutine.resume)(job.co)
+  local ok, err = (job.kind ~= 'farRead' and generator and generator.resumeBuild or coroutine.resume)(job.co)
   local used = (clock() - t) * 1000
   job.busyMs, job.slices = job.busyMs + used, job.slices + 1
   local busy = job.stageBusy

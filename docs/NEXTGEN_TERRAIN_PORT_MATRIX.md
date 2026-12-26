@@ -72,3 +72,10 @@ This is the first offline multi-level hierarchy, not yet proof of seamless visib
 The quadtree selector now checks the availability of all four immediate children before refining a parent. The manifest-backed stream index provides the lookup. If even one child is missing, a complete parent remains selected, preventing a partial four-child replacement from exposing a coverage hole. A Lua regression test covers a complete L6 parent with only three L5 children.
 
 This is a coverage guard, not a complete crack-free transition system. Vertical edge agreement, skirt visibility/material behaviour, cross-region seams and live visible hand-off remain separate validation gates.
+
+
+## 21. Offline seam validation
+
+earthng/far_tile_pack.py now validates same-level and mixed-LOD shared elevation profiles before writing an EGFT pack. Profiles are taken from the native full-resolution RTIN surface grid, indexed by exact projected-world edge coordinates, and compared over their shared interval at the union of source sample positions. Missing neighbours are valid at partial region boundaries; an actual shared edge with a height discrepancy beyond the configured/error-budget tolerance aborts pack generation before ZIP writes. Tests cover equal neighbours, partial coarse/fine edge overlap and a rejected vertical step.
+
+This detects source/profile discontinuities but does not yet force identical edge vertex topology in rendered meshes. T-junction handling and in-engine skirt/material behaviour remain outstanding.

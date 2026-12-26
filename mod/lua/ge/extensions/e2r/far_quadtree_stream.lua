@@ -71,7 +71,7 @@ function M.buildIndex(descriptor, manifest)
 
   local index = {level = minLevel, minLevel = minLevel, maxLevel = maxLevel, levels = levels,
     levelSet = levelSet, anchor = {tonumber(anchor[1]), tonumber(anchor[2])},
-    tiles = {}, count = #manifest.tiles, descriptor = descriptor}
+    tiles = {}, coverage = {}, count = #manifest.tiles, descriptor = descriptor}
   for _, record in ipairs(manifest.tiles) do
     if type(record) ~= 'table' or not levelSet[record.level]
         or type(record.x) ~= 'number' or record.x ~= math.floor(record.x)
@@ -92,6 +92,13 @@ function M.buildIndex(descriptor, manifest)
     if not expectedPath then return nil, pathError end
     if record.path ~= expectedPath:gsub('^/', '') then return nil, 'far tile path does not match its region namespace' end
     index.tiles[tileKey] = record
+    -- Mark every ancestor containing this record. This lets the selector descend
+    -- through sparse region-edge coverage when a coarse parent tile was not exported.
+    for parentLevel = record.level + 1, maxLevel do
+      local divisor = 2 ^ (parentLevel - record.level)
+      index.coverage[key(parentLevel, math.floor(record.x / divisor),
+        math.floor(record.y / divisor))] = true
+    end
   end
   return index
 end
@@ -114,18 +121,21 @@ function M.selectAvailable(index, cameraX, cameraY, opts)
     has_tile = function(level, x, y)
       return index.tiles[key(level, x, y)] ~= nil
     end,
+    has_coverage = function(level, x, y)
+      return index.coverage[key(level, x, y)] == true
+    end,
   })
-  local available, missing = {}, 0
+  local available = {}
   for _, tile in ipairs(candidates) do
     local record = index.tiles[tile.key]
     if record then
       tile.record = record
       available[#available + 1] = tile
-    else
-      missing = missing + 1
     end
   end
-  return available, {missing = missing, candidateCount = #candidates,
+  -- Branches with no indexed tile or descendant are outside this regional pack,
+  -- not failed runtime asset requests.
+  return available, {missing = 0, candidateCount = #candidates,
     availableCount = #available, worldX = worldX, worldY = worldY}
 end
 

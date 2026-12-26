@@ -13,7 +13,7 @@ This is a file-level port ledger, not a claim that the listed code has already b
 | `mod/beamng_earth/lua/ge/extensions/beamngEarth/terrain.lua` | Moving near TerrainBlock, physics/visual terrain separation, terrain material binding | Port to `mod/lua/ge/extensions/e2r/` with EarthNG naming and current world lifecycle | Not ported |
 | `.../terrainfiles.lua` | Lifetime/ownership of delivered terrain files | Port into EarthNG local-pack asset lifecycle; replace network ticket ownership with pack references | Not ported |
 | `.../terrainpatch.lua` | Collision ground patches for remote BeamMP vehicle islands | Adapt only after BeamMP collision architecture comparison; preserve current stable BeamMP behaviour | Not ported |
-| `.../farfield.lua` | Client quadtree tile lifecycle, LOD swaps, prefetch, hysteresis, visibility and budgets | Replace current `e2r/far.lua` clipmap, not layer another renderer on top | Not ported |
+| `.../farfield.lua` | Client quadtree tile lifecycle, LOD swaps, prefetch, hysteresis, visibility and budgets | Replace current `e2r/far.lua` clipmap, not layer another renderer on top | Source audited; first selector slice ported, runtime not integrated |
 | `.../horizon.lua` | Engine visible distance and atmospheric horizon integration | Port to EarthNG level/environment setup | Not ported |
 | `.../geotile.lua`, `.../tileindex.lua` | Global tile placement across anchors and spatial lookup | Port with EarthNG coordinate-frame adapter | Not ported |
 | `.../groundcover.lua` | GroundCover integration with terrain surface layers | Adapt to EarthNG ground classes/materials and existing vegetation assets | Not ported |
@@ -77,6 +77,13 @@ Required chain:
 7. Verify EarthNG roads, buildings, bridges, tunnels and vegetation remain aligned.
 8. Compare against the pinned upstream scene and old EarthNG screenshot at the same camera pose.
 
-## 7. Known implementation mismatch
+## 7. First imported implementation slice
+
+- `mod/lua/ge/extensions/e2r/far_quadtree.lua` ports the upstream distance-based quadtree selection contract: 256 m L0 base, L0–L9 standard levels, K(L) refinement thresholds, near exact levels L-1/L-2, 25% refinement hysteresis, optional horizon-disc selection and per-node line-of-sight culling.
+- The module is deliberately standalone. It is not yet called by `e2r/far.lua`; no reference-compatible mesh/texture assets are generated or streamed yet.
+- `earthng/test_far_quadtree.py` adds coverage, exact near-level, hysteresis, horizon-cull and curvature-radius tests. These tests have not yet been executed in this environment.
+- Upstream MIT licence text is retained at `third_party/beamng-earth/LICENSE`.
+
+## 8. Known implementation mismatch
 
 Current EarthNG `mod/lua/ge/extensions/e2r/far.lua` is a five-level geometry clipmap (100 m base, levels 100–1,600 m, nominal ~100 km view) with rasterized land-cover/building aggregates. It is not equivalent to upstream's dynamic quadtree, separate near TerrainBlock/mesh modes, global geotile placement or horizon/PVS pipeline. Retain it only as a rollback baseline until the replacement passes acceptance.

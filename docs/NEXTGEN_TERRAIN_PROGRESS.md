@@ -415,3 +415,11 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - Regression coverage includes partial edge overlap, multiple fine neighbours, all four edge orientations, conflicting source heights/corners, deterministic attributes, and a direct assertion that the stitched coarse boundary contains only the expected consecutive edge segments (no long edge crossing a fine sample).
 - This is an edge-constrained fan stitch, not a generic arbitrary polygon remesher. The 2:1 selector balance and manifest-backed availability checks remain important prerequisites. Same-level edge consistency and four-way corner behaviour still require pack-level validation.
 - CI is pending; no claim of runtime crack-free rendering or performance improvement until the updated pack is built and inspected in BeamNG. Stable `development` remains untouched.
+
+
+### Far-field content preservation audit
+- Source inspection found that the legacy `far.lua` already generates far forest canopy, built-up roofs/walls, and distant landmark silhouettes from EGF1 raster data.
+- The current handoff calls `M.far.reset()`, which deletes the shared legacy far scene group and clears its raster state. Because those content meshes share per-band objects with legacy ground, the reset removes them too.
+- EGFT v1 currently contains terrain geometry only. It does not replace the legacy canopy/roof/wall/landmark layer.
+- The next integration step is to split legacy far output into independently owned terrain and content meshes, keep EGF1 raster loading active in a content-only mode, and make the transition reversible. The detailed design and acceptance tests are recorded in `NEXTGEN_TERRAIN_RECOVERY_PLAN.md`.
+- No code or runtime behaviour changed in this audit. NextGen handoff remains gated and must not be treated as a complete world-content replacement. Stable `development` remains untouched.

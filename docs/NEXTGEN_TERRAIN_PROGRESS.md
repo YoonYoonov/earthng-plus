@@ -365,3 +365,12 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - GE Lua reads and validates EGM1, then performs only the engine-specific value construction and ProceduralMesh creation. Scene objects, visibility and collision state remain GE-only.
 - The streamer now submits `farPrepare` jobs and accepts only `farPrepared` results. The legacy `farRead` worker branch remains for compatibility; the no-worker synchronous fallback remains unchanged.
 - Added installer validation for the new runtime module and tests for EGM1 transforms, worker staging and streamer integration. CI and in-game profiling are pending; no FPS improvement is claimed yet.
+
+
+## Bounded EGM1 staging and parsing
+
+- EGM1 encoding now emits bounded 60 KiB pieces directly from the final FFI arrays. It no longer concatenates positions, normals, UVs and indices into a second full-size Lua string before writing.
+- The GE streamer parses staged EGM1 files incrementally: it reads the fixed header, allocates final FFI arrays, then copies bounded file chunks directly into those arrays. It no longer calls `read('*a')` or creates a full intermediate payload string.
+- File parsing rejects truncated arrays, trailing bytes, mismatched tile identity, invalid counts, non-finite geometry and out-of-range indices.
+- Added LuaJIT tests for bounded-piece encoding, direct file-backed parsing, geometry round-trip and truncated/trailing payload rejection.
+- Runtime memory and frame-time improvements remain unmeasured in BeamNG. The FFI arrays and final BeamNG mesh structures still coexist during scene-object creation, so this removes a redundant full-payload string but does not eliminate all geometry duplication.

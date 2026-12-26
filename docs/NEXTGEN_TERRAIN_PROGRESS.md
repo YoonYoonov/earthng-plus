@@ -232,3 +232,8 @@ CI is still queued; these changes are not yet reported as passing.
 ## 2026-12-26 — Recoverable visibility state
 
 The streamer now marks a tile's visibility state as uncertain if an engine visibility call fails, including when rollback itself fails. Readiness remains false while any cached tile has an uncertain visibility state. Subsequent visibility reconciliation retries the engine call even if the last tracked boolean already matches the requested value, allowing recovery instead of trusting stale bookkeeping. Added a regression assertion that a failed reveal can be reconciled by a later successful hide.
+
+
+## 2026-12-26 — First real EGFT pack build procedure
+
+Added `docs/NEXTGEN_TERRAIN_FIRST_PACK.md` with the exact Windows developer prerequisites and commands to build the native Rust DLL/mapbuilder, prepare Python 3.13, choose one small extract section, generate L5–L9 EGFT tiles, and verify region/EGFT manifests. It explicitly distinguishes runtime installation from DEM/EGFT generation and keeps the first test scoped to one section rather than risking a whole-country build. No real regional pack has yet been generated from this environment; the procedure requires the developer checkout's local source/DEM cache and Windows native toolchain.

@@ -195,6 +195,19 @@ class MixedLodStitchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "disagree"):
             stitch_tile(coarse, [first, second])
 
+    def test_conflicting_neighbours_at_coarse_corner_are_rejected(self):
+        coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
+        right = tile(4, (4.0, 0.0, 6.0, 2.0), [100.0, 101.0, 102.0])
+        right["mesh"]["surface"][:, 0] = [100.0, 101.0, 102.0]
+        right["mesh"]["positions"][[0, 3, 6], 2] = [0.0, 1.0, 2.0]
+        bottom = tile(4, (2.0, -2.0, 4.0, 0.0), [100.0, 101.0, 102.0])
+        bottom["mesh"]["surface"][-1, :] = [103.0, 104.0, 105.0]
+        bottom["mesh"]["positions"][[6, 7, 8], 2] = [3.0, 4.0, 5.0]
+        # Both fine neighbours include the coarse tile's (4, 0) corner but
+        # report different source elevations there.
+        with self.assertRaisesRegex(ValueError, "shared corner elevation"):
+            stitch_tile(coarse, [right, bottom])
+
     def test_negative_world_coordinates_are_converted_to_local_mesh_space(self):
         coarse = tile(5, (-8.0, -4.0, -4.0, 0.0), [100.0, 102.0, 104.0])
         fine = tile(4, (-4.0, -4.0, -2.0, -2.0), [100.0, 101.0, 102.0])

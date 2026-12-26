@@ -44,8 +44,9 @@ def _boundary_samples(neighbour, edge):
         start, step = bounds[0], (bounds[2] - bounds[0]) / (n - 1)
     coords = start + np.arange(n) * step
     mask = (coords >= lo - _EPS) & (coords <= hi + _EPS)
-    z_origin = float(neighbour["mesh"]["z_origin"])
-    return [(float(c), float(z + z_origin)) for c, z in zip(coords[mask], values[mask])]
+    # surface is already in absolute DEM elevation units; z_origin is only the
+    # local vertex-buffer offset used by positions.
+    return [(float(c), float(z)) for c, z in zip(coords[mask], values[mask])]
 
 
 def _edge_vertices(positions, bounds, side):

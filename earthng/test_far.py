@@ -70,6 +70,36 @@ class FarCurveTests(unittest.TestCase):
         self.assertNotIn('e2rfar_meadow', materials)
         self.assertNotIn('e2rfar_forest', materials)
 
+    def test_content_only_switch_hides_combined_legacy_objects_and_is_reversible(self):
+        self.lua.execute('''
+          local function up(name, value, set)
+            for i=1,200 do
+              local n, old = debug.getupvalue(far.setContentOnly, i)
+              if not n then break end
+              if n == name then
+                if set then debug.setupvalue(far.setContentOnly, i, value) end
+                return old
+              end
+            end
+            error('missing upvalue: '..name)
+          end
+          local hidden = {}
+          scenetree = {findObject=function(name)
+            return {setHidden=function(_, value) hidden[name] = value end}
+          end}
+          up('job', nil, true)
+          up('staged', nil, true)
+          up('current', {[0] = {'legacy-ground-and-content'}}, true)
+          up('LV', {[0] = {cx=0, cy=0}}, true)
+          up('doomed', {}, true)
+          assert(far.setContentOnly(true) == true)
+          assert(hidden['legacy-ground-and-content'] == true)
+          assert(#up('doomed') == 1)
+          assert(far.status().contentOnly == true)
+          assert(far.setContentOnly(false) == true)
+          assert(far.status().contentOnly == false)
+        ''')
+
     def test_flat_inside_the_near_world_then_a_sphere(self):
         r_eff = float(self.far.FAR.R_EFF)
         self.assertEqual(float(self.far.curve(3000, 5000)), 0)

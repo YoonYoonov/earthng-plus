@@ -9,15 +9,94 @@ Primary reference data catalogue: [Mapterhorn](https://mapterhorn.com/)
 
 > This is the authoritative plan for the NextGen Terrain initiative. It supersedes the earlier exploratory scope in [DEM_INTEGRATION_PLAN.md](DEM_INTEGRATION_PLAN.md). That file remains as historical context; decisions and execution status belong here and in [NEXTGEN_TERRAIN_PROGRESS.md](NEXTGEN_TERRAIN_PROGRESS.md).
 
+
+---
+
+## 0. Architecture reset — 2026-12-26
+
+**This section supersedes earlier wording that treated BeamNG.Earth mainly as a source of DEM/LOD ideas. The target is now a source-level port of its complete terrain presentation pipeline, adapted to EarthNG Plus.**
+
+### 0.1 Reference revision and licence
+
+- Upstream: [TecnaGamer/BeamNG.Earth](https://github.com/TecnaGamer/BeamNG.Earth)
+- Audited revision: `8c09ea1d64a49fd1f9ee9e0eda95ba7edce76d9b`
+- Repository licence at that revision: MIT.
+- Code porting is permitted subject to retaining the upstream copyright and MIT licence notice in copied/substantially copied files and the distribution. This does **not** automatically license third-party datasets, generated map data, imagery, textures, models, fonts or other bundled assets; each remains subject to its own provenance and licence review.
+- Pin the upstream revision for the first port. Do not silently track upstream `main`.
+
+### 0.2 Product decision
+
+The previous implementation-first strategy is retired. Existing NextGen files are prototypes and research assets, not an architectural constraint. Reuse them only where a line-by-line comparison proves equivalence or a clear EarthNG-specific advantage.
+
+The desired result is:
+- BeamNG.Earth-grade terrain shape, elevation fidelity, ground appearance, near/far continuity, distant visibility, horizon treatment, terrain LOD and streaming behaviour;
+- BeamNG.Earth-grade distant representation of forests, built-up areas, tall structures and other landscape features where those systems are part of the reference terrain view;
+- EarthNG Plus buildings and their authored meshes/materials, roads and markings/materials, junctions, bridges, tunnels, vegetation assets, props and existing world content retained as the near/mid-field content;
+- existing EarthNG ZIP-mod workflow and no mandatory companion server at game runtime.
+
+### 0.3 Upstream systems confirmed in source
+
+The audited upstream tree contains a coupled client/server/native implementation, not one far-mesh script:
+
+1. **Near terrain and physics:** `mod/.../terrain.lua`, `terrainfiles.lua`, `terrainpatch.lua`; server `heightmap.py`; native `terrainblock.rs`. The reference uses a world-locked height lattice and a moving TerrainBlock for collision, with visual terrain handled separately in mesh mode.
+2. **Dynamic far terrain:** client `farfield.lua`, `horizon.lua`, `geotile.lua`, `tileindex.lua`; server `farfield.py`, `farpvs.py`; native `farglobal.rs`, `farlocal.rs`, `fartex.rs`. The local quadtree has L0–L9 levels; optional horizon selection extends to L10 and computes a line-of-sight radius from camera height and terrain maxima. The reference server documents an 80 km default radius and a horizon mode that can reach 1,500 km. This is fundamentally different from EarthNG's five concentric geometry-clipmap levels.
+3. **Atomic LOD transitions and streaming:** grouped tile swaps, hysteresis, prefetch, visibility/PVS selection, bounded creation/deletion budgets, resource ownership and recovery across reconnects. These behaviours must be ported together; copying only the mesh selection formula is insufficient.
+4. **Terrain data and ground correction:** `dem.py`, `dsmground.py`, `mtarchive.py`, `mtrelease.py`, `hrdem.py`, `heightmap.py`, `genground.py` and the associated native readers/builders. Validate source coverage, DTM/DSM class, vertical reference and licensing per region.
+5. **Landscape appearance:** far texture generation, material/texture binding, ground classification, canopy/forest representation, town/building coverage and terrain-specific shading. Preserve EarthNG's authored material library where possible, but adapt the reference's far-ground representation and texture preparation as a coherent subsystem.
+6. **Distant content:** inspect and port the relevant reference object/vegetation streaming and stand-in systems separately from terrain geometry. Far terrain alone cannot reproduce distant houses, tree crowns or landmarks.
+7. **Native acceleration:** upstream `native/earthfast` contains Rust/PyO3 terrain, DEM, mesh and texture kernels. Port required source modules and build integration where compatible; do not assume Python wrappers alone reproduce its output or performance.
+
+### 0.4 Runtime-server constraint and offline adaptation
+
+BeamNG.Earth's reference implementation explicitly uses a companion server (`server/README.md`, protocol 4) to generate and stream heightmaps and far tiles. EarthNG Plus must not acquire a mandatory companion-server dependency.
+
+Therefore port the reference's **algorithms, data contracts and client behaviour**, while moving the producer side into EarthNG's existing offline country/map build:
+- generate the reference-compatible terrain and far-tile products during map build/export;
+- store them in versioned, indexed map-pack assets with deterministic manifests and checksums;
+- have the EarthNG Lua runtime select, load, prefetch, swap and retire local packaged tiles using the ported LOD/horizon logic;
+- use bounded background generation only during the existing map download/build/install workflow, never require a separate process while driving;
+- if a specific upstream feature cannot operate without its live server, document the exact dependency and implement an offline equivalent before calling that feature ported.
+
+This constraint is a deliberate adaptation, not permission to fall back to the old five-level renderer.
+
+### 0.5 Preserve the EarthNG content contract
+
+Terrain changes may alter ground elevation and terrain materials, but must not silently regenerate or replace EarthNG buildings, roads, bridges, tunnels or authored assets. The integration layer must:
+- keep EarthNG object IDs, XY positions, meshes, texture/material references and road topology;
+- regenerate dependent road profiles and terrain clearances from the new ground surface;
+- preserve bridge deck elevations and tunnel portals/bores while correcting riverbanks, coastlines and terrain intersections;
+- keep near terrain, far terrain and EarthNG objects in one coordinate/vertical reference;
+- retain BeamMP compatibility and the current stable `development` branch untouched.
+
+### 0.6 Required port order and acceptance gates
+
+1. **Architecture inventory:** trace every upstream client, server and native dependency from entry point to generated asset; classify each as port, offline-build replacement, EarthNG-preserved or excluded with reason.
+2. **Reference baseline:** create a reproducible Alps/Switzerland comparison at identical coordinates, camera, FOV, weather and time. Record far terrain silhouette, visible distance, tile transitions, distant forests/towns, river profiles, vertical error and frame-time/memory.
+3. **Terrain data pipeline:** port acquisition, source classification, regional DTM selection, DSM correction, vertical alignment, mosaicking and heightmap encoding. Do not equate upsampling with accuracy.
+4. **Near terrain and geometry:** port the world-locked sampling lattice, mesh/physics separation, edge continuity, normals and water/river/coastline treatment.
+5. **Far terrain and horizon:** replace the current five-level clipmap with the reference quadtree/horizon model and its matching mesh simplification, error metric, curvature, culling, texture and seam rules.
+6. **Far landscape content:** port/adapt distant forest canopy, built-up silhouettes, landmarks and object LOD while preserving EarthNG's actual near/mid-range models and materials.
+7. **Runtime streaming:** port atomic swaps, hysteresis, prefetch, visibility selection, frame budgets, cache ownership and BeamMP-safe lifecycle.
+8. **Packaging and migration:** version all new assets, update installer exclusions/overlays so the runtime cannot be paired accidentally with stale map/far assets, and provide deterministic rollback.
+9. **Acceptance:** compare against the pinned upstream build and EarthNG baseline; no release claim until visual, elevation, seam, streaming, performance and BeamMP gates pass.
+
+### 0.7 Current prototype disposition
+
+- Current `mod/lua/ge/extensions/e2r/far.lua` (100 m base, five nested levels, ~100 km view) is **not** the target architecture. Keep it only as a rollback/reference implementation until the port replaces it.
+- Current `mapterhorn_*.py` adapters and DEM filters are candidates for reuse, not assumed correct merely because they exist. Compare them against upstream source handling and output contracts.
+- Current NextGen build marker `BUILD 1` identifies a prototype package only; it is not evidence that the BeamNG.Earth terrain architecture has been ported.
+- The previous claim that a 100 m / five-level far raster is an adequate approximation is withdrawn.
+
+
 ## 1. Vision and non-negotiable product goal
 
 Build a terrain and landscape system for EarthNG Plus that approaches or exceeds the terrain experience of BeamNG.Earth while preserving the parts of EarthNG that already define its identity and quality.
 
 The intended result is a deliberate hybrid:
 
-- **Terrain, elevation, terrain coverage, terrain appearance, terrain streaming/visibility and terrain LOD:** adopt, reimplement or adapt the strongest verified ideas and data sources used by BeamNG.Earth.
+- **Terrain, elevation, terrain coverage, terrain appearance, terrain streaming/visibility and terrain LOD:** port the verified BeamNG.Earth implementation as a coherent subsystem wherever compatible, with an explicit offline-build replacement for its companion-server producer path.
 - **Buildings and their meshes, building generation, road geometry and road materials, junctions, bridges, tunnels, sidewalks, street furniture, vegetation assets, signs, traffic, UI and the existing EarthNG world-generation experience:** retain EarthNG Plus behaviour and assets unless a separately reviewed change is necessary for terrain compatibility.
-- **Integration:** the new terrain must fit the current EarthNG map-pack format, Lua runtime, generator, installer and ZIP-mod workflow. Do not make a companion server a runtime requirement.
+- **Integration:** preserve the EarthNG map-pack format only where it can carry the required reference-compatible assets; evolve the pack schema and Lua runtime as needed. Keep the existing generator/installer/ZIP-mod workflow and do not make a companion server a runtime requirement.
 - **Safety:** all work happens on this feature branch until explicitly reviewed and merged. Existing stable output must remain reproducible and recoverable.
 
 The phrase “terrain like BeamNG.Earth” is a product target, not permission to copy its entire architecture blindly. We will identify which outcomes come from source data, which come from processing, which come from rendering/LOD, and which come from streaming. We will port only the components that are needed and compatible with EarthNG.

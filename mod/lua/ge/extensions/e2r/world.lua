@@ -206,6 +206,12 @@ function M.updateNextGenFarPreview(p, source)
   end
   local streamer = M.nextGenFarStreamer
   if streamer then
+    -- The preview can be enabled before the near-field worker pool has finished
+    -- spawning. Attach the shared pool once it becomes live rather than pinning
+    -- the streamer to its initial (possibly synchronous) configuration.
+    if not streamer.workerPool and M.workers and S.poolStarted then
+      streamer.workerPool = M.workers
+    end
     local stats, err = streamer:update(p.x, p.y)
     if stats then
       if M.nextGenFarHandoffEnabled then

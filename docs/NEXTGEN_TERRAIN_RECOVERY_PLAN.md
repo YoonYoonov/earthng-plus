@@ -163,3 +163,34 @@ The streamer now retains decoded EGFT arrays after a mesh is unloaded, using a b
 ### Worker-side EGFT preparation
 
 The far streamer now submits `farPrepare` jobs. Worker VMs read EGFT assets, validate/decode the arrays, apply z-origin/sink and the region colour-map UV transform, and serialize a compact EGM1 payload. The preparation loops yield periodically and staged output is written in bounded chunks. GE Lua validates EGM1 and performs the BeamNG-specific FFI value construction and ProceduralMesh creation; no worker touches the scene graph, visibility, or collision state. The old `farRead` job remains compatible, and a no-worker synchronous fallback remains available. This moves decode and numeric preparation away from the game-engine update thread, but the per-vertex BeamNG value construction and object creation still run there. Tests and profiling are pending, so performance gains are not yet established.
+
+
+## Far-field content preservation audit (2026-12-27)
+
+A source-level audit identified why distant towns and forests disappear when the NextGen terrain handoff is used:
+
+- The existing legacy far renderer already builds more than a coloured ground surface. In `mod/lua/ge/extensions/e2r/far.lua`, `buildLevel` emits raised forest canopy meshes (`e2rfar_canopy` and `e2rfar_canopy_side`), built-up roofs and walls (`e2rfar_roofs` and `e2rfar_walls`), and `buildLandmarks` emits distant tower/building silhouettes.
+- These content meshes are currently mixed into the same per-band `ProceduralMesh` objects as the legacy terrain/material meshes. They are not independently owned scene objects.
+- The current NextGen handoff calls `M.far.reset()`. That deletes the complete `E2R_far` group and clears the loaded EGF1 raster state, so it removes the canopy, roofs, walls and landmarks along with the old ground.
+- EGFT v1 currently carries terrain positions, normals, UVs and triangle indices only. It has no far-content layer or building/forest proxy records. The NextGen handoff therefore has no replacement for those silhouettes.
+
+### Required integration design
+
+Do not duplicate the near OSM building/vegetation pipeline or generate a second independent set of world features. Reuse the already packaged EGF1 far rasters and the existing, tested legacy content-generation rules, but split ownership at the mesh/material boundary:
+
+1. Partition each built far band into terrain meshes (colour-map/class ground and terrain skirts) and content meshes (forest canopy, built-up roofs/walls). Keep landmark batches as a separate content category.
+2. Add a content-only far mode. In that mode the legacy renderer continues loading its EGF1 raster data and updating distant content as the camera moves, but does not emit legacy ground surfaces or terrain skirts.
+3. Keep content-only objects in their own scene ownership group so NextGen can replace terrain without resetting raster state or deleting content.
+4. Make the switch reversible and make-before-break: build/reveal content-only replacements before retiring combined legacy objects where possible. On rollback, restore full legacy terrain generation before hiding NextGen terrain.
+5. Keep far content visual-only and verify its collision policy independently; the NextGen terrain collision fix does not automatically prove legacy content meshes are collision-safe.
+
+### Acceptance tests
+
+- A synthetic EGF1 forest raster produces a canopy content mesh in content-only mode but no legacy ground mesh.
+- A synthetic built-up raster produces roof/wall content meshes while the legacy ground material mesh is omitted.
+- Landmark batches remain available in content-only mode.
+- Toggling content-only mode off restores normal full-terrain generation; toggling it on does not clear EGF1 raster state.
+- Handoff and rollback preserve content object ownership, avoid duplicate ground surfaces, and never leave both terrain renderers visible over the same envelope.
+- In BeamNG, inspect distant forest edges, town silhouettes, towers, camera movement, and collision rebuild behaviour.
+
+This audit is a design prerequisite, not an implementation claim. Until this layer is split and tested, the NextGen renderer must not be described as preserving the complete far-field world content.

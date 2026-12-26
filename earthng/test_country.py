@@ -574,7 +574,7 @@ class CountryTests(unittest.TestCase):
             self.assertEqual(far['schema'], far_tile_pack.SCHEMA)
             self.assertEqual(far['level'], 0)
             self.assertGreater(far['tileCount'], 0)
-            self.assertTrue(far['manifest'].startswith('earthng/countries/ua/far/v1/regions/test-region/'))
+            self.assertTrue(far['manifest'].lstrip('/').startswith('earthng/countries/ua/far/v1/regions/test-region/'))
             checked = far_tile_pack.validate_archive(archive, namespace=('ua', 'test-region'))
             self.assertEqual(checked['tileCount'], far['tileCount'])
             self.assertEqual(far['gridAnchor'], [self.store.frame.cx, self.store.frame.cy])

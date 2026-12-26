@@ -397,3 +397,12 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - Added a regression test asserting that a speculative job can be pending while the current selected tile remains ready, with no scene mesh creation.
 - This is bounded prefetch within the pack's exported footprint. It cannot fill holes or fetch tiles absent from the regional archive; the Dublin pack must still be rebuilt with the terrain-only DEM expansion before it can provide meaningful forward coverage.
 - CI and in-game profiling are pending; no loading-time or FPS improvement is claimed yet.
+
+
+### Adjacent-leaf LOD balancing
+- The runtime quadtree selector now performs a post-selection 2:1 neighbour-balance pass.
+- When edge-adjacent selected leaves differ by more than one level, the coarser leaf is replaced by its four children only if every child exists in the manifest-backed tile index. The replacement preserves the coarse leaf's exact footprint.
+- If any child is absent, the original coarse leaf remains unchanged; no partial split or coverage hole is introduced. Unresolved balance is counted in the selector diagnostic result.
+- Added tests for successful balancing and unavailable-child preservation.
+- This reduces extreme adjacent LOD jumps but is not a crack-free transition topology: even a 2:1 edge can still contain T-junctions. Explicit edge stitching/transition triangles remain required before visible handoff.
+- CI and in-game profiling are pending; stable `development` remains untouched.

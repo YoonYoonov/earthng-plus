@@ -26,7 +26,7 @@ def _xy(lon: float, lat: float, zoom: int) -> tuple[float, float]:
     lat = max(-85.0511287798, min(85.0511287798, lat))
     n = 1 << zoom
     return (min(n - 1e-9, max(0.0, (lon + 180.0) / 360.0 * n)),
-            min(n - 1e-9, max(0.0, (1.0 - math.asinh(math.tan(math.radians(lat))) / math.pi) * 0.5 * n))
+            min(n - 1e-9, max(0.0, (1.0 - math.asinh(math.tan(math.radians(lat))) / math.pi) * 0.5 * n)))
 
 
 # Per-zoom request ceilings keep country-sized builds from enumerating millions of

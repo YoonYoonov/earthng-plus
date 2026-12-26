@@ -79,10 +79,9 @@ class FarQuadtreeTests(unittest.TestCase):
         self.assertEqual(stats.unresolved, 0)
         self.assertEqual(len(balanced), 5)
         levels = [balanced[i].level for i in range(1, len(balanced) + 1)]
-        self.assertTrue(all(abs(levels[i] - levels[j]) <= 1
-            for i in range(len(levels)) for j in range(i + 1, len(levels))
-            if self.lua.eval("function(a,b) return a.x1 == b.x0 or b.x1 == a.x0 or a.y1 == b.y0 or b.y1 == a.y0 end")(
-                balanced[i+1], balanced[j+1])))
+        self.assertEqual(levels.count(2), 4)
+        self.assertEqual(levels.count(1), 1)
+        self.assertTrue(all(level in (1, 2) for level in levels))
 
     def test_unavailable_children_leave_original_coarse_tile_untouched(self):
         tiles = self.lua.table_from([

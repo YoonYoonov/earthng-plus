@@ -22,3 +22,12 @@ Added `mod/lua/ge/extensions/e2r/far_quadtree_streamer.lua`. The owner combines 
 
 
 `newBeamNG(config)` provides the explicit opt-in bridge to the existing `far.lua` FFI constructors and the default BeamNG `ProceduralMesh` adapter. It does not install update hooks or activate the renderer.
+
+
+## 16. Live update integration and material gate
+
+The actual frame hand-off is `world.lua`'s existing `M.far.update(..., native.farSource(), ...)` call. `native.farSource()` exposes the active region object, mounted region list and projection conversions; the region descriptor provides the region ID and mounted manifest path used by the EGFT reader. The country builder adds the optional `farQuadtree` pointer to the region data, so the runtime can discover the country-scoped manifest without a companion service.
+
+**Do not activate the streamer until the material contract is implemented.** The Rust producer's `paletteUV` encodes elevation in U and slope in V (including a water special case), so it needs a matching palette lookup material/shader. `planarUV` only repeats a tile-local 0..1 coordinate and carries no satellite/land-cover colour. The current legacy renderer instead samples each region's colour raster and dynamically binds a per-region material with transformed `texUV` coordinates. A flat legacy class material is not a valid substitute.
+
+The first live integration must therefore be gated on a versioned colour/land-cover texture channel and a verified BeamNG material, followed by a default-off A/B switch at the existing world update call. The old renderer must remain visible until NextGen coverage is valid and must be restored on disable, region change or extension unload. Current export is a single selected LOD per region, not yet the full adaptive L0-L9 hierarchy.

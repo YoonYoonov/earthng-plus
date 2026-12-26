@@ -310,6 +310,4 @@ def plan_geographic_coverage(frame, coverage, *, level=4, max_tiles=250_000):
     planned = plan_coverage_tiles(local, level=level, max_tiles=max_tiles)
     for spec in planned:
         spec["origin"] = (spec["origin"][0] - cx, spec["origin"][1] - cy)
-        spec["bounds"] = [spec["origin"][0], spec["origin"][1],
-                          spec["origin"][0] + spec["size"], spec["origin"][1] + spec["size"]]
     return planned

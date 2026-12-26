@@ -145,7 +145,7 @@ Implemented the first offline geometry pass in `earthng/far_tile_stitch.py` and 
 - The first pass retains each tile's compact sampled surface grid, skirt depth, and z-origin for seam validation and neighbour lookup.
 - During the second pass, each full mesh is rebuilt individually. A coarse tile finds finer neighbours sharing a positive-length edge interval in projected-world bounds.
 - Fine-neighbour boundary samples are converted into the coarse tile's local XY coordinates. Existing coarse boundary vertices are snapped to the fine neighbour's canonical absolute DEM elevations; fine-only samples are inserted with interpolated normals, palette UVs and planar UVs.
-- Every incident coarse boundary triangle is split into a winding-preserving fan over the expanded edge chain.
+- Every incident coarse boundary triangle is split into a winding-preserving fan over the expanded edge chain. Obsolete skirt vertices are removed by a deterministic index-compaction pass after the new perimeter skirts are built.
 - Old skirts are removed and regenerated from the expanded complete perimeter. The EGFT v1 payload and Lua reader remain unchanged.
 - Conflicting canonical heights from two fine neighbours are rejected rather than silently choosing one.
 

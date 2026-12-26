@@ -281,9 +281,9 @@ def validate_tile_seams(items, *, tolerance=None, same_level_only=False):
         tolerance = _finite_scalar(tolerance, "seam tolerance", nonnegative=True)
     vertical, horizontal = {}, {}
 
-    def add_edge(index, coordinate, side, lo, hi, samples, origin, step, error_budget, skirt_depth, level):
+    def add_edge(index, coordinate, side, lo, hi, samples, origin, step, error_budget, skirt_depth, level, tile_key):
         index.setdefault(round(coordinate, 6), {"negative": [], "positive": []})[side].append(
-            (lo, hi, samples, origin, step, error_budget, skirt_depth, level))
+            (lo, hi, samples, origin, step, error_budget, skirt_depth, level, tile_key))
 
     for item in items:
         bounds, mesh = item.get("bounds"), item.get("mesh")
@@ -304,10 +304,11 @@ def validate_tile_seams(items, *, tolerance=None, same_level_only=False):
         error_budget = _finite_scalar(item.get("max_error", 0.0), "seam tile error budget", nonnegative=True)
         skirt_depth = _finite_scalar(mesh.get("skirt_depth"), "seam tile skirt depth", positive=True)
         level = item.get("level")
-        add_edge(vertical, x0, "negative", y0, y1, surface[:, 0].copy(), y0, step, error_budget, skirt_depth, level)
-        add_edge(vertical, x1, "positive", y0, y1, surface[:, -1].copy(), y0, step, error_budget, skirt_depth, level)
-        add_edge(horizontal, y0, "negative", x0, x1, surface[0, :].copy(), x0, step, error_budget, skirt_depth, level)
-        add_edge(horizontal, y1, "positive", x0, x1, surface[-1, :].copy(), x0, step, error_budget, skirt_depth, level)
+        tile_key = f"L{level}({item.get('x')},{item.get('y')})"
+        add_edge(vertical, x0, "negative", y0, y1, surface[:, 0].copy(), y0, step, error_budget, skirt_depth, level, tile_key)
+        add_edge(vertical, x1, "positive", y0, y1, surface[:, -1].copy(), y0, step, error_budget, skirt_depth, level, tile_key)
+        add_edge(horizontal, y0, "negative", x0, x1, surface[0, :].copy(), x0, step, error_budget, skirt_depth, level, tile_key)
+        add_edge(horizontal, y1, "positive", x0, x1, surface[-1, :].copy(), x0, step, error_budget, skirt_depth, level, tile_key)
 
     report = {"maxDifference": 0.0, "pairs": 0, "comparedSamples": 0}
 
@@ -333,7 +334,7 @@ def validate_tile_seams(items, *, tolerance=None, same_level_only=False):
                     if difference > allowed:
                         raise ValueError(
                             f"{axis_name} seam at {coordinate:g} differs by {difference:.3f} m "
-                            f"(allowed {allowed:.3f} m)")
+                            f"(allowed {allowed:.3f} m); tiles {a[8]} and {b[8]}")
                     skirt_limit = min(a[6], b[6])
                     if skirt_limit <= difference + 0.05:
                         raise ValueError(

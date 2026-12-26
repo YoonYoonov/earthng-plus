@@ -1,12 +1,16 @@
 """The common planet cannot depend on the developer's regional build cache."""
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 import zipfile
 
 import build_mod
+import country_fetch
+import places
+import selection_build
 import importlib.util
 import fast_art
 import build_basemap

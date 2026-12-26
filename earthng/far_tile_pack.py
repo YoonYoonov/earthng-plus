@@ -326,15 +326,19 @@ def validate_tile_seams(items, *, tolerance=None, same_level_only=False):
                     points = np.unique(np.concatenate(([lo, hi], xa, xb)))
                     points = points[(points >= lo - 1e-8) & (points <= hi + 1e-8)]
                     za, zb = np.interp(points, xa, a[2]), np.interp(points, xb, b[2])
-                    difference = float(np.max(np.abs(za - zb)))
+                    delta = np.abs(za - zb)
+                    worst = int(np.argmax(delta))
+                    difference = float(delta[worst])
                     allowed = tolerance if tolerance is not None else max(0.05, 0.25 * (a[5] + b[5]))
                     report["maxDifference"] = max(report["maxDifference"], difference)
                     report["pairs"] += 1
                     report["comparedSamples"] += len(points)
                     if difference > allowed:
                         raise ValueError(
-                            f"{axis_name} seam at {coordinate:g} differs by {difference:.3f} m "
-                            f"(allowed {allowed:.3f} m); tiles {a[8]} and {b[8]}")
+                            f"{axis_name} seam at {coordinate:g}, along {points[worst]:g} m "
+                            f"differs by {difference:.3f} m "
+                            f"(tile elevations {za[worst]:.3f}/{zb[worst]:.3f} m; "
+                            f"allowed {allowed:.3f} m); tiles {a[8]} and {b[8]}")
                     skirt_limit = min(a[6], b[6])
                     if skirt_limit <= difference + 0.05:
                         raise ValueError(

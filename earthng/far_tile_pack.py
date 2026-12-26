@@ -163,9 +163,11 @@ def append_tiles(archive, tiles, *, generator="earthng-nextgen", namespace=None,
     if not records:
         raise ValueError("cannot write an empty far quadtree pack")
     records.sort(key=lambda r: (r["level"], r["y"], r["x"]))
+    levels = sorted({item["level"] for item in records})
     manifest = {
         "schema": SCHEMA, "formatVersion": FORMAT_VERSION, "generator": generator,
-        "tileCount": len(records), "tiles": records,
+        "tileCount": len(records), "levels": levels,
+        "minLevel": levels[0], "maxLevel": levels[-1], "tiles": records,
     }
     encoded = (json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
     for path, payload in sorted(payloads):

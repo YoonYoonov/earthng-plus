@@ -1198,7 +1198,12 @@ def _build_rest(place, mods, root, look, include, jobs, landing, emit, cancel, s
     with stage('Elevation'):
         if ahead is not None:
             ahead.join()
-        fetch_dem(index, dem, emit, cancel)
+        dem_index = index
+        if nextgen_far_level is not None:
+            import far_tile_pack
+            dem_index = far_tile_pack.expand_dem_index(index)
+            emit(f"NextGen far DEM: acquiring an independent {far_tile_pack.DEFAULT_HORIZON_RADIUS / 1000:.0f} km terrain footprint (plus {far_tile_pack.DEM_FETCH_MARGIN / 1000:.0f} km source margin), separate from OSM content.")
+        fetch_dem(dem_index, dem, emit, cancel)
         if local_dem:
             import est_dem
             import fast_dem

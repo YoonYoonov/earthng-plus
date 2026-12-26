@@ -144,8 +144,8 @@ def append_tiles(archive, tiles, *, generator="earthng-nextgen", namespace=None,
         raise ValueError("archive must be an open writable ZipFile")
     if not isinstance(generator, str) or not _KEY.fullmatch(generator):
         raise ValueError("generator must be a short lowercase identifier")
-    if record is not None and not isinstance(record, list):
-        raise ValueError("record must be a list when supplied")
+    if record is not None and not callable(getattr(record, "append", None)):
+        raise ValueError("record must provide append(member)")
     manifest_member = manifest_path(namespace)
     existing = set(archive.namelist())
     if manifest_member in existing:

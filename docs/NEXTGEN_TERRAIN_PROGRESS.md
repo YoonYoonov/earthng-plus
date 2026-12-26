@@ -28,3 +28,22 @@ The active `far.lua` renderer remains unchanged in behaviour. It now exposes `me
 
 
 The streamer also exposes `newBeamNG(config)` as an explicit opt-in constructor. It reuses `far.lua`'s exported FFI constructors and installs the BeamNG `ProceduralMesh` adapter, but deliberately does not register frame hooks or replace the active renderer. This keeps activation under a later, separately tested integration change.
+
+
+## 2026-12-26 — Audit the live renderer hand-off and material contract
+
+Inspected the actual live call site in `world.lua` (the `M.far.update(...)` call in the frame update), the `native.farSource()` descriptor contract, the current `far.lua` material/mesh constructors, the EGFT streamer, and the Rust far-mesh UV generation.
+
+The existing world update already provides a clean experimental integration point: it has the projected player pose, the active native region, and the region descriptor through `native.farSource()`. The descriptor's manifest path and region ID are sufficient to derive the country-scoped EGFT manifest/tile paths, while the region data carries the optional `farQuadtree` metadata emitted by the offline builder. This means no new companion service or independent discovery system is needed.
+
+The audit found a blocking visual contract that must be solved before enabling a runtime toggle:
+
+- EGFT `paletteUV` is not a conventional colour-map UV. Its U coordinate encodes elevation (with a water special case) and V encodes slope. It requires a matching palette/terrain material or shader lookup. No matching NextGen palette material/lookup asset is currently wired into the mod.
+- EGFT `planarUV` spans 0..1 over each tile. By itself it is only useful with a tileable detail material; it does not carry the existing region's satellite/base colour map.
+- The active legacy far renderer obtains its appearance from region raster colour textures and dynamically created per-region materials, with UVs transformed through `texUV`. Reusing one legacy class material for all EGFT tiles would therefore produce a flat-colour terrain and discard the map's land-cover appearance.
+- The country builder currently exports one selected quadtree level per region. The selector can stream that level, but this is not yet a complete adaptive L0-L9 hierarchy and must not be presented as the final BeamNG.Earth LOD system.
+- The live renderer also owns atmosphere distance/fog, collision/horizon coordination and rollback cleanup. A safe A/B switch must preserve the old renderer until the new terrain has enough valid coverage, and must restore all owned scene/atmosphere state on disable, region change and extension unload.
+
+Decision: do not wire a visually incorrect material or activate the new owner merely to claim an integration milestone. The next implementation slice is a real far-colour/material bridge: either bake/reuse the existing region colour raster as a tile-compatible texture channel, or produce a versioned per-tile colour/land-cover atlas with matching UVs and a verified BeamNG material. Then add the opt-in A/B hand-off at the existing world update call, with the legacy renderer remaining the default and rollback path.
+
+The feature branch HEAD at this audit was `822216bd6394249e6b5d23252a434d8f6230b493`. Latest GitHub Actions runs were still queued; no CI success or in-game NextGen render is claimed. Stable `development` was not modified.

@@ -1060,25 +1060,40 @@ def _region_end(archive, ctx, emit, cover_meta=None, vegetation=None, look=None,
             kernels = native_tool.kernels()
             if kernels is None or not getattr(kernels, 'has_far_mesh', False):
                 raise RuntimeError('NextGen far export requires the native earthng far-local-mesh kernel')
-            planned = far_tile_pack.plan_geographic_coverage(
-                frame, coverage, level=nextgen_far_level, max_tiles=10000)
             halo = 3 * GRID
-            tile_specs = [spec for spec in planned
-                          if store.covered([spec['origin'][0] - halo, spec['origin'][1] - halo,
-                                            spec['origin'][0] + spec['size'] + halo,
-                                            spec['origin'][1] + spec['size'] + halo])]
+            tile_specs, exported_levels = [], []
+            # The requested level is the finest offline far LOD. Add every coarser
+            # parent level through L9 so the runtime selector can refine near the
+            # camera and coarsen toward the horizon without inventing missing tiles.
+            for level in range(nextgen_far_level, 10):
+                planned = far_tile_pack.plan_geographic_coverage(
+                    frame, coverage, level=level, max_tiles=10000)
+                complete = [spec for spec in planned
+                            if store.covered([spec['origin'][0] - halo, spec['origin'][1] - halo,
+                                              spec['origin'][0] + spec['size'] + halo,
+                                              spec['origin'][1] + spec['size'] + halo])]
+                if complete:
+                    tile_specs.extend(complete)
+                    exported_levels.append(level)
+                    emit(f'NextGen far {region_id}: planned {len(complete)} complete L{level} tiles')
+                # A coarser tile is larger and may not fit wholly inside a small region.
+                # Once no tile at a level has a complete DEM halo, still test coarser
+                # levels because a large region may have a sparse footprint.
             if not tile_specs:
-                raise RuntimeError(f'{region_id}: no complete DEM-covered NextGen far tiles at L{nextgen_far_level}')
+                raise RuntimeError(f'{region_id}: no complete DEM-covered NextGen far tiles from L{nextgen_far_level} to L9')
             far_pack = far_tile_pack.build_and_append_terrain_tiles(
                 archive, store.terrain, kernels, tile_specs, namespace=(ctx['country_id'], region_id), record=record)
             manifest['farQuadtree'] = {
                 'schema': far_tile_pack.SCHEMA,
                 'manifest': '/' + far_tile_pack.manifest_path((ctx['country_id'], region_id)),
                 'tileCount': far_pack['tileCount'],
-                'level': nextgen_far_level,
+                'level': min(exported_levels),
+                'levels': exported_levels,
+                'minLevel': min(exported_levels),
+                'maxLevel': max(exported_levels),
                 'gridAnchor': [float(frame.cx), float(frame.cy)],
             }
-            emit(f'NextGen far {region_id}: {far_pack["tileCount"]} complete L{nextgen_far_level} tiles')
+            emit(f'NextGen far {region_id}: {far_pack["tileCount"]} tiles across L{min(exported_levels)}-L{max(exported_levels)}')
         if landing is not None:
             manifest['landing'] = landing
         manifest['natureVersion'] = nature.VERSION
@@ -1957,7 +1972,7 @@ def main():
     parser.add_argument('--real-colour', action='store_true',
                         help="the land's real colour from Sentinel-2 (ESA WorldCover 2021 composite, CC BY 4.0; needs the network)")
     parser.add_argument('--nextgen-far-level', type=int, choices=range(10), default=None,
-                        help='opt in to offline NextGen quadtree far tiles at one LOD level (0-9); requires native kernels')
+                        help='opt in to offline NextGen quadtree far tiles from this finest LOD through L9 (0-9); requires native kernels')
     args = parser.parse_args()
     if args.job:
         try:

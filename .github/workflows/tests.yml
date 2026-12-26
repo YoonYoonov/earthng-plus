@@ -1,7 +1,21 @@
 name: Tests
 on:
   push:
+    paths:
+      - 'earthng/**'
+      - 'rust/**'
+      - 'mod/**'
+      - 'install.py'
+      - 'requirements-*.txt'
+      - '.github/workflows/tests.yml'
   pull_request:
+    paths:
+      - 'earthng/**'
+      - 'rust/**'
+      - 'mod/**'
+      - 'install.py'
+      - 'requirements-*.txt'
+      - '.github/workflows/tests.yml'
 permissions:
   contents: read
 

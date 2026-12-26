@@ -56,3 +56,12 @@ The first in-game mode is intentionally **hidden prewarm**, not visible terrain 
 - The legacy far renderer remains fully enabled and visible.
 
 The streamer also exposes `setVisible(bool)` for later controlled A/B work; the world integration must not call it with `true` until multi-level coverage, holes/seams and overlap have been validated. Runtime telemetry is in `extensions.e2r_world.nextGenFarPreviewStats`. CI and BeamNG execution are still required; no passing result or visible NextGen render is claimed.
+
+
+## 19. Multi-level EGFT export and selection
+
+`--nextgen-far-level N` now means export from finest far level N through L9. The offline builder plans each level against the same global projected tile lattice, samples only tiles with a complete DEM/smoothing halo, and writes all available levels into the same region-scoped EGFT manifest. The manifest declares sorted `levels`, `minLevel`, and `maxLevel`; the region descriptor carries the same fields and keeps `level` as the finest-level compatibility value.
+
+The Lua index validates tile keys against the declared level set and selects over `minLevel..maxLevel`, allowing the existing quadtree selector to choose a finer LOD near the camera and coarser LOD farther away. Legacy single-level manifests are still accepted. Levels without complete DEM coverage are omitted rather than represented by empty or fabricated tiles. A large country may need a coarser finest-level setting to stay within the 10,000-tile per-level planning cap.
+
+This is the first offline multi-level hierarchy, not yet proof of seamless visible transitions. The hidden BeamNG prewarm remains default-off; visible switching still waits on coverage, seam, and performance validation.

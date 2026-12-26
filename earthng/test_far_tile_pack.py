@@ -38,6 +38,17 @@ class FarTilePackTests(unittest.TestCase):
                 self.assertEqual(archive.read(path), payload)
                 self.assertEqual(manifest["schema"], pack.SCHEMA)
 
+    def test_manifest_records_sorted_lod_levels_for_mixed_tiles(self):
+        with tempfile.TemporaryFile() as tmp:
+            with zipfile.ZipFile(tmp, "w") as archive:
+                manifest = pack.append_tiles(archive, [self.item(0, 0, 6), self.item(0, 0, 4), self.item(1, 0, 5)])
+            self.assertEqual(manifest["levels"], [4, 5, 6])
+            self.assertEqual((manifest["minLevel"], manifest["maxLevel"]), (4, 6))
+            tmp.seek(0)
+            with zipfile.ZipFile(tmp) as archive:
+                checked = pack.validate_archive(archive)
+                self.assertEqual(checked["levels"], [4, 5, 6])
+
     def test_corrupt_tile_hash_is_rejected(self):
         with tempfile.TemporaryFile() as tmp:
             with zipfile.ZipFile(tmp, "w") as archive:

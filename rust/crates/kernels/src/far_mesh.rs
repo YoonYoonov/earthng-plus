@@ -189,7 +189,7 @@ mod tests {
         let elev = grid(n, |x, y| 100.0 + 2.0*x + 3.0*y);
         let full = grid(n, |x, y| 100.3 + 2.0*x + 3.0*y);
         let reference = grid(2*n-1, |x, y| 100.3 + x + 1.5*y);
-        let terrain = vec![98.0; n*n];
+        let terrain = grid(n, |x, y| 98.0 + 2.0*x + 3.0*y);
         let mesh = build(&elev, &full, &reference, n, [0.0, 0.0], 256.0, 32.0, 0.0,
                          Some(0.5), Some((&terrain, n, 32.0, 0.5))).unwrap();
         assert_eq!(mesh.sink, Some(3.0));

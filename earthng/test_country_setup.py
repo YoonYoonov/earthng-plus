@@ -123,6 +123,19 @@ class LookTests(unittest.TestCase):
             self.assertEqual(loaded, places.parse_index(INDEX))
 
 
+class NextGenBuildPreflightTests(unittest.TestCase):
+    def test_missing_native_far_kernel_fails_before_source_download_or_dem_fetch(self):
+        from tempfile import TemporaryDirectory
+        import native_tool
+        place = places.by_id(places.parse_index(INDEX))['ukraine']
+        with TemporaryDirectory() as folder, \
+                patch.object(native_tool, 'kernels', return_value=None), \
+                patch.object(country_fetch, 'tile_source', side_effect=AssertionError('source acquisition started')) as source:
+            with self.assertRaisesRegex(RuntimeError, 'earthng_far_local_mesh'):
+                country_fetch._build_place(place, Path(folder) / 'mods', root=folder, nextgen_far_level=5)
+            source.assert_not_called()
+
+
 class PackFileTests(unittest.TestCase):
     def test_download_resumes_only_matching_version_and_range(self):
         from tempfile import TemporaryDirectory

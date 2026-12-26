@@ -1110,6 +1110,15 @@ def _build_place(place, mods, root=ROOT, look=None, include=None, box=None, jobs
     if nextgen_far_level is not None and (isinstance(nextgen_far_level, bool)
             or not isinstance(nextgen_far_level, int) or not 0 <= nextgen_far_level <= 9):
         raise ValueError('NextGen far level must be an integer in [0, 9]')
+    if nextgen_far_level is not None:
+        # Fail before downloading/cutting PBF or fetching DEM. These steps can take
+        # hours for a large extract, and cannot produce EGFT without the native mesh kernel.
+        import native_tool
+        kernels = native_tool.kernels()
+        if kernels is None or not getattr(kernels, 'has_far_mesh', False):
+            raise RuntimeError(
+                'NextGen far export requires earthng_native with earthng_far_local_mesh; '
+                'build it with cargo build --release --locked --manifest-path rust/Cargo.toml')
     slug_id = places.slug(place['id'])
     known = dict(by_id or {})
     known.setdefault(place['id'], place)

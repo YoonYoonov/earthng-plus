@@ -113,9 +113,11 @@ def stitch_tile(item, neighbours):
         if shared is None:
             continue
         axis, coordinate, lo, hi, side = shared
+        along_origin = float(bounds[1] if axis == "v" else bounds[0])
         for along, world_z in _boundary_samples(neighbour, shared):
-            key = (axis, round(coordinate, 6), round(along, 6))
-            constraints[key] = (axis, coordinate, along, world_z, side)
+            local_along = along - along_origin
+            key = (axis, round(coordinate, 6), round(local_along, 6))
+            constraints[key] = (axis, coordinate, local_along, world_z, side)
 
     if not constraints:
         return item
@@ -195,7 +197,7 @@ def stitch_tile(item, neighbours):
     x0, y0, x1, y1 = map(float, bounds)
     perimeter = []
     for side in ("miny", "maxx", "maxy", "minx"):
-        ids = [i for i in _edge_vertices(positions, bounds, side) if i not in bottom_ids]
+        ids = [i for i in _edge_vertices(positions, local_bounds, side) if i not in bottom_ids]
         if side == "maxy" or side == "minx":
             ids.reverse()
         # A corner can be shared by consecutive runs, as in the native builder.

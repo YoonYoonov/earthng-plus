@@ -79,3 +79,10 @@ This is a coverage guard, not a complete crack-free transition system. Vertical 
 earthng/far_tile_pack.py now validates same-level and mixed-LOD shared elevation profiles before writing an EGFT pack. Profiles are taken from the native full-resolution RTIN surface grid, indexed by exact projected-world edge coordinates, and compared over their shared interval at the union of source sample positions. Missing neighbours are valid at partial region boundaries; an actual shared edge with a height discrepancy beyond the configured/error-budget tolerance aborts pack generation before ZIP writes. Tests cover equal neighbours, partial coarse/fine edge overlap and a rejected vertical step.
 
 This detects source/profile discontinuities but does not yet force identical edge vertex topology in rendered meshes. T-junction handling and in-engine skirt/material behaviour remain outstanding.
+
+## 22. Constrained RTIN perimeter topology
+
+`rust/crates/kernels/src/far_mesh.rs` now post-processes RTIN faces to split any perimeter edge that skips one or more source-grid boundary samples. Every tile perimeter is therefore emitted as a continuous chain of adjacent source-lattice vertices, and skirts use that same chain. The C ABI and `earthng/native_tool.py` output capacity calculations include the extra boundary triangles. A Rust regression test checks full boundary-sample retention and explicit consecutive perimeter edges.
+
+This constrains same-lattice tile boundaries and reduces same-level T-junction risk. It is not a mixed-LOD stitch: coarse/fine neighbours still require a transition mesh, edge snapping or another explicit topology contract. No CI or in-game result is claimed yet.
+

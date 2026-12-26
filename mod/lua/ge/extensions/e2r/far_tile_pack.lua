@@ -93,8 +93,65 @@ end
 
 local function regionRoot(descriptor)
   if type(descriptor) ~= 'table' or type(descriptor.manifest) ~= 'string'
-      or type(descriptor.id) ~= 'string' then
-    return nil, 'region descriptor needs manifest and id'
+      or type(descriptor.id) ~= 'string'
+      or not descriptor.id:match('^[a-z0-9][a-z0-9-]*('^(.*)/regions/[^/]+/manifest%.json$')
+  if not root then return nil, 'region manifest path has an unsupported layout' end
+  return root
+end
+
+function M.manifestPath(descriptor)
+  local root, err = regionRoot(descriptor)
+  if not root then return nil, err end
+  return root .. '/far/v1/regions/' .. descriptor.id .. '/manifest.json'
+end
+
+function M.tilePath(descriptor, level, x, y)
+  if type(level) ~= 'number' or level ~= math.floor(level) or level < -2 or level > 10
+      or type(x) ~= 'number' or x ~= math.floor(x)
+      or type(y) ~= 'number' or y ~= math.floor(y) then
+    return nil, 'invalid EGFT tile key'
+  end
+  local root, err = regionRoot(descriptor)
+  if not root then return nil, err end
+  return root .. '/far/v1/regions/' .. descriptor.id .. '/tiles/'
+    .. tostring(level) .. '/' .. tostring(x) .. '/' .. tostring(y) .. '.egft'
+end
+
+function M.readManifest(descriptor)
+  local path, err = M.manifestPath(descriptor)
+  if not path then return nil, err end
+  local reader = rawget(_G, 'jsonReadFile')
+  if type(reader) ~= 'function' then return nil, 'jsonReadFile is unavailable' end
+  local ok, manifest = pcall(reader, path)
+  if not ok or type(manifest) ~= 'table' then return nil, 'cannot read EGFT manifest: ' .. tostring(manifest) end
+  if manifest.schema ~= 'earthng-far-quadtree-v1' or manifest.formatVersion ~= 1
+      or type(manifest.tiles) ~= 'table' or manifest.tileCount ~= #manifest.tiles then
+    return nil, 'unsupported or invalid EGFT manifest'
+  end
+  return manifest, path
+end
+
+function M.readTile(descriptor, level, x, y)
+  local path, err = M.tilePath(descriptor, level, x, y)
+  if not path then return nil, err end
+  local fs = rawget(_G, 'FS')
+  if fs and type(fs.fileExists) == 'function' then
+    local ok, exists = pcall(function() return fs:fileExists(path) end)
+    if not ok or not exists then return nil, 'EGFT tile is not mounted: ' .. path end
+  end
+  local file, openError = io.open(path, 'rb')
+  if not file then return nil, tostring(openError) end
+  local data = file:read('*a')
+  file:close()
+  local tile, parseError = M.parse(data, {level = level, x = x, y = y})
+  if not tile then return nil, parseError end
+  tile.path = path
+  return tile
+end
+
+return M
+) then
+    return nil, 'region descriptor needs a safe id and manifest path'
   end
   local root = descriptor.manifest:match('^(.*)/regions/[^/]+/manifest%.json$')
   if not root then return nil, 'region manifest path has an unsupported layout' end

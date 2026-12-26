@@ -4,6 +4,9 @@ local M = {}
 local okFfi, ffi = pcall(require, 'ffi')
 if not okFfi then ffi = nil end
 
+local function finite(n)
+  return type(n) == 'number' and n == n and n ~= math.huge and n ~= -math.huge
+end
 local function u16(n) return string.char(n % 256, math.floor(n / 256) % 256) end
 local function u32(n)
   n = n % 4294967296
@@ -37,17 +40,27 @@ function M.encode(tile, record, opts)
   local vertices, triangles = tonumber(tile.vertexCount), tonumber(tile.triangleCount)
   local bounds, zOrigin = record.bounds, tonumber(record.zOrigin)
   local sink, level, x, y = tonumber(opts.sink) or 0, tonumber(tile.level), tonumber(tile.x), tonumber(tile.y)
-  if not vertices or not triangles or vertices < 1 or triangles < 1
+  if not vertices or not triangles or vertices < 1 or vertices > 1000000
+      or triangles < 1 or triangles > 2000000
       or vertices ~= math.floor(vertices) or triangles ~= math.floor(triangles)
-      or not zOrigin or not level or not x or not y then return nil, 'invalid geometry metadata' end
+      or not finite(zOrigin) or not finite(sink) or not level or not x or not y
+      or level ~= math.floor(level) or x ~= math.floor(x) or y ~= math.floor(y)
+      or level < -2 or level > 10 then return nil, 'invalid geometry metadata' end
   local x0, y0, x1, y1 = tonumber(bounds[1]), tonumber(bounds[2]), tonumber(bounds[3]), tonumber(bounds[4])
-  if not x0 or not y0 or not x1 or not y1 or x1 <= x0 or y1 <= y0 then return nil, 'invalid tile bounds' end
+  if not (finite(x0) and finite(y0) and finite(x1) and finite(y1)) or x1 <= x0 or y1 <= y0 then
+    return nil, 'invalid tile bounds'
+  end
   local sourceUV = opts.uvMode == 'palette' and tile.paletteUV or tile.planarUV
   if not tile.positions or not tile.normals or not sourceUV or not tile.indices then
     return nil, 'EGFT payload is missing geometry arrays'
   end
   local transform = opts.uvTransform
-  if transform and type(transform) ~= 'table' then return nil, 'invalid UV transform' end
+  if transform then
+    if type(transform) ~= 'table' then return nil, 'invalid UV transform' end
+    for _, key in ipairs({'u0', 'v0', 'ux', 'vx', 'uy', 'vy'}) do
+      if not finite(tonumber(transform[key])) then return nil, 'UV transform contains a non-finite coefficient' end
+    end
+  end
   local positions = ffi.new('float[?]', vertices * 3)
   local normals = ffi.new('float[?]', vertices * 3)
   local uvs = ffi.new('float[?]', vertices * 2)
@@ -57,16 +70,16 @@ function M.encode(tile, record, opts)
     local px, py, pz = tonumber(tile.positions[p]), tonumber(tile.positions[p + 1]), tonumber(tile.positions[p + 2])
     local nx, ny, nz = tonumber(tile.normals[p]), tonumber(tile.normals[p + 1]), tonumber(tile.normals[p + 2])
     local u, v = tonumber(sourceUV[t]), tonumber(sourceUV[t + 1])
-    if not (px and py and pz and nx and ny and nz and u and v) then return nil, 'non-finite EGFT vertex' end
+    if not (finite(px) and finite(py) and finite(pz) and finite(nx) and finite(ny)
+        and finite(nz) and finite(u) and finite(v)) then return nil, 'non-finite EGFT vertex' end
     if transform then
       local wx, wy = x0 + px, y0 + py
       u = transform.u0 + transform.ux * wx + transform.uy * wy
       v = transform.v0 + transform.vx * wx + transform.vy * wy
     end
-    if u ~= u or v ~= v or math.abs(u) == math.huge or math.abs(v) == math.huge then
-      return nil, 'non-finite prepared UV'
-    end
-    positions[p], positions[p + 1], positions[p + 2] = px, py, zOrigin + pz - sink
+    local preparedZ = zOrigin + pz - sink
+    if not (finite(u) and finite(v) and finite(preparedZ)) then return nil, 'non-finite prepared vertex' end
+    positions[p], positions[p + 1], positions[p + 2] = px, py, preparedZ
     normals[p], normals[p + 1], normals[p + 2] = nx, ny, nz
     uvs[t], uvs[t + 1] = u, v
     if opts.pause and i > 0 and i % 8192 == 0 then opts.pause() end

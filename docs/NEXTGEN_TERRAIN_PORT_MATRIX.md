@@ -121,3 +121,12 @@ This is a callable offline DEM-to-tile producer, but it is not yet invoked by `b
 Added `plan_coverage_tiles` and `plan_geographic_coverage` to `earthng/far_tile_pack.py`. They convert region coverage boxes into the existing global 256 m quadtree coordinate lattice, deduplicate overlapping boxes, sort tile keys deterministically, and enforce a configurable tile-count limit.
 
 The initial planner emits one explicitly selected coarse level (default L4 / 4.096 km). It does not pretend to generate every LOD for a whole country: doing that at L0 would create an enormous offline build and archive. Fine near-field levels need a separate camera-independent strategy or bounded local streaming. The planner is currently a tested building block, not yet called from `build_country`; country-pack integration must also give each region its own manifest namespace and define how partial edge tiles with incomplete DEM coverage are handled.
+
+
+## 11. Country-builder integration (opt-in)
+
+The country region exporter now accepts `nextgen_far_level`; the CLI exposes `--nextgen-far-level 0..9`. Default `None` preserves existing EGF1-only country builds. When enabled, `_region_end` plans coverage, filters to tiles with a complete 75 m DEM halo, calls the native local-mesh kernel, and writes one selected LOD into a region-specific namespace. The ordinary region manifest receives a `farQuadtree` pointer and projected grid anchor.
+
+The quadtree lattice is anchored to projected world coordinates using each frame's UTM origin, so region frames in the same CRS can share tile keys. Region pack members are recorded in the existing resumable-part cache and replayed with their original ZIP storage mode.
+
+Automated tests have been added for namespaced archive validation, world anchoring, country-builder opt-in generation and part replay. This does not yet activate runtime rendering: EGFT Lua loading, quadtree selector integration, versioned asset manifest checks and installer support remain outstanding. The old EGF1 writer and default build path are unchanged.

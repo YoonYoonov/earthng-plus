@@ -393,6 +393,19 @@ class PackFileTests(unittest.TestCase):
             self.assertGreater(len(text), 1000)  # the repository's world.lua, not the old one
 
 
+class NextGenBuildCliTests(unittest.TestCase):
+    def test_build_cli_accepts_and_forwards_nextgen_far_level(self):
+        place = {"id": "ukraine", "name": "Ukraine"}
+        with patch.object(sys, "argv", [
+            "country_fetch.py", "build", "--place", "ukraine", "--nextgen-far-level", "5",
+        ]), patch.object(places, "load_index", return_value=[]), \
+             patch.object(places, "by_id", return_value={"ukraine": place}), \
+             patch.object(country_fetch, "build_place", return_value=Path("earthng_ukraine.zip")) as build, \
+             patch("builtins.print"):
+            country_fetch.main()
+        self.assertEqual(build.call_args.kwargs["nextgen_far_level"], 5)
+
+
 class SelectionNextGenBuildTests(unittest.TestCase):
     def test_nextgen_far_level_is_forwarded_to_each_selected_region(self):
         from tempfile import TemporaryDirectory

@@ -70,8 +70,8 @@ class FarQuadtreeTests(unittest.TestCase):
         tiles = self.lua.table_from([
             self.lua.table_from({"level": 3, "i": 0, "j": 0, "key": "3_0_0",
                 "x0": 0, "y0": 0, "x1": 2048, "y1": 2048, "size": 2048, "distance": 0}),
-            self.lua.table_from({"level": 1, "i": 2, "j": 0, "key": "1_2_0",
-                "x0": 1024, "y0": 0, "x1": 1536, "y1": 512, "size": 512, "distance": 0}),
+            self.lua.table_from({"level": 1, "i": 4, "j": 0, "key": "1_4_0",
+                "x0": 2048, "y0": 0, "x1": 2560, "y1": 512, "size": 512, "distance": 0}),
         ])
         has_tile = self.lua.eval("function(level, x, y) return level == 2 end")
         balanced, stats = self.q.balance(tiles, has_tile, 0, 0)

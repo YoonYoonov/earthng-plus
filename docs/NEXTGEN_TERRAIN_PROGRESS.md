@@ -306,3 +306,18 @@ The first visible Dublin handoff exposed two independent gaps: the 13-tile regio
 - Added `docs/NEXTGEN_TERRAIN_RECOVERY_PLAN.md` defining the full completion sequence: physics isolation; honest distinction between selected-asset readiness, regional coverage and horizon readiness; separate far DEM footprint; continuous coarse LOD pyramid; bounded asynchronous streaming and RAM cache; far building/forest representations; near/far curvature and seam integration; release gates.
 - The Dublin pack remains a prototype with 11 L5 and 2 L6 tiles. Its selected tiles being resident does not mean the 80 km horizon is covered. The legacy renderer must not be retired on the basis of the current regional `ready` flag alone.
 - Stable `development` remains untouched. The code and documentation changes are on `feature/nextgen-terrain`. Native/BeamNG runtime verification and CI are pending.
+
+
+## 2026-12-27 — Separate regional tile readiness from horizon coverage
+
+A runtime handoff test showed `ready=true` with only 11 selected Dublin EGFT tiles. The selector intentionally omits branches outside the sparse regional pack, so this status only means the selected in-pack assets are resident. It does not mean the configured 80 km horizon is covered. The old handoff gate incorrectly treated the former as the latter, reset the legacy renderer, and applied an 80 km visibility envelope to the sparse NextGen mesh set. This directly explains the reported empty space beyond the loaded tile cluster.
+
+Fixes on `feature/nextgen-terrain`:
+- `far_quadtree_streamer.lua` now reports `assetsReady` separately from `horizonReady` and `horizonRadius`.
+- Horizon readiness requires an explicit `farQuadtree.horizonComplete=true` certificate and a declared `horizonRadius` at least as large as the runtime selection radius. The exporter does not issue this certificate yet, so current packs correctly remain non-handoffable.
+- `world.lua` refuses to reset/suspend the legacy renderer unless that certificate passes for the full 80 km envelope.
+- The preview state now says `regional EGFT tiles ready (horizon incomplete; legacy retained)` rather than implying full coverage.
+- Added tests for absent, sufficient, and undersized horizon certificates.
+- Regression tests also assert visual-only ProceduralMesh collision is disabled before geometry creation.
+
+This is a safety gate, not the finished terrain solution. Next work is to build a far DEM footprint independent of OSM/content coverage, export its coarse LOD pyramid, validate continuous tile coverage and transitions, then issue the horizon certificate only after those offline checks pass.

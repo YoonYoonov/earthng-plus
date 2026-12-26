@@ -408,6 +408,20 @@ end
 -- functions), roadEarly, sceneEarly, out (the path the files' names start with), shapes (false:
 -- meshes stay tables)}
 local function run(job, pause)
+  -- Far EGFT payloads are already generated offline. Use the existing worker VMs
+  -- only for archive IO/decompression and staging the bytes; scene objects remain
+  -- exclusively owned by GE Lua.
+  if job.kind == 'farRead' then
+    local started = clock()
+    local bytes = readBytes(job.source, pause)
+    local output = job.out .. '.egft'
+    writeFile_(output, bytes, pause)
+    job.where = 'far-read'
+    say(job, '"far", %q, %d, %.1f', output, #bytes, (clock() - started) * 1000)
+    say(job, '"done", %q, %d, %.1f, {ms = %.1f}', '', #bytes, (clock() - started) * 1000,
+      (clock() - started) * 1000)
+    return
+  end
   modules()
   local args = job
   local t0 = clock()

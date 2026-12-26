@@ -560,3 +560,50 @@ A broader pass through `mod/lua/ge/extensions/e2r/far.lua` targeted the repeated
 - The workflow validates the appended runtime trailer and SHA-256, checks that the embedded `BUILD_INFO.json` names the exact workflow commit, and fails if the country builder or any of the key Mapterhorn DEM/PMTiles/classification/ground-filter/vertical-alignment modules are missing from the executable.
 - Important workflow boundary: `install.py` still installs the Lua planet ZIP and UI apps; it cannot safely replace an arbitrary standalone EXE because the app may be installed anywhere and a running EXE cannot replace itself. The new workflow produces the correctly rebuilt EXE as a separate artifact. The user must replace the old `EarthNG.exe` with that artifact (or publish it as a versioned player release) before generating new maps. The existing app self-updater only downloads published versioned releases; it does not consume Actions artifacts.
 - No Windows build has yet been confirmed in this environment. The first Actions run is the actual packaging check; no game launch or map-generation visual test was performed.
+
+
+---
+
+## 2026-12-26 — Architecture reset after visual A/B comparison
+
+The user compared the current NextGen build with the previous/reference screenshot. The current build loses in distant scene readability: the reference shows more distant houses and better tree representation, and the old image is visually stronger overall. The current five-level far raster is therefore not an acceptable target.
+
+### Upstream audit completed
+
+Pinned reference:
+- Repository: `TecnaGamer/BeamNG.Earth`
+- Audited commit: `8c09ea1d64a49fd1f9ee9e0eda95ba7edce76d9b`
+- Repository metadata reports MIT. Preserve the MIT copyright/licence notice for copied code. Dataset, imagery, model and texture rights remain separate and must be checked independently.
+
+Confirmed source modules:
+- Client Lua: `terrain.lua`, `terrainfiles.lua`, `terrainpatch.lua`, `farfield.lua`, `horizon.lua`, `geotile.lua`, `tileindex.lua`, `farcars.lua`, `plantstream.lua`, `groundcover.lua`.
+- Server Python: `heightmap.py`, `farfield.py`, `farpvs.py`, `dem.py`, `dsmground.py`, `hrdem.py`, `genground.py`, plus related tile, texture, stream and cache modules.
+- Native Rust/PyO3: `terrainblock.rs`, `farglobal.rs`, `farlocal.rs`, `fartex.rs`, `demtiles.rs` and related `earthfast` modules.
+
+Architecture facts:
+- Upstream far terrain is a dynamic quadtree, not a five-level geometry clipmap. Its server documentation describes local levels L0–L9, an 80 km default far radius, and optional line-of-sight horizon selection up to 1,500 km (L10).
+- The near physics TerrainBlock and visible far/near mesh are separate systems in mesh mode.
+- LOD transitions use grouped swaps, hysteresis, prefetch, visibility/PVS selection and bounded streaming budgets.
+- The far landscape appearance includes classified ground, canopy/forest and built-up representations; distant object/vegetation systems must be audited independently from terrain mesh.
+- Upstream `server/README.md` explicitly describes a companion server and protocol 4. A literal deployment of the whole upstream stack would violate EarthNG's no-companion-server runtime requirement.
+
+### Integration decision
+
+Port the upstream algorithms, client behaviour, data formats and required native kernels as a coherent system. Move server-side producers into EarthNG's existing offline country/map build and package their outputs locally. The game runtime must load and select local versioned assets; no separate server is required while driving. If a feature cannot be reproduced offline, it remains unported until an explicit equivalent exists.
+
+### Prototype status
+
+- Current `far.lua` (100 m base, five levels, ~100 km) is now classified as a rollback/prototype only, not the desired architecture.
+- Mapterhorn adapters, DSM filter and vertical alignment remain candidates for reuse after direct upstream comparison.
+- Installer currently excludes `earthng/planet/maps/` and `earthng/planet/far/` when overlaying repository `mod/` onto an installed planet ZIP. This creates a potential runtime/data-version mismatch and must be redesigned with explicit asset manifests and version checks.
+- `BUILD 1` is only a prototype build marker, not a completed reference port.
+
+### Next actions
+
+1. Build a full dependency/entry-point map for upstream client, server and native terrain/far/object-LOD modules.
+2. Trace EarthNG's current near terrain, far raster, object LOD, map export, pack manifest and installer path end to end.
+3. Write a file-level port matrix with upstream revision/path, licence, EarthNG destination, dependency, offline replacement and acceptance check.
+4. Replace the old clipmap plan with the reference quadtree/horizon/streaming architecture.
+5. Start with a vertical-slice port for Switzerland/Alps: DEM -> near terrain -> far quadtree -> local packaged runtime -> preserved EarthNG roads/buildings/bridges.
+
+No code from the upstream project has been copied into runtime yet. No executable was rebuilt and no BeamNG in-game test was run during this audit. `development` remains untouched.

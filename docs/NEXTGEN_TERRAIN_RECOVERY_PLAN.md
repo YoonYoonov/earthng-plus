@@ -122,6 +122,19 @@ Do not replace the legacy renderer by default until all gates pass:
 8. Existing EarthNG roads, structures, vegetation, and BeamMP/multiplayer behaviour remain intact.
 9. Rollback to the legacy renderer remains available until the replacement is proven.
 
+## Implemented: terrain-only DEM footprint (2026-12-27)
+
+The country exporter previously generated all requested levels through L9, but planned them only inside OSM/content coverage and filtered them through the OSM coverage polygon. Coarse parent levels therefore existed only over the same small footprint as roads/buildings. This was not a far horizon.
+
+The exporter now:
+- expands each region's projected content bounds by the configured 80 km horizon radius to form a separate rectangular terrain-only footprint;
+- expands the DEM acquisition index by 80 km plus a 20 km source/tile margin, independently of OSM features, and fetches global z12 plus any available Mapterhorn regional detail in that footprint;
+- checks every planned tile's full bounds and bilinear halo against actual cached global z12 DEM tile availability, rather than OSM coverage;
+- exports complete tiles at each requested level through L9 and records the terrain footprint, horizon radius, and an explicit completeness certificate;
+- leaves the certificate false if any planned tile/level lacks full DEM coverage, so runtime handoff remains blocked.
+
+Regression tests cover projected footprint expansion, DEM index isolation, and missing global DEM tiles. This is the first actual terrain-only expansion stage, not yet proof of a visually complete BeamNG horizon. The full 80 km pack must still be built and checked for archive size, tile coverage, edge continuity, mesh transitions, and runtime performance before handoff.
+
 ## Current implementation state
 
 - EGFT v1 serializer/reader, native RTIN far-mesh kernel, seam checks, sparse quadtree selection, and a BeamNG preview streamer exist.

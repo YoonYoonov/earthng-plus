@@ -27,11 +27,16 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
             )
         self.lua.execute("""
           package.preload['ge.extensions.e2r.far'] = function()
-            return {meshConstructors = function()
-              return function(x,y,z) return {x=x,y=y,z=z} end,
-                function(v,n,u) return {v=v,n=n,u=u} end,
-                function(u,v) return {u=u,v=v} end
-            end}
+            return {
+              meshConstructors = function()
+                return function(x,y,z) return {x=x,y=y,z=z} end,
+                  function(v,n,u) return {v=v,n=n,u=u} end,
+                  function(u,v) return {u=u,v=v} end
+              end,
+              textureBinding = function(region)
+                return {material = 'region_colour', uvAt = function(x,y) return x/1000,y/1000 end}
+              end
+            }
           end
         """)
         self.streamer = self.lua.execute(MODULE.read_text(encoding="utf-8"))
@@ -72,6 +77,18 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertIsNotNone(instance.meshOptions.point)
         self.assertIsNotNone(instance.meshOptions.corner)
         self.assertIsNotNone(instance.meshOptions.uv)
+
+    def test_beamng_constructor_uses_active_region_colour_binding(self):
+        descriptor, manifest = self.fixture()
+        region = self.lua.table_from({"descriptor": descriptor.descriptor if descriptor.descriptor else descriptor})
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "region": region,
+        })
+        instance, error = self.streamer.newBeamNG(config)
+        self.assertIsNone(error)
+        self.assertIsNotNone(instance)
+        self.assertEqual(instance.meshOptions.material, "region_colour")
+        self.assertIsNotNone(instance.meshOptions.uvAt)
 
     def test_streamer_creates_tiles_with_bounded_budget(self):
         descriptor, manifest = self.fixture()

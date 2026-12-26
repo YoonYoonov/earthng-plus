@@ -969,7 +969,8 @@ def _region_begin(country_id, region, bbox, emit, landcover=(), include=None, ca
         else:
             futures = None
         ok = True
-        return {'store': store, 'directory': directory, 'core': core, 'region_id': region_id, 'meta': meta,
+        return {'store': store, 'directory': directory, 'core': core, 'country_id': country_id,
+                'region_id': region_id, 'meta': meta,
                 'provenance': provenance, 'frame': frame, 'base': base, 'blocks': blocks, 'total': total,
                 'tasks': tasks, 'futures': futures, 'parts': parts is not None, 'scenes': scenes,
                 'include': include}

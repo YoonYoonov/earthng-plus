@@ -169,7 +169,10 @@ function M:update(cameraX, cameraY)
   self.stats.selectedCached = selectedCached
   self.stats.pending = pendingCount
   self.stats.staleCached = staleCached
-  self.stats.ready = selectionStats.missing == 0
+  -- An empty selection is not a valid hand-off: it can mean the camera is
+  -- outside the exported region, not that an empty world is fully loaded.
+  self.stats.ready = #selected > 0
+    and selectionStats.missing == 0
     and selectedCached == #selected
     and plan.queuedCreate == 0
     and plan.queuedRemove == 0

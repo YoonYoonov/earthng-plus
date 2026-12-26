@@ -75,6 +75,7 @@ function M.new(config)
       point = config.point, corner = config.corner, uv = config.uv, uvAt = config.uvAt},
     cache = {}, pending = {}, stats = {created = 0, removed = 0, failed = 0, missing = 0},
     readTile = config.readTile,
+    visible = config.visible ~= false,
   }
   return setmetatable(self, {__index = M})
 end
@@ -113,7 +114,10 @@ function M:update(cameraX, cameraY)
           self.stats.failed = self.stats.failed + 1
           self.stats.lastError = tostring(made and 'engine adapter returned no object' or handle)
         else
-          local shown, showError = pcall(self.engine.setVisible, self.engine, handle, true)
+          local shown, showError = true, nil
+          if self.visible then
+            shown, showError = pcall(self.engine.setVisible, self.engine, handle, true)
+          end
           if shown then
             self.cache[key] = {handle = handle, name = name, record = record}
             self.stats.created = self.stats.created + 1
@@ -149,6 +153,20 @@ function M:update(cameraX, cameraY)
   self.stats.cached = 0
   for _ in pairs(self.cache) do self.stats.cached = self.stats.cached + 1 end
   return self.stats
+end
+
+-- Change visibility without rebuilding cached tile meshes. The world integration
+-- currently uses visible=false for a hidden prewarm pass; showing tiles is explicit.
+function M:setVisible(visible)
+  visible = visible == true
+  local changed, errors = {}, 0
+  for key, entry in pairs(self.cache) do
+    local ok, err = pcall(self.engine.setVisible, self.engine, entry.handle, visible)
+    if ok then changed[#changed + 1] = key
+    else errors = errors + 1; self.stats.lastError = tostring(err) end
+  end
+  if errors == 0 then self.visible = visible end
+  return errors == 0, errors
 end
 
 function M:shutdown()

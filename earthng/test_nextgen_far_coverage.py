@@ -76,6 +76,11 @@ class NextGenFarCoverageTests(unittest.TestCase):
         self.assertGreater(east, -6.1)
         self.assertGreater(north, 53.4)
 
+    def test_far_dem_footprint_rejects_beyond_mercator_polar_limit(self):
+        source = {"tiles": {"polar": {"coverage": [-20.0, 84.9, -19.9, 85.0]}}}
+        with self.assertRaisesRegex(ValueError, "beyond the global Mercator"):
+            far_tile_pack.expand_dem_index(source)
+
     def test_terrain_coverage_requires_every_global_fallback_tile(self):
         bounds = (-6.4, 53.2, -6.1, 53.4)
         required = dem_tiles(bounds)

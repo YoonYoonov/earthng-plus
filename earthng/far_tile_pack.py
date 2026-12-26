@@ -151,7 +151,6 @@ def append_tiles(archive, tiles, *, generator="earthng-nextgen", namespace=None,
     if manifest_member in existing:
         raise ValueError("far quadtree manifest already exists in archive")
     records, seen = [], set()
-    count = 0
     for item in tiles:
         level, x, y = item["level"], item["x"], item["y"]
         path, payload = encode_tile(level, x, y, item["mesh"], namespace)
@@ -167,7 +166,6 @@ def append_tiles(archive, tiles, *, generator="earthng-nextgen", namespace=None,
         archive.writestr(info, payload)
         if record is not None:
             record.append(("deflated", path, payload))
-        count += 1
     if not records:
         raise ValueError("cannot write an empty far quadtree pack")
     records.sort(key=lambda r: (r["level"], r["y"], r["x"]))

@@ -94,15 +94,29 @@ function M.encode(tile, record, opts)
   end
   local header = 'EGM1' .. u16(1) .. u16(0) .. i32(level) .. i32(x) .. i32(y)
     .. u32(vertices) .. u32(triangles)
-  local data = header .. ffi.string(positions, vertices * 12)
-    .. ffi.string(normals, vertices * 12) .. ffi.string(uvs, vertices * 8)
-    .. ffi.string(indices, triangles * 12)
-  return chunks(data, 61440), #data
+  -- Emit bounded pieces directly from the FFI arrays. Do not concatenate the
+  -- complete mesh into a second multi-megabyte Lua string before staging it.
+  local out, total = {header}, #header
+  local function appendArray(array, count, bytesPer, partBytes)
+    local per = math.max(1, math.floor(partBytes / bytesPer))
+    for first = 0, count - 1, per do
+      local n = math.min(per, count - first)
+      local piece = ffi.string(array + first, n * bytesPer)
+      out[#out + 1], total = piece, total + #piece
+      if opts.pause and first > 0 then opts.pause() end
+    end
+  end
+  appendArray(positions, vertices * 3, 4, 61440)
+  appendArray(normals, vertices * 3, 4, 61440)
+  appendArray(uvs, vertices * 2, 4, 61440)
+  appendArray(indices, triangles * 3, 4, 61440)
+  return out, total
 end
 
-function M.parse(data, expected)
-  if type(data) ~= 'string' or not ffi then return nil, 'prepared payload or LuaJIT FFI is unavailable' end
-  if #data < 28 or data:sub(1, 4) ~= 'EGM1' then return nil, 'invalid EGM1 header' end
+local function parseHeader(data, expected)
+  if type(data) ~= 'string' or #data ~= 28 or data:sub(1, 4) ~= 'EGM1' or not ffi then
+    return nil, 'invalid EGM1 header or unavailable LuaJIT FFI'
+  end
   local version, flags = get16(data, 5), get16(data, 7)
   local level, x, y = signed32(get32(data, 9) or 0), signed32(get32(data, 13) or 0), signed32(get32(data, 17) or 0)
   local vertices, triangles = get32(data, 21), get32(data, 25)
@@ -114,6 +128,37 @@ function M.parse(data, expected)
       or (expected.x ~= nil and expected.x ~= x) or (expected.y ~= nil and expected.y ~= y)) then
     return nil, 'EGM1 tile identity mismatch'
   end
+  return {version = version, level = level, x = x, y = y,
+    vertexCount = vertices, triangleCount = triangles}
+end
+
+local function validateArrays(tile)
+  local vertices, triangles = tile.vertexCount, tile.triangleCount
+  for i = 0, vertices * 3 - 1 do
+    if tile.positions[i] ~= tile.positions[i] or tile.normals[i] ~= tile.normals[i]
+        or math.abs(tile.positions[i]) == math.huge or math.abs(tile.normals[i]) == math.huge then
+      return nil, 'EGM1 contains non-finite vertex data'
+    end
+  end
+  for i = 0, vertices * 2 - 1 do
+    if tile.uvs[i] ~= tile.uvs[i] or math.abs(tile.uvs[i]) == math.huge then
+      return nil, 'EGM1 contains non-finite UV data'
+    end
+  end
+  for i = 0, triangles * 3 - 1 do
+    if tile.indices[i] >= vertices then return nil, 'EGM1 index exceeds vertex count' end
+  end
+  tile.prepared = true
+  return tile
+end
+
+function M.parse(data, expected)
+  if type(data) ~= 'string' or #data < 28 or not ffi then
+    return nil, 'prepared payload or LuaJIT FFI is unavailable'
+  end
+  local tile, err = parseHeader(data:sub(1, 28), expected)
+  if not tile then return nil, err end
+  local vertices, triangles = tile.vertexCount, tile.triangleCount
   local expectedBytes = 28 + vertices * 32 + triangles * 12
   if #data ~= expectedBytes then return nil, 'EGM1 payload size mismatch' end
   local at = 29
@@ -123,25 +168,50 @@ function M.parse(data, expected)
     at = at + bytes
     return out
   end
-  local positions = array('float', vertices * 3, vertices * 12)
-  local normals = array('float', vertices * 3, vertices * 12)
-  local uvs = array('float', vertices * 2, vertices * 8)
-  local indices = array('uint32_t', triangles * 3, triangles * 12)
-  for i = 0, vertices * 3 - 1 do
-    if positions[i] ~= positions[i] or normals[i] ~= normals[i]
-        or math.abs(positions[i]) == math.huge or math.abs(normals[i]) == math.huge then
-      return nil, 'EGM1 contains non-finite vertex data'
+  tile.positions = array('float', vertices * 3, vertices * 12)
+  tile.normals = array('float', vertices * 3, vertices * 12)
+  tile.uvs = array('float', vertices * 2, vertices * 8)
+  tile.indices = array('uint32_t', triangles * 3, triangles * 12)
+  return validateArrays(tile)
+end
+
+-- Parse a staged file without ever materializing the whole EGM1 payload as a Lua
+-- string. Each read is bounded and copied straight into its final FFI allocation.
+function M.parseFile(file, expected, pause)
+  if not file or type(file.read) ~= 'function' or not ffi then
+    return nil, 'prepared file or LuaJIT FFI is unavailable'
+  end
+  local header = file:read(28)
+  if type(header) ~= 'string' or #header ~= 28 then return nil, 'truncated EGM1 header' end
+  local tile, err = parseHeader(header, expected)
+  if not tile then return nil, err end
+  local vertices, triangles = tile.vertexCount, tile.triangleCount
+  local function readArray(ctype, count, bytes)
+    local out = ffi.new(ctype .. '[?]', count)
+    local byteOffset, chunkSize = 0, 61440
+    while byteOffset < bytes do
+      local amount = math.min(chunkSize, bytes - byteOffset)
+      local chunk = file:read(amount)
+      if type(chunk) ~= 'string' or #chunk ~= amount then
+        return nil, 'truncated EGM1 array at byte ' .. tostring(byteOffset)
+      end
+      ffi.copy(out + (byteOffset / ffi.sizeof(ctype)), chunk, amount)
+      byteOffset = byteOffset + amount
+      if pause then pause() end
     end
+    return out
   end
-  for i = 0, vertices * 2 - 1 do
-    if uvs[i] ~= uvs[i] or math.abs(uvs[i]) == math.huge then return nil, 'EGM1 contains non-finite UV data' end
-  end
-  for i = 0, triangles * 3 - 1 do
-    if indices[i] >= vertices then return nil, 'EGM1 index exceeds vertex count' end
-  end
-  return {version = version, level = level, x = x, y = y, vertexCount = vertices,
-    triangleCount = triangles, positions = positions, normals = normals, uvs = uvs, indices = indices,
-    prepared = true}
+  tile.positions, err = readArray('float', vertices * 3, vertices * 12)
+  if not tile.positions then return nil, err end
+  tile.normals, err = readArray('float', vertices * 3, vertices * 12)
+  if not tile.normals then return nil, err end
+  tile.uvs, err = readArray('float', vertices * 2, vertices * 8)
+  if not tile.uvs then return nil, err end
+  tile.indices, err = readArray('uint32_t', triangles * 3, triangles * 12)
+  if not tile.indices then return nil, err end
+  local extra = file:read(1)
+  if extra and #extra > 0 then return nil, 'EGM1 payload has trailing bytes' end
+  return validateArrays(tile)
 end
 
 return M

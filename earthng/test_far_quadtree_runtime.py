@@ -32,14 +32,26 @@ class FarQuadtreeRuntimeTests(unittest.TestCase):
             "zOrigin": 1000,
         })
 
-    def test_reconstructs_world_xy_and_absolute_height(self):
+    def test_reconstructs_tile_local_xy_and_region_origin(self):
         result, error = self.runtime.toMesh(self.fixture(), self.record)
         self.assertIsNone(error)
         mesh = result.mesh
-        self.assertEqual((mesh.verts[1].x, mesh.verts[1].y, mesh.verts[1].z), (101, 202, 1003))
-        self.assertEqual((mesh.verts[3].x, mesh.verts[3].y, mesh.verts[3].z), (107, 208, 1009))
-        self.assertEqual(result.position[1], 0)
+        self.assertEqual((mesh.verts[1].x, mesh.verts[1].y, mesh.verts[1].z), (1, 2, 1003))
+        self.assertEqual((mesh.verts[3].x, mesh.verts[3].y, mesh.verts[3].z), (7, 8, 1009))
+        self.assertEqual((result.position[1], result.position[2]), (100, 200))
         self.assertEqual(result.triangleCount, 1)
+
+    def test_projected_grid_anchor_places_mesh_in_active_region_frame(self):
+        opts = self.lua.table_from({
+            "anchorX": 100, "anchorY": 200,
+            "uvAt": self.lua.eval("function(x, y) return x / 1000, y / 1000 end"),
+        })
+        result, error = self.runtime.toMesh(self.fixture(), self.record, opts)
+        self.assertIsNone(error)
+        self.assertEqual((result.position[1], result.position[2]), (0, 0))
+        self.assertEqual((result.mesh.verts[1].x, result.mesh.verts[1].y), (1, 2))
+        self.assertAlmostEqual(result.mesh.uvs[1].u, 0.001)
+        self.assertAlmostEqual(result.mesh.uvs[1].v, 0.002)
 
     def test_applies_explicit_sink_and_selects_uv_channel(self):
         opts = self.lua.table_from({"sink": 2.5, "uvMode": "palette", "material": "testMaterial"})

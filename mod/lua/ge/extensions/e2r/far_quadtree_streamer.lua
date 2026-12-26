@@ -292,7 +292,7 @@ end
 -- It reuses the active far renderer's FFI value types but does not register update hooks.
 function M.newBeamNG(config)
   config = config or {}
-  local ok, far = pcall(require, 'ge.extensions.e2r.far')
+  local ok, far = pcall(require, 'ge/extensions/e2r/far')
   if not ok or type(far) ~= 'table' or type(far.meshConstructors) ~= 'function' then
     return nil, 'active far mesh constructors are unavailable'
   end

@@ -125,7 +125,7 @@ The initial planner emits one explicitly selected coarse level (default L4 / 4.0
 
 ## 11. Country-builder integration (opt-in)
 
-The country region exporter now accepts `nextgen_far_level`; the CLI exposes `--nextgen-far-level 0..9`. Default `None` preserves existing EGF1-only country builds. When enabled, `_region_end` plans coverage, filters to tiles with a complete 75 m DEM halo, calls the native local-mesh kernel, and writes one selected LOD into a region-specific namespace. The ordinary region manifest receives a `farQuadtree` pointer and projected grid anchor.
+The country region exporter now accepts `nextgen_far_level`; the CLI exposes `--nextgen-far-level 0..9`. Default `None` preserves existing EGF1-only country builds. When enabled, `_region_end` plans coverage, filters to tiles with a complete 75 m DEM halo, calls the native local-mesh kernel, and writes one selected LOD into a country-and-region-specific namespace under `earthng/countries/<country>/far/v1/regions/<region>/`. The ordinary region manifest receives a `farQuadtree` pointer and projected grid anchor.
 
 The quadtree lattice is anchored to projected world coordinates using each frame's UTM origin, so region frames in the same CRS can share tile keys. Region pack members are recorded in the existing resumable-part cache and replayed with their original ZIP storage mode. The higher-level `country_fetch.build_place(..., nextgen_far_level=...)` API forwards the opt-in through both streaming pack and separate export jobs.
 

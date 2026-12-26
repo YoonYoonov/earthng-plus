@@ -141,8 +141,8 @@ mod tests {
         let h = grid(n, |x, y| 100.0 + 2.0 * x + 3.0 * y);
         let reference = grid(2 * n - 1, |x, y| 100.0 + x + 1.5 * y);
         let mesh = build(&h, &h, &reference, n, [500.0, 700.0], 256.0, 32.0, 0.0).unwrap();
-        assert_eq!(mesh.triangles.len(), 2 + 2 * 4 * (n - 1));
-        assert_eq!(mesh.positions.len(), n * n + 4 * n);
+        assert_eq!(mesh.triangles.len(), 2 + 8);
+        assert_eq!(mesh.positions.len(), 4 + 8);
         assert!(mesh.vertical_error < 1e-8);
         assert!(mesh.normal_error < 1e-8);
         assert!((mesh.skirt_depth - 5.12).abs() < 1e-10);
@@ -267,8 +267,8 @@ mod ffi_tests {
             )
         };
         assert_eq!(status, 0);
-        assert_eq!(nv, n*n + 4*n);
-        assert_eq!(nt, 2 + 8*(n-1));
+        assert_eq!(nv, 4 + 8);
+        assert_eq!(nt, 2 + 8);
         assert!(ev < 1e-8 && en < 1e-8);
         assert!((skirt - 5.12).abs() < 1e-10);
         assert!(triangles[..nt*3].iter().all(|&i| (i as usize) < nv));

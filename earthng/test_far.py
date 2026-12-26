@@ -46,6 +46,24 @@ def flat_raster(half, step=200.0, height=100.0, cls=2, forest_box=None):
     return head + elev + bytes(classes) + bytes(n * n) + bytes(n * n) + struct.pack('<I', 0)
 
 
+    def test_content_only_far_levels_keep_forest_canopy_without_legacy_ground(self):
+        self.lua.globals().blob = flat_raster(30000, forest_box=(-12000, 6000, -8000, 9000))
+        self.lua.execute('R = far.parse(blob)')
+        self.lua.execute('out, P = far.buildContentLevels(R, {x = 150, y = -90, z = 102}, 4600, 2)')
+        materials = set()
+        for level in range(2):
+            built = self.lua.globals().out[level]
+            if built:
+                for band in built.bands.values():
+                    for mesh in band.meshes.values():
+                        materials.add(mesh.material)
+        self.assertIn('e2rfar_canopy', materials)
+        self.assertIn('e2rfar_canopy_side', materials)
+        self.assertNotIn('e2rfar_grass', materials)
+        self.assertNotIn('e2rfar_meadow', materials)
+        self.assertNotIn('e2rfar_forest', materials)
+
+
 class FarCurveTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime()

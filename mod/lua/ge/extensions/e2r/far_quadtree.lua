@@ -6,9 +6,9 @@
 -- third_party/beamng-earth/LICENSE.
 --
 -- This selector provides deterministic tile selection, distance LOD, hysteresis and optional
--- line-of-sight horizon culling. The EGFT v1 binary reader now exists in far_tile_pack.lua,
--- but selection is not yet connected to pack loading or ProceduralMesh creation; e2r/far.lua
--- remains the active renderer until that complete runtime path is tested.
+-- line-of-sight horizon culling. It is connected to the offline EGFT reader and the hidden
+-- ProceduralMesh prewarm owner; e2r/far.lua remains the visible production renderer until
+-- multi-level coverage, seams and the visible hand-off are validated.
 
 local M = {}
 

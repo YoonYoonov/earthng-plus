@@ -72,3 +72,7 @@ A successful offline pack build still does not prove in-game rendering. Install 
 - The previous installed planet ZIP remains the baseline when private developer assets are absent.
 - No companion server is required at runtime.
 - This procedure only changes the experimental feature branch and generated local output. Do not merge it into `development` until the full acceptance gates pass.
+
+## Regional coverage and runtime selection
+
+A small regional ZIP is not expected to cover the streamer's full nominal 80 km search radius. The runtime index follows the actual EGFT tile coverage: if a coarse parent is absent but finer descendants exist, it descends into those descendants; branches with no indexed tiles are outside the pack and are ignored. This avoids reporting the surrounding world as missing assets. It does not generate terrain beyond the region's exported DEM coverage. A successful current-selection readiness state means the available tiles for this regional pack have been created, not that an 80 km or global terrain dataset exists.

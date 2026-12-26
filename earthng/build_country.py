@@ -1061,10 +1061,11 @@ def _region_end(archive, ctx, emit, cover_meta=None, vegetation=None, look=None,
                 raise RuntimeError('NextGen far export requires the native earthng far-local-mesh kernel')
             planned = far_tile_pack.plan_geographic_coverage(
                 frame, coverage, level=nextgen_far_level, max_tiles=10000)
+            halo = 3 * GRID
             tile_specs = [spec for spec in planned
-                          if store.covered([spec['origin'][0], spec['origin'][1],
-                                            spec['origin'][0] + spec['size'],
-                                            spec['origin'][1] + spec['size']])]
+                          if store.covered([spec['origin'][0] - halo, spec['origin'][1] - halo,
+                                            spec['origin'][0] + spec['size'] + halo,
+                                            spec['origin'][1] + spec['size'] + halo])]
             if not tile_specs:
                 raise RuntimeError(f'{region_id}: no complete DEM-covered NextGen far tiles at L{nextgen_far_level}')
             far_pack = far_tile_pack.build_and_append_terrain_tiles(

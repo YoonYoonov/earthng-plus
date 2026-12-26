@@ -25,14 +25,14 @@ fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
     [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 }
 
-fn boundary(n: usize) -> Vec<usize> {
+fn boundary_runs(n: usize) -> [Vec<usize>; 4] {
     let c = n - 1;
-    let mut out = Vec::with_capacity(4 * c);
-    for x in 0..=c { out.push(x); }
-    for y in 1..=c { out.push(y * n + c); }
-    for x in (0..c).rev() { out.push(c * n + x); }
-    for y in (1..c).rev() { out.push(y * n); }
-    out
+    [
+        (0..n).collect(),
+        (0..n).map(|y| y * n + c).collect(),
+        (0..n).rev().map(|x| c * n + x).collect(),
+        (0..n).rev().map(|y| y * n).collect(),
+    ]
 }
 
 /// Build a complete local far tile. Heights and spacing are in metres.
@@ -61,7 +61,7 @@ pub fn build(
     }
     let normal_error = normal_error(reference, &reference_model, half, spacing * 0.5)?;
     let skirt_depth = skirt_depth(size, vertical_error)?;
-    let z_origin = surface.iter().sum::<f64>() / surface.len() as f64;
+    let z_origin = (surface.iter().sum::<f64>() / surface.len() as f64).round_ties_even();
 
     let mut used = vec![false; n * n];
     for tri in &faces { for &idx in tri { used[idx as usize] = true; } }
@@ -104,21 +104,23 @@ pub fn build(
     for tri in faces {
         triangles.push([remap[tri[0] as usize], remap[tri[1] as usize], remap[tri[2] as usize]]);
     }
-    let mut previous: Option<(u32, u32)> = None;
-    for source in boundary(n) {
-        let top = remap[source];
-        if top == u32::MAX { continue; }
-        let low = positions.len() as u32;
-        let p = positions[top as usize];
-        positions.push([p[0], p[1], p[2] - skirt_depth]);
-        normals.push(normals[top as usize]);
-        palette_uv.push(palette_uv[top as usize]);
-        planar_uv.push(planar_uv[top as usize]);
-        if let Some((last_top, last_low)) = previous {
-            triangles.push([last_top, last_low, top]);
-            triangles.push([top, last_low, low]);
+    for run in boundary_runs(n) {
+        let mut previous: Option<(u32, u32)> = None;
+        for source in run {
+            let top = remap[source];
+            if top == u32::MAX { continue; }
+            let low = positions.len() as u32;
+            let p = positions[top as usize];
+            positions.push([p[0], p[1], p[2] - skirt_depth]);
+            normals.push(normals[top as usize]);
+            palette_uv.push(palette_uv[top as usize]);
+            planar_uv.push(planar_uv[top as usize]);
+            if let Some((last_top, last_low)) = previous {
+                triangles.push([last_top, last_low, top]);
+                triangles.push([top, last_low, low]);
+            }
+            previous = Some((top, low));
         }
-        previous = Some((top, low));
     }
     Ok(FarLocalMesh { positions, normals, palette_uv, planar_uv, triangles, surface,
         z_origin, vertical_error, normal_error, skirt_depth })
@@ -139,8 +141,8 @@ mod tests {
         let h = grid(n, |x, y| 100.0 + 2.0 * x + 3.0 * y);
         let reference = grid(2 * n - 1, |x, y| 100.0 + x + 1.5 * y);
         let mesh = build(&h, &h, &reference, n, [500.0, 700.0], 256.0, 32.0, 0.0).unwrap();
-        assert_eq!(mesh.triangles.len(), 2 + 2 * 4 * (n - 1) - 2);
-        assert_eq!(mesh.positions.len(), n * n + 4 * (n - 1));
+        assert_eq!(mesh.triangles.len(), 2 + 2 * 4 * (n - 1));
+        assert_eq!(mesh.positions.len(), n * n + 4 * n);
         assert!(mesh.vertical_error < 1e-8);
         assert!(mesh.normal_error < 1e-8);
         assert!((mesh.skirt_depth - 5.12).abs() < 1e-10);
@@ -196,7 +198,7 @@ pub unsafe extern "C" fn earthng_far_local_mesh(
     let Some(samples) = n.checked_mul(n) else { return 1 };
     let Some(half) = n.checked_mul(2).and_then(|v| v.checked_sub(1)) else { return 1 };
     let Some(reference_len) = half.checked_mul(half) else { return 1 };
-    let Some(max_vertices) = samples.checked_add(4 * (n - 1)) else { return 1 };
+    let Some(max_vertices) = samples.checked_add(4 * n) else { return 1 };
     let Some(max_triangles) = (n - 1).checked_mul(n - 1).and_then(|v| v.checked_mul(2))
         .and_then(|v| v.checked_add(8 * (n - 1))) else { return 1 };
     if vertex_capacity < max_vertices || triangle_capacity < max_triangles { return 2; }

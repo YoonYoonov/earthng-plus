@@ -193,7 +193,7 @@ mod tests {
         let mesh = build(&elev, &full, &reference, n, [0.0, 0.0], 256.0, 32.0, 0.0,
                          Some(0.5), Some((&terrain, n, 32.0, 0.5))).unwrap();
         assert_eq!(mesh.sink, Some(3.0));
-        assert!(mesh.surface.iter().all(|z| (*z - z.round()).abs() < 1e-10));
+        assert!(mesh.surface.iter().all(|z| (*z * 2.0 - (*z * 2.0).round()).abs() < 1e-10));
     }
 
     #[test]

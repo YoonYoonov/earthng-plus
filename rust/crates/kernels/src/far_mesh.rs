@@ -213,19 +213,21 @@ mod tests {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn earthng_far_local_mesh(
     n: usize, elev: *const f64, full: *const f64, reference: *const f64,
-    origin_x: f64, origin_y: f64, size: f64, spacing: f64, max_error: f64,
+    origin_x: f64, origin_y: f64, size: f64, spacing: f64, max_error: f64, quantum: f64,
+    terrain: *const f64, terrain_n: usize, terrain_spacing: f64, margin: f64,
     positions_out: *mut f64, normals_out: *mut f64, palette_uv_out: *mut f64,
     planar_uv_out: *mut f64, triangles_out: *mut u32, surface_out: *mut f64,
     vertex_capacity: usize, triangle_capacity: usize,
     vertex_count_out: *mut usize, triangle_count_out: *mut usize,
     z_origin_out: *mut f64, vertical_error_out: *mut f64,
-    normal_error_out: *mut f64, skirt_depth_out: *mut f64,
+    normal_error_out: *mut f64, skirt_depth_out: *mut f64, sink_out: *mut f64,
 ) -> i32 {
     if n < 3 || n > 257 || elev.is_null() || full.is_null() || reference.is_null()
         || positions_out.is_null() || normals_out.is_null() || palette_uv_out.is_null()
         || planar_uv_out.is_null() || triangles_out.is_null() || surface_out.is_null()
         || vertex_count_out.is_null() || triangle_count_out.is_null() || z_origin_out.is_null()
-        || vertical_error_out.is_null() || normal_error_out.is_null() || skirt_depth_out.is_null()
+        || vertical_error_out.is_null() || normal_error_out.is_null() || skirt_depth_out.is_null() || sink_out.is_null()
+        || (terrain_n > 0 && terrain.is_null())
     { return 1; }
     let Some(samples) = n.checked_mul(n) else { return 1 };
     let Some(half) = n.checked_mul(2).and_then(|v| v.checked_sub(1)) else { return 1 };
@@ -237,7 +239,10 @@ pub unsafe extern "C" fn earthng_far_local_mesh(
     let elev = unsafe { std::slice::from_raw_parts(elev, samples) };
     let full = unsafe { std::slice::from_raw_parts(full, samples) };
     let reference = unsafe { std::slice::from_raw_parts(reference, reference_len) };
-    let mesh = match build(elev, full, reference, n, [origin_x, origin_y], size, spacing, max_error) {
+    let terrain_data = if terrain_n > 0 { Some(unsafe { std::slice::from_raw_parts(terrain, terrain_n * terrain_n) }) } else { None };
+    let terrain_args = terrain_data.map(|t| (t, terrain_n, terrain_spacing, margin));
+    let quantum_arg = if quantum == 0.0 { None } else { Some(quantum) };
+    let mesh = match build(elev, full, reference, n, [origin_x, origin_y], size, spacing, max_error, quantum_arg, terrain_args) {
         Ok(mesh) => mesh,
         Err(_) => return 3,
     };
@@ -263,6 +268,7 @@ pub unsafe extern "C" fn earthng_far_local_mesh(
         *vertical_error_out = mesh.vertical_error;
         *normal_error_out = mesh.normal_error;
         *skirt_depth_out = mesh.skirt_depth;
+        *sink_out = mesh.sink.unwrap_or(f64::NAN);
     }
     0
 }
@@ -288,14 +294,15 @@ mod ffi_tests {
         let mut triangles = vec![0u32; tc*3];
         let mut surface = vec![0.0; n*n];
         let (mut nv, mut nt) = (0usize, 0usize);
-        let (mut pz, mut ev, mut en, mut skirt) = (0.0, 0.0, 0.0, 0.0);
+        let (mut pz, mut ev, mut en, mut skirt, mut sink) = (0.0, 0.0, 0.0, 0.0, 0.0);
         let status = unsafe {
             earthng_far_local_mesh(
                 n, elev.as_ptr(), full.as_ptr(), reference.as_ptr(),
-                0.0, 0.0, 256.0, 32.0, 0.0,
+                0.0, 0.0, 256.0, 32.0, 0.0, 0.0,
+                std::ptr::null(), 0, 2.0, 0.5,
                 positions.as_mut_ptr(), normals.as_mut_ptr(), palette.as_mut_ptr(),
                 planar.as_mut_ptr(), triangles.as_mut_ptr(), surface.as_mut_ptr(),
-                vc, tc, &mut nv, &mut nt, &mut pz, &mut ev, &mut en, &mut skirt,
+                vc, tc, &mut nv, &mut nt, &mut pz, &mut ev, &mut en, &mut skirt, &mut sink,
             )
         };
         assert_eq!(status, 0);

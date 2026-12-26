@@ -148,6 +148,28 @@ local function collectWorkerReads(self)
   end
 end
 
+local function discardUnselectedWorkerReads(self, selected)
+  local wanted = {}
+  for _, tile in ipairs(selected) do wanted[tile.key] = true end
+  local pool = self.workerPool
+  for key, id in pairs(self.workerJobs) do
+    if not wanted[key] then
+      if pool and type(pool.cancel) == 'function' then pcall(pool.cancel, id) end
+      if self.workerFiles[key] and pool and type(pool.forget) == 'function' then
+        pcall(pool.forget, self.workerFiles[key])
+      end
+      self.pending[key], self.workerJobs[key], self.workerFiles[key] = nil, nil, nil
+      self.stats.workerCancelled = (self.stats.workerCancelled or 0) + 1
+    end
+  end
+  for key, path in pairs(self.readyFiles) do
+    if not wanted[key] then
+      if pool and type(pool.forget) == 'function' then pcall(pool.forget, path) end
+      self.readyFiles[key] = nil
+    end
+  end
+end
+
 local function submitWorkerReads(self, selected)
   local pool = self.workerPool
   if not pool or type(pool.submit) ~= 'function' or self.workerReadBudget <= 0 then return end
@@ -202,6 +224,7 @@ function M:update(cameraX, cameraY)
     {radius = self.radius})
   if not selected then return nil, selectionStats end
   collectWorkerReads(self)
+  discardUnselectedWorkerReads(self, selected)
   submitWorkerReads(self, selected)
 
   local cacheKeys = {}
@@ -442,8 +465,11 @@ function M:shutdown()
   if self.workerPool then
     for key, id in pairs(self.workerJobs) do
       if type(self.workerPool.cancel) == 'function' then pcall(self.workerPool.cancel, id) end
-      local path = self.workerFiles[key] or self.readyFiles[key]
+      local path = self.workerFiles[key]
       if path and type(self.workerPool.forget) == 'function' then pcall(self.workerPool.forget, path) end
+    end
+    for _, path in pairs(self.readyFiles) do
+      if type(self.workerPool.forget) == 'function' then pcall(self.workerPool.forget, path) end
     end
   end
   self.pending, self.workerJobs, self.workerFiles, self.readyFiles = {}, {}, {}, {}

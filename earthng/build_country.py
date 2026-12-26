@@ -1122,7 +1122,7 @@ def _region_end(archive, ctx, emit, cover_meta=None, vegetation=None, look=None,
 
 # What a finished region of an export depends on besides its source index: the exporter's own code.
 _PART_CODE = ('build_country', 'country_format', 'fast_sources', 'fast_style', 'retail', 'nature', 'looks',
-              'landcover', 'far_tile_pack', 'native_tool')
+              'landcover', 'far_tile_pack', 'far_tile_stitch', 'native_tool')
 
 
 def _part_key(region, *settings):

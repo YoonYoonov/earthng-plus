@@ -281,6 +281,8 @@ def validate_tile_seams(items, *, tolerance=None):
         if not isinstance(bounds, (list, tuple)) or len(bounds) != 4 or not isinstance(mesh, dict):
             raise ValueError("seam validation requires tile bounds and mesh data")
         x0, y0, x1, y1 = (_finite_scalar(v, "seam tile bound") for v in bounds)
+        if x1 <= x0 or y1 <= y0:
+            raise ValueError("seam tile bounds must have positive area")
         surface = np.asarray(mesh.get("surface"), dtype=np.float64)
         if surface.ndim != 2 or surface.shape[0] != surface.shape[1] or surface.shape[0] < 2:
             raise ValueError("seam validation requires a square mesh.surface grid")

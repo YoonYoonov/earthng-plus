@@ -1856,4 +1856,22 @@ function M.meshConstructors()
   return POINT, CORNER, MESHUV
 end
 
+-- Bind an EGFT tile to the same region-wide aerial colour map used by the legacy far view.
+-- The raster must already be loaded by the active far renderer; this function never performs
+-- disk IO or yields from the world update thread.
+function M.textureBinding(region)
+  if not RS or not region or region ~= RS.source.region then
+    return nil, 'the active far region is not initialized'
+  end
+  local R = RS.home
+  if not R or R.region ~= region or not R.texMat then
+    return nil, 'the active region has no loaded far colour texture'
+  end
+  return {
+    material = R.texMat,
+    realColour = R.real or false,
+    uvAt = function(x, y) return texUV(R, x, y) end,
+  }
+end
+
 return M

@@ -76,6 +76,13 @@ class MixedLodStitchTests(unittest.TestCase):
         self.assertAlmostEqual(mesh["positions"][5][2], 2.1)
         self.assertGreater(len(mesh["positions"]), before)
         self.assertTrue(all(int(i) < len(mesh["positions"]) for i in mesh["triangles"].ravel()))
+        # Surface triangles retain positive XY winding after edge subdivision.
+        for face in mesh["triangles"]:
+            points = mesh["positions"][face]
+            if np.all(points[:, 2] >= -1e-8):
+                area2 = np.cross(points[1, :2] - points[0, :2],
+                                 points[2, :2] - points[0, :2])
+                self.assertGreater(area2, 0.0)
         # No original long boundary edge from y=0 to y=2 remains in surface triangles.
         for face in mesh["triangles"]:
             points = mesh["positions"][face]

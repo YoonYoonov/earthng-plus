@@ -95,6 +95,21 @@ class FarTilePackTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "non-finite"):
             pack.encode_tile(0, 0, 0, bad)
 
+    def test_negative_triangle_indices_are_rejected_before_uint32_conversion(self):
+        bad = mesh()
+        bad["triangles"] = np.array([[0, -1, 2]], dtype=np.int64)
+        with self.assertRaisesRegex(ValueError, "non-negative integers"):
+            pack.encode_tile(0, 0, 0, bad)
+
+    def test_fractional_and_overflow_triangle_indices_are_rejected(self):
+        bad = mesh()
+        bad["triangles"] = np.array([[0.0, 1.5, 2.0]], dtype=float)
+        with self.assertRaisesRegex(ValueError, "non-negative integers"):
+            pack.encode_tile(0, 0, 0, bad)
+        bad["triangles"] = np.array([[0, 1, 2**32]], dtype=np.uint64)
+        with self.assertRaisesRegex(ValueError, "uint32 range"):
+            pack.encode_tile(0, 0, 0, bad)
+
     def test_duplicate_tile_keys_and_existing_manifest_are_rejected(self):
         with tempfile.TemporaryFile() as tmp:
             with zipfile.ZipFile(tmp, "w") as archive:

@@ -112,7 +112,7 @@ This is a defensive crack-mitigation contract, not a true coarse/fine transition
 
 The EGFT country producer now uses two passes. The validation pass builds one native tile at a time and retains only its full-resolution surface grid plus seam metadata; full positions, normals, UVs and triangle buffers are released before the next tile is built. After all same- and mixed-LOD edges pass validation, the serialization pass rebuilds and encodes one tile at a time. `append_tiles` now writes each encoded member immediately instead of retaining a second in-memory list of every binary payload.
 
-This trades additional DEM sampling/native mesh work for a lower geometry-related peak RAM footprint. New tests assert that each tile is built exactly twice and that a seam failure occurs before any ZIP member is written. One memory caveat remains: the country builder's resumable part recorder still retains archive payload bytes until the part is saved; a disk-backed part spool is a separate follow-up. CI and BeamNG checks are pending, so no measured RAM reduction or successful run is claimed.
+This trades additional DEM sampling/native mesh work for a lower geometry-related peak RAM footprint. New tests assert that each tile is built exactly twice and that a seam failure occurs before any ZIP member is written. The resumable part recorder now spools large archive payloads to disk; see the disk-backed country-parts entry below. CI and BeamNG checks are pending, so no measured RAM reduction or successful run is claimed.
 
 
 ## 2026-12-26 — Disk-backed resumable country parts
@@ -156,3 +156,8 @@ Known limits / required follow-up:
 - Add explicit fixtures for all four edge orientations, multiple fine neighbours along one coarse edge, partial overlaps, corner adjacency, and deterministic serialized output.
 - Verify skirt regeneration and UV/normal continuity in BeamNG, then profile build-time and pack size.
 - Mixed-LOD preview remains hidden; legacy far renderer remains visible. Do not enable visible hand-off yet.
+
+
+## 2026-12-26 — Mixed-LOD cache invalidation
+
+Added `far_tile_stitch` to the country builder's `_PART_CODE` fingerprint. Before this fix, a cached region part could be reused after the stitcher changed because the stitcher module itself was not included in the cache key. That could silently ship pre-stitch EGFT tiles even though the source code had been updated. A regression assertion now verifies the stitcher is a build dependency. Existing part payloads remain safe: their cache key changes and the affected region is rebuilt. This does not alter `development` or the stable runtime.

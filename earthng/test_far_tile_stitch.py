@@ -111,6 +111,8 @@ class MixedLodStitchTests(unittest.TestCase):
         self.assertTrue(np.isfinite(a["normals"]).all())
         self.assertTrue(np.isfinite(a["palette_uv"]).all())
         self.assertTrue(np.isfinite(a["planar_uv"]).all())
+        used = set(map(int, a["triangles"].ravel()))
+        self.assertEqual(used, set(range(count)), "stitched output must not retain orphaned skirt vertices")
 
     def test_same_level_and_non_adjacent_tiles_are_unchanged(self):
         coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])

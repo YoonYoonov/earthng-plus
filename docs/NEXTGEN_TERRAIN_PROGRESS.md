@@ -737,3 +737,12 @@ For each exported region the builder:
 The despiked terrain sampler now supports the same symmetric five-tap smoothing used for the far geometry surface. Tests cover country-builder opt-in output, per-region pack validation, namespaced archives, projected-world anchoring and saved-part replay.
 
 This is still an offline producer/export vertical slice, not an in-game feature: no Lua EGFT reader, runtime quadtree selection hookup, asset manifest gate or installer switch exists yet. The active renderer and default country build remain unchanged. The native kernel is required for opt-in generation. Tests are authored; check the current GitHub Actions run before treating them as passed.
+
+
+## 2026-12-26 — Add LuaJIT EGFT v1 binary reader
+
+Added `mod/lua/ge/extensions/e2r/far_tile_pack.lua`. It validates the EGFT v1 header, flags, signed quadtree keys, bounded vertex/triangle counts, exact payload length, finite vertex/normal/UV arrays and every triangle index before exposing FFI arrays. It resolves country-scoped manifest/tile paths from the existing region descriptor and provides mounted-file readers for the manifest and individual tiles. Region IDs are validated before they are used in paths.
+
+Added Lupa/LuaJIT tests using synthetic little-endian EGFT bytes: array decoding, negative tile coordinates, invalid versions, trailing data, invalid indices, country-scoped paths and path-traversal rejection. Updated the quadtree selector's status comment.
+
+This is a decoder and file-access primitive only. It is not yet called by `far_quadtree.lua`, does not create `ProceduralMesh` objects, and does not replace the active `far.lua` raster renderer. The next runtime slice must connect manifest indexing, camera-space tile keys (including `gridAnchor`), tile cache/stream budgets, material/UV selection, and atomic mesh swaps before activation.

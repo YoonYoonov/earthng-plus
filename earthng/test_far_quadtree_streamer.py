@@ -180,6 +180,8 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         descriptor, manifest = self.fixture()
         # Rebuild the Lua array without one root tile (avoid sparse Lua arrays).
         kept = [manifest.tiles[i] for i in range(2, len(manifest.tiles) + 1)]
+        manifest.tiles = self.lua.table_from(kept)
+        manifest.tileCount = len(kept)
         engine = self.lua.execute("""
           local E = {}
           function E:create(name, mesh, position) return {name = name} end

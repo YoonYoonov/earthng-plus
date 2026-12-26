@@ -38,7 +38,7 @@ This is a file-level port ledger, not a claim that the listed code has already b
 |---|---|---|---|
 | `native/earthfast/src/terrainblock.rs` | TerrainBlock lattice and Torque terrain file | Port compatible kernel/build integration | Not ported |
 | `native/earthfast/src/farglobal.rs` | Global quadtree mesh, clipping, normals and geometric error | Port as core far-mesh kernel | Not ported |
-| `native/earthfast/src/farlocal.rs` | Local anchor-plane far mesh | Port as core local mesh kernel | RTIN simplifier core ported into Rust kernels; full far-local mesh assembly still open |
+| `native/earthfast/src/farlocal.rs` | Local anchor-plane far mesh | Port as core local mesh kernel | RTIN simplifier, split45 surface sampler, normal-space error and skirt-depth metrics ported into Rust kernels; full far-local mesh assembly still open |
 | `native/earthfast/src/fartex.rs` | Texture warp/mip/encode kernels | Port as far texture kernel | Not ported |
 | `native/earthfast/src/demtiles.rs` | DEM tile selection/decoding | Port where current Python/native adapters do not match | Not ported |
 

@@ -1106,7 +1106,7 @@ def _build_place(place, mods, root=ROOT, look=None, include=None, box=None, jobs
     rails) onto the source tiles.
     section: a sections.find() entry: build only that administrative area, as one region in its
     own zip (earthng_<country>_<section>.zip); the game joins the installed sections.
-    nextgen_far_level: opt in to one offline NextGen far LOD (0-9); None preserves EGF1-only packs."""
+    nextgen_far_level: opt in to offline NextGen far LODs from this finest level through L9 (0-9); None preserves EGF1-only packs."""
     if nextgen_far_level is not None and (isinstance(nextgen_far_level, bool)
             or not isinstance(nextgen_far_level, int) or not 0 <= nextgen_far_level <= 9):
         raise ValueError('NextGen far level must be an integer in [0, 9]')

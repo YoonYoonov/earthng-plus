@@ -349,3 +349,11 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - Engine object creation and visibility remain on the owning game-engine thread; worker VMs never create scene objects or touch collision state.
 - If the worker pool is configured but all workers are busy, far reads remain queued instead of falling back to synchronous archive IO on the render thread. Without a worker pool, the previous synchronous path remains available.
 - Added protocol and streamer lifecycle tests for staged reads, completion, cleanup, and delayed mesh creation. CI/runtime results are pending.
+
+## 2026-12-27 — Bounded decoded-tile RAM cache
+
+- Added a byte-accounted LRU for decoded EGFT FFI arrays. The default cap is 128 MiB and can be overridden by the streamer configuration.
+- When a far mesh leaves the scene, its decoded tile may remain in the LRU. Returning to that tile can skip the worker archive read and EGFT parse.
+- Cache accounting includes positions, normals, both UV arrays, and triangle indices. Oversized entries are not retained; oldest entries are evicted until the configured byte limit is met.
+- Engine creation failures retain otherwise-valid decoded payloads for retry. Streamer shutdown releases the decoded cache.
+- Added a deterministic test for byte-bound enforcement, eviction, and cache retrieval. CI and in-game memory/performance impact remain unverified.

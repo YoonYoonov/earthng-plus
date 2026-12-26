@@ -19,6 +19,7 @@ pub struct FarLocalMesh {
     pub vertical_error: f64,
     pub normal_error: f64,
     pub skirt_depth: f64,
+    pub sink: Option<f64>,
 }
 
 fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
@@ -40,6 +41,7 @@ fn boundary_runs(n: usize) -> [Vec<usize>; 4] {
 pub fn build(
     elev: &[f64], full: &[f64], reference: &[f64], n: usize,
     origin: [f64; 2], size: f64, spacing: f64, max_error: f64,
+    quantum: Option<f64>, terrain: Option<(&[f64], usize, f64, f64)>,
 ) -> Result<FarLocalMesh, &'static str> {
     if n < 3 || n > 257 || !(n - 1).is_power_of_two()
         || elev.len() != n * n || full.len() != n * n
@@ -47,10 +49,17 @@ pub fn build(
         || !size.is_finite() || size <= 0.0
         || !spacing.is_finite() || spacing <= 0.0
         || !origin[0].is_finite() || !origin[1].is_finite()
+        || quantum.is_some_and(|q| !q.is_finite() || q <= 0.0)
+        || terrain.is_some_and(|(t, tn, ts, margin)| tn < 2 || tn > 1025 || t.len() != tn * tn
+            || !ts.is_finite() || ts <= 0.0 || !margin.is_finite() || t.iter().any(|v| !v.is_finite()))
         || elev.iter().chain(full).chain(reference).any(|v| !v.is_finite())
     { return Err("invalid far-local mesh dimensions or samples"); }
 
-    let (faces, surface, _) = build_rtin(full, n, max_error)?;
+    let mut geometry = full.to_vec();
+    if let Some(q) = quantum {
+        for h in &mut geometry { *h = (*h / q).round_ties_even() * q; }
+    }
+    let (faces, surface, _) = build_rtin(&geometry, n, max_error)?;
     let half = 2 * n - 1;
     let mut reference_model = Vec::with_capacity(half * half);
     let mut vertical_error = 0.0f64;
@@ -81,8 +90,8 @@ pub fn build(
         let y1 = (y + 1).min(n - 1);
         let dx_count = (x1 - x0) as f64;
         let dy_count = (y1 - y0) as f64;
-        let dzdx = (full[y * n + x1] - full[y * n + x0]) / (dx_count * spacing);
-        let dzdy = (full[y1 * n + x] - full[y0 * n + x]) / (dy_count * spacing);
+        let dzdx = (geometry[y * n + x1] - geometry[y * n + x0]) / (dx_count * spacing);
+        let dzdy = (geometry[y1 * n + x] - geometry[y0 * n + x]) / (dy_count * spacing);
         let raw = cross([spacing, 0.0, dzdx * spacing], [0.0, spacing, dzdy * spacing]);
         let length = (raw[0] * raw[0] + raw[1] * raw[1] + raw[2] * raw[2]).sqrt();
         if !length.is_finite() || length <= 0.0 { return Err("invalid far-local vertex normal"); }
@@ -122,8 +131,18 @@ pub fn build(
             previous = Some((top, low));
         }
     }
+    let sink = if let Some((terrain_heights, tn, terrain_spacing, margin)) = terrain {
+        let mut maximum = f64::NEG_INFINITY;
+        for (k, &height) in terrain_heights.iter().enumerate() {
+            let gx = (k % tn) as f64 * terrain_spacing / spacing;
+            let gy = (k / tn) as f64 * terrain_spacing / spacing;
+            let mesh_height = surface_at_split45(&surface, n, gx, gy)?;
+            maximum = maximum.max(mesh_height - height);
+        }
+        Some(0.0f64.max(maximum) + margin)
+    } else { None };
     Ok(FarLocalMesh { positions, normals, palette_uv, planar_uv, triangles, surface,
-        z_origin, vertical_error, normal_error, skirt_depth })
+        z_origin, vertical_error, normal_error, skirt_depth, sink })
 }
 
 #[cfg(test)]
@@ -140,7 +159,7 @@ mod tests {
         let n = 9;
         let h = grid(n, |x, y| 100.0 + 2.0 * x + 3.0 * y);
         let reference = grid(2 * n - 1, |x, y| 100.0 + x + 1.5 * y);
-        let mesh = build(&h, &h, &reference, n, [500.0, 700.0], 256.0, 32.0, 0.0).unwrap();
+        let mesh = build(&h, &h, &reference, n, [500.0, 700.0], 256.0, 32.0, 0.0, None, None).unwrap();
         assert_eq!(mesh.triangles.len(), 2 + 8);
         assert_eq!(mesh.positions.len(), 4 + 8);
         assert!(mesh.vertical_error < 1e-8);
@@ -154,7 +173,7 @@ mod tests {
         let n = 17;
         let h = grid(n, |x, y| 500.0 + 0.7 * x * x + 0.3 * y * y + (x * y * 0.1).sin());
         let reference = grid(2 * n - 1, |x, y| 500.0 + 0.175 * x * x + 0.075 * y * y + (x * y * 0.025).sin());
-        let mesh = build(&h, &h, &reference, n, [0.0, 0.0], 512.0, 32.0, 0.5).unwrap();
+        let mesh = build(&h, &h, &reference, n, [0.0, 0.0], 512.0, 32.0, 0.5, None, None).unwrap();
         assert!(mesh.triangles.len() > 2);
         assert!(mesh.vertical_error.is_finite() && mesh.normal_error.is_finite());
         assert!(mesh.positions.iter().flatten().all(|v| v.is_finite()));
@@ -164,9 +183,22 @@ mod tests {
     }
 
     #[test]
+    fn quantisation_and_terrain_sink_follow_near_tile_contract() {
+        let n = 9;
+        let elev = grid(n, |x, y| 100.0 + 2.0*x + 3.0*y);
+        let full = grid(n, |x, y| 100.3 + 2.0*x + 3.0*y);
+        let reference = grid(2*n-1, |x, y| 100.3 + x + 1.5*y);
+        let terrain = vec![98.0; n*n];
+        let mesh = build(&elev, &full, &reference, n, [0.0, 0.0], 256.0, 32.0, 0.0,
+                         Some(0.5), Some((&terrain, n, 32.0, 0.5))).unwrap();
+        assert_eq!(mesh.sink, Some(3.0));
+        assert!(mesh.surface.iter().all(|z| (*z - z.round()).abs() < 1e-10));
+    }
+
+    #[test]
     fn rejects_inconsistent_reference_grid() {
         let h = vec![0.0; 81];
-        assert!(build(&h, &h, &h, 9, [0.0, 0.0], 256.0, 32.0, 1.0).is_err());
+        assert!(build(&h, &h, &h, 9, [0.0, 0.0], 256.0, 32.0, 1.0, None, None).is_err());
     }
 }
 

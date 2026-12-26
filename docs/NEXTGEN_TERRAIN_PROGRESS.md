@@ -284,3 +284,13 @@ The same map log also reports `Old forest file format detected` followed by `no 
 - Code commit: `7ccffe06fe3efd66f1083e329474f5a48adccf4c`.
 - Runtime verification is pending: update the installed mod from `feature/nextgen-terrain`, restart BeamNG, enable hidden preview, and confirm the streamer advances beyond `waiting for EGFT assets`. No handoff is enabled by this fix.
 - Stable `development` branch remains untouched.
+
+## 2026-12-27 — Sparse regional EGFT coverage selection
+
+The first Dublin preview showed 8 created tiles and 108 "missing" candidates. Those were not 108 failed downloads: the selector expanded its 80 km square over areas outside the small regional ZIP, and it could not descend through an absent coarse parent even when some finer child tiles existed.
+
+The quadtree selector now distinguishes an absent parent with indexed descendants from a node outside the regional pack. It descends through sparse edge coverage when the parent is absent, selects only actual indexed tiles, and omits branches with no tile descendants. When a parent tile exists, the previous complete-four-child refinement rule remains unchanged, so partial child sets cannot punch holes in a valid parent surface. The stream index precomputes ancestor coverage from manifest tile keys.
+
+Added a regression fixture with three L5 children, no L6 parent, and a wide camera radius. It requires all three regional tiles to be selected and outside-pack quadrants to be ignored without reporting false missing assets.
+
+This fixes regional selection/readiness accounting; it does not create terrain data outside the exported region. Wider-area and global far coverage still requires additional offline EGFT packs and DEM coverage. The visible hand-off remains disabled until regional visual coverage, seams, performance and rollback are validated.

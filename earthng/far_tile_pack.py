@@ -153,11 +153,12 @@ def append_tiles(archive, tiles, *, generator="earthng-nextgen", namespace=None,
     encoded = (json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
     for path, payload in sorted(payloads):
         info = zipfile.ZipInfo(path, date_time=(2020, 1, 1, 0, 0, 0))
-        info.compress_type = zipfile.ZIP_STORED
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.compress_level = 9
         info.external_attr = 0o600 << 16
         archive.writestr(info, payload)
         if record is not None:
-            record.append(("stored", path, payload))
+            record.append(("deflated", path, payload))
     info = zipfile.ZipInfo(manifest_member, date_time=(2020, 1, 1, 0, 0, 0))
     info.compress_type = zipfile.ZIP_DEFLATED
     info.external_attr = 0o600 << 16

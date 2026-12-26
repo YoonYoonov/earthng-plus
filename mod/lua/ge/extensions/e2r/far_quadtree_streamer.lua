@@ -459,8 +459,12 @@ function M:update(cameraX, cameraY)
   for _, tile in ipairs(selected) do
     if self.cache[tile.key] then selectedCachedBeforeSwap = selectedCachedBeforeSwap + 1 end
   end
+  -- Only jobs needed by the current visible selection gate readiness.
+  -- Speculative prefetch is intentionally allowed to continue in the background.
   local pendingBeforeSwap = 0
-  for _ in pairs(self.pending) do pendingBeforeSwap = pendingBeforeSwap + 1 end
+  for _, tile in ipairs(selected) do
+    if self.pending[tile.key] then pendingBeforeSwap = pendingBeforeSwap + 1 end
+  end
   local selectedComplete = #selected > 0
     and selectionStats.missing == 0
     and selectedCachedBeforeSwap == #selected

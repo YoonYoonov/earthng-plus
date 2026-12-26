@@ -237,3 +237,8 @@ The streamer now marks a tile's visibility state as uncertain if an engine visib
 ## 2026-12-26 — First real EGFT pack build procedure
 
 Added `docs/NEXTGEN_TERRAIN_FIRST_PACK.md` with the exact Windows developer prerequisites and commands to build the native Rust DLL/mapbuilder, prepare Python 3.13, choose one small extract section, generate L5–L9 EGFT tiles, and verify region/EGFT manifests. It explicitly distinguishes runtime installation from DEM/EGFT generation and keeps the first test scoped to one section rather than risking a whole-country build. No real regional pack has yet been generated from this environment; the procedure requires the developer checkout's local source/DEM cache and Windows native toolchain.
+
+
+## 2026-12-26 — Fail-fast native kernel preflight
+
+`country_fetch.py build --nextgen-far-level N` now loads and checks `earthng_native.dll` / `earthng_far_local_mesh` before `tile_source`, PBF acquisition/cutting, or DEM fetching. Missing native capability fails immediately with the exact Cargo build command. Added a regression test that patches the kernel as absent and asserts source acquisition is never entered. This avoids starting an expensive country build that cannot possibly produce EGFT.

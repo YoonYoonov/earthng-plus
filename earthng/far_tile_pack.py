@@ -150,7 +150,8 @@ def append_tiles(archive, tiles, *, generator="earthng-nextgen", namespace=None,
     existing = set(archive.namelist())
     if manifest_member in existing:
         raise ValueError("far quadtree manifest already exists in archive")
-    records, payloads, seen = [], [], set()
+    records, seen = [], set()
+    count = 0
     for item in tiles:
         level, x, y = item["level"], item["x"], item["y"]
         path, payload = encode_tile(level, x, y, item["mesh"], namespace)
@@ -159,7 +160,14 @@ def append_tiles(archive, tiles, *, generator="earthng-nextgen", namespace=None,
         seen.add(path)
         records.append(_tile_record(level, x, y, item["bounds"], item["size"],
                                     item["spacing"], item["max_error"], item["mesh"], path, payload))
-        payloads.append((path, payload))
+        info = zipfile.ZipInfo(path, date_time=(2020, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.compress_level = 9
+        info.external_attr = 0o600 << 16
+        archive.writestr(info, payload)
+        if record is not None:
+            record.append(("deflated", path, payload))
+        count += 1
     if not records:
         raise ValueError("cannot write an empty far quadtree pack")
     records.sort(key=lambda r: (r["level"], r["y"], r["x"]))
@@ -170,14 +178,6 @@ def append_tiles(archive, tiles, *, generator="earthng-nextgen", namespace=None,
         "minLevel": levels[0], "maxLevel": levels[-1], "tiles": records,
     }
     encoded = (json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
-    for path, payload in sorted(payloads):
-        info = zipfile.ZipInfo(path, date_time=(2020, 1, 1, 0, 0, 0))
-        info.compress_type = zipfile.ZIP_DEFLATED
-        info.compress_level = 9
-        info.external_attr = 0o600 << 16
-        archive.writestr(info, payload)
-        if record is not None:
-            record.append(("deflated", path, payload))
     info = zipfile.ZipInfo(manifest_member, date_time=(2020, 1, 1, 0, 0, 0))
     info.compress_type = zipfile.ZIP_DEFLATED
     info.external_attr = 0o600 << 16
@@ -342,14 +342,42 @@ def validate_tile_seams(items, *, tolerance=None):
 def build_and_append_terrain_tiles(archive, terrain, kernels, tile_specs, *,
                                    samples=33, quantum=None, generator="earthng-nextgen",
                                    namespace=None, record=None):
-    """Build and append a non-empty iterable of {level,x,y,origin,size,max_error} specs."""
-    items = (build_terrain_tile(terrain, kernels, samples=samples, quantum=quantum, **spec)
-             for spec in tile_specs)
-    # Validate all shared boundaries before writing anything, so seam failures cannot
-    # leave a partially written archive.
-    built = list(items)
-    validate_tile_seams(built)
-    return append_tiles(archive, built, generator=generator, namespace=namespace, record=record)
+    """Build a non-empty tile set in two bounded-memory passes.
+
+    Pass one retains only the sampled surface grids needed for seam checks. Pass two
+    rebuilds and serializes one geometry tile at a time, so full RTIN meshes are never
+    accumulated for an entire country in RAM. The trade-off is a second DEM/kernel pass.
+    """
+    specs = list(tile_specs)
+    if not specs:
+        raise ValueError("cannot write an empty far quadtree pack")
+
+    def build(spec):
+        return build_terrain_tile(terrain, kernels, samples=samples, quantum=quantum, **spec)
+
+    # Keep only seam inputs, not positions, normals, UVs and triangle buffers.
+    seam_items = []
+    for spec in specs:
+        item = build(spec)
+        mesh = item["mesh"]
+        seam_items.append({
+            "level": item["level"], "x": item["x"], "y": item["y"],
+            "bounds": item["bounds"], "max_error": item["max_error"],
+            "mesh": {"surface": mesh["surface"], "skirt_depth": mesh["skirt_depth"]},
+        })
+        del item, mesh
+    validate_tile_seams(seam_items)
+    del seam_items
+
+    # append_tiles consumes this generator incrementally and writes each member as
+    # soon as it is encoded; it no longer keeps a second list of all binary payloads.
+    return append_tiles(
+        archive,
+        (build(spec) for spec in specs),
+        generator=generator,
+        namespace=namespace,
+        record=record,
+    )
 
 
 def plan_coverage_tiles(coverage, *, level=4, max_tiles=250_000):

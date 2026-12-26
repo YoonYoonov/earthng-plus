@@ -357,3 +357,11 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - Cache accounting includes positions, normals, both UV arrays, and triangle indices. Oversized entries are not retained; oldest entries are evicted until the configured byte limit is met.
 - Engine creation failures retain otherwise-valid decoded payloads for retry. Streamer shutdown releases the decoded cache.
 - Added a deterministic test for byte-bound enforcement, eviction, and cache retrieval. CI and in-game memory/performance impact remain unverified.
+
+## 2026-12-27 — Worker-side EGFT decode and mesh preparation
+
+- Added the worker-safe EGM1 preparation module. A worker reads the source EGFT tile, validates/decodes its arrays, applies tile z-origin and sink, selects the requested UV source, and applies the active region colour-map affine UV transform.
+- Prepared output is a compact binary payload with tile identity, transformed positions, normals, one UV set, and triangle indices. The worker yields periodically during vertex/index preparation and writes the result in bounded chunks.
+- GE Lua reads and validates EGM1, then performs only the engine-specific value construction and ProceduralMesh creation. Scene objects, visibility and collision state remain GE-only.
+- The streamer now submits `farPrepare` jobs and accepts only `farPrepared` results. The legacy `farRead` worker branch remains for compatibility; the no-worker synchronous fallback remains unchanged.
+- Added installer validation for the new runtime module and tests for EGM1 transforms, worker staging and streamer integration. CI and in-game profiling are pending; no FPS improvement is claimed yet.

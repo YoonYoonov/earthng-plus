@@ -53,6 +53,14 @@ function M.buildIndex(descriptor, manifest)
       or manifest.tileCount ~= #manifest.tiles or #manifest.tiles < 1 then
     return nil, 'NextGen far tile manifest is invalid'
   end
+  if type(manifest.levels) == 'table' then
+    if #manifest.levels ~= #levels then return nil, 'EGFT manifest LOD levels do not match region descriptor' end
+    for i, level in ipairs(levels) do
+      if tonumber(manifest.levels[i]) ~= level then
+        return nil, 'EGFT manifest LOD levels do not match region descriptor'
+      end
+    end
+  end
 
   local index = {level = minLevel, minLevel = minLevel, maxLevel = maxLevel, levels = levels,
     levelSet = levelSet, anchor = {tonumber(anchor[1]), tonumber(anchor[2])},

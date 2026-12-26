@@ -212,11 +212,11 @@ pub unsafe extern "C" fn earthng_far_local_mesh(
     unsafe {
         let vertices = mesh.positions.len();
         let triangles = mesh.triangles.len();
-        let p = std::slice::from_raw_parts_mut(positions_out, vertex_capacity * 3);
-        let no = std::slice::from_raw_parts_mut(normals_out, vertex_capacity * 3);
-        let uv = std::slice::from_raw_parts_mut(palette_uv_out, vertex_capacity * 2);
-        let planar = std::slice::from_raw_parts_mut(planar_uv_out, vertex_capacity * 2);
-        let tri = std::slice::from_raw_parts_mut(triangles_out, triangle_capacity * 3);
+        let p = std::slice::from_raw_parts_mut(positions_out, max_vertices * 3);
+        let no = std::slice::from_raw_parts_mut(normals_out, max_vertices * 3);
+        let uv = std::slice::from_raw_parts_mut(palette_uv_out, max_vertices * 2);
+        let planar = std::slice::from_raw_parts_mut(planar_uv_out, max_vertices * 2);
+        let tri = std::slice::from_raw_parts_mut(triangles_out, max_triangles * 3);
         for i in 0..vertices {
             p[i*3..i*3+3].copy_from_slice(&mesh.positions[i]);
             no[i*3..i*3+3].copy_from_slice(&mesh.normals[i]);

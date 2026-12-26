@@ -361,17 +361,25 @@ def build_and_append_terrain_tiles(archive, terrain, kernels, tile_specs, *,
         seam_items.append({
             "level": item["level"], "x": item["x"], "y": item["y"],
             "bounds": item["bounds"], "max_error": item["max_error"],
-            "mesh": {"surface": mesh["surface"], "skirt_depth": mesh["skirt_depth"]},
+            "mesh": {"surface": mesh["surface"], "skirt_depth": mesh["skirt_depth"],
+                     "z_origin": mesh["z_origin"]},
         })
         del item, mesh
     validate_tile_seams(seam_items)
-    del seam_items
+    # Keep compact seam grids for the second pass. Each rebuilt full mesh is stitched
+    # against finer neighbours and immediately serialized, preserving bounded geometry RAM.
+    from far_tile_stitch import stitch_tile
+
+    def stitched_tiles():
+        for spec in specs:
+            item = build(spec)
+            yield stitch_tile(item, seam_items)
 
     # append_tiles consumes this generator incrementally and writes each member as
     # soon as it is encoded; it no longer keeps a second list of all binary payloads.
     return append_tiles(
         archive,
-        (build(spec) for spec in specs),
+        stitched_tiles(),
         generator=generator,
         namespace=namespace,
         record=record,

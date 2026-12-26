@@ -103,3 +103,12 @@ This deliberately trades a second DEM/native-kernel pass for lower peak geometry
 `earthng/build_country.py` now uses `_PartRecorder` for the country builder's resumable region parts. Large block blobs and encoded EGFT members are written to per-part `.data` spool files; the pickle stores paths, archive member names and the block CRC/size metadata only. `_replay_part` reads one payload at a time and preserves the existing ZIP write path. Legacy list-based part records remain supported. Missing spool members invalidate the saved part, and successful country archive completion removes the parts tree (including spools).
 
 The far tile writer now accepts any append-capable recorder rather than requiring a list. A regression test checks byte-identical replay for block and far members, verifies that no payload bytes are held in the serialized part metadata, and checks missing-spool invalidation. The current member is still resident while it is being encoded/written; this removes whole-region payload retention, not all transient memory.
+
+
+## 26. Mixed-LOD transition topology: implementation gate
+
+The current exported mesh perimeter is constrained to its own source lattice, and the offline validator compares same- and mixed-LOD elevation profiles. The skirt-depth check is only a fallback against visible vertical gaps; it does not eliminate coarse/fine T-junctions. This status must not be described as stitched or crack-free.
+
+The next port unit is an offline edge-constraint/stitch stage between tile planning and EGFT serialization. It must derive adjacent coarse/fine edge overlaps in projected-world coordinates, choose canonical shared edge samples/heights, insert fine-neighbour sample positions into the coarse perimeter, split incident coarse boundary triangles with preserved winding, and regenerate the coarse skirt along the expanded chain. Normals and both UV channels must remain valid for inserted vertices. Corner ownership and partial coarse-edge overlaps must be deterministic.
+
+The EGFT v1 format can remain unchanged if the stitch stage only expands its existing vertex/triangle arrays and respects current payload limits. Otherwise the format/version change must be explicit and reader compatibility retained. Required tests cover 2:1 LOD, curved profiles, multiple fine neighbours, partial overlaps, negative coordinates, four edge orientations, corners, no T-junctions, valid winding/index ranges, and deterministic output. The hidden preview and legacy visible renderer remain unchanged until these gates pass.

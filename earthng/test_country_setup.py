@@ -9,6 +9,7 @@ import threading
 from unittest.mock import patch
 
 import country_fetch
+import selection_build
 import looks
 import places
 
@@ -390,6 +391,35 @@ class PackFileTests(unittest.TestCase):
             self.assertIn("local LANG = 'en'", text)
             self.assertNotIn("local LANG = 'uk'", text)
             self.assertGreater(len(text), 1000)  # the repository's world.lua, not the old one
+
+
+class SelectionNextGenBuildTests(unittest.TestCase):
+    def test_nextgen_far_level_is_forwarded_to_each_selected_region(self):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as folder:
+            root = Path(folder) / "work"
+            mods = Path(folder) / "profile"
+            place = {"id": "ukraine", "name": "Ukraine"}
+            plan = {"parts": [{"place": "ukraine", "section": {"id": "test-region"}}]}
+            calls = []
+
+            def build_region(selected_place, selected_mods, **options):
+                calls.append(options)
+                target = selected_mods / "mods" / "earthng_ukraine_test-region.zip"
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"test archive")
+                return target
+
+            with patch.object(country_fetch, "_build_place", side_effect=build_region):
+                result = selection_build.build(
+                    plan, {"ukraine": place}, mods, root,
+                    nextgen_far_level=5, emit=lambda _line: None,
+                )
+
+            self.assertEqual(len(result), 1)
+            self.assertEqual(calls[0]["nextgen_far_level"], 5)
+            self.assertEqual(result[0].name, "earthng_ukraine_test-region.zip")
 
 
 if __name__ == '__main__':

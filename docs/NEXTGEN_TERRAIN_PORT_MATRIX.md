@@ -116,7 +116,7 @@ The EGFT v1 format can remain unchanged if the stitch stage only expands its exi
 
 ## 27. Mixed-LOD boundary stitcher (initial implementation)
 
-Added `earthng/far_tile_stitch.py`, called by the second pass of the offline EGFT producer. For each coarse tile it discovers finer neighbours sharing an edge interval, maps their source-lattice edge samples into local mesh coordinates, snaps common coarse knots to canonical fine-edge elevations, inserts fine-only edge vertices, interpolates normals and both UV channels, splits incident triangles while preserving winding, and rebuilds the coarse tile skirts. The EGFT v1 binary schema and Lua reader are unchanged.
+Added `earthng/far_tile_stitch.py`, called by the second pass of the offline EGFT producer. For each coarse tile it discovers finer neighbours sharing an edge interval, maps their source-lattice edge samples into local mesh coordinates, snaps common coarse knots to canonical fine-edge elevations, inserts fine-only edge vertices, interpolates normals and both UV channels, splits incident triangles while preserving winding, rebuilds the coarse tile skirts, and compacts away obsolete/orphaned vertices. The EGFT v1 binary schema and Lua reader are unchanged.
 
 Initial tests cover a 2:1 edge with an inserted midpoint, canonical elevation snapping, positive surface winding/index bounds, all four edge orientations, multiple fine neighbours along one coarse edge, conflicting canonical heights, deterministic output/attribute alignment, non-adjacent/same-level no-op, and negative world coordinates.
 

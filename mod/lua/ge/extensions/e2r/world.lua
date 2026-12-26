@@ -102,10 +102,11 @@ function M.setNextGenFarHandoffEnabled(enabled)
     end
     local shown, showError = streamer:setVisible(true)
     if not shown then return false, 'could not reveal NextGen meshes: ' .. tostring(showError) end
-    local resetOk, resetError = pcall(M.far.reset)
-    if not resetOk then
+    local contentOk, contentApplied, contentError = pcall(M.far.setContentOnly, true)
+    if not contentOk or contentApplied ~= true then
       pcall(streamer.setVisible, streamer, false)
-      return false, 'could not retire legacy far meshes: ' .. tostring(resetError)
+      return false, 'could not retain legacy far content while retiring its ground: '
+        .. tostring(contentError or contentApplied)
     end
     local visibilityOk, visibilityApplied = pcall(M.far.setNextGenVisibility, true, 80000)
     if not visibilityOk or visibilityApplied ~= true then
@@ -113,15 +114,23 @@ function M.setNextGenFarHandoffEnabled(enabled)
       M.farEnabled = true
       return false, 'could not apply NextGen visibility envelope: ' .. tostring(visibilityApplied)
     end
-    M.farEnabled = false
+    M.farEnabled = true -- legacy EGF1 content-only layer remains active
     M.nextGenFarHandoffEnabled = true
-    M.nextGenFarPreviewStats.state = 'NextGen visible; legacy far renderer suspended'
+    M.nextGenFarPreviewStats.state = 'NextGen terrain visible; legacy far content retained'
     return true
   end
 
   if streamer then
     local hidden, hideError = streamer:setVisible(false)
     if not hidden then return false, 'could not hide NextGen meshes: ' .. tostring(hideError) end
+  end
+  if M.far and M.far.setContentOnly then
+    local contentRestored, contentResult = pcall(M.far.setContentOnly, false)
+    if not contentRestored or contentResult ~= true then
+      -- A batch may have started between frames. Reset is the safe rollback:
+      -- it clears the partial content-only scene and lets the full legacy renderer rebuild.
+      pcall(M.far.reset)
+    end
   end
   if M.far and M.far.setNextGenVisibility then
     local restored, visibilityRestored = pcall(M.far.setNextGenVisibility, false)

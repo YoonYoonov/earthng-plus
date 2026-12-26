@@ -24,6 +24,7 @@ M.REFRACTION_K = 0.13
 M.R_REFRACTED = M.R_EARTH / (1 - M.REFRACTION_K)
 M.HORIZON_MIN = 80000
 M.HORIZON_MAX = 2600000
+M.HORIZON_MAX_LEVEL = 10
 
 local K = { [1] = 3.0, [2] = 3.0, [3] = 2.5 }
 local NEAR_RADII = { [-2] = 150.0, [-1] = 400.0 }
@@ -82,8 +83,9 @@ function M.select(cx, cy, opts)
   opts = opts or {}
   cx, cy = tonumber(cx), tonumber(cy)
   assert(cx and cy and cx == cx and cy == cy, "finite camera XY required")
-  local radius = tonumber(opts.radius) or M.RADIUS
-  local maxLevel = tonumber(opts.max_level) or M.MAX_LEVEL
+  local horizon = opts.horizon
+  local radius = tonumber(opts.radius) or (type(horizon) == "table" and tonumber(horizon.radius)) or M.RADIUS
+  local maxLevel = tonumber(opts.max_level) or (type(horizon) == "table" and M.HORIZON_MAX_LEVEL) or M.MAX_LEVEL
   local minLevel = tonumber(opts.min_level)
   if minLevel == nil then minLevel = -2 end
   local hysteresis = tonumber(opts.hysteresis)
@@ -94,7 +96,6 @@ function M.select(cx, cy, opts)
 
   local previous = opts.previous_refined or {}
   local radii = opts.near_radii or NEAR_RADII
-  local horizon = opts.horizon
   local selected, refined = {}, {}
 
   local function horizonCulls(level, i, j, distance)
@@ -118,6 +119,8 @@ function M.select(cx, cy, opts)
     if not intersectsSquare(x0, y0, x1, y1, cx, cy, radius) then return end
 
     local distance = tileDistance(x0, y0, x1, y1, cx, cy)
+    -- Horizon mode selects a disc; ordinary mode keeps the reference's square radius.
+    if type(horizon) == "table" and distance > radius then return end
     if horizonCulls(level, i, j, distance) then return end
 
     local key = nodeKey(level, i, j)

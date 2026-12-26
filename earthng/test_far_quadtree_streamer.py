@@ -308,7 +308,7 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         config = self.lua.table_from({
             "descriptor": descriptor, "manifest": manifest, "engine": engine,
             "reader": reader, "workerPool": pool, "workerReadBudget": 1,
-            "material": "e2rfar_grass", "radius": 120,
+            "material": "e2rfar_grass", "radius": 120, "sink": 2,
             "createBudget": 1, "removeBudget": 1,
         })
         instance, error = self.streamer.new(config)
@@ -329,6 +329,7 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertEqual(pool.args.i, 2)
         self.assertEqual(pool.args.j, 0)
         self.assertEqual(pool.args.k, 0)
+        self.assertEqual(pool.args.sink, 2)
 
     def test_empty_selection_is_never_ready_for_handoff(self):
         descriptor, manifest = self.fixture()

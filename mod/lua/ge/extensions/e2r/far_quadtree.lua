@@ -127,10 +127,22 @@ function M.select(cx, cy, opts)
     local threshold = M.switchDistance(level, minLevel, radii)
     if previous[key] then threshold = threshold * (1 + hysteresis) end
 
+    local hasTile = type(opts.has_tile) ~= "function"
+      or opts.has_tile(level, i, j) == true
+    local hasDescendants = false
+    if not hasTile and type(opts.has_coverage) == "function" then
+      local ok, covered = pcall(opts.has_coverage, level, i, j)
+      hasDescendants = ok and covered == true
+      -- A missing node with no indexed descendants lies outside this regional pack.
+      if not hasDescendants then return end
+    end
+
     local canRefine = level > minLevel and distance < threshold
-    -- Never replace a complete parent with a partial child set. A missing child
-    -- would otherwise become a visible hole while the neighbouring quadrants refine.
-    if canRefine and type(opts.has_tile) == "function" then
+    -- If the parent is absent but indexed descendants exist, descend through sparse
+    -- regional coverage. Missing quadrants are omitted because they are outside the pack.
+    if not hasTile and hasDescendants then canRefine = level > minLevel end
+    -- When a parent exists, only replace it with a complete four-child set.
+    if canRefine and hasTile and type(opts.has_tile) == "function" then
       local child, ci, cj = level - 1, i * 2, j * 2
       local ok = true
       for dy = 0, 1 do
@@ -150,7 +162,7 @@ function M.select(cx, cy, opts)
       visit(child, ci + 1, cj)
       visit(child, ci, cj + 1)
       visit(child, ci + 1, cj + 1)
-    else
+    elseif hasTile then
       selected[#selected + 1] = {
         level = level, i = i, j = j, key = key,
         x0 = x0, y0 = y0, x1 = x1, y1 = y1,

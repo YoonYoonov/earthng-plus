@@ -64,6 +64,18 @@ class NextGenFarCoverageTests(unittest.TestCase):
         self.assertGreaterEqual(abs(west_distance), 99_000.0)
         self.assertGreaterEqual(abs(east_distance), 99_000.0)
 
+    def test_global_dem_buffer_covers_snapped_l9_tile_overhang(self):
+        source = {"tiles": {"0_0": {"coverage": [-6.4, 53.2, -6.1, 53.4]}}}
+        expanded = far_tile_pack.expand_dem_index(source)
+        west, south, east, north = expanded["tiles"]["__nextgen_far_dem__"]["coverage"]
+        from pyproj import Geod
+        geod = Geod(ellps="WGS84")
+        _, _, distance = geod.inv(-6.4, 53.3, west, 53.3)
+        self.assertGreaterEqual(abs(distance), 229_000.0)
+        self.assertLess(south, 53.2)
+        self.assertGreater(east, -6.1)
+        self.assertGreater(north, 53.4)
+
     def test_terrain_coverage_requires_every_global_fallback_tile(self):
         bounds = (-6.4, 53.2, -6.1, 53.4)
         required = dem_tiles(bounds)

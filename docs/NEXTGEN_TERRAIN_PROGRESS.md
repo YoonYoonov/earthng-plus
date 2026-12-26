@@ -342,13 +342,13 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - The far DEM planner now rejects a requested footprint beyond the global Mercator elevation source limit instead of clipping it and issuing a false complete-coverage certificate.
 
 
-## 2026-12-27 — Background EGFT reads
+## 2026-12-27 — Background EGFT worker pipeline
 
-- Added a dedicated `farRead` job to the existing tileworker VM protocol. Worker VMs read/decompress mounted EGFT files in bounded slices and stage the resulting bytes under the existing temporary worker directory.
-- Connected the hidden NextGen streamer to the already-running world worker pool. It submits a bounded number of reads per update, polls completion messages, then parses staged bytes and creates ProceduralMesh objects on GE Lua only.
-- Engine object creation and visibility remain on the owning game-engine thread; worker VMs never create scene objects or touch collision state.
-- If the worker pool is configured but all workers are busy, far reads remain queued instead of falling back to synchronous archive IO on the render thread. Without a worker pool, the previous synchronous path remains available.
-- Added protocol and streamer lifecycle tests for staged reads, completion, cleanup, and delayed mesh creation. CI/runtime results are pending.
+- Initially added `farRead` for chunked archive staging, then advanced the active streamer to `farPrepare`: worker VMs now read, decode, validate and numerically prepare EGFT tiles into EGM1.
+- The legacy `farRead` branch remains for compatibility. The active streamer accepts `farPrepared` results; without a worker pool, the original synchronous EGFT read/parse path remains available.
+- Worker VMs never create scene objects or touch visibility/collision state. GE Lua owns the final BeamNG value construction and ProceduralMesh lifecycle.
+- Worker jobs are submitted nearest-first and do not fall back to synchronous ZIP IO when the configured pool is busy.
+- Protocol and streamer tests cover staged worker output and delayed GE mesh creation. CI/runtime results are pending.
 
 ## 2026-12-27 — Bounded decoded-tile RAM cache
 

@@ -405,6 +405,83 @@ def build_and_append_terrain_tiles(archive, terrain, kernels, tile_specs, *,
     )
 
 
+DEFAULT_HORIZON_RADIUS = 80_000.0
+DEM_FETCH_MARGIN = 20_000.0
+
+
+def expand_geographic_coverage(frame, coverage, radius=DEFAULT_HORIZON_RADIUS):
+    """A rectangular projected-XY footprint around the content coverage.
+
+    This is deliberately independent of OSM features: the returned area is terrain-only.
+    The rectangle guarantees a complete square tile lattice can be checked and exported;
+    callers must still verify DEM availability for every planned tile before certifying it.
+    """
+    radius = _finite_scalar(radius, "far horizon radius", nonnegative=True)
+    if radius <= 0:
+        raise ValueError("far horizon radius must be positive")
+    local = []
+    for bounds in coverage:
+        if len(bounds) != 4:
+            raise ValueError("geographic coverage boxes must contain four coordinates")
+        west, south, east, north = (
+            _finite_scalar(v, "geographic coverage coordinate") for v in bounds)
+        if east <= west or north <= south:
+            raise ValueError("geographic coverage boxes must have positive area")
+        lon = np.array([west, east, west, east], dtype=np.float64)
+        lat = np.array([south, south, north, north], dtype=np.float64)
+        x, y = frame.local(lon, lat)
+        local.append((float(np.min(x)), float(np.min(y)),
+                      float(np.max(x)), float(np.max(y))))
+    if not local:
+        raise ValueError("far terrain requires nonempty content coverage")
+    x0 = min(v[0] for v in local) - radius
+    y0 = min(v[1] for v in local) - radius
+    x1 = max(v[2] for v in local) + radius
+    y1 = max(v[3] for v in local) + radius
+    x = np.array([x0, x1, x0, x1], dtype=np.float64)
+    y = np.array([y0, y0, y1, y1], dtype=np.float64)
+    lon, lat = frame.geographic(x, y)
+    result = [float(np.min(lon)), float(np.min(lat)),
+              float(np.max(lon)), float(np.max(lat))]
+    if not all(math.isfinite(v) for v in result) or result[2] <= result[0] or result[3] <= result[1]:
+        raise ValueError("expanded far terrain footprint is invalid")
+    return [result]
+
+
+def expand_dem_index(index, radius=DEFAULT_HORIZON_RADIUS, margin=DEM_FETCH_MARGIN):
+    """Add terrain-only geographic coverage for global and regional DEM acquisition.
+
+    Providers consume only each entry's geographic coverage; the synthetic entry is never
+    written to or used as an OSM source index. A margin absorbs projection and tile-edge rounding.
+    """
+    radius = _finite_scalar(radius, "far horizon radius", nonnegative=True)
+    margin = _finite_scalar(margin, "far DEM fetch margin", nonnegative=True)
+    entries = index.get("tiles", {})
+    boxes = [entry.get("coverage") for entry in entries.values()
+             if isinstance(entry, dict) and isinstance(entry.get("coverage"), (list, tuple))
+             and len(entry["coverage"]) == 4]
+    if not boxes:
+        raise ValueError("cannot expand far DEM coverage without source tile bounds")
+    west = min(float(b[0]) for b in boxes)
+    south = min(float(b[1]) for b in boxes)
+    east = max(float(b[2]) for b in boxes)
+    north = max(float(b[3]) for b in boxes)
+    from pyproj import Transformer
+    forward = Transformer.from_crs("EPSG:4326", "EPSG:3857", always_xy=True)
+    inverse = Transformer.from_crs("EPSG:3857", "EPSG:4326", always_xy=True)
+    xs, ys = forward.transform([west, east, west, east], [south, south, north, north])
+    pad = radius + margin
+    lon, lat = inverse.transform([min(xs)-pad, max(xs)+pad, min(xs)-pad, max(xs)+pad],
+                                 [min(ys)-pad, min(ys)-pad, max(ys)+pad, max(ys)+pad])
+    lat = np.clip(np.asarray(lat, dtype=np.float64), -85.0, 85.0)
+    expanded = [float(np.min(lon)), float(np.min(lat)),
+                float(np.max(lon)), float(np.max(lat))]
+    result = dict(index)
+    result["tiles"] = dict(entries)
+    result["tiles"]["__nextgen_far_dem__"] = {"coverage": expanded}
+    return result
+
+
 def plan_coverage_tiles(coverage, *, level=4, max_tiles=250_000):
     """Return a deterministic, deduplicated tile lattice intersecting local XY coverage.
 

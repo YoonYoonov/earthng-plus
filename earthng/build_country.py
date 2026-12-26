@@ -1057,7 +1057,7 @@ def _region_end(archive, ctx, emit, cover_meta=None, vegetation=None, look=None,
             import far_tile_pack
             import native_tool
             kernels = native_tool.kernels()
-            if kernels is None or not hasattr(kernels, 'far_local_mesh'):
+            if kernels is None or not getattr(kernels, 'has_far_mesh', False):
                 raise RuntimeError('NextGen far export requires the native earthng far-local-mesh kernel')
             planned = far_tile_pack.plan_geographic_coverage(
                 frame, coverage, level=nextgen_far_level, max_tiles=10000)

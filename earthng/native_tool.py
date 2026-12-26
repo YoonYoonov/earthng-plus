@@ -183,6 +183,15 @@ class Kernels:
                                              ctypes.POINTER(ctypes.c_double)]
             lib.earthng_far_rtin.restype = ctypes.c_int32
 
+        self.has_far_metrics = hasattr(lib, 'earthng_far_normal_error') and hasattr(lib, 'earthng_far_skirt_depth')
+        if self.has_far_metrics:
+            lib.earthng_far_normal_error.argtypes = [ctypes.c_size_t, P, P, ctypes.c_double,
+                                                     ctypes.POINTER(ctypes.c_double)]
+            lib.earthng_far_normal_error.restype = ctypes.c_int32
+            lib.earthng_far_skirt_depth.argtypes = [ctypes.c_double, ctypes.c_double,
+                                                    ctypes.POINTER(ctypes.c_double)]
+            lib.earthng_far_skirt_depth.restype = ctypes.c_int32
+
         D = ctypes.c_void_p
         lib.earthng_dem_open.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_int32, ctypes.c_uint32,
                                          ctypes.c_double, ctypes.c_double, ctypes.c_double]
@@ -223,6 +232,32 @@ class Kernels:
         if status != 0:
             raise RuntimeError(f'far RTIN kernel failed (status {status})')
         return triangles[:count.value].copy(), surface, worst.value
+
+    def far_normal_error(self, reference, model, spacing):
+        """Reference far-field normal-space error for two matching square grids."""
+        import numpy as np
+        if not self.has_far_metrics:
+            raise RuntimeError('loaded native library does not export far LOD metric functions')
+        reference = np.ascontiguousarray(reference, dtype=np.float64)
+        model = np.ascontiguousarray(model, dtype=np.float64)
+        if reference.ndim != 2 or reference.shape != model.shape or reference.shape[0] != reference.shape[1]:
+            raise ValueError('far normal error expects matching square grids')
+        out = self.ctypes.c_double()
+        status = self.lib.earthng_far_normal_error(reference.shape[0], reference.ctypes.data, model.ctypes.data,
+                                                   float(spacing), self.ctypes.byref(out))
+        if status:
+            raise ValueError('invalid far normal-error arguments')
+        return out.value
+
+    def far_skirt_depth(self, size, error):
+        """Reference farfield skirt depth in metres."""
+        if not self.has_far_metrics:
+            raise RuntimeError('loaded native library does not export far LOD metric functions')
+        out = self.ctypes.c_double()
+        status = self.lib.earthng_far_skirt_depth(float(size), float(error), self.ctypes.byref(out))
+        if status:
+            raise ValueError('invalid far skirt arguments')
+        return out.value
 
     def dem(self, cache, zoom, crs, cx, cy, lift):
         """A native fast_sources.Terrain (and Despiked) of the frame crs, or None for a CRS

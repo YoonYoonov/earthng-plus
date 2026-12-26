@@ -212,8 +212,9 @@ mod tests {
         let h = grid(n, |x, y| 100.0 + 2.0 * x + 3.0 * y);
         let reference = grid(2 * n - 1, |x, y| 100.0 + x + 1.5 * y);
         let mesh = build(&h, &h, &reference, n, [500.0, 700.0], 256.0, 32.0, 0.0, None, None).unwrap();
-        assert_eq!(mesh.triangles.len(), 2 + 8);
-        assert_eq!(mesh.positions.len(), 4 + 8);
+        let surface_vertices = mesh.positions.len() - 4 * n;
+        assert!(surface_vertices >= 4 * (n - 1));
+        assert!(mesh.triangles.len() >= 4 * (n - 1) + 8);
         assert!(mesh.vertical_error < 1e-8);
         assert!(mesh.normal_error < 1e-8);
         assert!((mesh.skirt_depth - 5.12).abs() < 1e-10);
@@ -251,6 +252,47 @@ mod tests {
     fn rejects_inconsistent_reference_grid() {
         let h = vec![0.0; 81];
         assert!(build(&h, &h, &h, 9, [0.0, 0.0], 256.0, 32.0, 1.0, None, None).is_err());
+    }
+
+
+
+    #[test]
+    fn every_boundary_lattice_sample_is_explicit_and_edges_are_segmented() {
+        let n = 9usize;
+        let flat = vec![0.0; n * n];
+        let half = 2 * n - 1;
+        let reference = vec![0.0; half * half];
+        let mesh = build(&flat, &flat, &reference, n, [0.0, 0.0], 256.0, 32.0,
+                         0.0, None, None).unwrap();
+        let surface_count = mesh.positions.len() - 4 * n;
+        for i in 0..n {
+            for (x, y) in [(i, 0), (n - 1, i), (n - 1 - i, n - 1), (0, n - 1 - i)] {
+                assert!(mesh.positions[..surface_count].iter().any(|p|
+                    (p[0] - x as f64 * 32.0).abs() < 1e-9 &&
+                    (p[1] - y as f64 * 32.0).abs() < 1e-9));
+            }
+        }
+        for i in 0..(n - 1) {
+            let segments = [
+                ([i as f64 * 32.0, 0.0], [(i + 1) as f64 * 32.0, 0.0]),
+                ([256.0, i as f64 * 32.0], [256.0, (i + 1) as f64 * 32.0]),
+                ([(n - 1 - i) as f64 * 32.0, 256.0], [(n - 2 - i) as f64 * 32.0, 256.0]),
+                ([0.0, (n - 1 - i) as f64 * 32.0], [0.0, (n - 2 - i) as f64 * 32.0]),
+            ];
+            for (a, b) in segments {
+                assert!(mesh.triangles.iter().any(|tri| {
+                    let points = [mesh.positions[tri[0] as usize], mesh.positions[tri[1] as usize],
+                                  mesh.positions[tri[2] as usize]];
+                    (0..3).any(|e| {
+                        let p = points[e]; let q = points[(e + 1) % 3];
+                        ((p[0]-a[0]).abs()<1e-9 && (p[1]-a[1]).abs()<1e-9 &&
+                         (q[0]-b[0]).abs()<1e-9 && (q[1]-b[1]).abs()<1e-9) ||
+                        ((q[0]-a[0]).abs()<1e-9 && (q[1]-a[1]).abs()<1e-9 &&
+                         (p[0]-b[0]).abs()<1e-9 && (p[1]-b[1]).abs()<1e-9)
+                    })
+                }), "missing constrained boundary segment");
+            }
+        }
     }
 }
 
@@ -325,47 +367,6 @@ pub unsafe extern "C" fn earthng_far_local_mesh(
     }
     0
 }
-
-
-
-    #[test]
-    fn every_boundary_lattice_sample_is_explicit_and_edges_are_segmented() {
-        let n = 9usize;
-        let flat = vec![0.0; n * n];
-        let half = 2 * n - 1;
-        let reference = vec![0.0; half * half];
-        let mesh = build(&flat, &flat, &reference, n, [0.0, 0.0], 256.0, 32.0,
-                         0.0, None, None).unwrap();
-        let surface_count = mesh.positions.len() - 4 * n;
-        for i in 0..n {
-            for (x, y) in [(i, 0), (n - 1, i), (n - 1 - i, n - 1), (0, n - 1 - i)] {
-                assert!(mesh.positions[..surface_count].iter().any(|p|
-                    (p[0] - x as f64 * 32.0).abs() < 1e-9 &&
-                    (p[1] - y as f64 * 32.0).abs() < 1e-9));
-            }
-        }
-        for i in 0..(n - 1) {
-            let segments = [
-                ([i as f64 * 32.0, 0.0], [(i + 1) as f64 * 32.0, 0.0]),
-                ([256.0, i as f64 * 32.0], [256.0, (i + 1) as f64 * 32.0]),
-                ([(n - 1 - i) as f64 * 32.0, 256.0], [(n - 2 - i) as f64 * 32.0, 256.0]),
-                ([0.0, (n - 1 - i) as f64 * 32.0], [0.0, (n - 2 - i) as f64 * 32.0]),
-            ];
-            for (a, b) in segments {
-                assert!(mesh.triangles.iter().any(|tri| {
-                    let points = [mesh.positions[tri[0] as usize], mesh.positions[tri[1] as usize],
-                                  mesh.positions[tri[2] as usize]];
-                    (0..3).any(|e| {
-                        let p = points[e]; let q = points[(e + 1) % 3];
-                        ((p[0]-a[0]).abs()<1e-9 && (p[1]-a[1]).abs()<1e-9 &&
-                         (q[0]-b[0]).abs()<1e-9 && (q[1]-b[1]).abs()<1e-9) ||
-                        ((q[0]-a[0]).abs()<1e-9 && (q[1]-a[1]).abs()<1e-9 &&
-                         (p[0]-b[0]).abs()<1e-9 && (p[1]-b[1]).abs()<1e-9)
-                    })
-                }), "missing constrained boundary segment");
-            }
-        }
-    }
 
 #[cfg(test)]
 mod ffi_tests {

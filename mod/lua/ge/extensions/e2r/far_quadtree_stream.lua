@@ -63,6 +63,10 @@ function M.buildIndex(descriptor, manifest)
         return nil, 'EGFT manifest LOD levels do not match region descriptor'
       end
     end
+    if manifest.minLevel ~= nil and tonumber(manifest.minLevel) ~= minLevel
+        or manifest.maxLevel ~= nil and tonumber(manifest.maxLevel) ~= maxLevel then
+      return nil, 'EGFT manifest LOD range does not match region descriptor'
+    end
   end
 
   local index = {level = minLevel, minLevel = minLevel, maxLevel = maxLevel, levels = levels,

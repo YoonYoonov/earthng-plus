@@ -334,6 +334,54 @@ class PoolTests(unittest.TestCase):
         ''')
 
 
+    def test_far_prepare_decodes_and_stages_prepared_mesh_payload(self):
+        lua = self.make(1)
+        lua.execute("""
+          local realOpen = io.open
+          local source = 'EGFT-source-payload'
+          io.open = function(path, mode)
+            if path == '/mounted/far/source.egft' and mode == 'rb' then
+              local read = false
+              return {
+                read = function()
+                  if read then return nil end
+                  read = true
+                  return source
+                end,
+                close = function() end,
+              }
+            end
+            return realOpen(path, mode)
+          end
+          package.loaded['ge/extensions/e2r/far_tile_pack'] = {
+            parse = function(bytes, expected)
+              assert(bytes == source and expected.level == 5 and expected.x == 12 and expected.y == -3)
+              return {level = 5, x = 12, y = -3}
+            end,
+          }
+          package.loaded['ge/extensions/e2r/far_quadtree_prepare'] = {
+            encode = function(tile, record, opts)
+              assert(tile.level == 5 and record.zOrigin == 20 and opts.sink == 2)
+              return {'prepared-', 'mesh'}, 14
+            end,
+          }
+          local id = workers.submit({
+            kind = 'farPrepare', source = '/mounted/far/source.egft',
+            i = 5, j = 12, k = -3,
+            record = {bounds = {0, 0, 256, 256}, zOrigin = 20},
+            sink = 2, uvMode = 'planar',
+          })
+          assert(id, 'far prepare job submitted')
+          settle(8)
+          local parts = workers.parts(id)
+          assert(parts and #parts == 2, 'prepared result and completion are returned')
+          assert(parts[1].kind == 'farPrepared' and parts[1].a:sub(-4) == '.egm', 'prepared payload path')
+          assert(parts[1].bytes == 14, 'prepared byte count')
+          assert(parts[2].kind == 'done', 'worker completion')
+          assert(written[parts[1].a] == 'prepared-mesh', 'worker wrote prepared geometry')
+          assert(workers.stats().done == 1, 'worker pool records completion')
+        """)
+
     def test_far_egft_read_runs_in_worker_vm_and_stages_payload(self):
         lua = self.make(1)
         lua.execute("""

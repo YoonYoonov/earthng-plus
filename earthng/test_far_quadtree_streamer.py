@@ -176,6 +176,50 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertEqual(stats.pending, 0)
         self.assertEqual(stats.queuedCreate, 0)
 
+    def test_readiness_waits_for_stale_tile_cleanup_after_camera_move(self):
+        descriptor, manifest = self.fixture()
+        engine = self.lua.execute("""
+          local E = {created = {}, deleted = {}}
+          function E:create(name, mesh, position)
+            local obj = {name = name}; self.created[#self.created + 1] = obj; return obj
+          end
+          function E:setVisible(obj, visible) end
+          function E:destroy(obj) self.deleted[#self.deleted + 1] = obj.name end
+          return E
+        """)
+        tile_payload = self.lua.execute("""
+          local ffi = require('ffi')
+          return {
+            vertexCount = 3, triangleCount = 1,
+            positions = ffi.new('float[9]', {0,0,0, 100,0,0, 0,100,0}),
+            normals = ffi.new('float[9]', {0,0,1, 0,0,1, 0,0,1}),
+            paletteUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            planarUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            indices = ffi.new('uint32_t[3]', {0,1,2})
+          }
+        """)
+        read = self.lua.eval("function(payload) return function() return payload end end")(tile_payload)
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "material": "e2rfar_grass", "radius": 120,
+            "createBudget": 8, "removeBudget": 0, "visible": False, "readTile": read,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        stats, update_error = instance.update(instance, 0, 0)
+        self.assertIsNone(update_error)
+        self.assertTrue(stats.ready)
+        stats, update_error = instance.update(instance, 1024, 0)
+        self.assertIsNone(update_error)
+        self.assertFalse(stats.ready)
+        self.assertGreater(stats.staleCached, 0)
+        instance.removeBudget = 8
+        stats, update_error = instance.update(instance, 1024, 0)
+        self.assertIsNone(update_error)
+        self.assertTrue(stats.ready)
+        self.assertEqual(stats.staleCached, 0)
+        self.assertGreater(len(engine.deleted), 0)
+
     def test_readiness_rejects_missing_selected_coverage(self):
         descriptor, manifest = self.fixture()
         # Rebuild the Lua array without one root tile (avoid sparse Lua arrays).

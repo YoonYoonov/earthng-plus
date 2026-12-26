@@ -96,6 +96,38 @@ class FarQuadtreeStreamTests(unittest.TestCase):
         self.assertGreaterEqual(len(levels), 2)
         self.assertTrue(levels.issubset({4, 5, 6}))
 
+    def test_keeps_complete_parent_when_child_coverage_is_partial(self):
+        descriptor = self.descriptor
+        descriptor.farQuadtree.level = 5
+        descriptor.farQuadtree.levels = self.lua.table_from([5, 6])
+        descriptor.farQuadtree.minLevel = 5
+        descriptor.farQuadtree.maxLevel = 6
+        size = 256 * (2 ** 6)
+        records = [self.lua.table_from({
+            "level": 6, "x": 0, "y": 0,
+            "path": "earthng/countries/ua/far/v1/regions/test-region/tiles/6/0/0.egft",
+            "bounds": self.lua.table_from([0, 0, size, size]), "zOrigin": 100,
+        })]
+        # Three children are present, but the fourth is deliberately absent.
+        child_size = size / 2
+        for x, y in [(0, 0), (1, 0), (0, 1)]:
+            records.append(self.lua.table_from({
+                "level": 5, "x": x, "y": x,
+                "path": f"earthng/countries/ua/far/v1/regions/test-region/tiles/5/{x}/{x}.egft",
+                "bounds": self.lua.table_from([x*child_size, y*child_size, (x+1)*child_size, (y+1)*child_size]),
+                "zOrigin": 100,
+            }))
+        manifest = self.lua.table_from({
+            "schema": "earthng-far-quadtree-v1", "formatVersion": 1,
+            "tileCount": len(records), "tiles": self.lua.table_from(records),
+            "levels": self.lua.table_from([5, 6]), "minLevel": 5, "maxLevel": 6,
+        })
+        index, error = self.stream.buildIndex(descriptor, manifest)
+        self.assertIsNone(error)
+        selected, stats = self.stream.selectAvailable(index, 0, 0, self.lua.table_from({"radius": 1000}))
+        self.assertTrue(any(tile.level == 6 and tile.i == 0 and tile.j == 0 for tile in selected))
+        self.assertFalse(any(tile.level == 5 for tile in selected))
+
     def test_rejects_manifest_level_list_mismatch(self):
         descriptor = self.descriptor
         descriptor.farQuadtree.levels = self.lua.table_from([2])

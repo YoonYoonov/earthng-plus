@@ -150,11 +150,11 @@ The DEM footprint planner also refuses to certify coverage beyond the global Mer
 - The current regional pack cannot replace the legacy 80 km horizon. Full DEM footprint, coarse coverage, safe hybrid rendering, and performance work remain outstanding.
 - All work stays on `feature/nextgen-terrain`. Stable `development` is not to be merged, reset, or otherwise changed during this experiment.
 
-## Background EGFT IO stage (2026-12-27)
+## Background EGFT worker pipeline (2026-12-27)
 
-The streamer now has an initial asynchronous archive-read path using the existing tileworker VM pool. Worker VMs read mounted EGFT payloads in bounded chunks and stage them to the worker temp directory. GE Lua receives completion messages, reads/parses the staged payload, converts it to a mesh, and alone performs engine object creation/visibility changes. This deliberately does not move scene graph or collision operations off the engine thread.
+The streamer uses the existing tileworker VM pool for `farPrepare` jobs. Worker VMs read mounted EGFT payloads in bounded chunks, decode and validate the arrays, apply tile z-origin/sink and the region colour-map UV transform, then write a compact EGM1 prepared payload. GE Lua reads and validates EGM1, constructs the BeamNG-specific point/face/UV values, and owns ProceduralMesh creation and visibility. Worker VMs never create scene objects or touch collision state.
 
-When a configured pool has no free worker, the streamer queues the read rather than performing ZIP IO synchronously. A no-pool fallback retains the existing synchronous path. The current implementation is a first pipeline stage: mesh conversion and object creation are still measured and bounded on GE Lua, and no performance improvement is claimed until tests and in-game profiling confirm it.
+Jobs are submitted nearest-first. If the configured pool has no free worker, the tile remains queued instead of falling back to synchronous ZIP IO. The no-worker fallback retains the original synchronous EGFT path. The legacy `farRead` worker branch remains for compatibility. This stage moves EGFT parsing and numeric preparation away from the game-engine update thread, but engine-specific value construction and object creation still run on GE Lua; no performance gain is claimed until CI and in-game profiling confirm it.
 
 ### Bounded decoded-tile cache
 

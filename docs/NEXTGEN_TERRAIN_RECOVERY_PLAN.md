@@ -135,6 +135,13 @@ The exporter now:
 
 Regression tests cover projected footprint expansion, DEM index isolation, and missing global DEM tiles. This is the first actual terrain-only expansion stage, not yet proof of a visually complete BeamNG horizon. The full 80 km pack must still be built and checked for archive size, tile coverage, edge continuity, mesh transitions, and runtime performance before handoff.
 
+## Runtime profiling added (2026-12-27)
+
+The EGFT streamer now records per-update CPU timings for tile archive read/decode, mesh conversion, BeamNG object creation, visibility changes, removal, and total update time. Each phase exposes last-call, cumulative, maximum and call-count fields in the streamer stats, along with active create/remove budgets. This is diagnostic instrumentation only; no worker count or frame budget was raised without measurements. A Lua lifecycle regression test asserts the timing fields are populated.
+
+The DEM footprint planner also refuses to certify coverage beyond the global Mercator elevation source latitude limit rather than silently clipping the polar edge and claiming a complete horizon.
+
+
 ## Current implementation state
 
 - EGFT v1 serializer/reader, native RTIN far-mesh kernel, seam checks, sparse quadtree selection, and a BeamNG preview streamer exist.

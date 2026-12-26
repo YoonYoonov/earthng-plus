@@ -279,6 +279,7 @@ end
 
 function M:update(cameraX, cameraY)
   local updateStarted = clockMs()
+  self.stats.dataCacheHitsLastUpdate = 0
   local selected, selectionStats = stream.selectAvailable(self.index, cameraX, cameraY,
     {radius = self.radius})
   if not selected then return nil, selectionStats end
@@ -331,6 +332,9 @@ function M:update(cameraX, cameraY)
         local made, handle = pcall(self.engine.create, self.engine, name, mesh.mesh, mesh.position)
         recordPhase(self.stats, 'create', clockMs() - createStarted)
         if not made or not handle then
+          -- Keep a valid decoded tile for a later retry; the failure was in
+          -- engine object creation, not in the archive payload.
+          cacheDecoded(self, key, decoded)
           self.stats.failed = self.stats.failed + 1
           self.stats.lastError = tostring(made and 'engine adapter returned no object' or handle)
         else

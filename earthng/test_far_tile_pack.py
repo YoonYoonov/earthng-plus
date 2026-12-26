@@ -15,7 +15,7 @@ def mesh():
         "palette_uv": np.array([[0, 0], [1, 0], [0, 1]], dtype=float),
         "planar_uv": np.array([[0, 0], [1, 0], [0, 1]], dtype=float),
         "triangles": np.array([[0, 1, 2]], dtype=np.uint32),
-        "vertical_error": 0.1, "normal_error": 0.2,
+        "z_origin": 120.0, "vertical_error": 0.1, "normal_error": 0.2,
         "skirt_depth": 2.0, "sink": 0.5,
     }
 

@@ -194,3 +194,17 @@ Do not duplicate the near OSM building/vegetation pipeline or generate a second 
 - In BeamNG, inspect distant forest edges, town silhouettes, towers, camera movement, and collision rebuild behaviour.
 
 This audit is a design prerequisite, not an implementation claim. Until this layer is split and tested, the NextGen renderer must not be described as preserving the complete far-field world content.
+
+
+### Implemented: preserve legacy far content during terrain handoff (2026-12-27)
+
+The first implementation stage now exists on `feature/nextgen-terrain`:
+
+- `far.lua` has a reversible content-only mode. It keeps the EGF1 raster state and emits the existing canopy/roof/wall content meshes while suppressing legacy ground-material quads and terrain skirts.
+- Existing combined legacy objects are hidden immediately and sent through the existing bounded deletion queue. The mode clears the old level plan so the next legacy update rebuilds content-only bands.
+- A test-facing `buildContentLevels` entry point exercises the same content-only mesh path without changing the normal full-terrain builder.
+- The NextGen handoff now switches the legacy renderer into content-only mode instead of calling `far.reset()`. The EGF1 content system remains active while EGFT supplies the terrain surface.
+- Rollback hides NextGen first and restores full legacy generation. If a legacy batch is mid-flight, the rollback falls back to a full legacy reset/rebuild rather than leaving a partially switched renderer.
+- Added regression tests for canopy-only mesh output and reversible retirement of combined legacy objects.
+
+This is the first source-level split, not yet proof that every building/forest class survives visually. The tests must pass, the installed Lua modules must be refreshed, and BeamNG must verify content density, camera movement, collision rebuilds and the terrain/content overlap. NextGen handoff remains blocked by the existing incomplete 80 km horizon certificate in the current Dublin pack.

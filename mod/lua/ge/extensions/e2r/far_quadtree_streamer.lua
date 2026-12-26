@@ -202,11 +202,22 @@ function M:update(cameraX, cameraY)
   for key in pairs(self.cache) do
     if not plan.desired[key] then staleCached = staleCached + 1 end
   end
+  local visibilityConsistent = true
+  for key, entry in pairs(self.cache) do
+    local expectedVisible = self.visible and plan.desired[key] == true
+    if entry.visible ~= expectedVisible then
+      visibilityConsistent = false
+      break
+    end
+  end
   self.stats.selectedCached = selectedCached
   self.stats.pending = pendingCount
   self.stats.staleCached = staleCached
+  self.stats.visibilityConsistent = visibilityConsistent
   -- An empty selection is not a valid hand-off: it can mean the camera is
   -- outside the exported region, not that an empty world is fully loaded.
+  -- Visibility consistency matters too: a failed reveal/hide must never allow
+  -- the world extension to report a successful renderer hand-off.
   self.stats.ready = #selected > 0
     and selectionStats.missing == 0
     and selectedCached == #selected
@@ -214,6 +225,8 @@ function M:update(cameraX, cameraY)
     and plan.queuedRemove == 0
     and pendingCount == 0
     and staleCached == 0
+    and visibilityOk
+    and visibilityConsistent
   return self.stats
 end
 

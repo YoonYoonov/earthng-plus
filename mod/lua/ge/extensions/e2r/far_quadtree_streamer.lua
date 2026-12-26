@@ -162,12 +162,19 @@ function M:update(cameraX, cameraY)
   end
   local pendingCount = 0
   for _ in pairs(self.pending) do pendingCount = pendingCount + 1 end
+  local staleCached = 0
+  for key in pairs(self.cache) do
+    if not plan.desired[key] then staleCached = staleCached + 1 end
+  end
   self.stats.selectedCached = selectedCached
   self.stats.pending = pendingCount
+  self.stats.staleCached = staleCached
   self.stats.ready = selectionStats.missing == 0
     and selectedCached == #selected
     and plan.queuedCreate == 0
+    and plan.queuedRemove == 0
     and pendingCount == 0
+    and staleCached == 0
   return self.stats
 end
 

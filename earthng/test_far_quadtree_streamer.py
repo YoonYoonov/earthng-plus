@@ -25,6 +25,15 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
             self.lua.execute(
                 "package.preload[%r] = function() return dofile(%r) end" % (name, str(path))
             )
+        self.lua.execute("""
+          package.preload['ge.extensions.e2r.far'] = function()
+            return {meshConstructors = function()
+              return function(x,y,z) return {x=x,y=y,z=z} end,
+                function(v,n,u) return {v=v,n=n,u=u} end,
+                function(u,v) return {u=u,v=v} end
+            end}
+          end
+        """)
         self.streamer = self.lua.execute(MODULE.read_text(encoding="utf-8"))
 
     def fixture(self):
@@ -50,6 +59,19 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
             "tileCount": len(records), "tiles": self.lua.table_from(records),
         })
         return descriptor, manifest
+
+    def test_beamng_constructor_reuses_far_mesh_value_types(self):
+        descriptor, manifest = self.fixture()
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest,
+            "material": "e2rfar_grass", "uvMode": "planar",
+        })
+        instance, error = self.streamer.newBeamNG(config)
+        self.assertIsNone(error)
+        self.assertIsNotNone(instance)
+        self.assertIsNotNone(instance.meshOptions.point)
+        self.assertIsNotNone(instance.meshOptions.corner)
+        self.assertIsNotNone(instance.meshOptions.uv)
 
     def test_streamer_creates_tiles_with_bounded_budget(self):
         descriptor, manifest = self.fixture()

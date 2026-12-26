@@ -60,6 +60,9 @@ class MixedLodStitchTests(unittest.TestCase):
     def test_inserts_fine_boundary_sample_and_splits_incident_triangle(self):
         coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
         fine = tile(4, (4.0, 0.0, 6.0, 2.0), [100.0, 101.0, 102.0])
+        # Fine edge is the canonical source and differs slightly at coarse lattice knots.
+        fine["mesh"]["surface"][:, 0] += 0.1
+        fine["mesh"]["positions"][[0, 3, 6], 2] += 0.1
         before = len(coarse["mesh"]["positions"])
         stitch_tile(coarse, [fine])
         mesh = coarse["mesh"]
@@ -67,6 +70,10 @@ class MixedLodStitchTests(unittest.TestCase):
         matches = [i for i,p in enumerate(mesh["positions"])
                    if abs(p[0]-4.0)<1e-8 and abs(p[1]-1.0)<1e-8 and abs(p[2]-1.0)<1e-8]
         self.assertEqual(len(matches), 1)
+        self.assertAlmostEqual(mesh["positions"][matches[0]][2], 1.0)
+        # Existing coarse edge knots are snapped to the same canonical profile.
+        self.assertAlmostEqual(mesh["positions"][2][2], 0.1)
+        self.assertAlmostEqual(mesh["positions"][5][2], 2.1)
         self.assertGreater(len(mesh["positions"]), before)
         self.assertTrue(all(int(i) < len(mesh["positions"]) for i in mesh["triangles"].ravel()))
         # No original long boundary edge from y=0 to y=2 remains in surface triangles.

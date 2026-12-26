@@ -149,3 +149,9 @@ The DEM footprint planner also refuses to certify coverage beyond the global Mer
 - The latest runtime test exposed a physics-isolation defect: visible NextGen ProceduralMesh objects were not registered with the collision manager and therefore were not hidden during static collision rebuilds. The streamer now sets `collisionType=None` before `createMesh`; this change has a regression test and still needs an in-game physics verification.
 - The current regional pack cannot replace the legacy 80 km horizon. Full DEM footprint, coarse coverage, safe hybrid rendering, and performance work remain outstanding.
 - All work stays on `feature/nextgen-terrain`. Stable `development` is not to be merged, reset, or otherwise changed during this experiment.
+
+## Background EGFT IO stage (2026-12-27)
+
+The streamer now has an initial asynchronous archive-read path using the existing tileworker VM pool. Worker VMs read mounted EGFT payloads in bounded chunks and stage them to the worker temp directory. GE Lua receives completion messages, reads/parses the staged payload, converts it to a mesh, and alone performs engine object creation/visibility changes. This deliberately does not move scene graph or collision operations off the engine thread.
+
+When a configured pool has no free worker, the streamer queues the read rather than performing ZIP IO synchronously. A no-pool fallback retains the existing synchronous path. The current implementation is a first pipeline stage: mesh conversion and object creation are still measured and bounded on GE Lua, and no performance improvement is claimed until tests and in-game profiling confirm it.

@@ -1488,7 +1488,7 @@ end
 
 local function apply(on, radius)
   local info = scenetree.findObject('theLevelInfo')
-  if not info then return end
+  if not info then return false end
   if on then
     if not atmosphere then
       atmosphere = {visible = info:getField('visibleDistance', 0), fog = info:getField('fogDensity', 0),
@@ -1503,7 +1503,8 @@ local function apply(on, radius)
     info:setField('fogAtmosphereHeight', 0, atmosphere.height or '700')
     atmosphere = nil
   end
-  pcall(function() info:postApply() end)
+  local ok = pcall(function() info:postApply() end)
+  return ok
 end
 
 function M.reset()
@@ -1520,11 +1521,9 @@ end
 -- envelope. It may keep that envelope after the legacy far meshes are reset.
 function M.setNextGenVisibility(enabled, radius)
   if enabled then
-    apply(true, tonumber(radius) or FAR.VIEW)
-  else
-    apply(false)
+    return apply(true, tonumber(radius) or FAR.VIEW)
   end
-  return true
+  return apply(false)
 end
 
 -- the outer radius drawn now (0: none)

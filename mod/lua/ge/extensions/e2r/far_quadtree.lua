@@ -5,10 +5,10 @@
 -- Copyright (c) 2026 TecnaGamer. MIT License; see
 -- third_party/beamng-earth/LICENSE.
 --
--- This is the first offline/runtime-independent port slice: deterministic tile selection,
--- distance LOD, hysteresis and optional line-of-sight horizon culling. It does not yet
--- construct meshes, stream assets, or replace e2r/far.lua. Those require the matching
--- reference geometry and map-pack formats and are intentionally separate follow-up work.
+-- This selector provides deterministic tile selection, distance LOD, hysteresis and optional
+-- line-of-sight horizon culling. The EGFT v1 binary reader now exists in far_tile_pack.lua,
+-- but selection is not yet connected to pack loading or ProceduralMesh creation; e2r/far.lua
+-- remains the active renderer until that complete runtime path is tested.
 
 local M = {}
 

@@ -144,7 +144,7 @@ function M:update(cameraX, cameraY)
     local changed = {}
     for key, entry in pairs(self.cache) do
       local shouldShow = plan.desired[key] == true
-      if entry.visible ~= shouldShow then
+      if entry.visibilityError or entry.visible ~= shouldShow then
         local ok, err = pcall(self.engine.setVisible, self.engine, entry.handle, shouldShow)
         if ok then
           changed[#changed + 1] = {entry = entry, previous = entry.visible}
@@ -243,7 +243,7 @@ function M:setVisible(visible)
   visible = visible == true
   local changed, errors = {}, 0
   for _, entry in pairs(self.cache) do
-    if entry.visible ~= visible then
+    if entry.visibilityError or entry.visible ~= visible then
       local ok, err = pcall(self.engine.setVisible, self.engine, entry.handle, visible)
       if ok then
         changed[#changed + 1] = {entry = entry, previous = entry.visible}

@@ -72,8 +72,12 @@ class MixedLodStitchTests(unittest.TestCase):
         self.assertEqual(len(matches), 1)
         self.assertAlmostEqual(mesh["positions"][matches[0]][2], 1.0)
         # Existing coarse edge knots are snapped to the same canonical profile.
-        self.assertAlmostEqual(mesh["positions"][2][2], 0.1)
-        self.assertAlmostEqual(mesh["positions"][5][2], 2.1)
+        low_knot = next(p for p in mesh["positions"]
+                        if abs(p[0]-4.0)<1e-8 and abs(p[1])<1e-8)
+        high_knot = next(p for p in mesh["positions"]
+                         if abs(p[0]-4.0)<1e-8 and abs(p[1]-2.0)<1e-8)
+        self.assertAlmostEqual(low_knot[2], 0.1)
+        self.assertAlmostEqual(high_knot[2], 2.1)
         self.assertGreater(len(mesh["positions"]), before)
         self.assertTrue(all(int(i) < len(mesh["positions"]) for i in mesh["triangles"].ravel()))
         # Surface triangles retain positive XY winding after edge subdivision.

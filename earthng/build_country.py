@@ -169,10 +169,18 @@ class Despiked:
         native = getattr(self.terrain, 'native', None)
         return native() if native is not None else None
 
-    def sample(self, xy):
+    def sample(self, xy, smooth=False):
         xy = np.asarray(xy, dtype=float).reshape(-1, 2)
         if not len(xy):
             return np.array([])
+        if smooth:
+            # Smooth the already despiked surface, using the same symmetric five-tap
+            # filter as Terrain.sample. This keeps far tiles consistent with near terrain.
+            return (self.sample(xy) * 0.5
+                    + self.sample(xy + (GRID, 0.0)) * 0.125
+                    + self.sample(xy - (GRID, 0.0)) * 0.125
+                    + self.sample(xy + (0.0, GRID)) * 0.125
+                    + self.sample(xy - (0.0, GRID)) * 0.125)
         native = self.native()
         if native is not None:
             return native.despiked(xy, GRID, self.SPIKE)
@@ -977,7 +985,7 @@ def _worker_run(tasks):
 
 
 def _region_end(archive, ctx, emit, cover_meta=None, vegetation=None, look=None, cancel=None, record=None,
-                experiments=None):
+                experiments=None, nextgen_far_level=None):
     """Write a begun region's blocks as they finish, then its manifest. record (a list) also
     collects every written member, for _save_part."""
     store, core, region_id, frame, base = ctx['store'], ctx['core'], ctx['region_id'], ctx['frame'], ctx['base']
@@ -1045,6 +1053,29 @@ def _region_end(archive, ctx, emit, cover_meta=None, vegetation=None, look=None,
                     'tileSize': sources.TILE, 'cellSize': CELL, 'blockCells': binary.BLOCK,
                     'frame': frame.spec(), 'geo': geo, 'bounds': bounds, 'coverage': coverage,
                     'seaLevel': sources.LIFT, 'cellCount': len(present), 'blocks': manifest_blocks, **provenance}
+        if nextgen_far_level is not None:
+            import far_tile_pack
+            import native_tool
+            kernels = native_tool.kernels()
+            if kernels is None or not hasattr(kernels, 'far_local_mesh'):
+                raise RuntimeError('NextGen far export requires the native earthng far-local-mesh kernel')
+            planned = far_tile_pack.plan_geographic_coverage(
+                frame, coverage, level=nextgen_far_level, max_tiles=10000)
+            tile_specs = [spec for spec in planned
+                          if store.covered([spec['origin'][0], spec['origin'][1],
+                                            spec['origin'][0] + spec['size'],
+                                            spec['origin'][1] + spec['size']])]
+            if not tile_specs:
+                raise RuntimeError(f'{region_id}: no complete DEM-covered NextGen far tiles at L{nextgen_far_level}')
+            far_pack = far_tile_pack.build_and_append_terrain_tiles(
+                archive, store.terrain, kernels, tile_specs, namespace=region_id, record=record)
+            manifest['farQuadtree'] = {
+                'schema': far_tile_pack.SCHEMA,
+                'manifest': '/' + far_tile_pack.manifest_path(region_id),
+                'tileCount': far_pack['tileCount'],
+                'level': nextgen_far_level,
+            }
+            emit(f'NextGen far {region_id}: {far_pack["tileCount"]} complete L{nextgen_far_level} tiles')
         if landing is not None:
             manifest['landing'] = landing
         manifest['natureVersion'] = nature.VERSION
@@ -1072,7 +1103,8 @@ def _region_end(archive, ctx, emit, cover_meta=None, vegetation=None, look=None,
 
 
 # What a finished region of an export depends on besides its source index: the exporter's own code.
-_PART_CODE = ('build_country', 'country_format', 'fast_sources', 'fast_style', 'retail', 'nature', 'looks', 'landcover')
+_PART_CODE = ('build_country', 'country_format', 'fast_sources', 'fast_style', 'retail', 'nature', 'looks',
+              'landcover', 'far_tile_pack', 'native_tool')
 
 
 def _part_key(region, *settings):
@@ -1120,21 +1152,29 @@ def _replay_part(archive, part):
     for member in part['members']:
         if len(member) == 4:
             _write_deflated(archive, *member)
+        elif len(member) == 3 and member[0] == 'stored':
+            info = zipfile.ZipInfo(member[1], date_time=(2020, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_STORED
+            info.external_attr = 0o600 << 16
+            archive.writestr(info, member[2])
+        elif len(member) == 3 and member[0] == 'deflated':
+            _write(archive, member[1], member[2])
         else:
             _write_json(archive, *member)
     return part['result']
 
 
 def _export_region(archive, country_id, region, bbox, emit, jobs=1, landcover=(), cover_meta=None, vegetation=None,
-                   include=None, look=None, cancel=None):
+                   include=None, look=None, cancel=None, nextgen_far_level=None):
     """One region on its own (tests, one-region builds without a shared pool)."""
     ctx = _region_begin(country_id, region, bbox, emit, landcover, include, cancel)
-    return _region_end(archive, ctx, emit, cover_meta, vegetation, look, cancel)
+    return _region_end(archive, ctx, emit, cover_meta, vegetation, look, cancel,
+                       nextgen_far_level=nextgen_far_level)
 
 
 def build_country(country_id, title, version, regions, out, bbox=None, emit=print, jobs=1, landing=None, landcover=(), vegetation=None,
                   look=None, include=None, cancel=None, map_data=None, section=None, credits=(), experiments=None,
-                  photo_index=None, require_far=False, real_colour=False, extra=None):
+                  photo_index=None, require_far=False, real_colour=False, extra=None, nextgen_far_level=None):
     """Stream source blocks to ZIP64 and atomically replace the completed archive.
     real_colour: also the land's real colour from Sentinel-2 (s2_colour.py: the far map and the
     near sheets), read from the open archive while building; a build that cannot reach it keeps
@@ -1151,6 +1191,9 @@ def build_country(country_id, title, version, regions, out, bbox=None, emit=prin
         raise ValueError('country title and version must be nonempty strings')
     if not regions:
         raise ValueError('at least one --region or --sources package is required')
+    if nextgen_far_level is not None and (isinstance(nextgen_far_level, bool)
+            or not isinstance(nextgen_far_level, int) or not 0 <= nextgen_far_level <= 9):
+        raise ValueError('NextGen far level must be an integer in [0, 9]')
     for key, value in (vegetation or {}).items():
         if key not in ('treeLine', 'coniferStart') or not math.isfinite(value) or not 0 <= value <= 6000:
             raise ValueError('vegetation heights must be finite metres above sea level in 0..6000')
@@ -1221,14 +1264,14 @@ def build_country(country_id, title, version, regions, out, bbox=None, emit=prin
             # index did not change. Never resume a baseline part for a data-rich export.
             import fast_style
             settings = (bbox, look, include, cover_meta, vegetation, [str(p) for p in landcover or ()],
-                        bool(fast_style.POIS), experiments)
+                        bool(fast_style.POIS), experiments, nextgen_far_level)
 
             def end(region, ctx):
                 part = parts / _part_key(region, *settings)
                 members = []
                 try:
                     result = _region_end(archive, ctx, emit, cover_meta, vegetation, look, cancel, members,
-                                         experiments=experiments)
+                                         experiments=experiments, nextgen_far_level=nextgen_far_level)
                 except ValueError as exc:
                     skipped(region, exc)
                     _save_part(part, None, [('skip', str(exc))])
@@ -1845,7 +1888,8 @@ def run_job(path):
                 include=job.get('include'), map_data=map_data, section=job.get('section'),
                 photo_index=photo_index, require_far=job.get('require_far', False),
                 real_colour=job.get('real_colour', False),
-                credits=job.get('credits') or (), experiments=job.get('experiments'))
+                credits=job.get('credits') or (), experiments=job.get('experiments'),
+                nextgen_far_level=job.get('nextgen_far_level'))
         finally:
             fast_style.POIS = previous_pois
             if previous_env is None:
@@ -1909,6 +1953,8 @@ def main():
     parser.add_argument('--conifer-start', type=float, help='altitude at which untagged forest begins mixing conifers')
     parser.add_argument('--real-colour', action='store_true',
                         help="the land's real colour from Sentinel-2 (ESA WorldCover 2021 composite, CC BY 4.0; needs the network)")
+    parser.add_argument('--nextgen-far-level', type=int, choices=range(10), default=None,
+                        help='opt in to offline NextGen quadtree far tiles at one LOD level (0-9); requires native kernels')
     args = parser.parse_args()
     if args.job:
         try:
@@ -1929,7 +1975,7 @@ def main():
         vegetation = {k: v for k, v in (('treeLine', args.tree_line), ('coniferStart', args.conifer_start)) if v is not None}
         result = build_country(args.id, args.title, args.version, regions, args.out, args.bbox,
                                jobs=args.jobs, landing=args.landing, landcover=args.landcover, vegetation=vegetation,
-                               real_colour=args.real_colour)
+                               real_colour=args.real_colour, nextgen_far_level=args.nextgen_far_level)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
     print(result)

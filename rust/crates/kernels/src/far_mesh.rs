@@ -36,6 +36,56 @@ fn boundary_runs(n: usize) -> [Vec<usize>; 4] {
     ]
 }
 
+
+
+/// Expand RTIN triangles until every source-lattice sample along each tile edge
+/// is an explicit mesh vertex. This gives neighbouring tiles a common boundary
+/// chain even when their interior RTIN refinement differs.
+fn boundary_chain(a: usize, b: usize, n: usize) -> Option<Vec<usize>> {
+    let edge = n - 1;
+    let (ax, ay) = (a % n, a / n);
+    let (bx, by) = (b % n, b / n);
+    if ay == by && (ay == 0 || ay == edge) {
+        let step: isize = if bx >= ax { 1 } else { -1 };
+        return Some((0..=((bx as isize - ax as isize).abs()))
+            .map(|i| (ay * n) as isize + ax as isize + i * step)
+            .map(|v| v as usize).collect());
+    }
+    if ax == bx && (ax == 0 || ax == edge) {
+        let step: isize = if by >= ay { 1 } else { -1 };
+        return Some((0..=((by as isize - ay as isize).abs()))
+            .map(|i| (ay as isize + i * step) * n as isize + ax as isize)
+            .map(|v| v as usize).collect());
+    }
+    None
+}
+
+fn constrain_boundary_edges(faces: Vec<[u32; 3]>, n: usize) -> Vec<[u32; 3]> {
+    let mut pending = faces;
+    let mut output = Vec::new();
+    while let Some(face) = pending.pop() {
+        let mut split = false;
+        for edge in 0..3 {
+            let start = face[edge] as usize;
+            let end = face[(edge + 1) % 3] as usize;
+            let opposite = face[(edge + 2) % 3];
+            if let Some(chain) = boundary_chain(start, end, n) {
+                if chain.len() > 2 {
+                    for pair in chain.windows(2) {
+                        pending.push([pair[0] as u32, pair[1] as u32, opposite]);
+                    }
+                    split = true;
+                    break;
+                }
+            }
+        }
+        if !split {
+            output.push(face);
+        }
+    }
+    output
+}
+
 /// Build a complete local far tile. Heights and spacing are in metres.
 /// reference is a (2*n-1) square high-resolution grid sampled at half spacing.
 pub fn build(
@@ -61,6 +111,7 @@ pub fn build(
         for h in &mut geometry { *h = (*h / q).round_ties_even() * q; }
     }
     let (faces, surface, _) = build_rtin(&geometry, n, max_error)?;
+    let faces = constrain_boundary_edges(faces, n);
     let half = 2 * n - 1;
     let mut reference_model = Vec::with_capacity(half * half);
     let mut vertical_error = 0.0f64;
@@ -235,7 +286,7 @@ pub unsafe extern "C" fn earthng_far_local_mesh(
     let Some(reference_len) = half.checked_mul(half) else { return 1 };
     let Some(max_vertices) = samples.checked_add(4 * n) else { return 1 };
     let Some(max_triangles) = (n - 1).checked_mul(n - 1).and_then(|v| v.checked_mul(2))
-        .and_then(|v| v.checked_add(8 * (n - 1))) else { return 1 };
+        .and_then(|v| v.checked_add(12 * (n - 1))) else { return 1 };
     if vertex_capacity < max_vertices || triangle_capacity < max_triangles { return 2; }
     let elev = unsafe { std::slice::from_raw_parts(elev, samples) };
     let full = unsafe { std::slice::from_raw_parts(full, samples) };
@@ -276,6 +327,46 @@ pub unsafe extern "C" fn earthng_far_local_mesh(
 }
 
 
+
+    #[test]
+    fn every_boundary_lattice_sample_is_explicit_and_edges_are_segmented() {
+        let n = 9usize;
+        let flat = vec![0.0; n * n];
+        let half = 2 * n - 1;
+        let reference = vec![0.0; half * half];
+        let mesh = build(&flat, &flat, &reference, n, [0.0, 0.0], 256.0, 32.0,
+                         0.0, None, None).unwrap();
+        let surface_count = mesh.positions.len() - 4 * n;
+        for i in 0..n {
+            for (x, y) in [(i, 0), (n - 1, i), (n - 1 - i, n - 1), (0, n - 1 - i)] {
+                assert!(mesh.positions[..surface_count].iter().any(|p|
+                    (p[0] - x as f64 * 32.0).abs() < 1e-9 &&
+                    (p[1] - y as f64 * 32.0).abs() < 1e-9));
+            }
+        }
+        for i in 0..(n - 1) {
+            let segments = [
+                ([i as f64 * 32.0, 0.0], [(i + 1) as f64 * 32.0, 0.0]),
+                ([256.0, i as f64 * 32.0], [256.0, (i + 1) as f64 * 32.0]),
+                ([(n - 1 - i) as f64 * 32.0, 256.0], [(n - 2 - i) as f64 * 32.0, 256.0]),
+                ([0.0, (n - 1 - i) as f64 * 32.0], [0.0, (n - 2 - i) as f64 * 32.0]),
+            ];
+            for (a, b) in segments {
+                assert!(mesh.triangles.iter().any(|tri| {
+                    let points = [mesh.positions[tri[0] as usize], mesh.positions[tri[1] as usize],
+                                  mesh.positions[tri[2] as usize]];
+                    (0..3).any(|e| {
+                        let p = points[e]; let q = points[(e + 1) % 3];
+                        ((p[0]-a[0]).abs()<1e-9 && (p[1]-a[1]).abs()<1e-9 &&
+                         (q[0]-b[0]).abs()<1e-9 && (q[1]-b[1]).abs()<1e-9) ||
+                        ((q[0]-a[0]).abs()<1e-9 && (q[1]-a[1]).abs()<1e-9 &&
+                         (p[0]-b[0]).abs()<1e-9 && (p[1]-b[1]).abs()<1e-9)
+                    })
+                }), "missing constrained boundary segment");
+            }
+        }
+    }
+
 #[cfg(test)]
 mod ffi_tests {
     use super::earthng_far_local_mesh;
@@ -288,7 +379,7 @@ mod ffi_tests {
         let half = 2*n-1;
         let reference: Vec<f64> = (0..half*half).map(|k| 100.0 + (k%half) as f64 + 1.5*(k/half) as f64).collect();
         let vc = n*n + 4*n;
-        let tc = 2*(n-1)*(n-1) + 8*(n-1);
+        let tc = 2*(n-1)*(n-1) + 12*(n-1);
         let mut positions = vec![0.0; vc*3];
         let mut normals = vec![0.0; vc*3];
         let mut palette = vec![0.0; vc*2];
@@ -308,8 +399,8 @@ mod ffi_tests {
             )
         };
         assert_eq!(status, 0);
-        assert_eq!(nv, 4 + 8);
-        assert_eq!(nt, 2 + 8);
+        assert!(nv >= 4 * (n - 1) + 4);
+        assert!(nt >= 4 * (n - 1) + 8);
         assert!(ev < 1e-8 && en < 1e-8);
         assert!((skirt - 5.12).abs() < 1e-10);
         assert!(triangles[..nt*3].iter().all(|&i| (i as usize) < nv));

@@ -152,6 +152,22 @@ function M:update(cameraX, cameraY)
   self.stats.queuedRemove = plan.queuedRemove
   self.stats.cached = 0
   for _ in pairs(self.cache) do self.stats.cached = self.stats.cached + 1 end
+
+  -- A hand-off may only be considered when every tile selected for the current
+  -- camera position has a successfully created mesh. The total cache count is
+  -- not enough: it can include stale tiles from the previous camera position.
+  local selectedCached = 0
+  for _, tile in ipairs(selected) do
+    if self.cache[tile.key] then selectedCached = selectedCached + 1 end
+  end
+  local pendingCount = 0
+  for _ in pairs(self.pending) do pendingCount = pendingCount + 1 end
+  self.stats.selectedCached = selectedCached
+  self.stats.pending = pendingCount
+  self.stats.ready = selectionStats.missing == 0
+    and selectedCached == #selected
+    and plan.queuedCreate == 0
+    and pendingCount == 0
   return self.stats
 end
 

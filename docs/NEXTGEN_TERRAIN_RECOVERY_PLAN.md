@@ -128,7 +128,7 @@ The country exporter previously generated all requested levels through L9, but p
 
 The exporter now:
 - expands each region's projected content bounds by the configured 80 km horizon radius to form a separate rectangular terrain-only footprint;
-- expands the DEM acquisition index by 80 km plus a 20 km source/tile margin, independently of OSM features, and fetches global z12 plus any available Mapterhorn regional detail in that footprint;
+- expands global z12 acquisition by 80 km plus a 150 km margin for snapped L9 tile overhang, while limiting optional high-resolution Mapterhorn regional acquisition to the horizon plus a 20 km margin;
 - checks every planned tile's full bounds and bilinear halo against actual cached global z12 DEM tile availability, rather than OSM coverage;
 - exports complete tiles at each requested level through L9 and records the terrain footprint, horizon radius, and an explicit completeness certificate;
 - leaves the certificate false if any planned tile/level lacks full DEM coverage, so runtime handoff remains blocked.

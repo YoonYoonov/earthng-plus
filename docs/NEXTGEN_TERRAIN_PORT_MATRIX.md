@@ -86,3 +86,7 @@ This detects source/profile discontinuities but does not yet force identical edg
 
 This constrains same-lattice tile boundaries and reduces same-level T-junction risk. It is not a mixed-LOD stitch: coarse/fine neighbours still require a transition mesh, edge snapping or another explicit topology contract. No CI or in-game result is claimed yet.
 
+## 23. Mixed-LOD seam fallback contract
+
+`earthng/far_tile_pack.py` now validates that both tiles sharing an edge have a finite positive skirt depth and that the shallower skirt exceeds the measured boundary height mismatch by at least 5 cm. The new regression test covers a mixed-LOD edge where the surface mismatch is within the allowed profile tolerance but the skirts are too shallow. This formalizes the current skirt-based crack fallback; it does not claim that mixed-LOD boundary topology has been stitched into a single conforming mesh.
+

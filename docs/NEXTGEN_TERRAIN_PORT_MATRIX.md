@@ -114,3 +114,10 @@ The offline tile producer is now present in `earthng/far_tile_pack.py`:
 - Manifest records preserve `zOrigin`, since mesh Z positions are relative to the native mesh's vertical origin.
 
 This is a callable offline DEM-to-tile producer, but it is not yet invoked by `build_country`: no country coverage/quadtree selection is fed into it, and current country packs continue to use EGF1 far rasters. Lua loading and installer compatibility remain open.
+
+
+## 10. Region coverage planning
+
+Added `plan_coverage_tiles` and `plan_geographic_coverage` to `earthng/far_tile_pack.py`. They convert region coverage boxes into the existing global 256 m quadtree coordinate lattice, deduplicate overlapping boxes, sort tile keys deterministically, and enforce a configurable tile-count limit.
+
+The initial planner emits one explicitly selected coarse level (default L4 / 4.096 km). It does not pretend to generate every LOD for a whole country: doing that at L0 would create an enormous offline build and archive. Fine near-field levels need a separate camera-independent strategy or bounded local streaming. The planner is currently a tested building block, not yet called from `build_country`; country-pack integration must also give each region its own manifest namespace and define how partial edge tiles with incomplete DEM coverage are handled.

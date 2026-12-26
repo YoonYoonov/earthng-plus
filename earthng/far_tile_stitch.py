@@ -75,13 +75,13 @@ def _split_face(face, u, v, chain):
         return [[chain[i + 1], b, chain[i]] for i in range(len(chain) - 1)]
     if (a, b) == (v, u):
         rev = list(reversed(chain))
-        return _split_face([a, b, c], u, v, rev)
+        return [[rev[i], rev[i + 1], c] for i in range(len(rev) - 1)]
     if (b, c) == (v, u):
         rev = list(reversed(chain))
-        return _split_face([a, b, c], u, v, rev)
+        return [[a, rev[i], rev[i + 1]] for i in range(len(rev) - 1)]
     if (c, a) == (v, u):
         rev = list(reversed(chain))
-        return _split_face([a, b, c], u, v, rev)
+        return [[rev[i + 1], b, rev[i]] for i in range(len(rev) - 1)]
     return None
 
 
@@ -191,7 +191,7 @@ def stitch_tile(item, neighbours):
     x0, y0, x1, y1 = map(float, bounds)
     perimeter = []
     for side in ("miny", "maxx", "maxy", "minx"):
-        ids = _edge_vertices(positions, bounds, side)
+        ids = [i for i in _edge_vertices(positions, bounds, side) if i not in bottom_ids]
         if side == "maxy" or side == "minx":
             ids.reverse()
         # A corner can be shared by consecutive runs, as in the native builder.

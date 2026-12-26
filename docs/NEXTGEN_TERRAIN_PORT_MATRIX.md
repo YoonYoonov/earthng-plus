@@ -1,0 +1,82 @@
+# BeamNG.Earth terrain port matrix
+
+Status: initial source inventory, 2026-12-26  
+Reference: `TecnaGamer/BeamNG.Earth` @ `8c09ea1d64a49fd1f9ee9e0eda95ba7edce76d9b`  
+Target: `YoonYoonov/earthng-plus` @ `feature/nextgen-terrain`
+
+This is a file-level port ledger, not a claim that the listed code has already been imported. The upstream repository is MIT-licensed at the pinned revision; copied code must retain its copyright and licence notice. Data, imagery, model and texture licences are separate.
+
+## 1. Runtime terrain and streaming
+
+| Upstream source | Responsibility established from source | EarthNG destination / action | Status |
+|---|---|---|---|
+| `mod/beamng_earth/lua/ge/extensions/beamngEarth/terrain.lua` | Moving near TerrainBlock, physics/visual terrain separation, terrain material binding | Port to `mod/lua/ge/extensions/e2r/` with EarthNG naming and current world lifecycle | Not ported |
+| `.../terrainfiles.lua` | Lifetime/ownership of delivered terrain files | Port into EarthNG local-pack asset lifecycle; replace network ticket ownership with pack references | Not ported |
+| `.../terrainpatch.lua` | Collision ground patches for remote BeamMP vehicle islands | Adapt only after BeamMP collision architecture comparison; preserve current stable BeamMP behaviour | Not ported |
+| `.../farfield.lua` | Client quadtree tile lifecycle, LOD swaps, prefetch, hysteresis, visibility and budgets | Replace current `e2r/far.lua` clipmap, not layer another renderer on top | Not ported |
+| `.../horizon.lua` | Engine visible distance and atmospheric horizon integration | Port to EarthNG level/environment setup | Not ported |
+| `.../geotile.lua`, `.../tileindex.lua` | Global tile placement across anchors and spatial lookup | Port with EarthNG coordinate-frame adapter | Not ported |
+| `.../groundcover.lua` | GroundCover integration with terrain surface layers | Adapt to EarthNG ground classes/materials and existing vegetation assets | Not ported |
+| `.../farcars.lua`, `.../plantstream.lua` | Far player-car / plant streaming examples | Audit dependencies; do not replace EarthNG buildings or props | Not ported |
+
+## 2. Upstream producer and geometry pipeline
+
+| Upstream source | Responsibility established from source | EarthNG destination / action | Status |
+|---|---|---|---|
+| `server/heightmap.py` | World-locked near physics heightmap sampling and export | Move producer into existing offline country build; output EarthNG-packaged heightmaps | Not ported |
+| `server/farfield.py` | Dynamic quadtree selection, tile mesh construction, LOD error and swap groups | Port selection/mesh rules; prebuild or locally generate tile products during map export | Not ported |
+| `server/farpvs.py` | Potentially-visible-set selection using terrain occlusion | Adapt to offline precomputation plus client-local visibility queries where feasible | Not ported |
+| `server/dem.py` | Mapterhorn/AWS source acquisition, cache, source classes and fallback | Compare directly with current `mapterhorn_*.py`; reuse upstream behaviour where stronger | Partial independent prototype exists |
+| `server/dsmground.py` | DSM-to-ground filtering | Replace/validate current `mapterhorn_ground.py` against upstream implementation and source classes | Partial independent prototype exists |
+| `server/hrdem.py`, `server/mtarchive.py`, `server/mtrelease.py` | Regional high-resolution elevation and archive release access | Port into offline acquisition with source/licence manifest | Partial independent prototype exists |
+| `server/genground.py` | Generated ground appearance from source imagery and land-cover/building/road masks | Port/adapt ground classification and far/near appearance without replacing EarthNG authored road/building materials | Not ported |
+| `server/fartex.py` / `native/earthfast/src/fartex.rs` | Far tile texture warping, mip generation and encoding | Integrate into map-pack far texture builder | Not ported |
+
+## 3. Native kernels
+
+| Upstream source | Responsibility | Action | Status |
+|---|---|---|---|
+| `native/earthfast/src/terrainblock.rs` | TerrainBlock lattice and Torque terrain file | Port compatible kernel/build integration | Not ported |
+| `native/earthfast/src/farglobal.rs` | Global quadtree mesh, clipping, normals and geometric error | Port as core far-mesh kernel | Not ported |
+| `native/earthfast/src/farlocal.rs` | Local anchor-plane far mesh | Port as core local mesh kernel | Not ported |
+| `native/earthfast/src/fartex.rs` | Texture warp/mip/encode kernels | Port as far texture kernel | Not ported |
+| `native/earthfast/src/demtiles.rs` | DEM tile selection/decoding | Port where current Python/native adapters do not match | Not ported |
+
+The `earthfast` crate contains additional supporting modules. The dependency closure must be determined from Rust module declarations and Python call sites before copying/building the crate; the table above is only the first directly relevant slice.
+
+## 4. Offline runtime adaptation
+
+The reference `server/README.md` identifies `earthd` as a companion server and protocol 4 producer. EarthNG's runtime must not require this process. Ported server functions must be classified as:
+
+- **Offline producer:** run during existing map download/build/export and write versioned assets into the EarthNG pack.
+- **Client runtime:** Lua chooses the required local tiles, performs prefetch/atomic swaps, updates visibility and releases unused objects.
+- **Offline equivalent required:** any feature whose upstream behaviour assumes a live server must receive a documented local-pack equivalent before acceptance.
+- **Not applicable:** unrelated upstream services/features, with explicit reason in the port ledger.
+
+No hidden fallback to the current five-level clipmap is allowed to count as a completed port.
+
+## 5. EarthNG content preservation gates
+
+- Keep EarthNG building models, meshes, texture/material assignments and XY placement.
+- Keep EarthNG road topology, markings, materials, bridge decks and tunnel geometry.
+- Rebuild terrain-dependent road profiles, clearances and supports against the new DEM without silently moving XY geometry.
+- Keep EarthNG vegetation and prop assets; adapt distant stand-ins/aggregates only where needed to reproduce the reference's landscape readability.
+- Keep BeamMP and ZIP-mod workflows; test against the stable development baseline without modifying that branch.
+
+## 6. First vertical slice
+
+Target scene: Switzerland / Alps.
+
+Required chain:
+1. Fetch and classify source DEM with provenance and vertical datum.
+2. Build the near world-locked heightmap and terrain surface.
+3. Build local quadtree far terrain with reference-compatible mesh error, curvature, texture and skirts.
+4. Build the outer/global far tiles and horizon selection for the selected map coverage.
+5. Package all required local assets and manifests.
+6. Load/swap/retire tiles in EarthNG Lua without a companion process.
+7. Verify EarthNG roads, buildings, bridges, tunnels and vegetation remain aligned.
+8. Compare against the pinned upstream scene and old EarthNG screenshot at the same camera pose.
+
+## 7. Known implementation mismatch
+
+Current EarthNG `mod/lua/ge/extensions/e2r/far.lua` is a five-level geometry clipmap (100 m base, levels 100–1,600 m, nominal ~100 km view) with rasterized land-cover/building aggregates. It is not equivalent to upstream's dynamic quadtree, separate near TerrainBlock/mesh modes, global geotile placement or horizon/PVS pipeline. Retain it only as a rollback baseline until the replacement passes acceptance.

@@ -107,3 +107,9 @@ The offline seam validator now also requires each compared tile to declare a fin
 
 This is a defensive crack-mitigation contract, not a true coarse/fine transition mesh. Mixed-LOD boundaries still have different perimeter sampling densities; the current strategy keeps both boundaries explicit and verifies that the serialized skirts can cover the measured height mismatch. A dedicated transition strip or edge-snapping implementation remains a separate future improvement, followed by visual validation in BeamNG.
 
+
+## 2026-12-26 — Bounded-memory far geometry export
+
+The EGFT country producer now uses two passes. The validation pass builds one native tile at a time and retains only its full-resolution surface grid plus seam metadata; full positions, normals, UVs and triangle buffers are released before the next tile is built. After all same- and mixed-LOD edges pass validation, the serialization pass rebuilds and encodes one tile at a time. `append_tiles` now writes each encoded member immediately instead of retaining a second in-memory list of every binary payload.
+
+This trades additional DEM sampling/native mesh work for a lower geometry-related peak RAM footprint. New tests assert that each tile is built exactly twice and that a seam failure occurs before any ZIP member is written. One memory caveat remains: the country builder's resumable part recorder still retains archive payload bytes until the part is saved; a disk-backed part spool is a separate follow-up. CI and BeamNG checks are pending, so no measured RAM reduction or successful run is claimed.

@@ -44,6 +44,9 @@ function M.buildIndex(descriptor, manifest)
     return nil, 'NextGen far levels or projected grid anchor are invalid'
   end
   local minLevel, maxLevel = levels[1], levels[#levels]
+  if far.level ~= nil and tonumber(far.level) ~= minLevel then
+    return nil, 'NextGen far compatibility level does not match its finest level'
+  end
   if far.minLevel ~= nil and tonumber(far.minLevel) ~= minLevel
       or far.maxLevel ~= nil and tonumber(far.maxLevel) ~= maxLevel then
     return nil, 'NextGen far level range does not match its level list'

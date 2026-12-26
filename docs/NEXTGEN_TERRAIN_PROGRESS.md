@@ -80,3 +80,10 @@ The country exporter now interprets `--nextgen-far-level` as the finest exported
 The Lua stream index now validates every tile against the declared level set and invokes the quadtree selector over the exported min/max range. This allows the selector to choose fine available tiles near the camera and progressively coarser parents at distance, instead of pinning every region to one LOD. Existing one-level EGFT manifests remain readable through the legacy `level` fallback.
 
 The finest level is configurable because L0-L4 coverage can be too expensive for large countries; L5 is an 8.2 km tile and is a more realistic first far-field export for large regions. The current selector/runtime is still prewarm-only, and coverage holes, cross-region edge ownership, per-level DEM errors and full in-game transition behaviour remain to be validated. CI and BeamNG results are not claimed.
+
+
+## 2026-12-26 — Coverage-aware quadtree refinement
+
+The runtime selector now accepts an availability callback. Before splitting a parent node, it verifies that all four immediate child tiles exist in the region EGFT index. If any child is absent, it keeps the complete parent tile instead of selecting a partial child set and leaving a hole. The streaming planner supplies this callback from the validated tile index, so the guard applies to real pack-backed selection rather than only diagnostics.
+
+A regression test builds one complete L6 parent with only three of its four L5 children and verifies that selection falls back to the parent. This prevents a known class of coverage holes at partial DEM/export boundaries. It does not yet prove vertical edge equality or hide T-junctions at mixed-LOD boundaries; those still rely on the exported mesh skirts and require engine-side visual validation. CI and BeamNG execution remain pending.

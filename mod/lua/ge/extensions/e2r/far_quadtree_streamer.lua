@@ -149,7 +149,9 @@ function M:update(cameraX, cameraY)
         if ok then
           changed[#changed + 1] = {entry = entry, previous = entry.visible}
           entry.visible = shouldShow
+          entry.visibilityError = nil
         else
+          entry.visibilityError = true
           visibilityOk = false
           self.stats.lastError = tostring(err)
           break
@@ -159,8 +161,13 @@ function M:update(cameraX, cameraY)
     if not visibilityOk then
       for i = #changed, 1, -1 do
         local change = changed[i]
-        pcall(self.engine.setVisible, self.engine, change.entry.handle, change.previous)
-        change.entry.visible = change.previous
+        local restored = pcall(self.engine.setVisible, self.engine, change.entry.handle, change.previous)
+        if restored then
+          change.entry.visible = change.previous
+          change.entry.visibilityError = nil
+        else
+          change.entry.visibilityError = true
+        end
       end
     end
   end
@@ -205,7 +212,7 @@ function M:update(cameraX, cameraY)
   local visibilityConsistent = true
   for key, entry in pairs(self.cache) do
     local expectedVisible = self.visible and plan.desired[key] == true
-    if entry.visible ~= expectedVisible then
+    if entry.visibilityError or entry.visible ~= expectedVisible then
       visibilityConsistent = false
       break
     end
@@ -241,7 +248,9 @@ function M:setVisible(visible)
       if ok then
         changed[#changed + 1] = {entry = entry, previous = entry.visible}
         entry.visible = visible
+        entry.visibilityError = nil
       else
+        entry.visibilityError = true
         errors = errors + 1
         self.stats.lastError = tostring(err)
         break
@@ -251,8 +260,13 @@ function M:setVisible(visible)
   if errors > 0 then
     for i = #changed, 1, -1 do
       local change = changed[i]
-      pcall(self.engine.setVisible, self.engine, change.entry.handle, change.previous)
-      change.entry.visible = change.previous
+      local restored = pcall(self.engine.setVisible, self.engine, change.entry.handle, change.previous)
+      if restored then
+        change.entry.visible = change.previous
+        change.entry.visibilityError = nil
+      else
+        change.entry.visibilityError = true
+      end
     end
     return false, errors
   end

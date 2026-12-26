@@ -1,0 +1,154 @@
+"""Lifecycle tests for the experimental EGFT streamer (no BeamNG engine required)."""
+from pathlib import Path
+import unittest
+
+from lupa.luajit21 import LuaRuntime
+
+
+ROOT = Path(__file__).resolve().parents[1]
+STREAM = ROOT / "mod/lua/ge/extensions/e2r/far_quadtree_stream.lua"
+PACK = ROOT / "mod/lua/ge/extensions/e2r/far_tile_pack.lua"
+MESH = ROOT / "mod/lua/ge/extensions/e2r/far_quadtree_runtime.lua"
+MODULE = ROOT / "mod/lua/ge/extensions/e2r/far_quadtree_streamer.lua"
+SELECTOR = ROOT / "mod/lua/ge/extensions/e2r/far_quadtree.lua"
+
+
+class FarQuadtreeStreamerTests(unittest.TestCase):
+    def setUp(self):
+        self.lua = LuaRuntime(encoding="latin-1", unpack_returned_tuples=True)
+        for name, path in [
+            ("ge.extensions.e2r.far_quadtree", SELECTOR),
+            ("ge.extensions.e2r.far_quadtree_stream", STREAM),
+            ("ge.extensions.e2r.far_tile_pack", PACK),
+            ("ge.extensions.e2r.far_quadtree_runtime", MESH),
+        ]:
+            self.lua.execute(
+                "package.preload[%r] = function() return dofile(%r) end" % (name, str(path))
+            )
+        self.streamer = self.lua.execute(MODULE.read_text(encoding="utf-8"))
+
+    def fixture(self):
+        descriptor = self.lua.table_from({
+            "id": "test-region",
+            "manifest": "/earthng/countries/ua/regions/test-region/manifest.json",
+            "farQuadtree": self.lua.table_from({
+                "schema": "earthng-far-quadtree-v1", "level": 2,
+                "gridAnchor": self.lua.table_from([0, 0]),
+            }),
+        })
+        records = []
+        for x in range(-1, 2):
+            for y in range(-1, 2):
+                records.append(self.lua.table_from({
+                    "level": 2, "x": x, "y": y,
+                    "path": f"earthng/countries/ua/far/v1/regions/test-region/tiles/2/{x}/{y}.egft",
+                    "bounds": self.lua.table_from([x * 1024, y * 1024, (x + 1) * 1024, (y + 1) * 1024]),
+                    "zOrigin": 100,
+                }))
+        manifest = self.lua.table_from({
+            "schema": "earthng-far-quadtree-v1", "formatVersion": 1,
+            "tileCount": len(records), "tiles": self.lua.table_from(records),
+        })
+        return descriptor, manifest
+
+    def test_streamer_creates_tiles_with_bounded_budget(self):
+        descriptor, manifest = self.fixture()
+        engine = self.lua.execute("""
+          local E = {created = {}, visible = {}, deleted = {}}
+          function E:create(name, mesh, position)
+            local obj = {name = name, mesh = mesh, position = position}
+            self.created[#self.created + 1] = obj
+            return obj
+          end
+          function E:setVisible(obj, visible) self.visible[obj.name] = visible end
+          function E:destroy(obj) self.deleted[#self.deleted + 1] = obj.name end
+          return E
+        """)
+        tile_payload = self.lua.execute("""
+          local ffi = require('ffi')
+          return {
+            level = 2, x = 0, y = 0, vertexCount = 3, triangleCount = 1,
+            positions = ffi.new('float[9]', {0,0,0, 100,0,0, 0,100,0}),
+            normals = ffi.new('float[9]', {0,0,1, 0,0,1, 0,0,1}),
+            paletteUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            planarUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            indices = ffi.new('uint32_t[3]', {0,1,2})
+          }
+        """)
+        read = self.lua.eval("function(payload) return function() return payload end end")(tile_payload)
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "material": "e2rfar_grass", "radius": 120,
+            "createBudget": 1, "removeBudget": 1, "readTile": read,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        stats, update_error = instance.update(instance, 0, 0)
+        self.assertIsNone(update_error)
+        self.assertEqual(stats.created, 1)
+        self.assertEqual(len(engine.created), 1)
+        self.assertEqual(engine.visible[engine.created[1].name], True)
+        self.assertLessEqual(stats.created, 1)
+
+    def test_retries_failed_reads_and_does_not_cache_partial_objects(self):
+        descriptor, manifest = self.fixture()
+        engine = self.lua.execute("""
+          local E = {created = {}, visible = {}, deleted = {}}
+          function E:create(name, mesh, position) error('synthetic create failure') end
+          function E:setVisible(obj, visible) self.visible[obj.name] = visible end
+          function E:destroy(obj) self.deleted[#self.deleted + 1] = obj.name end
+          return E
+        """)
+        read = self.lua.eval("function() return nil, 'missing tile' end")
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "material": "e2rfar_grass", "radius": 120,
+            "createBudget": 1, "readTile": read,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        stats, update_error = instance.update(instance, 0, 0)
+        self.assertIsNone(update_error)
+        self.assertEqual(stats.failed, 1)
+        self.assertEqual(stats.cached, 0)
+        self.assertEqual(len(engine.created), 0)
+
+    def test_shutdown_destroys_cached_objects(self):
+        descriptor, manifest = self.fixture()
+        engine = self.lua.execute("""
+          local E = {created = {}, visible = {}, deleted = {}}
+          function E:create(name, mesh, position)
+            local obj = {name = name}; self.created[#self.created + 1] = obj; return obj
+          end
+          function E:setVisible(obj, visible) self.visible[obj.name] = visible end
+          function E:destroy(obj) self.deleted[#self.deleted + 1] = obj.name end
+          return E
+        """)
+        tile_payload = self.lua.execute("""
+          local ffi = require('ffi')
+          return {
+            vertexCount = 3, triangleCount = 1,
+            positions = ffi.new('float[9]', {0,0,0, 100,0,0, 0,100,0}),
+            normals = ffi.new('float[9]', {0,0,1, 0,0,1, 0,0,1}),
+            paletteUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            planarUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            indices = ffi.new('uint32_t[3]', {0,1,2})
+          }
+        """)
+        read = self.lua.eval("function(payload) return function() return payload end end")(tile_payload)
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "material": "e2rfar_grass", "radius": 120,
+            "createBudget": 1, "readTile": read,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        instance.update(instance, 0, 0)
+        ok, count = instance.shutdown(instance)
+        self.assertTrue(ok)
+        self.assertEqual(count, 0)
+        self.assertEqual(len(engine.deleted), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

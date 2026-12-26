@@ -19,3 +19,6 @@ Added `mod/lua/ge/extensions/e2r/far_quadtree_stream.lua`. It validates the EGFT
 Added `mod/lua/ge/extensions/e2r/far_quadtree_streamer.lua`. The owner combines manifest-backed fixed-LOD selection, bounded tile reads, EGFT decoding, mesh conversion and a bounded object lifecycle. Engine operations are injected through `create`, `setVisible` and `destroy`; the default BeamNG adapter creates hidden `ProceduralMesh` objects in a dedicated `E2R_far_nextgen` group and reveals them only after a successful mesh build. Failed reads/conversions/creation are not cached, and shutdown explicitly releases owned objects.
 
 `far.lua` exposes `meshConstructors()` to reuse its existing engine-compatible FFI structs. The streamer still requires explicit material/UV configuration and is not connected to the active update loop. The existing renderer remains the rollback path until material mapping, sink, coordinate frame, seam behaviour and performance are verified in-game.
+
+
+`newBeamNG(config)` provides the explicit opt-in bridge to the existing `far.lua` FFI constructors and the default BeamNG `ProceduralMesh` adapter. It does not install update hooks or activate the renderer.

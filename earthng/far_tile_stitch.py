@@ -118,6 +118,9 @@ def stitch_tile(item, neighbours):
         for along, world_z in _boundary_samples(neighbour, shared):
             local_along = along - along_origin
             key = (axis, round(coordinate, 6), round(local_along, 6))
+            previous = constraints.get(key)
+            if previous is not None and abs(previous[3] - world_z) > 1e-4:
+                raise ValueError("finer neighbours disagree on a shared canonical edge elevation")
             constraints[key] = (axis, coordinate, local_along, world_z, side)
 
     if not constraints:

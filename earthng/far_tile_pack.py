@@ -86,13 +86,24 @@ def encode_tile(level, x, y, mesh, namespace=None):
     arrays = {}
     expected = {"positions": 3, "normals": 3, "palette_uv": 2, "planar_uv": 2, "triangles": 3}
     for name, width in expected.items():
-        dtype = np.uint32 if name == "triangles" else np.float32
-        arr = np.asarray(mesh[name], dtype=dtype)
-        if arr.ndim != 2 or arr.shape[1] != width:
+        raw = np.asarray(mesh[name])
+        if raw.ndim != 2 or raw.shape[1] != width:
             raise ValueError(f"{name} must be an Nx{width} array")
-        if name != "triangles" and not np.isfinite(arr).all():
-            raise ValueError(f"{name} contains non-finite values")
-        arrays[name] = np.ascontiguousarray(arr.astype(dtype, copy=False))
+        if name == "triangles":
+            # Validate before uint32 conversion: NumPy wraps negative signed values
+            # to huge positive indices, making a post-cast negative check useless.
+            if raw.dtype.kind not in "iuf" or not np.isfinite(raw).all():
+                raise ValueError("triangle indices must be finite non-negative integers")
+            if np.any(raw < 0) or np.any(raw > np.iinfo(np.uint32).max):
+                raise ValueError("triangle indices must be finite non-negative integers in uint32 range")
+            if raw.dtype.kind == "f" and np.any(raw != np.floor(raw)):
+                raise ValueError("triangle indices must be finite non-negative integers")
+            arr = np.ascontiguousarray(raw.astype(np.uint32))
+        else:
+            arr = np.ascontiguousarray(raw.astype(np.float32))
+            if not np.isfinite(arr).all():
+                raise ValueError(f"{name} contains non-finite values")
+        arrays[name] = arr
     vertex_count = len(arrays["positions"])
     triangle_count = len(arrays["triangles"])
     if not 1 <= vertex_count <= 1_000_000 or not 1 <= triangle_count <= 2_000_000:

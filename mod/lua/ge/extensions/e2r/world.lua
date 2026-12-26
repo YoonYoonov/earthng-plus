@@ -103,11 +103,11 @@ function M.setNextGenFarHandoffEnabled(enabled)
       pcall(streamer.setVisible, streamer, false)
       return false, 'could not retire legacy far meshes: ' .. tostring(resetError)
     end
-    local visibilityOk, visibilityError = pcall(M.far.setNextGenVisibility, true, 80000)
-    if not visibilityOk then
+    local visibilityOk, visibilityApplied = pcall(M.far.setNextGenVisibility, true, 80000)
+    if not visibilityOk or visibilityApplied ~= true then
       pcall(streamer.setVisible, streamer, false)
       M.farEnabled = true
-      return false, 'could not apply NextGen visibility envelope: ' .. tostring(visibilityError)
+      return false, 'could not apply NextGen visibility envelope: ' .. tostring(visibilityApplied)
     end
     M.farEnabled = false
     M.nextGenFarHandoffEnabled = true
@@ -120,8 +120,10 @@ function M.setNextGenFarHandoffEnabled(enabled)
     if not hidden then return false, 'could not hide NextGen meshes: ' .. tostring(hideError) end
   end
   if M.far and M.far.setNextGenVisibility then
-    local restored, restoreError = pcall(M.far.setNextGenVisibility, false)
-    if not restored then return false, 'could not restore legacy visibility envelope: ' .. tostring(restoreError) end
+    local restored, visibilityRestored = pcall(M.far.setNextGenVisibility, false)
+    if not restored or visibilityRestored ~= true then
+      return false, 'could not restore legacy visibility envelope: ' .. tostring(visibilityRestored)
+    end
   end
   M.nextGenFarHandoffEnabled = false
   M.farEnabled = true

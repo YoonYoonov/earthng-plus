@@ -202,6 +202,25 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertGreaterEqual(stats.createMs, 0)
         self.assertGreaterEqual(stats.updateMs, 0)
 
+    def test_decoded_tile_cache_is_byte_bounded_and_evicts_oldest(self):
+        cache = self.lua.table()
+        stats = self.lua.table()
+        owner = self.lua.table_from({
+            "dataCache": cache, "dataCacheBytes": 0, "dataCacheClock": 0,
+            "dataCacheLimit": 52, "stats": stats,
+        })
+        tile_a = self.lua.table_from({"vertexCount": 1, "triangleCount": 1})
+        tile_b = self.lua.table_from({"vertexCount": 1, "triangleCount": 1})
+        self.assertTrue(self.streamer.cacheDecoded(owner, "a", tile_a))
+        self.assertTrue(self.streamer.cacheDecoded(owner, "b", tile_b))
+        self.assertEqual(owner.dataCacheBytes, 52)
+        self.assertIsNone(cache["a"])
+        self.assertIsNotNone(cache["b"])
+        self.assertEqual(stats.dataCacheEvictions, 1)
+        self.assertIs(self.streamer.takeDecoded(owner, "b"), tile_b)
+        self.assertEqual(owner.dataCacheBytes, 0)
+        self.assertEqual(stats.dataCacheHits, 1)
+
     def test_worker_pool_stages_egft_before_ge_creates_mesh(self):
         descriptor, manifest = self.fixture()
         engine = self.lua.execute("""

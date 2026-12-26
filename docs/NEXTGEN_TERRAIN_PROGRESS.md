@@ -648,3 +648,22 @@ Added `earthng/test_far_quadtree_mesh.py` for flat-mesh counts, skirts, nonlinea
 Important boundary: this is not yet a full port of `earthfast.far_local_mesh`. It does not implement RTIN simplification, upstream quantisation/sink logic, palette texture generation, global Mercator tiles, clipped tile pieces or swap-group deltas. It is not connected to the active `far.lua` renderer. That integration stays deferred until the local-pack producer and tile lifecycle can be switched coherently.
 
 Validation: static source review only. This environment has no Lua/LuaJIT runtime or `lupa`, so neither the selector nor mesh tests have been executed. No in-game render, pack build or visual comparison was performed. Stable `development` was not modified.
+
+
+---
+
+## 2026-12-26 — Adaptive RTIN kernel ported into EarthNG Rust
+
+Audited upstream `native/earthfast/src/lib.rs::rtin_core` and `native/earthfast/src/farlocal.rs::far_local_mesh`. The important adaptive-mesh behaviour is a 4-8 RTIN hierarchy with each candidate triangle checked against every DEM lattice point it contains, then child error propagated to parent nodes to keep refinement crack-free.
+
+Added `rust/crates/kernels/src/far_rtin.rs`:
+- Adapted the upstream RTIN tree construction and true-error calculation.
+- Returns counter-clockwise grid-index triangles, the piecewise-planar mesh surface evaluated at every input lattice point, and worst vertical deviation.
+- Validates square `(2^k + 1)^2` grids, finite heights and non-negative finite error tolerance.
+- Exposes a bounded C ABI entry point, `earthng_far_rtin`, for the Python/ctypes map builder.
+
+Registered the module in `rust/crates/kernels/src/lib.rs` and added `Kernels.far_rtin()` to `earthng/native_tool.py`. The wrapper detects older native DLLs without the symbol and fails explicitly rather than silently using a different algorithm.
+
+Added Rust unit tests for planar two-triangle output, adaptive refinement within the requested error, zero-tolerance full-grid refinement and invalid inputs. Updated the Windows unit workflow to install stable Rust and run `cargo test --manifest-path rust/Cargo.toml -p kernels` before Python tests.
+
+Validation boundary: this environment has no Rust toolchain, so the crate and tests have not been compiled or run here. The CI workflow now performs that compilation on pushes. The RTIN function is not yet called by the country far-tile producer; full `far_local_mesh` assembly (normals, palette UV, height quantisation, normal-space error, sink, skirts and tile serialization) remains the next integration stage. No BeamNG in-game test was performed. Stable `development` remains untouched.

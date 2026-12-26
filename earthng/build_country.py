@@ -1074,6 +1074,7 @@ def _region_end(archive, ctx, emit, cover_meta=None, vegetation=None, look=None,
                 'manifest': '/' + far_tile_pack.manifest_path(region_id),
                 'tileCount': far_pack['tileCount'],
                 'level': nextgen_far_level,
+                'gridAnchor': [float(frame.cx), float(frame.cy)],
             }
             emit(f'NextGen far {region_id}: {far_pack["tileCount"]} complete L{nextgen_far_level} tiles')
         if landing is not None:

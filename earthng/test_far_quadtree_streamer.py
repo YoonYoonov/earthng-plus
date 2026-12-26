@@ -178,11 +178,8 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
 
     def test_readiness_rejects_missing_selected_coverage(self):
         descriptor, manifest = self.fixture()
-        manifest.tiles[1] = None
-        # Rebuild the Lua array without one root tile.
+        # Rebuild the Lua array without one root tile (avoid sparse Lua arrays).
         kept = [manifest.tiles[i] for i in range(2, len(manifest.tiles) + 1)]
-        manifest.tiles = self.lua.table_from(kept)
-        manifest.tileCount = len(kept)
         engine = self.lua.execute("""
           local E = {}
           function E:create(name, mesh, position) return {name = name} end

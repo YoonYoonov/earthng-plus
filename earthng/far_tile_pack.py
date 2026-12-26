@@ -479,7 +479,10 @@ def expand_dem_index(index, radius=DEFAULT_HORIZON_RADIUS, margin=DEM_FETCH_MARG
     pad = (radius + margin) / scale
     lon, lat = inverse.transform([min(xs)-pad, max(xs)+pad, min(xs)-pad, max(xs)+pad],
                                  [min(ys)-pad, min(ys)-pad, max(ys)+pad, max(ys)+pad])
-    lat = np.clip(np.asarray(lat, dtype=np.float64), -85.0, 85.0)
+    lat = np.asarray(lat, dtype=np.float64)
+    mercator_limit = 85.0511287798
+    if float(np.min(lat)) < -mercator_limit or float(np.max(lat)) > mercator_limit:
+        raise ValueError("far DEM footprint extends beyond the global Mercator elevation coverage")
     expanded = [float(np.min(lon)), float(np.min(lat)),
                 float(np.max(lon)), float(np.max(lat))]
     result = dict(index)

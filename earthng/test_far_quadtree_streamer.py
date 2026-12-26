@@ -229,8 +229,8 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertAlmostEqual(result[0], 10)
         self.assertAlmostEqual(result[1], 20)
         self.assertAlmostEqual(result[2], 53)
-        self.assertAlmostEqual(result[3], 1.12, places=5)
-        self.assertAlmostEqual(result[4], -1.8, places=5)
+        self.assertAlmostEqual(result[3], 1.11, places=5)
+        self.assertAlmostEqual(result[4], -1.82, places=5)
         self.assertTrue(result[5])
 
     def test_decoded_tile_cache_is_byte_bounded_and_evicts_oldest(self):

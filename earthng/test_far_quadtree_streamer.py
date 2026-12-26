@@ -132,6 +132,88 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertEqual(engine.visible[engine.created[1].name], True)
         self.assertLessEqual(stats.created, 1)
 
+    def test_readiness_waits_for_every_selected_tile(self):
+        descriptor, manifest = self.fixture()
+        engine = self.lua.execute("""
+          local E = {created = {}, visible = {}}
+          function E:create(name, mesh, position)
+            local obj = {name = name}; self.created[#self.created + 1] = obj; return obj
+          end
+          function E:setVisible(obj, visible) self.visible[obj.name] = visible end
+          function E:destroy(obj) end
+          return E
+        """)
+        tile_payload = self.lua.execute("""
+          local ffi = require('ffi')
+          return {
+            level = 2, x = 0, y = 0, vertexCount = 3, triangleCount = 1,
+            positions = ffi.new('float[9]', {0,0,0, 100,0,0, 0,100,0}),
+            normals = ffi.new('float[9]', {0,0,1, 0,0,1, 0,0,1}),
+            paletteUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            planarUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            indices = ffi.new('uint32_t[3]', {0,1,2})
+          }
+        """)
+        read = self.lua.eval("function(payload) return function() return payload end end")(tile_payload)
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "material": "e2rfar_grass", "radius": 120,
+            "createBudget": 1, "visible": False, "readTile": read,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        stats, update_error = instance.update(instance, 0, 0)
+        self.assertIsNone(update_error)
+        self.assertFalse(stats.ready)
+        self.assertGreater(stats.selected, stats.selectedCached)
+        for _ in range(8):
+            stats, update_error = instance.update(instance, 0, 0)
+            self.assertIsNone(update_error)
+            if stats.ready:
+                break
+        self.assertTrue(stats.ready)
+        self.assertEqual(stats.selected, stats.selectedCached)
+        self.assertEqual(stats.pending, 0)
+        self.assertEqual(stats.queuedCreate, 0)
+
+    def test_readiness_rejects_missing_selected_coverage(self):
+        descriptor, manifest = self.fixture()
+        manifest.tiles[1] = None
+        # Rebuild the Lua array without one root tile.
+        kept = [manifest.tiles[i] for i in range(2, len(manifest.tiles) + 1)]
+        manifest.tiles = self.lua.table_from(kept)
+        manifest.tileCount = len(kept)
+        engine = self.lua.execute("""
+          local E = {}
+          function E:create(name, mesh, position) return {name = name} end
+          function E:setVisible(obj, visible) end
+          function E:destroy(obj) end
+          return E
+        """)
+        tile_payload = self.lua.execute("""
+          local ffi = require('ffi')
+          return {
+            vertexCount = 3, triangleCount = 1,
+            positions = ffi.new('float[9]', {0,0,0, 100,0,0, 0,100,0}),
+            normals = ffi.new('float[9]', {0,0,1, 0,0,1, 0,0,1}),
+            paletteUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            planarUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            indices = ffi.new('uint32_t[3]', {0,1,2})
+          }
+        """)
+        read = self.lua.eval("function(payload) return function() return payload end end")(tile_payload)
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "material": "e2rfar_grass", "radius": 120,
+            "createBudget": 8, "visible": False, "readTile": read,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        stats, update_error = instance.update(instance, 0, 0)
+        self.assertIsNone(update_error)
+        self.assertGreater(stats.missing, 0)
+        self.assertFalse(stats.ready)
+
     def test_hidden_preload_does_not_reveal_new_meshes(self):
         descriptor, manifest = self.fixture()
         engine = self.lua.execute("""

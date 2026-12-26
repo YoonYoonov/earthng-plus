@@ -1,0 +1,132 @@
+-- Worker-safe EGFT preparation. Produces a compact EGM1 payload containing
+-- validated, tile-local geometry with vertical offset and colour UVs already applied.
+local M = {}
+local okFfi, ffi = pcall(require, 'ffi')
+if not okFfi then ffi = nil end
+
+local function u16(n) return string.char(n % 256, math.floor(n / 256) % 256) end
+local function u32(n)
+  n = n % 4294967296
+  return string.char(n % 256, math.floor(n / 256) % 256,
+    math.floor(n / 65536) % 256, math.floor(n / 16777216) % 256)
+end
+local function i32(n) return u32(n < 0 and n + 4294967296 or n) end
+local function get16(s, p)
+  local a, b = s:byte(p, p + 1)
+  if not b then return nil end
+  return a + b * 256
+end
+local function get32(s, p)
+  local a, b, c, d = s:byte(p, p + 3)
+  if not d then return nil end
+  return a + b * 256 + c * 65536 + d * 16777216
+end
+local function signed32(n) return n >= 2147483648 and n - 4294967296 or n end
+local function chunks(data, size)
+  local out = {}
+  for at = 1, #data, size do out[#out + 1] = data:sub(at, at + size - 1) end
+  return out
+end
+
+function M.encode(tile, record, opts)
+  opts = opts or {}
+  if not ffi then return nil, 'LuaJIT FFI is unavailable' end
+  if type(tile) ~= 'table' or type(record) ~= 'table' or type(record.bounds) ~= 'table' then
+    return nil, 'tile and manifest record are required'
+  end
+  local vertices, triangles = tonumber(tile.vertexCount), tonumber(tile.triangleCount)
+  local bounds, zOrigin = record.bounds, tonumber(record.zOrigin)
+  local sink, level, x, y = tonumber(opts.sink) or 0, tonumber(tile.level), tonumber(tile.x), tonumber(tile.y)
+  if not vertices or not triangles or vertices < 1 or triangles < 1
+      or vertices ~= math.floor(vertices) or triangles ~= math.floor(triangles)
+      or not zOrigin or not level or not x or not y then return nil, 'invalid geometry metadata' end
+  local x0, y0, x1, y1 = tonumber(bounds[1]), tonumber(bounds[2]), tonumber(bounds[3]), tonumber(bounds[4])
+  if not x0 or not y0 or not x1 or not y1 or x1 <= x0 or y1 <= y0 then return nil, 'invalid tile bounds' end
+  local sourceUV = opts.uvMode == 'palette' and tile.paletteUV or tile.planarUV
+  if not tile.positions or not tile.normals or not sourceUV or not tile.indices then
+    return nil, 'EGFT payload is missing geometry arrays'
+  end
+  local transform = opts.uvTransform
+  if transform and type(transform) ~= 'table' then return nil, 'invalid UV transform' end
+  local positions = ffi.new('float[?]', vertices * 3)
+  local normals = ffi.new('float[?]', vertices * 3)
+  local uvs = ffi.new('float[?]', vertices * 2)
+  local indices = ffi.new('uint32_t[?]', triangles * 3)
+  for i = 0, vertices - 1 do
+    local p, t = i * 3, i * 2
+    local px, py, pz = tonumber(tile.positions[p]), tonumber(tile.positions[p + 1]), tonumber(tile.positions[p + 2])
+    local nx, ny, nz = tonumber(tile.normals[p]), tonumber(tile.normals[p + 1]), tonumber(tile.normals[p + 2])
+    local u, v = tonumber(sourceUV[t]), tonumber(sourceUV[t + 1])
+    if not (px and py and pz and nx and ny and nz and u and v) then return nil, 'non-finite EGFT vertex' end
+    if transform then
+      local wx, wy = x0 + px, y0 + py
+      u = transform.u0 + transform.ux * wx + transform.uy * wy
+      v = transform.v0 + transform.vx * wx + transform.vy * wy
+    end
+    if u ~= u or v ~= v or math.abs(u) == math.huge or math.abs(v) == math.huge then
+      return nil, 'non-finite prepared UV'
+    end
+    positions[p], positions[p + 1], positions[p + 2] = px, py, zOrigin + pz - sink
+    normals[p], normals[p + 1], normals[p + 2] = nx, ny, nz
+    uvs[t], uvs[t + 1] = u, v
+  end
+  for i = 0, triangles * 3 - 1 do
+    local index = tonumber(tile.indices[i])
+    if not index or index < 0 or index >= vertices or index ~= math.floor(index) then
+      return nil, 'invalid prepared triangle index'
+    end
+    indices[i] = index
+  end
+  local header = 'EGM1' .. u16(1) .. u16(0) .. i32(level) .. i32(x) .. i32(y)
+    .. u32(vertices) .. u32(triangles)
+  local data = header .. ffi.string(positions, vertices * 12)
+    .. ffi.string(normals, vertices * 12) .. ffi.string(uvs, vertices * 8)
+    .. ffi.string(indices, triangles * 12)
+  return chunks(data, 61440), #data
+end
+
+function M.parse(data, expected)
+  if type(data) ~= 'string' or not ffi then return nil, 'prepared payload or LuaJIT FFI is unavailable' end
+  if #data < 28 or data:sub(1, 4) ~= 'EGM1' then return nil, 'invalid EGM1 header' end
+  local version, flags = get16(data, 5), get16(data, 7)
+  local level, x, y = signed32(get32(data, 9) or 0), signed32(get32(data, 13) or 0), signed32(get32(data, 17) or 0)
+  local vertices, triangles = get32(data, 21), get32(data, 25)
+  if version ~= 1 or flags ~= 0 or not vertices or not triangles
+      or vertices < 1 or vertices > 1000000 or triangles < 1 or triangles > 2000000 then
+    return nil, 'unsupported EGM1 header or geometry counts'
+  end
+  if expected and ((expected.level ~= nil and expected.level ~= level)
+      or (expected.x ~= nil and expected.x ~= x) or (expected.y ~= nil and expected.y ~= y)) then
+    return nil, 'EGM1 tile identity mismatch'
+  end
+  local expectedBytes = 28 + vertices * 32 + triangles * 12
+  if #data ~= expectedBytes then return nil, 'EGM1 payload size mismatch' end
+  local at = 29
+  local function array(ctype, count, bytes)
+    local out = ffi.new(ctype .. '[?]', count)
+    ffi.copy(out, data:sub(at, at + bytes - 1), bytes)
+    at = at + bytes
+    return out
+  end
+  local positions = array('float', vertices * 3, vertices * 12)
+  local normals = array('float', vertices * 3, vertices * 12)
+  local uvs = array('float', vertices * 2, vertices * 8)
+  local indices = array('uint32_t', triangles * 3, triangles * 12)
+  for i = 0, vertices * 3 - 1 do
+    if positions[i] ~= positions[i] or normals[i] ~= normals[i]
+        or math.abs(positions[i]) == math.huge or math.abs(normals[i]) == math.huge then
+      return nil, 'EGM1 contains non-finite vertex data'
+    end
+  end
+  for i = 0, vertices * 2 - 1 do
+    if uvs[i] ~= uvs[i] or math.abs(uvs[i]) == math.huge then return nil, 'EGM1 contains non-finite UV data' end
+  end
+  for i = 0, triangles * 3 - 1 do
+    if indices[i] >= vertices then return nil, 'EGM1 index exceeds vertex count' end
+  end
+  return {version = version, level = level, x = x, y = y, vertexCount = vertices,
+    triangleCount = triangles, positions = positions, normals = normals, uvs = uvs, indices = indices,
+    prepared = true}
+end
+
+return M

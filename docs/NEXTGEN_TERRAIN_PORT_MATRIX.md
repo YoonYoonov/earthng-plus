@@ -125,3 +125,8 @@ Status is **initial implementation, CI/BeamNG validation pending**. The first-pa
 ## 28. Runtime coverage readiness gate
 
 The EGFT streamer reports a strict readiness state for the current camera selection. It requires every selected tile to be present in the manifest and successfully created, with no pending/queued creates and no stale cached meshes left from the previous selection. Stale meshes are counted separately from selected cached meshes, so camera movement or LOD changes cannot be reported ready while old geometry is still resident. World telemetry reports `coverage ready (still hidden)` when the gate is satisfied. This is not a visible hand-off: per-parent/child atomic reveal, material/normal validation, successful CI and BeamNG performance/visual acceptance remain mandatory before the legacy far renderer can be disabled.
+
+
+## 29. EGFT projected-world to runtime region-local frame
+
+The exporter and quadtree selector share a projected-world tile lattice anchored by `farQuadtree.gridAnchor`. The active BeamNG world and `far.lua` colour texture mapping use the landing region's local frame. The EGFT runtime adapter now subtracts the validated grid anchor from tile bounds, stores geometry vertices in tile-local XY for precision, places each ProceduralMesh at its region-local tile origin, and passes region-local coordinates to the existing far colour UV callback. The streamer supplies the same anchor used by selection. Regression tests cover vertex locality, object placement and UV coordinates under a non-zero anchor. CI and in-game validation are still required.

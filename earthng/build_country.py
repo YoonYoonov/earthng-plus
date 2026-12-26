@@ -1073,7 +1073,7 @@ def _region_end(archive, ctx, emit, cover_meta=None, vegetation=None, look=None,
                 archive, store.terrain, kernels, tile_specs, namespace=(ctx['country_id'], region_id), record=record)
             manifest['farQuadtree'] = {
                 'schema': far_tile_pack.SCHEMA,
-                'manifest': '/' + far_tile_pack.manifest_path(region_id),
+                'manifest': '/' + far_tile_pack.manifest_path((ctx['country_id'], region_id)),
                 'tileCount': far_pack['tileCount'],
                 'level': nextgen_far_level,
                 'gridAnchor': [float(frame.cx), float(frame.cy)],

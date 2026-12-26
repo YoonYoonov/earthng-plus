@@ -544,6 +544,10 @@ function M:update(cameraX, cameraY)
   end
   local pendingCount = 0
   for _ in pairs(self.pending) do pendingCount = pendingCount + 1 end
+  local selectedPendingCount = 0
+  for _, tile in ipairs(selected) do
+    if self.pending[tile.key] then selectedPendingCount = selectedPendingCount + 1 end
+  end
   local staleCached = 0
   for key in pairs(self.cache) do
     if not plan.desired[key] then staleCached = staleCached + 1 end
@@ -567,7 +571,7 @@ function M:update(cameraX, cameraY)
     and selectionStats.missing == 0
     and selectedCached == #selected
     and plan.queuedCreate == 0
-    and pendingCount == 0
+    and selectedPendingCount == 0
     and visibilityOk
     and visibilityConsistent
   self.stats.horizonRadius = self.horizonRadius
@@ -581,7 +585,7 @@ function M:update(cameraX, cameraY)
     and selectedCached == #selected
     and plan.queuedCreate == 0
     and plan.queuedRemove == 0
-    and pendingCount == 0
+    and selectedPendingCount == 0
     and staleCached == 0
     and visibilityOk
     and visibilityConsistent

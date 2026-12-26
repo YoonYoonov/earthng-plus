@@ -50,11 +50,17 @@ function M.toMesh(tile, record, opts)
     local x, y, z = tonumber(tile.positions[p]), tonumber(tile.positions[p + 1]), tonumber(tile.positions[p + 2])
     local nx, ny, nz = tonumber(tile.normals[n]), tonumber(tile.normals[n + 1]), tonumber(tile.normals[n + 2])
     local u, v = tonumber(uvSource[t]), tonumber(uvSource[t + 1])
+    local worldX, worldY = x0 + x, y0 + y
+    if type(opts.uvAt) == 'function' then
+      local ok, mappedU, mappedV = pcall(opts.uvAt, worldX, worldY)
+      if not ok then return nil, 'region colour UV transform failed: ' .. tostring(mappedU) end
+      u, v = tonumber(mappedU), tonumber(mappedV)
+    end
     if not (finite(x) and finite(y) and finite(z) and finite(nx) and finite(ny)
         and finite(nz) and finite(u) and finite(v)) then
       return nil, 'decoded tile contains non-finite vertex attributes'
     end
-    mesh.verts[i + 1] = Point(x0 + x, y0 + y, zOrigin + z - sink)
+    mesh.verts[i + 1] = Point(worldX, worldY, zOrigin + z - sink)
     mesh.normals[i + 1] = Point(nx, ny, nz)
     mesh.uvs[i + 1] = UV(u, v)
   end

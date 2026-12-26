@@ -274,3 +274,13 @@ The repository's current `mod/lua/ge/extensions/e2r/world.lua` does contain the 
 Next validation action on the developer machine: from the experimental checkout root, run `py -3.13 install.py`, restart BeamNG, and re-run the read-only API diagnostic. Do not hand off visibility yet. Once the API is present, enable hidden preview and inspect `nextGenFarPreviewStats`; the first Dublin pack only contains 11 L5 and 2 L6 tiles, so incomplete coverage outside that small export is expected. Stable `development` remains untouched.
 
 The same map log also reports `Old forest file format detected` followed by `no forest files loaded`. This is a separate vegetation-pack/runtime compatibility issue and must be traced independently; it is not evidence that the EGFT terrain streamer failed. Repeated companion-server connect/disconnect messages also remain present and are a separate offline-mode cleanup item.
+
+## 2026-12-27: NextGen far module identity mismatch
+
+- In-game diagnostics confirmed that `require('ge/extensions/e2r/far')` and `require('ge.extensions.e2r.far')` return distinct Lua module tables (`same=false`).
+- The slash-path module owns the initialized legacy far renderer state: `textureBinding(activeRegion)` returns a valid material binding.
+- The dotted-path module has independent local state: the same call returns nil. This exactly explains the NextGen constructor error `the active far region is not initialized`, while the world module still holds the valid active region.
+- Fixed `far_quadtree_streamer.lua` to require the canonical slash-path module used by `world.lua`: `require('ge/extensions/e2r/far')`.
+- Code commit: `7ccffe06fe3efd66f1083e329474f5a48adccf4c`.
+- Runtime verification is pending: update the installed mod from `feature/nextgen-terrain`, restart BeamNG, enable hidden preview, and confirm the streamer advances beyond `waiting for EGFT assets`. No handoff is enabled by this fix.
+- Stable `development` branch remains untouched.

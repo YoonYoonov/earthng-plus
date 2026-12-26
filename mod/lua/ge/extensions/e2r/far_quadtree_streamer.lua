@@ -120,7 +120,7 @@ local function decodedTileBytes(tile)
   if vertices < 1 or triangles < 1 then return 0 end
   -- positions + normals + both UV sets are ten float32 values per vertex;
   -- triangle indices are three uint32 values per face.
-  return math.floor(vertices * 40 + triangles * 12)
+  return math.floor(vertices * (tile.prepared and 32 or 40) + triangles * 12)
 end
 
 local function takeDecoded(self, key)
@@ -170,7 +170,7 @@ local function collectWorkerReads(self)
     else
       local finished, failed = false, false
       for _, part in ipairs(parts) do
-        if part.kind == 'far' and type(part.a) == 'string' then
+        if part.kind == 'farPrepared' and type(part.a) == 'string' then
           self.workerFiles[key] = part.a
           self.stats.workerBytes = (self.stats.workerBytes or 0) + (tonumber(part.bytes) or 0)
         elseif part.kind == 'error' then
@@ -218,6 +218,18 @@ local function discardUnselectedWorkerReads(self, selected)
   end
 end
 
+local function workerUVTransform(self)
+  local uvAt = self.meshOptions and self.meshOptions.uvAt
+  if type(uvAt) ~= 'function' then return nil end
+  local ok, u0, v0 = pcall(uvAt, 0, 0)
+  if not ok or type(u0) ~= 'number' or type(v0) ~= 'number' then return nil end
+  local okX, ux, vx = pcall(uvAt, 1, 0)
+  local okY, uy, vy = pcall(uvAt, 0, 1)
+  if not okX or not okY or type(ux) ~= 'number' or type(vx) ~= 'number'
+      or type(uy) ~= 'number' or type(vy) ~= 'number' then return nil end
+  return {u0 = u0, v0 = v0, ux = ux - u0, vx = vx - v0, uy = uy - u0, vy = vy - v0}
+end
+
 local function submitWorkerReads(self, selected)
   local pool = self.workerPool
   if not pool or type(pool.submit) ~= 'function' or self.workerReadBudget <= 0 then return end
@@ -243,9 +255,14 @@ local function submitWorkerReads(self, selected)
       self.stats.failed = self.stats.failed + 1
       self.stats.lastError = tostring(pathError)
     else
+      local record = tile.record
       local ok, id = pcall(pool.submit, {
-        kind = 'farRead', source = path, manifest = self.descriptor.manifest,
-        i = tile.level, j = tile.i, size = 1,
+        kind = 'farPrepare', source = path,
+        i = tile.level, j = tile.i, k = tile.j,
+        record = {bounds = record.bounds, zOrigin = record.zOrigin},
+        sink = self.meshOptions and self.meshOptions.sink,
+        uvMode = self.meshOptions and self.meshOptions.uvMode,
+        uvTransform = workerUVTransform(self),
       })
       if ok and id then
         self.pending[key], self.workerJobs[key] = true, id
@@ -274,7 +291,8 @@ local function readStagedTile(self, key, tile)
   end
   self.readyFiles[key] = nil
   if type(bytes) ~= 'string' then return nil, 'worker-staged EGFT payload is empty' end
-  return self.reader.parse(bytes, {level = tile.level, x = tile.i, y = tile.j})
+  local prepare = require('ge.extensions.e2r.far_quadtree_prepare')
+  return prepare.parse(bytes, {level = tile.level, x = tile.i, y = tile.j})
 end
 
 function M:update(cameraX, cameraY)

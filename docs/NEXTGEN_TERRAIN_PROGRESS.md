@@ -730,7 +730,7 @@ Connected the region coverage planner and DEM producer to `build_country._region
 For each exported region the builder:
 - Plans one selected LOD against geographic region coverage, anchored to projected world coordinates (`Frame.cx/cy`) so regions in the same CRS share tile keys.
 - Keeps only tiles with a complete DEM coverage halo of 3 × the 25 m despike grid spacing, covering the smoothing taps and despike neighbourhood.
-- Samples the existing despiked DEM, builds adaptive native far meshes, and writes namespaced paths under `earthng/far/v1/regions/<region-id>/`.
+- Samples the existing despiked DEM, builds adaptive native far meshes, and writes namespaced paths under `earthng/countries/<country-id>/far/v1/regions/<region-id>/`, avoiding collisions when multiple country packs are mounted.
 - Adds a `farQuadtree` pointer, LOD, tile count and grid anchor to that region's existing manifest.
 - Includes tile and sub-manifest bytes in resumable region-part records, so interrupted country exports can replay completed NextGen regions without rebuilding them.
 

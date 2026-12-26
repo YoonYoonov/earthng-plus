@@ -218,3 +218,12 @@ This is an opt-in engineering hand-off, not a public beta: actual material appea
 ## 2026-12-26 — Make-before-break visible LOD replacement
 
 The streamer no longer reveals each newly created tile immediately. Every new ProceduralMesh remains hidden until the entire desired selection for the current camera is resident. It then changes visibility for the complete desired set and stale set in one update, and only afterwards deletes stale objects within the configured removal budget. If any visibility operation fails, already changed objects are rolled back and stale objects are retained. While replacement coverage is incomplete, the old visible set remains intact. This applies both during the initial visible hand-off and while driving after NextGen is active. The readiness predicate also includes deferred and budget-limited stale removals. Tests cover a camera move that requires multiple new tiles, empty selections, visibility failures and stale cleanup.
+
+
+## 2026-12-26 — Visibility-consistent readiness and EGFT index validation
+
+Tightened the hand-off readiness gate: a complete tile selection is not enough if any ProceduralMesh visibility operation failed. The streamer now checks that every cached tile's actual tracked visibility matches the current desired set and requires the visibility transaction to succeed before reporting ready. Added a regression test for a failed reveal during the update loop, in addition to the direct setVisible failure test.
+
+Fixed an EGFT encoder validation bug: negative signed triangle indices were previously converted to uint32 before the negative check, allowing NumPy to wrap them into huge positive indices. Triangle indices are now validated in their original numeric representation for finite, integral, non-negative values and uint32 range before conversion. Added negative, fractional and overflow regression tests.
+
+CI is still queued; these changes are not yet reported as passing.

@@ -200,7 +200,7 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertIsNone(update_error)
         self.assertFalse(stats.ready)
         self.assertFalse(stats.visibilityConsistent)
-        self.assertGreater(stats.failed, 0)
+        self.assertIn('synthetic update visibility failure', stats.lastError)
 
     def test_visibility_failure_does_not_claim_handoff_success(self):
         descriptor, manifest = self.fixture()

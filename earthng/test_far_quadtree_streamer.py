@@ -202,6 +202,73 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertGreaterEqual(stats.createMs, 0)
         self.assertGreaterEqual(stats.updateMs, 0)
 
+    def test_worker_pool_stages_egft_before_ge_creates_mesh(self):
+        descriptor, manifest = self.fixture()
+        engine = self.lua.execute("""
+          local E = {created = {}, visible = {}}
+          function E:create(name, mesh, position)
+            local obj = {name = name}; self.created[#self.created + 1] = obj; return obj
+          end
+          function E:setVisible(obj, visible) self.visible[obj.name] = visible end
+          function E:destroy(obj) end
+          return E
+        """)
+        tile_payload = self.lua.execute("""
+          local ffi = require('ffi')
+          return {
+            level = 2, x = 0, y = 0, vertexCount = 3, triangleCount = 1,
+            positions = ffi.new('float[9]', {0,0,0, 100,0,0, 0,100,0}),
+            normals = ffi.new('float[9]', {0,0,1, 0,0,1, 0,0,1}),
+            paletteUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            planarUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            indices = ffi.new('uint32_t[3]', {0,1,2})
+          }
+        """)
+        support = self.lua.execute("""
+          local payload = ...
+          local source = {}
+          function source.tilePath(descriptor, level, x, y) return '/mounted/source.egft' end
+          function source.parse(bytes, expected) return payload end
+          local pool = {submitted = 0, forgotten = {}}
+          function pool.submit(args) self.submitted = self.submitted + 1; self.args = args; return 91 end
+          function pool.parts(id)
+            return {
+              {kind = 'far', a = '/temp/e2r_tiles/worker/5_0_91.egft', bytes = 128},
+              {kind = 'done', a = '', bytes = 128},
+            }
+          end
+          function pool.forget(path) self.forgotten[#self.forgotten + 1] = path end
+          function pool.cancel(id) end
+          local oldOpen = io.open
+          io.open = function(path, mode)
+            if path == '/temp/e2r_tiles/worker/5_0_91.egft' and mode == 'rb' then
+              return {read = function() return 'staged' end, close = function() end}
+            end
+            return oldOpen(path, mode)
+          end
+          return source, pool
+        """, tile_payload)
+        reader, pool = support[1], support[2]
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "reader": reader, "workerPool": pool, "workerReadBudget": 2,
+            "material": "e2rfar_grass", "radius": 120,
+            "createBudget": 1, "removeBudget": 1,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        first, update_error = instance.update(instance, 0, 0)
+        self.assertIsNone(update_error)
+        self.assertEqual(first.created, 0)
+        self.assertEqual(first.pending, 1)
+        self.assertEqual(pool.submitted, 1)
+        second, update_error = instance.update(instance, 0, 0)
+        self.assertIsNone(update_error)
+        self.assertEqual(second.created, 1)
+        self.assertEqual(second.workerCompleted, 1)
+        self.assertEqual(len(engine.created), 1)
+        self.assertEqual(len(pool.forgotten), 1)
+
     def test_empty_selection_is_never_ready_for_handoff(self):
         descriptor, manifest = self.fixture()
         engine = self.lua.execute("""

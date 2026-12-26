@@ -470,7 +470,11 @@ def expand_dem_index(index, radius=DEFAULT_HORIZON_RADIUS, margin=DEM_FETCH_MARG
     forward = Transformer.from_crs("EPSG:4326", "EPSG:3857", always_xy=True)
     inverse = Transformer.from_crs("EPSG:3857", "EPSG:4326", always_xy=True)
     xs, ys = forward.transform([west, east, west, east], [south, south, north, north])
-    pad = radius + margin
+    # Web Mercator coordinates are enlarged by sec(latitude). Convert the requested
+    # ground-distance buffer conservatively, otherwise an "80 km" buffer at Dublin
+    # would cover only about 48 km on the ground.
+    scale = max(0.1, math.cos(math.radians(max(abs(south), abs(north)))))
+    pad = (radius + margin) / scale
     lon, lat = inverse.transform([min(xs)-pad, max(xs)+pad, min(xs)-pad, max(xs)+pad],
                                  [min(ys)-pad, min(ys)-pad, max(ys)+pad, max(ys)+pad])
     lat = np.clip(np.asarray(lat, dtype=np.float64), -85.0, 85.0)

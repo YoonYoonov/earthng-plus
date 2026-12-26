@@ -149,7 +149,7 @@ Implemented the first offline geometry pass in `earthng/far_tile_stitch.py` and 
 - Old skirts are removed and regenerated from the expanded complete perimeter. The EGFT v1 payload and Lua reader remain unchanged.
 - Conflicting canonical heights from two fine neighbours are rejected rather than silently choosing one.
 
-Tests added in `earthng/test_far_tile_stitch.py` for a 2:1 coarse/fine shared edge, inserted fine sample, snapping existing coarse knots, winding/index validity, unchanged same-level neighbours, and negative projected coordinates.
+Tests added in `earthng/test_far_tile_stitch.py` for a 2:1 coarse/fine shared edge, inserted fine sample, snapping existing coarse knots, winding/index validity, all four edge orientations, multiple fine neighbours along one coarse edge, conflicting canonical heights, unchanged same-level neighbours, and negative projected coordinates.
 
 Known limits / required follow-up:
 - This is the first implementation slice, not yet a fully validated production stitcher. The new tests and integration have not been executed in this session; CI must pass before relying on it.

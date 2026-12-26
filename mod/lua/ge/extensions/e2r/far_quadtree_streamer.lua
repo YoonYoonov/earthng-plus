@@ -1,0 +1,169 @@
+-- Experimental EGFT tile streamer. The active far.lua renderer is not replaced.
+-- This owner performs synchronous bounded IO/object work; callers invoke update once per frame.
+local M = {}
+local stream = require('ge.extensions.e2r.far_quadtree_stream')
+local pack = require('ge.extensions.e2r.far_tile_pack')
+local meshAdapter = require('ge.extensions.e2r.far_quadtree_runtime')
+
+local function beamNGEngine(groupName)
+  groupName = groupName or 'E2R_far_nextgen'
+  local function group()
+    local g = scenetree.findObject(groupName)
+    if g then return g end
+    g = createObject('SimGroup')
+    g:registerObject(groupName)
+    return g
+  end
+  return {
+    create = function(_, name, mesh, position)
+      local obj = createObject('ProceduralMesh')
+      if not obj then error('createObject returned no ProceduralMesh') end
+      local ok, err = pcall(function()
+        obj:registerObject(name)
+        obj.canSave = false
+        group():addObject(obj.obj)
+        obj:setHidden(true)
+        obj:createMesh({mesh})
+        obj:setPosition(vec3(position[1], position[2], position[3]))
+      end)
+      if not ok then
+        pcall(function() obj:delete() end)
+        error(err)
+      end
+      return obj
+    end,
+    setVisible = function(_, obj, visible)
+      obj:setHidden(not visible)
+    end,
+    destroy = function(_, obj)
+      if obj then obj:delete() end
+    end,
+  }
+end
+
+function M.new(config)
+  config = config or {}
+  local descriptor = config.descriptor
+  if type(descriptor) ~= 'table' then return nil, 'region descriptor is required' end
+  if type(config.material) ~= 'string' or config.material == '' then
+    return nil, 'an explicit far-terrain material is required'
+  end
+  local uvMode = config.uvMode or 'planar'
+  if uvMode ~= 'planar' and uvMode ~= 'palette' then return nil, 'UV mode must be planar or palette' end
+
+  local reader = config.reader or pack
+  local manifest = config.manifest
+  if not manifest then
+    local err
+    manifest, err = reader.readManifest(descriptor)
+    if not manifest then return nil, err end
+  end
+  local index, indexError = stream.buildIndex(descriptor, manifest)
+  if not index then return nil, indexError end
+
+  local engine = config.engine or beamNGEngine(config.groupName)
+  if type(engine.create) ~= 'function' or type(engine.setVisible) ~= 'function'
+      or type(engine.destroy) ~= 'function' then
+    return nil, 'engine adapter must implement create, setVisible and destroy'
+  end
+  local self = {
+    descriptor = descriptor, index = index, reader = reader, engine = engine,
+    radius = tonumber(config.radius) or 80000,
+    createBudget = math.max(0, math.floor(tonumber(config.createBudget) or 1)),
+    removeBudget = math.max(0, math.floor(tonumber(config.removeBudget) or 2)),
+    meshOptions = {uvMode = uvMode, material = config.material, sink = config.sink,
+      point = config.point, corner = config.corner, uv = config.uv},
+    cache = {}, pending = {}, stats = {created = 0, removed = 0, failed = 0, missing = 0},
+    readTile = config.readTile,
+  }
+  return setmetatable(self, {__index = M})
+end
+
+function M:update(cameraX, cameraY)
+  local selected, selectionStats = stream.selectAvailable(self.index, cameraX, cameraY,
+    {radius = self.radius})
+  if not selected then return nil, selectionStats end
+  local cacheKeys = {}
+  for key in pairs(self.cache) do cacheKeys[key] = true end
+  local plan = stream.planQueue(selected, cacheKeys, self.pending,
+    {create = self.createBudget, remove = self.removeBudget})
+
+  for _, tile in ipairs(plan.create) do
+    local key = tile.key
+    self.pending[key] = true
+    local read = self.readTile or function(descriptor, level, x, y)
+      return self.reader.readTile(descriptor, level, x, y)
+    end
+    local ok, decoded, readError = pcall(read, self.descriptor, tile.level, tile.i, tile.j)
+    if not ok or not decoded then
+      self.stats.failed = self.stats.failed + 1
+      self.stats.lastError = tostring(ok and readError or decoded)
+      self.pending[key] = nil
+    else
+      local record = tile.record
+      local mesh, meshError = meshAdapter.toMesh(decoded, record, self.meshOptions)
+      if not mesh then
+        self.stats.failed = self.stats.failed + 1
+        self.stats.lastError = tostring(meshError)
+        self.pending[key] = nil
+      else
+        local name = 'E2R_NG_' .. self.descriptor.id .. '_' .. key:gsub('[^%w_]', '_')
+        local made, handle = pcall(self.engine.create, self.engine, name, mesh.mesh, mesh.position)
+        if not made or not handle then
+          self.stats.failed = self.stats.failed + 1
+          self.stats.lastError = tostring(made and 'engine adapter returned no object' or handle)
+        else
+          local shown, showError = pcall(self.engine.setVisible, self.engine, handle, true)
+          if shown then
+            self.cache[key] = {handle = handle, name = name, record = record}
+            self.stats.created = self.stats.created + 1
+          else
+            pcall(self.engine.destroy, self.engine, handle)
+            self.stats.failed = self.stats.failed + 1
+            self.stats.lastError = tostring(showError)
+          end
+        end
+        self.pending[key] = nil
+      end
+    end
+  end
+
+  for _, key in ipairs(plan.remove) do
+    local entry = self.cache[key]
+    if entry then
+      local hidden, hideError = pcall(self.engine.setVisible, self.engine, entry.handle, false)
+      local deleted, deleteError = pcall(self.engine.destroy, self.engine, entry.handle)
+      if deleted then
+        self.cache[key] = nil
+        self.stats.removed = self.stats.removed + 1
+      else
+        self.stats.lastError = tostring(deleteError or hideError)
+      end
+    end
+  end
+
+  self.stats.missing = selectionStats.missing
+  self.stats.selected = selectionStats.availableCount
+  self.stats.queuedCreate = plan.queuedCreate
+  self.stats.queuedRemove = plan.queuedRemove
+  self.stats.cached = 0
+  for _ in pairs(self.cache) do self.stats.cached = self.stats.cached + 1 end
+  return self.stats
+end
+
+function M:shutdown()
+  local keys = {}
+  for key in pairs(self.cache) do keys[#keys + 1] = key end
+  table.sort(keys)
+  local errors = 0
+  for _, key in ipairs(keys) do
+    local entry = self.cache[key]
+    local ok = pcall(self.engine.destroy, self.engine, entry.handle)
+    if ok then self.cache[key] = nil else errors = errors + 1 end
+  end
+  self.pending = {}
+  return errors == 0, errors
+end
+
+M.beamNGEngine = beamNGEngine
+return M

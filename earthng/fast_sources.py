@@ -516,6 +516,23 @@ class Terrain:
             out[mask] = self.image(a, b)[y[mask] % 256, x[mask] % 256]
         return out
 
+    def covers(self, rect):
+        """Whether every global z12 DEM tile needed by a local XY rectangle is cached.
+
+        Regional z13-z17 tiles are optional detail; the global z12 pyramid is the continuous
+        fallback. Check its complete bilinear tile footprint, including the one-tile halo.
+        """
+        if not isinstance(rect, (list, tuple)) or len(rect) != 4:
+            raise ValueError("terrain coverage requires [x0, y0, x1, y1]")
+        x0, y0, x1, y1 = (float(v) for v in rect)
+        if not all(math.isfinite(v) for v in (x0, y0, x1, y1)) or x1 <= x0 or y1 <= y0:
+            raise ValueError("terrain coverage bounds must be finite and positive")
+        west, south, east, north = self.frame.geo_bbox([x0, y0, x1, y1])
+        base = self
+        while base.coarse is not None:
+            base = base.coarse
+        return all(base.has(x, y) for x, y in dem_tiles((west, south, east, north)))
+
     def sample(self, xy, smooth=False):
         xy = np.asarray(xy, dtype=float).reshape(-1, 2)
         if not len(xy):

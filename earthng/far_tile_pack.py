@@ -1,0 +1,176 @@
+"""Versioned, deterministic local far-tile serialization for NextGen Terrain.
+
+This is an offline-pack primitive. It deliberately does not alter the legacy EGF1 far
+raster path or the active Lua renderer; callers must opt in after producing compatible
+quadtree tiles and shipping a matching runtime reader.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+import struct
+import zipfile
+
+import numpy as np
+
+
+SCHEMA = "earthng-far-quadtree-v1"
+MAGIC = b"EGFT"
+FORMAT_VERSION = 1
+HEADER = struct.Struct("<4sHHiiiii")
+ARRAY_ORDER = ("positions", "normals", "palette_uv", "planar_uv", "triangles")
+TILE_ROOT = "earthng/far/v1/tiles"
+MANIFEST_PATH = "earthng/far/v1/manifest.json"
+_KEY = re.compile(r"[a-z0-9][a-z0-9_-]{0,95}\\Z")
+
+
+def _finite_scalar(value, label, *, positive=False, nonnegative=False):
+    if isinstance(value, bool):
+        raise ValueError(f"{label} must be a finite number")
+    value = float(value)
+    if not math.isfinite(value):
+        raise ValueError(f"{label} must be finite")
+    if positive and value <= 0:
+        raise ValueError(f"{label} must be positive")
+    if nonnegative and value < 0:
+        raise ValueError(f"{label} must be non-negative")
+    return value
+
+
+def tile_path(level, x, y):
+    if any(isinstance(v, bool) or not isinstance(v, int) for v in (level, x, y)):
+        raise ValueError("tile level and coordinates must be integers")
+    if level < -2 or level > 10:
+        raise ValueError("tile level must be in [-2, 10]")
+    return f"{TILE_ROOT}/{level}/{x}/{y}.egft"
+
+
+def encode_tile(level, x, y, mesh):
+    """Encode the output of Kernels.far_local_mesh as a bounded little-endian tile."""
+    path = tile_path(level, x, y)
+    arrays = {}
+    expected = {"positions": 3, "normals": 3, "palette_uv": 2, "planar_uv": 2, "triangles": 3}
+    for name, width in expected.items():
+        dtype = np.uint32 if name == "triangles" else np.float32
+        arr = np.asarray(mesh[name], dtype=dtype)
+        if arr.ndim != 2 or arr.shape[1] != width:
+            raise ValueError(f"{name} must be an Nx{width} array")
+        if name != "triangles" and not np.isfinite(arr).all():
+            raise ValueError(f"{name} contains non-finite values")
+        arrays[name] = np.ascontiguousarray(arr.astype(dtype, copy=False))
+    vertex_count = len(arrays["positions"])
+    triangle_count = len(arrays["triangles"])
+    if not 1 <= vertex_count <= 1_000_000 or not 1 <= triangle_count <= 2_000_000:
+        raise ValueError("far tile geometry exceeds supported vertex/triangle limits")
+    if any(len(arrays[name]) != vertex_count for name in ("normals", "palette_uv", "planar_uv")):
+        raise ValueError("all per-vertex arrays must have the same length")
+    if int(arrays["triangles"].max()) >= vertex_count:
+        raise ValueError("triangle index references a missing vertex")
+    if int(arrays["triangles"].min()) < 0:
+        raise ValueError("triangle indices cannot be negative")
+    header = HEADER.pack(MAGIC, FORMAT_VERSION, 0, level, x, y, vertex_count, triangle_count)
+    return path, header + b"".join(arrays[name].tobytes(order="C") for name in ARRAY_ORDER)
+
+
+def _tile_record(level, x, y, bounds, size, spacing, max_error, mesh, path, payload):
+    if len(bounds) != 4:
+        raise ValueError("tile bounds must be [min_x, min_y, max_x, max_y]")
+    bounds = [_finite_scalar(v, "tile bound") for v in bounds]
+    if bounds[2] <= bounds[0] or bounds[3] <= bounds[1]:
+        raise ValueError("tile bounds must have positive width and height")
+    size = _finite_scalar(size, "tile size", positive=True)
+    spacing = _finite_scalar(spacing, "sample spacing", positive=True)
+    max_error = _finite_scalar(max_error, "maximum error", nonnegative=True)
+    return {
+        "level": level, "x": x, "y": y, "path": path,
+        "bounds": bounds, "size": size, "spacing": spacing,
+        "maxError": max_error,
+        "vertexCount": int(len(mesh["positions"])),
+        "triangleCount": int(len(mesh["triangles"])),
+        "verticalError": _finite_scalar(mesh["vertical_error"], "vertical error", nonnegative=True),
+        "normalError": _finite_scalar(mesh["normal_error"], "normal error", nonnegative=True),
+        "skirtDepth": _finite_scalar(mesh["skirt_depth"], "skirt depth", nonnegative=True),
+        "sink": None if mesh.get("sink") is None else _finite_scalar(mesh["sink"], "terrain sink"),
+        "sha256": hashlib.sha256(payload).hexdigest(),
+        "bytes": len(payload),
+    }
+
+
+def append_tiles(archive, tiles, *, generator="earthng-nextgen"):
+    """Append unique tile payloads and one deterministic manifest to an open ZipFile.
+
+    Each item is a mapping with level/x/y/bounds/size/spacing/max_error/mesh.
+    The ZIP is intentionally not committed/closed here so the country builder controls
+    atomic replacement of the complete pack.
+    """
+    if not isinstance(archive, zipfile.ZipFile) or archive.mode not in ("a", "w"):
+        raise ValueError("archive must be an open writable ZipFile")
+    if not isinstance(generator, str) or not _KEY.fullmatch(generator):
+        raise ValueError("generator must be a short lowercase identifier")
+    existing = set(archive.namelist())
+    if MANIFEST_PATH in existing:
+        raise ValueError("far quadtree manifest already exists in archive")
+    records, payloads, seen = [], [], set()
+    for item in tiles:
+        level, x, y = item["level"], item["x"], item["y"]
+        path, payload = encode_tile(level, x, y, item["mesh"])
+        if path in existing or path in seen:
+            raise ValueError(f"duplicate far tile path: {path}")
+        seen.add(path)
+        records.append(_tile_record(level, x, y, item["bounds"], item["size"],
+                                    item["spacing"], item["max_error"], item["mesh"], path, payload))
+        payloads.append((path, payload))
+    if not records:
+        raise ValueError("cannot write an empty far quadtree pack")
+    records.sort(key=lambda r: (r["level"], r["y"], r["x"]))
+    manifest = {
+        "schema": SCHEMA, "formatVersion": FORMAT_VERSION, "generator": generator,
+        "tileCount": len(records), "tiles": records,
+    }
+    encoded = (json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\\n").encode("utf-8")
+    for path, payload in sorted(payloads):
+        info = zipfile.ZipInfo(path, date_time=(2020, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_STORED
+        info.external_attr = 0o600 << 16
+        archive.writestr(info, payload)
+    info = zipfile.ZipInfo(MANIFEST_PATH, date_time=(2020, 1, 1, 0, 0, 0))
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.external_attr = 0o600 << 16
+    archive.writestr(info, encoded)
+    return manifest
+
+
+def validate_archive(archive):
+    """Verify schema, unique paths, tile hashes, headers and geometry counts."""
+    try:
+        manifest = json.loads(archive.read(MANIFEST_PATH))
+    except (KeyError, ValueError, UnicodeDecodeError) as exc:
+        raise ValueError("missing or invalid NextGen far manifest") from exc
+    if manifest.get("schema") != SCHEMA or manifest.get("formatVersion") != FORMAT_VERSION:
+        raise ValueError("unsupported NextGen far tile schema")
+    tiles = manifest.get("tiles")
+    if not isinstance(tiles, list) or not tiles or manifest.get("tileCount") != len(tiles):
+        raise ValueError("far manifest tile count is invalid")
+    seen = set()
+    for record in tiles:
+        path = record.get("path")
+        if not isinstance(path, str) or path in seen or path != tile_path(record["level"], record["x"], record["y"]):
+            raise ValueError("far manifest contains an invalid or duplicate tile path")
+        seen.add(path)
+        try:
+            payload = archive.read(path)
+        except KeyError as exc:
+            raise ValueError(f"far tile is missing: {path}") from exc
+        if hashlib.sha256(payload).hexdigest() != record.get("sha256"):
+            raise ValueError(f"far tile hash mismatch: {path}")
+        if len(payload) < HEADER.size:
+            raise ValueError(f"far tile header is truncated: {path}")
+        magic, version, flags, level, x, y, vertices, triangles = HEADER.unpack_from(payload)
+        if (magic, version, flags, level, x, y) != (MAGIC, FORMAT_VERSION, 0, record["level"], record["x"], record["y"]):
+            raise ValueError(f"far tile header mismatch: {path}")
+        expected = HEADER.size + vertices * (3 + 3 + 2 + 2) * 4 + triangles * 3 * 4
+        if len(payload) != expected or vertices != record["vertexCount"] or triangles != record["triangleCount"]:
+            raise ValueError(f"far tile payload size/count mismatch: {path}")
+    return manifest

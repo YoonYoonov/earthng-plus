@@ -48,6 +48,7 @@ pub fn build(
         || reference.len() != (2 * n - 1) * (2 * n - 1)
         || !size.is_finite() || size <= 0.0
         || !spacing.is_finite() || spacing <= 0.0
+        || (size - spacing * (n - 1) as f64).abs() > size.max(1.0) * 1e-9
         || !origin[0].is_finite() || !origin[1].is_finite()
         || quantum.is_some_and(|q| !q.is_finite() || q <= 0.0)
         || terrain.is_some_and(|(t, tn, ts, margin)| tn < 2 || tn > 1025 || t.len() != tn * tn
@@ -227,7 +228,7 @@ pub unsafe extern "C" fn earthng_far_local_mesh(
         || planar_uv_out.is_null() || triangles_out.is_null() || surface_out.is_null()
         || vertex_count_out.is_null() || triangle_count_out.is_null() || z_origin_out.is_null()
         || vertical_error_out.is_null() || normal_error_out.is_null() || skirt_depth_out.is_null() || sink_out.is_null()
-        || (terrain_n > 0 && terrain.is_null())
+        || terrain_n > 1025 || (terrain_n > 0 && terrain.is_null())
     { return 1; }
     let Some(samples) = n.checked_mul(n) else { return 1 };
     let Some(half) = n.checked_mul(2).and_then(|v| v.checked_sub(1)) else { return 1 };
@@ -239,7 +240,8 @@ pub unsafe extern "C" fn earthng_far_local_mesh(
     let elev = unsafe { std::slice::from_raw_parts(elev, samples) };
     let full = unsafe { std::slice::from_raw_parts(full, samples) };
     let reference = unsafe { std::slice::from_raw_parts(reference, reference_len) };
-    let terrain_data = if terrain_n > 0 { Some(unsafe { std::slice::from_raw_parts(terrain, terrain_n * terrain_n) }) } else { None };
+    let Some(terrain_samples) = terrain_n.checked_mul(terrain_n) else { return 1 };
+    let terrain_data = if terrain_n > 0 { Some(unsafe { std::slice::from_raw_parts(terrain, terrain_samples) }) } else { None };
     let terrain_args = terrain_data.map(|t| (t, terrain_n, terrain_spacing, margin));
     let quantum_arg = if quantum == 0.0 { None } else { Some(quantum) };
     let mesh = match build(elev, full, reference, n, [origin_x, origin_y], size, spacing, max_error, quantum_arg, terrain_args) {

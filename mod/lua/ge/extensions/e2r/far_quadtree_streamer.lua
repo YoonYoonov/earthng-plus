@@ -165,5 +165,23 @@ function M:shutdown()
   return errors == 0, errors
 end
 
+-- Convenience constructor for a future explicit opt-in integration from far.lua.
+-- It reuses the active far renderer's FFI value types but does not register update hooks.
+function M.newBeamNG(config)
+  config = config or {}
+  local ok, far = pcall(require, 'ge.extensions.e2r.far')
+  if not ok or type(far) ~= 'table' or type(far.meshConstructors) ~= 'function' then
+    return nil, 'active far mesh constructors are unavailable'
+  end
+  local point, corner, uv = far.meshConstructors()
+  local copy = {}
+  for key, value in pairs(config) do copy[key] = value end
+  copy.point = copy.point or point
+  copy.corner = copy.corner or corner
+  copy.uv = copy.uv or uv
+  copy.engine = copy.engine or beamNGEngine(copy.groupName)
+  return M.new(copy)
+end
+
 M.beamNGEngine = beamNGEngine
 return M

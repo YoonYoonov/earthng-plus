@@ -93,6 +93,25 @@ class MixedLodStitchTests(unittest.TestCase):
                     and a[2] >= -1e-8 and b[2] >= -1e-8
                 )
 
+
+    def test_stitch_output_is_deterministic_and_attribute_arrays_stay_aligned(self):
+        def build():
+            coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
+            fine = tile(4, (4.0, 0.0, 6.0, 2.0), [100.0, 101.0, 102.0])
+            stitch_tile(coarse, [fine])
+            return coarse["mesh"]
+        a, b = build(), build()
+        for name in ("positions", "normals", "palette_uv", "planar_uv", "triangles"):
+            np.testing.assert_array_equal(a[name], b[name])
+        count = len(a["positions"])
+        self.assertEqual(len(a["normals"]), count)
+        self.assertEqual(len(a["palette_uv"]), count)
+        self.assertEqual(len(a["planar_uv"]), count)
+        self.assertTrue(np.isfinite(a["positions"]).all())
+        self.assertTrue(np.isfinite(a["normals"]).all())
+        self.assertTrue(np.isfinite(a["palette_uv"]).all())
+        self.assertTrue(np.isfinite(a["planar_uv"]).all())
+
     def test_same_level_and_non_adjacent_tiles_are_unchanged(self):
         coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
         same = tile(5, (4.0, 0.0, 8.0, 4.0), [100.0, 102.0, 104.0])

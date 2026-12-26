@@ -127,7 +127,22 @@ function M.select(cx, cy, opts)
     local threshold = M.switchDistance(level, minLevel, radii)
     if previous[key] then threshold = threshold * (1 + hysteresis) end
 
-    if level > minLevel and distance < threshold then
+    local canRefine = level > minLevel and distance < threshold
+    -- Never replace a complete parent with a partial child set. A missing child
+    -- would otherwise become a visible hole while the neighbouring quadrants refine.
+    if canRefine and type(opts.has_tile) == "function" then
+      local child, ci, cj = level - 1, i * 2, j * 2
+      local ok = true
+      for dy = 0, 1 do
+        for dx = 0, 1 do
+          local present, available = pcall(opts.has_tile, child, ci + dx, cj + dy)
+          if not present or not available then ok = false end
+        end
+      end
+      canRefine = ok
+    end
+
+    if canRefine then
       refined[key] = true
       local child = level - 1
       local ci, cj = i * 2, j * 2

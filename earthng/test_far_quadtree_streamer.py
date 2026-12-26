@@ -80,13 +80,16 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
 
     def test_beamng_constructor_uses_active_region_colour_binding(self):
         descriptor, manifest = self.fixture()
-        region = self.lua.table_from({"descriptor": descriptor.descriptor if descriptor.descriptor else descriptor})
-        config = self.lua.table_from({
-            "descriptor": descriptor, "manifest": manifest, "region": region,
+        source_descriptor = self.lua.table_from({
+            "id": descriptor.id, "manifest": descriptor.manifest,
         })
+        region_data = self.lua.table_from({"farQuadtree": descriptor.farQuadtree})
+        region = self.lua.table_from({"descriptor": source_descriptor, "data": region_data})
+        config = self.lua.table_from({"manifest": manifest, "region": region})
         instance, error = self.streamer.newBeamNG(config)
         self.assertIsNone(error)
         self.assertIsNotNone(instance)
+        self.assertEqual(instance.descriptor.id, "test-region")
         self.assertEqual(instance.meshOptions.material, "region_colour")
         self.assertIsNotNone(instance.meshOptions.uvAt)
 

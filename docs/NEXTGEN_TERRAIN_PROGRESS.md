@@ -294,3 +294,15 @@ The quadtree selector now distinguishes an absent parent with indexed descendant
 Added a regression fixture with three L5 children, no L6 parent, and a wide camera radius. It requires all three regional tiles to be selected and outside-pack quadrants to be ignored without reporting false missing assets.
 
 This fixes regional selection/readiness accounting; it does not create terrain data outside the exported region. Wider-area and global far coverage still requires additional offline EGFT packs and DEM coverage. The visible hand-off remains disabled until regional visual coverage, seams, performance and rollback are validated.
+
+
+## 2026-12-27 — NextGen physics isolation and recovery plan
+
+The first visible Dublin handoff exposed two independent gaps: the 13-tile regional pack cannot replace the legacy 80 km horizon, and NextGen far meshes were not explicitly excluded from static collision.
+
+- `collision.lua` documents that BeamNG's static collision rebuild includes every visible `ProceduralMesh` in the scene unless its collision type is disabled before mesh creation.
+- The NextGen BeamNG engine adapter created visible far `ProceduralMesh` objects without setting `collisionType=None`. Those far triangles could therefore be picked up by `be:reloadCollision`, despite being intended as visual-only terrain. This is a credible code-level cause of the reported invisible impacts and violent vehicle reactions.
+- Fixed `far_quadtree_streamer.lua` to set `collisionType=None` before `createMesh`. Added a regression test that asserts the collision field is applied before geometry creation.
+- Added `docs/NEXTGEN_TERRAIN_RECOVERY_PLAN.md` defining the full completion sequence: physics isolation; honest distinction between selected-asset readiness, regional coverage and horizon readiness; separate far DEM footprint; continuous coarse LOD pyramid; bounded asynchronous streaming and RAM cache; far building/forest representations; near/far curvature and seam integration; release gates.
+- The Dublin pack remains a prototype with 11 L5 and 2 L6 tiles. Its selected tiles being resident does not mean the 80 km horizon is covered. The legacy renderer must not be retired on the basis of the current regional `ready` flag alone.
+- Stable `development` remains untouched. The code and documentation changes are on `feature/nextgen-terrain`. Native/BeamNG runtime verification and CI are pending.

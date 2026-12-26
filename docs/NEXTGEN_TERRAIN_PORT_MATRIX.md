@@ -24,7 +24,7 @@ This is a file-level port ledger, not a claim that the listed code has already b
 | Upstream source | Responsibility established from source | EarthNG destination / action | Status |
 |---|---|---|---|
 | `server/heightmap.py` | World-locked near physics heightmap sampling and export | Move producer into existing offline country build; output EarthNG-packaged heightmaps | Not ported |
-| `server/farfield.py` | Dynamic quadtree selection, tile mesh construction, LOD error and swap groups | Port selection/mesh rules; prebuild or locally generate tile products during map export | Selector and first regular-grid mesh/skirt contract slices implemented; native RTIN/error parity and runtime integration remain open |
+| `server/farfield.py` | Dynamic quadtree selection, tile mesh construction, LOD error and swap groups | Port selection/mesh rules; prebuild or locally generate tile products during map export | Selector, RTIN local mesh kernel and versioned EGFT tile/manifest serializer implemented; mapbuilder producer and Lua reader remain open |
 | `server/farpvs.py` | Potentially-visible-set selection using terrain occlusion | Adapt to offline precomputation plus client-local visibility queries where feasible | Not ported |
 | `server/dem.py` | Mapterhorn/AWS source acquisition, cache, source classes and fallback | Compare directly with current `mapterhorn_*.py`; reuse upstream behaviour where stronger | Partial independent prototype exists |
 | `server/dsmground.py` | DSM-to-ground filtering | Replace/validate current `mapterhorn_ground.py` against upstream implementation and source classes | Partial independent prototype exists |
@@ -90,3 +90,16 @@ Required chain:
 ## 8. Known implementation mismatch
 
 Current EarthNG `mod/lua/ge/extensions/e2r/far.lua` is a five-level geometry clipmap (100 m base, levels 100–1,600 m, nominal ~100 km view) with rasterized land-cover/building aggregates. It is not equivalent to upstream's dynamic quadtree, separate near TerrainBlock/mesh modes, global geotile placement or horizon/PVS pipeline. Retain it only as a rollback baseline until the replacement passes acceptance.
+
+
+## 9. Versioned local far-tile pack contract
+
+Added `earthng/far_tile_pack.py` as an opt-in offline serialization layer for the output of `Kernels.far_local_mesh()`:
+
+- Binary tile magic `EGFT`, format version 1, explicit level/x/y identity and bounded vertex/triangle counts.
+- Fixed little-endian arrays: positions, normals, palette UV, planar UV and triangle indices.
+- ZIP members live under `earthng/far/v1/tiles/{level}/{x}/{y}.egft`; the deterministic index is `earthng/far/v1/manifest.json`.
+- Manifest records tile bounds, sample spacing, requested/observed errors, skirt depth, TerrainBlock sink, geometry counts, byte length and SHA-256.
+- Writer rejects duplicate tile keys, existing manifests, invalid bounds, non-finite geometry and out-of-range indices. Validator checks schema, tile identity, hashes, header and payload lengths.
+
+This defines the serialization boundary only. It is not yet called by `build_country._add_far`, does not acquire/sample DEMs, and has no Lua reader. Existing EGF1 raster members and active clipmap remain unchanged. Do not mark the quadtree renderer as installed or enable it until the producer, runtime reader, asset manifest/version checks and installer exclusions are updated together.

@@ -1150,7 +1150,7 @@ def _part_key(region, *settings):
 class _PartRecorder:
     """Keep resumable part metadata in RAM and large binary members on disk."""
     def __init__(self, part_path):
-        self.directory = part_path.with_name(part_path.name + '.data')
+        self.directory = part_path.with_name(part_path.name + '.data').resolve()
         shutil.rmtree(self.directory, ignore_errors=True)
         self.directory.mkdir(parents=True, exist_ok=True)
         self.members = []

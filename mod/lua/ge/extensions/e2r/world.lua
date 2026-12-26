@@ -76,6 +76,70 @@ M.winguard = require('ge/extensions/e2r/winguard')   -- widget windows stay on t
 M.waterfx = require('ge/extensions/e2r/waterfx')     -- the water's look by the weather (waterfx.lua)
 M.palette = require('ge/extensions/e2r/palette')     -- the land's colours by place (palette.lua)
 M.far = NATIVE and require('ge/extensions/e2r/far') or nil   -- the land to the horizon (far.lua)
+
+-- NextGen's first in-game integration is a hidden prewarm/telemetry pass. It deliberately
+-- leaves the proven legacy far renderer visible until multi-LOD coverage and the A/B hand-off
+-- have been validated. Enable from the Lua console with setNextGenFarPreviewEnabled(true).
+M.nextGenFarPreviewEnabled = false
+
+function M.setNextGenFarPreviewEnabled(enabled)
+  enabled = enabled == true
+  M.nextGenFarPreviewEnabled = enabled
+  if not enabled then
+    local streamer = M.nextGenFarStreamer
+    if streamer then pcall(streamer.shutdown, streamer) end
+    M.nextGenFarStreamer, M.nextGenFarRegion = nil, nil
+    M.nextGenFarRetryAt = nil
+    M.nextGenFarPreviewStats = {state = 'disabled'}
+  end
+  return M.nextGenFarPreviewEnabled
+end
+
+function M.updateNextGenFarPreview(p, source)
+  if not M.nextGenFarPreviewEnabled then return end
+  local region = source and source.region
+  if not (region and p and type(p.x) == 'number' and type(p.y) == 'number') then
+    M.nextGenFarPreviewStats = {state = 'waiting for active region'}
+    return
+  end
+  if M.nextGenFarRegion ~= region then
+    local previous = M.nextGenFarStreamer
+    if previous then pcall(previous.shutdown, previous) end
+    M.nextGenFarStreamer, M.nextGenFarRegion = nil, region
+    M.nextGenFarRetryAt = 0
+    M.nextGenFarPreviewStats = {state = 'loading region pack'}
+  end
+  if not M.nextGenFarStreamer then
+    if os.clock() < (M.nextGenFarRetryAt or 0) then return end
+    local ok, module = pcall(require, 'ge/extensions/e2r/far_quadtree_streamer')
+    if ok and type(module) == 'table' and type(module.newBeamNG) == 'function' then
+      local instance, err = module.newBeamNG({
+        region = region, uvMode = 'planar', visible = false,
+        radius = 12000, createBudget = 1, removeBudget = 2,
+      })
+      if instance then
+        M.nextGenFarStreamer = instance
+        M.nextGenFarPreviewStats = {state = 'prewarming hidden EGFT meshes'}
+      else
+        M.nextGenFarPreviewStats = {state = 'waiting for EGFT assets', error = tostring(err)}
+      end
+    else
+      M.nextGenFarPreviewStats = {state = 'streamer module unavailable', error = tostring(module)}
+    end
+    M.nextGenFarRetryAt = os.clock() + 2
+  end
+  local streamer = M.nextGenFarStreamer
+  if streamer then
+    local stats, err = streamer:update(p.x, p.y)
+    if stats then
+      stats.state = 'prewarming hidden EGFT meshes'
+      M.nextGenFarPreviewStats = stats
+    else
+      M.nextGenFarPreviewStats = {state = 'streamer update failed', error = tostring(err)}
+    end
+  end
+end
+
 -- The tile workers (workers.lua): near tiles are built in the Lua VMs of bodiless vehicles, off
 -- this thread, and come back as compiled shapes (Knowledge/docs/FAST_TILES.md). M.poolSize: how
 -- many (0: none, every tile is built here as before); a probe or test_world --pool sets it
@@ -4363,6 +4427,12 @@ local function updateTiles()
         S.coll:track(M.farOwner, id, true, triangles)
       end, on, holeR, LIMIT.groundBuilt, S.stream and S.stream.tile or 500)
       if not okFar then result.farError = tostring(errFar) end
+      -- NextGen is deliberately prewarmed hidden: it exercises the real pack reader,
+      -- material binding and ProceduralMesh creation without z-fighting the legacy terrain.
+      if M.nextGenFarPreviewEnabled then
+        local okNext, errNext = pcall(M.updateNextGenFarPreview, p, native.farSource())
+        if not okNext then M.nextGenFarPreviewStats = {state = 'integration error', error = tostring(errNext)} end
+      end
       LIMIT.releaseHeld()
       result.far = M.far.status()
       LIMIT.lap('farview')
@@ -8033,6 +8103,7 @@ function LIMIT.poolStop()
 end
 
 function M.onExtensionUnloaded()
+  pcall(M.setNextGenFarPreviewEnabled, false)
   pcall(M.forestWarmSave); pcall(M.matWarmSave)
   if M.minimap then M.minimap.restore() end
   if type(M.worldmap) == 'table' and M.worldmap.closed then M.worldmap.closed() end   -- the world is rendered again
@@ -8048,6 +8119,7 @@ function M.onExtensionUnloaded()
 end
 
 function M.onClientEndMission()
+  pcall(M.setNextGenFarPreviewEnabled, false)
   if M.minimap then M.minimap.restore(); M.minimap.clear() end
   if M.services and S.svc then pcall(M.services.stop, S.svc) end
   if type(M.worldmap) == 'table' and M.worldmap.closed then M.worldmap.closed() end

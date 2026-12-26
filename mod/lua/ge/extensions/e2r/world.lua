@@ -93,8 +93,12 @@ function M.setNextGenFarHandoffEnabled(enabled)
     if not M.nextGenFarPreviewEnabled or not streamer then
       return false, 'NextGen hidden prewarm is not running'
     end
-    if not (M.nextGenFarPreviewStats and M.nextGenFarPreviewStats.ready == true) then
-      return false, 'NextGen coverage is not ready for the current camera position'
+    local stats = M.nextGenFarPreviewStats
+    if not (stats and stats.ready == true) then
+      return false, 'NextGen selected EGFT tiles are not ready for the current camera position'
+    end
+    if not (stats.horizonReady == true and (tonumber(stats.horizonRadius) or 0) >= 80000) then
+      return false, 'NextGen regional tiles are ready, but the pack does not certify continuous 80 km horizon coverage; legacy far renderer must remain active'
     end
     local shown, showError = streamer:setVisible(true)
     if not shown then return false, 'could not reveal NextGen meshes: ' .. tostring(showError) end
@@ -205,7 +209,7 @@ function M.updateNextGenFarPreview(p, source)
       if M.nextGenFarHandoffEnabled then
         stats.state = 'NextGen visible; legacy far renderer suspended'
       else
-        stats.state = stats.ready and 'coverage ready (still hidden)' or 'prewarming hidden EGFT meshes'
+        stats.state = stats.ready and 'regional EGFT tiles ready (horizon incomplete; legacy retained)' or 'prewarming hidden EGFT meshes'
       end
       M.nextGenFarPreviewStats = stats
     else

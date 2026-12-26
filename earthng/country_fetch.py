@@ -555,17 +555,20 @@ def _python():
 DEM_THREADS = 32
 
 
-def fetch_dem(index, dem, emit=print, cancel=None):
+def fetch_dem(index, dem, emit=print, cancel=None, regional_index=None):
     """Fetch global fallback heights and selectively overlay regional Mapterhorn LiDAR.
 
+    index may cover the larger snapped-tile footprint needed by global coarse LODs;
+    regional_index limits expensive high-resolution acquisition to the visible horizon.
     The game pack remains self-contained: all network acquisition happens in this build step.
     """
+    regional_index = index if regional_index is None else regional_index
     source_name = os.environ.get('EARTHNG_DEM_SOURCE', 'mapterhorn').strip().lower()
     if source_name == 'mapterhorn':
         import mapterhorn_dem as provider
         import mapterhorn_coverage
         try:
-            summary = mapterhorn_coverage.coverage_summary(index, dem)
+            summary = mapterhorn_coverage.coverage_summary(regional_index, dem)
             emit(f"Mapterhorn regional coverage: {summary['archives']} LiDAR archives intersect this map "
                  f"(deepest listed zoom z{summary['max_zoom']}; release {summary['release']}).")
         except (OSError, ValueError) as exc:
@@ -635,7 +638,7 @@ def fetch_dem(index, dem, emit=print, cancel=None):
         # DSM tile sees its complete 96 px neighbour halo rather than racing the fetch pool.
         try:
             import mapterhorn_ground as ground
-            filtered, skipped = ground.apply(index, dem, emit)
+            filtered, skipped = ground.apply(regional_index, dem, emit)
             emit(f'Mapterhorn DSM ground filter: {filtered} tiles filtered, {skipped} skipped '
                  f'(only classed global z12 DSM; regional and unknown sources untouched).')
         except (OSError, ValueError) as exc:
@@ -646,7 +649,7 @@ def fetch_dem(index, dem, emit=print, cancel=None):
     if source_name == 'mapterhorn':
         import mapterhorn_regional as regional
         try:
-            regional_jobs = regional.audit(index, dem)
+            regional_jobs = regional.audit(regional_index, dem)
         except (OSError, ValueError) as exc:
             # Regional PMTiles are an enhancement. If their release catalogue cannot
             # be read, keep the already acquired global z12 terrain and finish the pack.
@@ -671,7 +674,7 @@ def fetch_dem(index, dem, emit=print, cancel=None):
         # high-confidence offsets measured against trusted global overlap; never guess a geoid shift.
         try:
             import mapterhorn_vertical as vertical
-            adjusted, restored = vertical.apply(index, dem, emit)
+            adjusted, restored = vertical.apply(regional_index, dem, emit)
             emit(f'Regional vertical alignment: {adjusted} tiles aligned, {restored} stale corrections restored; '
                  f'large/uncertain offsets left untouched.')
         except (OSError, ValueError) as exc:
@@ -1199,11 +1202,17 @@ def _build_rest(place, mods, root, look, include, jobs, landing, emit, cancel, s
         if ahead is not None:
             ahead.join()
         dem_index = index
+        regional_dem_index = index
         if nextgen_far_level is not None:
             import far_tile_pack
             dem_index = far_tile_pack.expand_dem_index(index)
-            emit(f"NextGen far DEM: acquiring an independent {far_tile_pack.DEFAULT_HORIZON_RADIUS / 1000:.0f} km terrain footprint (plus {far_tile_pack.DEM_FETCH_MARGIN / 1000:.0f} km source margin), separate from OSM content.")
-        fetch_dem(dem_index, dem, emit, cancel)
+            regional_dem_index = far_tile_pack.expand_dem_index(
+                index, margin=far_tile_pack.REGIONAL_DEM_MARGIN)
+            emit(f"NextGen far DEM: global fallback covers the 80 km horizon plus "
+                 f"{far_tile_pack.DEM_FETCH_MARGIN / 1000:.0f} km for snapped L9 tiles; "
+                 f"regional detail covers the horizon plus "
+                 f"{far_tile_pack.REGIONAL_DEM_MARGIN / 1000:.0f} km. Both are terrain-only.")
+        fetch_dem(dem_index, dem, emit, cancel, regional_index=regional_dem_index)
         if local_dem:
             import est_dem
             import fast_dem

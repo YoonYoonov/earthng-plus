@@ -1,0 +1,104 @@
+"""Tests for manifest indexing and bounded EGFT tile streaming plans."""
+from pathlib import Path
+import unittest
+
+from lupa.luajit21 import LuaRuntime
+
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULE = ROOT / "mod/lua/ge/extensions/e2r/far_quadtree_stream.lua"
+
+
+class FarQuadtreeStreamTests(unittest.TestCase):
+    def setUp(self):
+        self.lua = LuaRuntime(encoding="latin-1", unpack_returned_tuples=True)
+        self.lua.execute("""
+          package.preload['ge.extensions.e2r.far_quadtree'] = function()
+            return dofile(...)
+          end
+        """.replace("dofile(...)", "dofile(" + repr(str(ROOT / "mod/lua/ge/extensions/e2r/far_quadtree.lua")) + ")"))
+        self.lua.execute("""
+          package.preload['ge.extensions.e2r.far_tile_pack'] = function()
+            return {tilePath = function(descriptor, level, x, y)
+              return '/earthng/countries/ua/far/v1/regions/' .. descriptor.id ..
+                '/tiles/' .. level .. '/' .. x .. '/' .. y .. '.egft'
+            end}
+          end
+        """)
+        self.stream = self.lua.execute(MODULE.read_text(encoding="utf-8"))
+        self.descriptor = self.lua.table_from({
+            "id": "test-region",
+            "manifest": "/earthng/countries/ua/regions/test-region/manifest.json",
+            "farQuadtree": self.lua.table_from({
+                "schema": "earthng-far-quadtree-v1", "level": 2,
+                "gridAnchor": self.lua.table_from([512, -256]),
+            }),
+        })
+
+    def manifest(self):
+        records = []
+        for x, y in [(2, -1), (3, -1), (2, 0), (3, 0)]:
+            records.append(self.lua.table_from({
+                "level": 2, "x": x, "y": y,
+                "path": f"/earthng/countries/ua/far/v1/regions/test-region/tiles/2/{x}/{y}.egft",
+                "bounds": self.lua.table_from([x * 1024, y * 1024, (x + 1) * 1024, (y + 1) * 1024]),
+                "zOrigin": 100,
+            }))
+        return self.lua.table_from({
+            "schema": "earthng-far-quadtree-v1", "formatVersion": 1,
+            "tileCount": len(records), "tiles": self.lua.table_from(records),
+        })
+
+    def test_builds_index_and_maps_region_camera_to_projected_world(self):
+        index, error = self.stream.buildIndex(self.descriptor, self.manifest())
+        self.assertIsNone(error)
+        selected, stats = self.stream.selectAvailable(index, 1800, 1200, self.lua.table_from({"radius": 1200}))
+        self.assertEqual((stats.worldX, stats.worldY), (2312, 944))
+        self.assertGreater(stats.availableCount, 0)
+        self.assertEqual(stats.missing, 0)
+
+    def test_never_requests_lods_absent_from_single_level_export(self):
+        index, error = self.stream.buildIndex(self.descriptor, self.manifest())
+        self.assertIsNone(error)
+        selected, stats = self.stream.selectAvailable(index, 0, 0, self.lua.table_from({"radius": 9000}))
+        self.assertEqual(stats.candidateCount, stats.availableCount + stats.missing)
+        self.assertTrue(all(tile.level == 2 for tile in selected))
+
+    def test_rejects_duplicate_or_misnamespaced_records(self):
+        manifest = self.manifest()
+        manifest.tiles[2] = manifest.tiles[1]
+        index, error = self.stream.buildIndex(self.descriptor, manifest)
+        self.assertIsNone(index)
+        self.assertIn("duplicate", error)
+
+        manifest = self.manifest()
+        manifest.tiles[1].path = "/wrong/path.egft"
+        index, error = self.stream.buildIndex(self.descriptor, manifest)
+        self.assertIsNone(index)
+        self.assertIn("namespace", error)
+
+    def test_bounded_queue_prioritizes_near_tiles_and_avoids_pending_duplicates(self):
+        selected = self.lua.table_from([
+            self.lua.table_from({"key": "far", "distance": 900}),
+            self.lua.table_from({"key": "near", "distance": 10}),
+            self.lua.table_from({"key": "middle", "distance": 100}),
+        ])
+        cache = self.lua.table_from({"old": True})
+        pending = self.lua.table_from({"middle": True})
+        plan = self.stream.planQueue(selected, cache, pending, self.lua.table_from({"create": 1, "remove": 1}))
+        self.assertEqual(plan.create[1].key, "near")
+        self.assertEqual(plan.queuedCreate, 1)
+        self.assertEqual(plan.remove[1], "old")
+        self.assertEqual(plan.queuedRemove, 0)
+
+    def test_queue_does_not_remove_desired_or_cached_tiles(self):
+        selected = self.lua.table_from([self.lua.table_from({"key": "keep", "distance": 1})])
+        cache = self.lua.table_from({"keep": True, "stale": True})
+        plan = self.stream.planQueue(selected, cache, self.lua.table(), self.lua.table_from({"create": 4, "remove": 4}))
+        self.assertEqual(len(plan.create), 0)
+        self.assertEqual(len(plan.remove), 1)
+        self.assertEqual(plan.remove[1], "stale")
+
+
+if __name__ == "__main__":
+    unittest.main()

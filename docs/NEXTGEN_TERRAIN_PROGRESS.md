@@ -721,3 +721,19 @@ Integration boundary remains explicit: `build_country` does not yet choose quadt
 Added `plan_coverage_tiles` and `plan_geographic_coverage` to `earthng/far_tile_pack.py`. The planner maps local projected coverage rectangles onto the same globally aligned 256 m quadtree lattice used by the Lua selector, deduplicates overlaps, produces deterministic row-major tile specs, derives a conservative per-level error target, and rejects invalid geometry or tile counts above the configured limit. Added tests for negative coordinates, boundary alignment, overlap deduplication, invalid boxes and tile-count caps.
 
 Scope is deliberately bounded: the first country-wide plan is one configurable coarse LOD level (default L4, 4.096 km). Generating all fine levels for an entire country is not a viable static ZIP strategy. The planner is not yet invoked by `build_country`; per-region manifest namespaces, DEM-complete edge handling, producer integration and Lua loading are still required. Active EGF1 generation and runtime rendering remain unchanged. Tests are authored but not executed locally.
+
+
+## 2026-12-26 — Wire opt-in NextGen far generation into country packs
+
+Connected the region coverage planner and DEM producer to `build_country._region_end`. A country export can now opt in with `nextgen_far_level` (CLI: `--nextgen-far-level 0..9`). The default remains disabled, so existing country builds and EGF1 output are unchanged.
+
+For each exported region the builder:
+- Plans one selected LOD against geographic region coverage, anchored to projected world coordinates (`Frame.cx/cy`) so regions in the same CRS share tile keys.
+- Keeps only tiles with a complete DEM coverage halo of 3 × the 25 m despike grid spacing, covering the smoothing taps and despike neighbourhood.
+- Samples the existing despiked DEM, builds adaptive native far meshes, and writes namespaced paths under `earthng/far/v1/regions/<region-id>/`.
+- Adds a `farQuadtree` pointer, LOD, tile count and grid anchor to that region's existing manifest.
+- Includes tile and sub-manifest bytes in resumable region-part records, so interrupted country exports can replay completed NextGen regions without rebuilding them.
+
+The despiked terrain sampler now supports the same symmetric five-tap smoothing used for the far geometry surface. Tests cover country-builder opt-in output, per-region pack validation, namespaced archives, projected-world anchoring and saved-part replay.
+
+This is still an offline producer/export vertical slice, not an in-game feature: no Lua EGFT reader, runtime quadtree selection hookup, asset manifest gate or installer switch exists yet. The active renderer and default country build remain unchanged. The native kernel is required for opt-in generation. Tests are authored; check the current GitHub Actions run before treating them as passed.

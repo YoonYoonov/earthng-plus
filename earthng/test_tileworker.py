@@ -334,5 +334,42 @@ class PoolTests(unittest.TestCase):
         ''')
 
 
+    def test_far_egft_read_runs_in_worker_vm_and_stages_payload(self):
+        lua = self.make(1)
+        lua.execute("""
+          local realOpen = io.open
+          local source = 'EGFT-test-payload'
+          io.open = function(path, mode)
+            if path == '/mounted/far/test.egft' and mode == 'rb' then
+              local at = 1
+              return {
+                read = function(_, count)
+                  if at > #source then return nil end
+                  local piece = source:sub(at, at + count - 1)
+                  at = at + #piece
+                  return piece
+                end,
+                close = function() end,
+              }
+            end
+            return realOpen(path, mode)
+          end
+          local id = workers.submit({
+            kind = 'farRead', source = '/mounted/far/test.egft',
+            manifest = 'unused-for-far-read', i = 5, j = 12, size = 1,
+          })
+          assert(id, 'far read job submitted')
+          settle(8)
+          local parts = workers.parts(id)
+          assert(parts and #parts == 2, 'far result and completion are returned')
+          assert(parts[1].kind == 'far' and parts[1].a:match('%.egft    unittest.main()
+), 'staged payload path')
+          assert(parts[1].bytes == #source, 'staged byte count')
+          assert(parts[2].kind == 'done', 'worker completion')
+          assert(written[parts[1].a] == source, 'worker wrote the exact payload')
+          assert(workers.stats().done == 1, 'worker pool records completion')
+          io.open = realOpen
+        """)
+
 if __name__ == '__main__':
     unittest.main()

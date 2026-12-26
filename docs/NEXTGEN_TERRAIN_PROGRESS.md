@@ -705,3 +705,12 @@ Added `earthng/far_tile_pack.py` and `earthng/test_far_tile_pack.py` on `feature
 The serializer accepts the native `Kernels.far_local_mesh()` result and writes deterministic `EGFT` v1 binary tiles with a fixed little-endian layout for positions, normals, palette UVs, planar UVs and triangle indices. A versioned JSON manifest records tile coordinates/bounds, spacing, requested and observed error, skirt depth, TerrainBlock sink, geometry counts, payload size and SHA-256. The archive validator checks schema/version, unique tile identity, binary header, exact payload size and hashes.
 
 Important boundary: this is a serialization primitive, not yet the map producer. `build_country._add_far` still creates the existing EGF1 raster products; no NextGen quadtree tile is being emitted into player packs, and no Lua reader exists. The active runtime is unchanged. The new tests are authored but have not been executed in this environment; Rust compilation and GitHub Actions results must be checked separately. Do not switch the renderer until DEM sampling, tile production, pack inclusion, Lua loading and installer version checks are integrated as one vertical slice.
+
+
+## 2026-12-26 — Add offline DEM-to-quadtree tile producer
+
+Extended `earthng/far_tile_pack.py` with `build_terrain_tile` and `build_and_append_terrain_tiles`. The producer samples the existing `fast_sources.Terrain` interface in projected coordinates, builds raw DEM, smoothed same-resolution, and smoothed half-spacing reference grids, then calls `Kernels.far_local_mesh()`. It serializes the result through the EGFT v1 writer and records projected bounds, spacing, requested/observed LOD errors, skirt depth, TerrainBlock sink, and the mesh's vertical `zOrigin`.
+
+Added synthetic tests for the three sampling grids, spacing/origin propagation, archive round-trip, and rejection of non-finite DEM samples before invoking the native kernel.
+
+Integration boundary remains explicit: `build_country` does not yet choose quadtree tile coverage or call this producer; its existing `_add_far` continues writing legacy EGF1 products. No Lua reader or installer schema gate exists yet, and active rendering remains unchanged. Tests are authored but not executed locally in this environment.

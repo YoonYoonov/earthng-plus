@@ -124,6 +124,7 @@ local EXTRA = {
 -- class ties in a coarser pixel go to the one listed first
 local PRIORITY = {WATER, SEA, TOWN, PAVED, FOREST, 1, 2, 4, 8, 9, 10, 11, 12, 14, 0}
 
+local contentOnly = false -- keep EGF1-derived canopy/roof/wall content while NextGen owns terrain
 local RS               -- the rasters: {list = {}, byRegion = {}, home = raster of the landing region}
 local LV = {}          -- built levels: L -> {centre, square, hole, obj names}
 local job              -- the coroutine building a batch of levels
@@ -1101,10 +1102,14 @@ local function buildLevel(L, P, cam, pause, out)
       local c = Q[k]
       local R = RQ[k]
       if c and R then
-        quad(mesh(R.texMat, true), tnode(R, a, b), tnode(R, a + 1, b), tnode(R, a + 1, b + 1), tnode(R, a, b + 1))
+        if not contentOnly then
+          quad(mesh(R.texMat, true), tnode(R, a, b), tnode(R, a + 1, b), tnode(R, a + 1, b + 1), tnode(R, a, b + 1))
+        end
       elseif c and T[k] == 0 then
-        local name = CLASS[c] and CLASS[c][1] or CLASS[0][1]
-        quad(mesh(name), node(name, a, b), node(name, a + 1, b), node(name, a + 1, b + 1), node(name, a, b + 1))
+        if not contentOnly then
+          local name = CLASS[c] and CLASS[c][1] or CLASS[0][1]
+          quad(mesh(name), node(name, a, b), node(name, a + 1, b), node(name, a + 1, b + 1), node(name, a, b + 1))
+        end
       elseif c then
         tops = tops + 1
       end
@@ -1165,6 +1170,7 @@ local function buildLevel(L, P, cam, pause, out)
       if b % 8 == 7 then pause() end
     end
   end
+  if not contentOnly then
   -- skirts down from the rim of the hole, facing the camera inside it
   if hole then
     local skirt = M.skirt(L)
@@ -1223,6 +1229,7 @@ local function buildLevel(L, P, cam, pause, out)
       end
       if b % 16 == 15 then pause() end
     end
+  end
   end
   local built = {bands = {}, pos = {ox, oy, 0}, verts = 0, faces = 0}
   -- rowBand is assigned monotonically from zero, so this is already the final
@@ -1514,7 +1521,7 @@ function M.reset()
   spawned, LV, job, RS, staged, current, doomed = {}, {}, nil, nil, nil, {}, {}
   stats.faces, stats.triangles = {}, 0
   if active then apply(false) end
-  active, M.applied = false, false
+  active, M.applied, contentOnly = false, false, false
 end
 
 -- The NextGen far renderer shares the planet's visible-distance and atmospheric fog
@@ -1525,6 +1532,28 @@ function M.setNextGenVisibility(enabled, radius)
   end
   return apply(false)
 end
+
+-- Keep the existing EGF1-derived forest canopy, town roofs/walls and landmarks while
+-- NextGen supplies the terrain surface. The next far batch is rebuilt without ground
+-- quads or terrain skirts. Existing combined objects are hidden immediately and retired
+-- through the normal bounded deletion queue; the switch is reversible.
+function M.setContentOnly(enabled)
+  enabled = enabled == true
+  if job or staged then return false, 'legacy far batch is still building or staging' end
+  if contentOnly == enabled then return true end
+  contentOnly = enabled
+  for _, names in pairs(current) do
+    for _, name in ipairs(names) do
+      local obj = scenetree.findObject(name)
+      if obj then obj:setHidden(true) end
+      doomed[#doomed + 1] = name
+    end
+  end
+  current, LV = {}, {}
+  M.refresh = true
+  return true
+end
+
 
 -- the outer radius drawn now (0: none)
 function M.radius()
@@ -1825,7 +1854,7 @@ end
 function M.status()
   return {active = active, radius = M.radius(), levels = (function() local n = 0; for k in pairs(LV) do if type(k) == 'number' then n = n + 1 end end; return n end)(),
     building = job ~= nil or staged ~= nil, why = stats.why, spawns = stats.spawns, spawnMax = stats.spawnMax, spawnTop = stats.spawnTop, meshMs = stats.meshMs, meshMax = stats.meshMax, meshTop = stats.meshTop, revealMax = stats.revealMax, doomedLeft = stats.doomedLeft, rasters = stats.rasters, builds = stats.builds, buildMs = stats.buildMs, spawnMs = stats.spawnMs,
-    landmarks = stats.landmarks, triangles = stats.triangles, state = stats.state, error = stats.error}
+    landmarks = stats.landmarks, triangles = stats.triangles, state = stats.state, contentOnly = contentOnly, error = stats.error}
 end
 
 M.parse = parse
@@ -1849,6 +1878,17 @@ function M.buildLevels(R, p, holeR, levels, dropR, built, cellT)
   local cam, out = {x = p.x, y = p.y, z = p.z or 0, r0 = dropR or holeR}, {}
   for L = (levels or FAR.LEVELS) - 1, 0, -1 do buildLevel(L, P, cam, function() end, out) end
   RS = saved
+  return out, P
+end
+
+-- Pure builder entry point used by regression tests and future content-layer tooling.
+-- It exercises the exact runtime mesh path but omits legacy ground and skirts.
+function M.buildContentLevels(R, p, holeR, levels, dropR)
+  local previous = contentOnly
+  contentOnly = true
+  local ok, out, P = pcall(M.buildLevels, R, p, holeR, levels, dropR)
+  contentOnly = previous
+  if not ok then error(out) end
   return out, P
 end
 

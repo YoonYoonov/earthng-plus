@@ -1,635 +1,1058 @@
-  0.00176|D|logging| -- Log started - v 0.41.0.0 - x64 - build 332972 - 2026-12-27 01:08:56 +0300 -----
-  0.00177|D|logging| -- buildbot 332972 on GitLab
-  0.00178|D|logging| -- Log Format: Time since startup | Message level: D(ebug), I(nfo), W(arning), E(rror), A(lways) | Message
-  0.00304|D|bng::Version::saveStoredVersion| Saving version '0.41.0.0' to ini file 'C:\Users\AlexeyB\AppData\Local\BeamNG\BeamNG.drive.ini'
-  0.00595|D|crashrpt| Installing crash reporter on path: C:\Users\AlexeyB\AppData\Local\BeamNG\BeamNG.drive\current\temp\crashReports
-  0.15187|I|engine| Virtual Filesystem: user path: C:\Users\AlexeyB\AppData\Local\BeamNG\BeamNG.drive\current\ (Default behaviour)
-  0.15200|I|engine| AMD Ryzen 7 5700X 8-Core Processor              ~3.40 GHz [HT,] 1 physical, 8 cores, 16 logical
-  0.15212|D|main| H2 7D11C48D4DB26E3CACC934BE5A1898FC82C2
-  0.15282|D|ScePadInputDeviceSystem| init sce device system
-  0.15536|D|input| Initializing DirectInput...
-  0.30250|D|input| *** DirectInput device enumeration about to begin
-  0.30866|D|input| ** Мышь [instance: Мышь] detected, created as mouse0 (asynchronous)
-  0.30868|D|input|  - devtype 0x112
-  0.30868|D|input|  - A mouse or mouse-like device (such as a trackball)
-  0.30869|D|input|  + 3 axes
-  0.30870|D|input|  + 5 buttons
-  0.30891|D|input| ** Клавиатура [instance: Клавиатура] detected, created as keyboard0 (asynchronous)
-  0.30892|D|input|  - devtype 0x413
-  0.30892|D|input|  - Keyboard or keyboard-like:
-  0.30893|D|input|   - IBM PC Enhanced 101/102-key or Microsoft Natural keyboard.
-  0.30893|D|input|  + 128 buttons
-  0.33822|D|input| * DirectInput device enumeration log messages:
-  0.33824|D|input|   >               USB Audio Device - Ignoring unsuitable didevice_type [0x11, 17, Generic Device]
-  0.33825|D|input|   >                  AJAZZ 2.4G 8K - Ignoring unsuitable didevice_type [0x11, 17, Generic Device]
-  0.33825|D|input|   > Controller (XBOX 360 For Windows) - Ignoring unsuitable didevice_type [0x11, 17, Generic Device]
-  0.33873|D|input| *** DirectInput device enumeration finished after 0.036s: DirectInput code: 35ms, BeamNG code: 1ms
-  0.33876|D|ScePadInputDeviceSystem| reset sce device system
-  0.33889|D|platform| AMD Ryzen 7 5700X 8-Core Processor AuthenticAMD x64
-  0.33898|D|platform| Microsoft Windows 11 25H2 Pro (v10.0) (build 26200), 64-bit
-  0.33913|D|platform| Physical memory: 31.92 GB
-  0.33914|D|platform| Battery: online
-  0.33914|D|platform| Process Priority: Normal (0x20)
-  0.33952|D|engine| initializing 136 modules (only displaying anything above 0.1 s)...
-  0.39957|D|Steam|  - Steam Account logged in: yes
-  0.39959|D|Steam|  - Steam Account ID: 76561198446916260
-  0.39962|D|Steam|  - Steam App ID: 284160
-  0.39965|D|Steam|  - Battery Status: AC power
-  0.39974|D|Steam|  - BeamNG installed: yes
-  0.39977|D|Steam|  - Steam subscribed
-  0.39987|D|Steam|  - current game language: russian
-  0.39991|D|Steam|  - available game languages: english,german,french,italian,koreana,spanish,schinese,tchinese,russian,thai,japanese,portuguese,polish,danish,dutch,finnish,norwegian,swedish,hungarian,czech,romanian,turkish,arabic,brazilian,bulgarian,greek,ukrainian,latam,vietnamese
-  0.39999|D|Steam|  - install path: 'C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive'
-  0.40010|D|Steam|  - player name: 'Yoon'
-  0.40011|D|Steam| Initialization done.
-  0.40014|I|OnlineServiceProvider| Using online service provider: Steam (Primary)
-  0.40019|D|gfx| GFX Init:
-  0.40020|D|gfx|    Null device found
-  0.55726|D|engine|  - AFT_INIT:GFXModule in 0.12 seconds
-  0.56019|D|fmod| FMOD API version: 2.03.14
-  0.62304|I|HTTP| curl version: 8.22.0-DEV, SSL: LibreSSL/4.3.1 (Schannel)
-  0.62322|D|sfx| Using default audio device: Динамики (USB Audio Device)
-  0.62875|D|engine::SFXFMODDevice::_init| SFXFMODDevice FMOD Driver info:
-  0.62877|D|engine::SFXFMODDevice::_init|  - id: 0
-  0.62878|D|engine::SFXFMODDevice::_init|  - name: Динамики (USB Audio Device)
-  0.62878|D|engine::SFXFMODDevice::_init|  - systemrate: 48000
-  0.62879|D|engine::SFXFMODDevice::_init|  - speakermode: 'Stereo' (internal id=3)
-  0.62880|D|engine::SFXFMODDevice::_init|  - speakermodechannels: 2
-  0.68385|D|sfx| Created FMOD device 'Динамики (USB Audio Device)'
-  0.68388|D|sfx|   CAPS_VoiceManagement
-  0.68407|D|sfx|   CAPS_MultiListener
-  0.68421|D|sfx|    Provider: FMOD
-  0.68422|D|sfx|    Hardware: false
-  0.68423|D|sfx|    Buffers: 16
-  0.69980|I|GELua.| ============== GELUA VM loading ===============
-  0.71592|D|GELua.| Checking for existence of platform-specific settings (platform='', path='/settings/.json')...
-  0.87373|I|GELua.lua.utils| {
+  0.00187|D|logging| -- Log started - v 0.41.0.0 - x64 - build 332972 - 2026-12-27 01:12:16 +0300 -----
+  0.00188|D|logging| -- buildbot 332972 on GitLab
+  0.00189|D|logging| -- Log Format: Time since startup | Message level: D(ebug), I(nfo), W(arning), E(rror), A(lways) | Message
+  0.00324|D|bng::Version::saveStoredVersion| Saving version '0.41.0.0' to ini file 'C:\Users\AlexeyB\AppData\Local\BeamNG\BeamNG.drive.ini'
+  0.00631|D|crashrpt| Installing crash reporter on path: C:\Users\AlexeyB\AppData\Local\BeamNG\BeamNG.drive\current\temp\crashReports
+  0.15185|I|engine| Virtual Filesystem: user path: C:\Users\AlexeyB\AppData\Local\BeamNG\BeamNG.drive\current\ (Default behaviour)
+  0.15198|I|engine| AMD Ryzen 7 5700X 8-Core Processor              ~3.40 GHz [HT,] 1 physical, 8 cores, 16 logical
+  0.15209|D|main| H2 7D11C48D4DB26E3CACC934BE5A1898FC82C2
+  0.15269|D|ScePadInputDeviceSystem| init sce device system
+  0.15511|D|input| Initializing DirectInput...
+  0.34987|D|input| *** DirectInput device enumeration about to begin
+  0.35588|D|input| ** Мышь [instance: Мышь] detected, created as mouse0 (asynchronous)
+  0.35590|D|input|  - devtype 0x112
+  0.35591|D|input|  - A mouse or mouse-like device (such as a trackball)
+  0.35591|D|input|  + 3 axes
+  0.35592|D|input|  + 5 buttons
+  0.35612|D|input| ** Клавиатура [instance: Клавиатура] detected, created as keyboard0 (asynchronous)
+  0.35613|D|input|  - devtype 0x413
+  0.35613|D|input|  - Keyboard or keyboard-like:
+  0.35614|D|input|   - IBM PC Enhanced 101/102-key or Microsoft Natural keyboard.
+  0.35614|D|input|  + 128 buttons
+  0.38551|D|input| * DirectInput device enumeration log messages:
+  0.38553|D|input|   >               USB Audio Device - Ignoring unsuitable didevice_type [0x11, 17, Generic Device]
+  0.38554|D|input|   >                  AJAZZ 2.4G 8K - Ignoring unsuitable didevice_type [0x11, 17, Generic Device]
+  0.38555|D|input|   > Controller (XBOX 360 For Windows) - Ignoring unsuitable didevice_type [0x11, 17, Generic Device]
+  0.38617|D|input| *** DirectInput device enumeration finished after 0.036s: DirectInput code: 35ms, BeamNG code: 1ms
+  0.38619|D|ScePadInputDeviceSystem| reset sce device system
+  0.38629|D|platform| AMD Ryzen 7 5700X 8-Core Processor AuthenticAMD x64
+  0.38639|D|platform| Microsoft Windows 11 25H2 Pro (v10.0) (build 26200), 64-bit
+  0.38653|D|platform| Physical memory: 31.92 GB
+  0.38653|D|platform| Battery: online
+  0.38654|D|platform| Process Priority: Normal (0x20)
+  0.38693|D|engine| initializing 136 modules (only displaying anything above 0.1 s)...
+  0.44695|D|Steam|  - Steam Account logged in: yes
+  0.44697|D|Steam|  - Steam Account ID: 76561198446916260
+  0.44700|D|Steam|  - Steam App ID: 284160
+  0.44703|D|Steam|  - Battery Status: AC power
+  0.44713|D|Steam|  - BeamNG installed: yes
+  0.44716|D|Steam|  - Steam subscribed
+  0.44726|D|Steam|  - current game language: russian
+  0.44730|D|Steam|  - available game languages: english,german,french,italian,koreana,spanish,schinese,tchinese,russian,thai,japanese,portuguese,polish,danish,dutch,finnish,norwegian,swedish,hungarian,czech,romanian,turkish,arabic,brazilian,bulgarian,greek,ukrainian,latam,vietnamese
+  0.44737|D|Steam|  - install path: 'C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive'
+  0.44747|D|Steam|  - player name: 'Yoon'
+  0.44748|D|Steam| Initialization done.
+  0.44753|I|OnlineServiceProvider| Using online service provider: Steam (Primary)
+  0.44760|D|gfx| GFX Init:
+  0.44762|D|gfx|    Null device found
+  0.58776|D|engine|  - AFT_INIT:GFXModule in 0.11 seconds
+  0.59057|D|fmod| FMOD API version: 2.03.14
+  0.64437|I|HTTP| curl version: 8.22.0-DEV, SSL: LibreSSL/4.3.1 (Schannel)
+  0.64454|D|sfx| Using default audio device: Динамики (USB Audio Device)
+  0.64964|D|engine::SFXFMODDevice::_init| SFXFMODDevice FMOD Driver info:
+  0.64965|D|engine::SFXFMODDevice::_init|  - id: 0
+  0.64966|D|engine::SFXFMODDevice::_init|  - name: Динамики (USB Audio Device)
+  0.64967|D|engine::SFXFMODDevice::_init|  - systemrate: 48000
+  0.64968|D|engine::SFXFMODDevice::_init|  - speakermode: 'Stereo' (internal id=3)
+  0.64968|D|engine::SFXFMODDevice::_init|  - speakermodechannels: 2
+  0.70820|D|sfx| Created FMOD device 'Динамики (USB Audio Device)'
+  0.70824|D|sfx|   CAPS_VoiceManagement
+  0.70850|D|sfx|   CAPS_MultiListener
+  0.70864|D|sfx|    Provider: FMOD
+  0.70865|D|sfx|    Hardware: false
+  0.70866|D|sfx|    Buffers: 16
+  0.72477|I|GELua.| ============== GELUA VM loading ===============
+  0.74036|D|GELua.| Checking for existence of platform-specific settings (platform='', path='/settings/.json')...
+  0.90083|I|GELua.lua.utils| {
   args = {},
   defaultParseArgs = <function 1>
 }
-  0.88338|I|GELua.core_locales.core_locales| Locale files loaded from: /locales/translations/en-US/
-  0.88353|D|GELua.core_versionUpdate.| Current version: '"0.41.0.0.332972"' ('"0.41"'), last version: '"0.41.0.0.332972"' ('"0.41"'), newInstall: 'false'
-  0.88354|D|GELua.core_versionUpdate.| Folder cleanup skipped
-  0.88372|D|GELua.util_richPresence.Rich Presence| Rich Presence is enabled. internal=false settings=true
-  0.88399|D|GELua.gameplay_missions_progress.| Loaded 0 condition types from 0 files.
-  0.88773|D|GELua.gameplay_missions_missions.| Loaded 2 procedural Mission Generators from 2 files.
-  0.89227|D|GELua.gameplay_missions_unlocks.| Loaded 10 condition types from 4 files.
-  0.89230|I|GELua.gameplay_statistic.onExtensionLoaded| loading data
-  0.89489|I|GELua.ui_multiseat_assignmentCache.multiseatAssignmentCache| initialized with manual unload mode
-  0.91819|D|GELua.core_modmanager.core_modmanager| getModsDisabledAfterUpdate: checkedOnce=false, setting=
-  0.91821|D|GELua.core_modmanager.getModsDisabledAfterUpdate| Checking if mods should be disabled after update. updatedFromVersion: ''
-  0.91822|D|GELua.core_modmanager.getModsDisabledAfterUpdate| No need to disable mods: no version update detected
-  0.91861|D|engine|  - GameEngineLua in 0.23 seconds
-  0.91867|D|engine| ... all modules loaded in 0.579 seconds
-  0.91906|D|engine::Platform::SteamSaveData::initSteamSDK| Steam Cloud is disabled for account, Steam SaveData backend unavailable
-  0.91908|D|engine::Platform::EosSaveData::initPlatform| EOS not in use, EOS SaveData backend unavailable
-  0.91909|D|engine::MainLoop::init| SaveData cloud sync status: inactive
-  0.92866|I|gfx.gpuInfo| Loading optional GPU type detector from System32: dxcore.dll
-  0.92879|D|gfx.gpuInfo| Creating DXCore adapter factory
-  0.92922|I|gfx.gpuInfo| DXCore GPU type detector initialized successfully
-  0.92924|I|gfx.defaultApi| Looking up the DirectX 12 runtime already loaded in this process: d3d12.dll
-  0.92926|I|gfx.defaultApi| d3d12.dll loaded from 'C:\Windows\SYSTEM32\d3d12.dll'
-  0.92927|D|gfx.defaultApi| Resolving D3D12CreateDevice
-  0.92928|I|gfx.defaultApi| DirectX 12 capability probe initialized successfully
-  0.92929|I|gfx.defaultApi| Graphics cards detected:
-  0.92958|I|gfx.defaultApi|   GPU 0: AMD Radeon RX 5700 XT
-  0.92958|I|gfx.defaultApi|     PCI IDs: vendor 0x1002, device 0x731F
-  0.92959|I|gfx.defaultApi|     Memory:
-  0.92960|I|gfx.defaultApi|       Dedicated VRAM: 8546471936 bytes (8150 MB / 7.96 GB)
-  0.92961|I|gfx.defaultApi|       Dedicated system RAM: 0 bytes (0 MB / 0.00 GB)
-  0.92961|I|gfx.defaultApi|       Shared system RAM: 17139435520 bytes (16345 MB / 15.96 GB)
-  0.92963|I|gfx.defaultApi|     Type: dedicated
-  0.92964|D|gfx.defaultApi| Creating a throwaway DirectX 12 device on this GPU
-  0.98930|D|gfx.defaultApi| DirectX 12 device created, releasing it again
-  0.99873|D|gfx.defaultApi| Throwaway DirectX 12 device released
-  0.99877|I|gfx.defaultApi|     DirectX 12: supported
-  0.99909|D|gfx.defaultApi| Software renderer ignored: 'Microsoft Basic Render Driver'
-  0.99911|I|gfx.defaultApi| Using GPU 0 (dedicated) with the most dedicated VRAM among the 1 DirectX 12 capable GPUs: 7.96 GB
-  0.99935|I|gfx.defaultApi| Graphics API: DirectX 12 (7.96 GB VRAM meets the 5.50 GB minimum)
-  0.99938|I|engine::MainLoop::handleCommandLine| --supportLaunchTokenId=cccc6870-0dbd-4f8f-a2f2-8cfb61911d6e
-  1.05704|D|gfx| Available adapters: 2
-  1.05707|D|gfx|  - name:AMD Radeon RX 5700 XT (D3D12), outputName:\\.\DISPLAY1, gfx:D3D12, gpu:AMD Radeon RX 5700 XT
-  1.05708|D|gfx|  - name:GFX Null Device, outputName:, gfx:, gpu:
-  1.05709|D|gfx| Attempting to create GFX device 0: AMD Radeon RX 5700 XT (D3D12) [with output \\.\DISPLAY1]
-  1.05709|D|gfx| shader model: 6.6 , available video modes: 91
-  1.05714|D|gfx| Device created, setting adapter and enumerating modes
-  1.11337|I|d3d12| runtime D3D12SDKVersion 619 (requested 619) from C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\Bin64\D3D12\D3D12Core.dll
-  1.11340|I|d3d12| bindless enabled (resourceBindingTier2=true sm60=true)
-  1.11340|I|d3d12| GPU-driven multi-draw enabled (-nogfxgpudriven=false)
-  1.11341|I|d3d12| bindless cbv array enabled (resourceBindingTier3=true)
-  1.11342|I|d3d12| bindless primitive cbv array enabled (materialCbvArray=true)
-  1.11343|I|d3d12| indirect draw constants: enabled=true commandStride=52 prefixBytes=20 requiredRootDwords=5
-  1.11343|I|d3d12| shaderFloat16 enabled (native16BitOps=true sm62=true)
-  1.11345|I|d3d12| memory segments: local budget 7382 MB, non local budget 15577 MB
-  1.11346|I|d3d12| GPU upload heap (ReBAR) supported: volatile ring budget 128 MB
-  1.15080|W|d3d12| swap chain init: hwnd client extent 2542x1393 differs from target extent 1280x720, using client extent
-  1.15083|D|d3d12| GFXd3d12WindowTarget::init begin: size=2542x1393 vsync=false usesSwapChain=true
-  1.16470|D|d3d12| GFXd3d12WindowTarget::init done
-  1.16476|D|gfx| GFXCardProfiler (d3d12) - Setting capability 'maxTextureWidth' to 8192.
-  1.16477|D|gfx| GFXCardProfiler (d3d12) - Setting capability 'maxTextureHeight' to 8192.
-  1.16478|D|gfx| GFXCardProfiler (d3d12) - Setting capability 'maxTextureSize' to 8192.
-  1.16479|D|gfx| GFXCardProfiler (d3d12) - Setting capability 'autoMipMapLevel' to 1.
-  1.16479|D|gfx| GFXCardProfiler (d3d12) - Setting capability 'lerpDetailBlend' to 1.
-  1.16480|D|gfx| GFXCardProfiler (d3d12) - Setting capability 'fourStageDetailBlend' to 1.
-  1.16574|I|d3d12| D3D12 device: AMD Radeon RX 5700 XT
-  1.16576|I|d3d12| Vendor: AMD (0x1002)
-  1.16576|I|d3d12| Device id: 0x731f, subsys id: 0x05ad1043, revision: 193
-  1.16577|I|d3d12| Driver version: 32.0.21045.35002
-  1.16578|I|d3d12| Dedicated video memory: 8150 MB
-  1.16578|I|d3d12| Dedicated system memory: 0 MB
-  1.16579|I|d3d12| Shared system memory: 16345 MB
-  1.16580|I|engine::loadD3d12PipelineCache| D3D12: serializing AMD pipeline creation to avoid concurrent driver compilation crashes
-  1.19612|I|DLSS| upscaler created
-  1.19650|E|DLSS| NGX init failed (0xbad00001)
-  1.19652|I|DLSS| upscaler destroyed
-  1.19653|I|FSR| upscaler created (FSR 3)
-  1.21459|I|FSR| provider 0: '3.1.5' (FSR 3)
-  1.21461|I|FSR| provider 1: '2.3.4' (FSR 2)
-  1.21462|I|FSR| upscaler destroyed (FSR 3)
-  1.21463|I|FSR| upscaler created (FSR 4)
-  1.21463|I|FSR| upscaler destroyed (FSR 4)
-  1.21464|I|XeSS| upscaler created
-  1.22050|I|XeSS| context destroyed
-  1.22051|I|XeSS| upscaler destroyed
-  1.22052|I|fsrCustom| upscaler created
-  1.22053|I|fsrCustom| upscaler destroyed
-  1.22067|D|engine::ShaderGen::initShaderGen| Failed to remove file /temp/shaders/procedural/autogenConditioners.h
-  1.25222|I|bindless| descriptor ring: 5 sets x 65808 srv descriptors plus 8192 material cbvs and 8192 primitive cbvs
-  1.25596|I|bindless| arenas resident 320 MiB of at most 5120 MiB, page sizes byte 256 MiB / index 64 MiB, 16 pages each, 65536 texture and 256 cubemap slots
-  1.25933|D|engine::GFXd3d12Device::init| d3d12 render initialized
-  1.26030|I|d3d12| Crash diagnostics v2 enabled=false: buffer lifetime history (32768 events), draw/dispatch bindings and indirect snapshots; capture gaps are reported explicitly
-  1.26127|D|window| AntialiasLevel: 0, BitDepth: 32, DisplayMode: Window, RefreshRate: 75, Resolution: 2560x1440, wideScreen: false
-  1.27797|D|window|    moving window to: 0, 0 / 2578, 1487
-  1.27945|D|GELua.core_settings_graphic.graphic| Sanitizing display - //./DISPLAY1: Passed.
-  1.27950|D|GELua.core_settings_graphic.graphic| Sanitizing display mode - Window: Passed.
-  1.27951|D|GELua.core_settings_graphic.graphic| Sanitizing display resolution for Window mode - 2560 1415: Passed.
-  1.28233|D|GELua.core_settings_graphic.graphic| Sanitizing display - //./DISPLAY1: Passed.
-  1.28234|D|GELua.core_settings_graphic.graphic| Sanitizing display mode - Window: Passed.
-  1.28235|D|GELua.core_settings_graphic.graphic| Sanitizing display resolution for Window mode - 2560 1351: Passed.
-  1.28734|D|imgui| Loading 12 imgui fonts...
-  1.28746|D|imgui| Adding fonts to imgui:
-  1.28781|D|imgui| 	'cairo_bold'->'ui/common/Cairo-Bold.ttf' Scale: 1.3  RangeCount: 3
-  1.28800|D|imgui| 	'cairo_regular'->'ui/common/Cairo-Regular.ttf' Scale: 1.3  RangeCount: 3
-  1.28816|D|imgui| 	'cairo_regular_medium'->'ui/common/Cairo-Regular.ttf' Scale: 1.8  RangeCount: 3
-  1.28840|D|imgui| 	'cairo_semibold_large'->'ui/common/Cairo-SemiBold.ttf' Scale: 2  RangeCount: 3
-  1.28870|D|imgui| 	'icons'->'ui/common/fa-solid-900.ttf' Scale: 3  RangeCount: 1
-  1.29059|D|imgui| 	'notosans_jp_regular'->'ui/common/Noto_Sans_JP/static/NotoSansJP-Regular.ttf' Scale: 1  RangeCount: 3004
-  1.29293|D|imgui| 	'notosans_kr_regular'->'ui/common/Noto_Sans_KR/static/NotoSansKR-Regular.ttf' Scale: 1  RangeCount: 3
-  1.29600|D|imgui| 	'notosans_sc_regular'->'ui/common/Noto_Sans_SC/static/NotoSansSC-Regular.ttf' Scale: 1  RangeCount: 2506
-  1.29802|D|imgui| 	'notosans_tc_regular'->'ui/common/Noto_Sans_TC/static/NotoSansTC-Regular.ttf' Scale: 1  RangeCount: 7
-  1.29837|D|imgui| 	'opensans_regular'->'ui/common/Open_Sans/static/OpenSans-Regular.ttf' Scale: 1  RangeCount: 4
-  1.29854|D|imgui| 	'prompt_regular'->'ui/common/Prompt-Regular.ttf' Scale: 1  RangeCount: 3
-  1.29867|D|imgui| 	'robotomono_regular'->'ui/common/Roboto_Mono/static/RobotoMono-Regular.ttf' Scale: 1  RangeCount: 4
-  1.29868|D|imgui| font atlas contains 12 fonts
-  1.29869|D|imgui|  - cairo_bold           [24.3 px]
-  1.29869|D|imgui|  - cairo_regular        [24.3 px]
-  1.29870|D|imgui|  - cairo_regular_medium [33.7 px]
-  1.29870|D|imgui|  - cairo_semibold_large [37.4 px]
-  1.29871|D|imgui|  - icons                [56.1 px]
-  1.29872|D|imgui|  - notosans_jp_regular  [18.7 px]
-  1.29872|D|imgui|  - notosans_kr_regular  [18.7 px]
-  1.29873|D|imgui|  - notosans_sc_regular  [18.7 px]
-  1.29873|D|imgui|  - notosans_tc_regular  [18.7 px]
-  1.29874|D|imgui|  - opensans_regular     [18.7 px]
-  1.29874|D|imgui|  - prompt_regular       [18.7 px]
-  1.29875|D|imgui|  - robotomono_regular   [18.7 px]
-  1.31418|D|engine::Material::_mapMaterial| [Material::mapMaterial] - Cannot map unnamed Material - 
-  1.52522|I|GELua.| ============== GELUA VM loaded ================
-  1.60852|D|engine::run| Started up in 1.63 seconds: fs: 19ms, crashrpt: 54ms, fs: 93ms, platform: 187ms, modules: 580ms, TScmdline: 608ms, cef2: 81ms
-  1.60939|I|input| Trying to acquire device 'mouse0' (attempt 1)
-  1.60942|D|input| Successfully set device 'mouse0' cooperative level scope=background, access=non-exclusive
-  1.61527|D|input| Successfully acquired device 'mouse0' with requested cooperative level scope=background, access=non-exclusive
-  1.61532|I|input| Trying to acquire device 'keyboard0' (attempt 1)
-  1.61535|D|input| Successfully set device 'keyboard0' cooperative level scope=background, access=non-exclusive
-  1.61626|D|input| Successfully acquired device 'keyboard0' with requested cooperative level scope=background, access=non-exclusive
-  1.79510|D|Steam| auth ticket valid
-  1.89211|D|fmod| Opened project 'main_preload' in 0.040 seconds. [Preload sample data]
-  2.34195|D|fmod| Opened project 'vehicle_preload' in 0.041 seconds. [Preload sample data]
-  2.50425|D|fmod| Opened project 'vehicle' in 0.122 seconds. 
-  2.62356|D|fmod| Opened project 'music' in 0.041 seconds. 
-  2.70361|D|fmod| Opened project 'ambient_maps' in 0.040 seconds. 
-  2.79328|D|fmod| Opened project 'ui' in 0.041 seconds. 
-  2.87420|D|fmod| Opened project 'speech' in 0.041 seconds. 
-  2.93528|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 36 in file /settings/inputmaps/keyboard.json: { action = "launch_optick", control = "ctrl alt o" }
-  2.93540|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 37 in file /settings/inputmaps/keyboard.json: { action = "optick_rolling_capture", control = "ctrl alt shift o" }
-  2.94325|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 36 in file /settings/inputmaps/keyboard.json: { action = "launch_optick", control = "ctrl alt o" }
-  2.94330|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 37 in file /settings/inputmaps/keyboard.json: { action = "optick_rolling_capture", control = "ctrl alt shift o" }
-  2.95766|D|GELua.core_input_bindings.bindings| Loaded 327 bindings for device keyboard0
-  2.95785|D|GELua.core_input_bindings.bindings| Loaded 21 bindings for device mouse0
-  2.96028|D|sfx| Using default audio device: Динамики (USB Audio Device)
-  2.96040|I|GELua.core_settings_graphic.settings_graphic| GraphicUpscalingSharpness 0.5
-  2.96054|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 1
-  2.96055|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 2
-  2.96056|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 3
-  2.96057|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 4
-  2.96058|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 5
-  2.96058|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 6
-  2.96065|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 7
-  2.96066|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 8
-  2.96084|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 9
-  2.96085|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 10
-  2.96091|D|engine::GFXDevice::updateVsyncMode| Windows desktop composition is already performing vsync. Consider disabling game-side vsync to decrease graphics lag
-  2.96144|D|GELua.core_settings_settings.| refreshLanguages(): oldLanguage = ""  appliedLanguage = "" userLanguage = ""
-  2.96145|D|GELua.core_settings_settings.|        switching language.
-  3.00466|D|engine::tryLoadLanguage| Loaded language 'ru' (short fallback 'ru_RU') from directory '/locales/translations/ru_RU'
-  3.00469|D|engine::reloadLanguages| Switched to Steam language: '' -> 'russian' aka 'ru' ('ru_RU')
-  3.00671|D|GELua.core_settings_settings.| set font: opensans_regular
-  3.00677|D|GELua.core_settings_graphic.graphic| Sanitizing display - //./DISPLAY1: Passed.
-  3.00678|D|GELua.core_settings_graphic.graphic| Sanitizing display mode - Fullscreen: Passed.
-  3.00694|D|GELua.core_settings_graphic.graphic| Sanitizing display resolution - 2560 1440: Passed.
-  3.00704|D|GELua.core_settings_graphic.graphic| Sanitizing refresh rate - 75: Passed.
-  3.00780|D|GELua.core_settings_graphic.graphic| Applying graphic settings: \\.\DISPLAY1, Fullscreen, 2560 x 1440 75 Hz
-  3.00783|D|window| AntialiasLevel: 0, BitDepth: 32, DisplayMode: Fullscreen, RefreshRate: 75, Resolution: 2560x1440, wideScreen: false
-  3.00783|D|window| Win32Window::setVideoMode - invoking curtain
-  3.02405|D|GELua.core_settings_graphic.graphic| Available Video Modes : { "2560 1440", "1920 1200", "1920 1080", "1760 990", "1680 1050", "1600 1200", "1600 900", "1440 900", "1366 768", "1280 1024", "1280 960", "1280 800", "1280 720", "1152 870", "1128 634", "1024 768", "800 600", "720 576", "720 480", "640 480" }
-  3.02512|D|sfx| Using default audio device: Динамики (USB Audio Device)
-  3.02862|I|GELua.telemetry_core.telemetry| Telemetry disabled via settings - operating in no-op mode
-  3.02896|D|GELua.core_modmanager.core_modmanager| getModsDisabledAfterUpdate: checkedOnce=true, setting=
-  3.12909|D|GELua.core_modmanager.initDB| mountEntry -- /mods/unpacked/beamng_earth/:  : beamng_earth
-  3.14177|I|upscale| velocity dynamic mask on, rebuilding materials
-  3.14180|I|FSR| upscaler created (FSR 3)
-  3.18188|I|FSR| FSR 3 context created 2560x1440 -> 2560x1440, provider '3.1.5'
-  3.18706|I|upscale| view 'main' allocated sceneDepth 0x212bf0a4b00 2560x1440 sceneColor 2560x1440
-  3.23503|I|upscale| history reset, jitter -0.375,-0.056
-  3.44099|D|GELua.core_modmanager.initDB| mountEntry -- /mods/earthng_ireland-and-northern-ireland_area-df77b78cd0d3b5d5.zip:  : earthng_ireland-and-northern-ireland_area-df77b78cd0d3b5d5
-  3.44113|D|GELua.core_modmanager.initDB| mountEntry -- /mods/earthng_planet.zip:  : earthng_planet
-  3.44146|D|GELua.core_modmanager.initDB| mountEntry -- /mods/earthng_polygon.zip:  : earthng_polygon
-  3.44157|D|GELua.core_modmanager.initDB| mountEntry -- /mods/earthng_slovakia_area-bf51d5b7787ed631.zip:  : earthng_slovakia_area-bf51d5b7787ed631
-  3.44166|D|GELua.core_modmanager.initDB| mountEntry -- /mods/earthng_switzerland.zip:  : earthng_switzerland
-  3.47041|D|GELua.core_modmanager.initDB| Notification : took 6.0999000000002ms to reorganise 25713 files
-  3.49409|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped/
-  3.49414|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_man_a/
-  3.49417|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_woman_a/
-  3.49419|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_man_b/
-  3.49422|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_woman_b/
-  3.49427|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_man_c/
-  3.49430|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_woman_c/
-  3.49437|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_man_d/
-  3.49440|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_woman_d/
-  3.52010|D|GELua.core_modmanager.initDB| Notification : took 49.7012ms to callback
-  3.52913|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 11
-  3.69966|W|GELua.| [This extension is quite slow and should be optimized] extensionLoadInternal e2r_world: 148.66 ms
-  3.71714|I|GELua.e2r_world.e2r_world| Earth2Road planet extension loaded
-  3.80117|W|GELua.| [This extension is quite slow and should be optimized] extensionLoadInternal beamngEarth_core: 74.42 ms
-  3.80280|I|GELua.beamngEarth| beamngEarth_core loaded
-  3.80435|I|GELua.beamngEarth| rebase distance 15000 m
-  3.83773|I|GELua.beamngEarth_airtraffic.beamngEarth.airtraffic| live air traffic loaded (off)
-  3.85124|D|GELua.core_versionUpdate.| Saving lastVersion to disk: "0.41.0.0.332972"
-  3.90471|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 36 in file /settings/inputmaps/keyboard.json: { action = "launch_optick", control = "ctrl alt o" }
-  3.90478|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 37 in file /settings/inputmaps/keyboard.json: { action = "optick_rolling_capture", control = "ctrl alt shift o" }
-  3.91371|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 36 in file /settings/inputmaps/keyboard.json: { action = "launch_optick", control = "ctrl alt o" }
-  3.91378|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 37 in file /settings/inputmaps/keyboard.json: { action = "optick_rolling_capture", control = "ctrl alt shift o" }
-  3.92713|D|GELua.core_input_bindings.bindings| Loaded 362 bindings for device keyboard0
-  3.92735|D|GELua.core_input_bindings.bindings| Loaded 21 bindings for device mouse0
-  3.94683|I|GELua.beamngEarth| Connected to companion server
-  3.94690|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
-  3.99471|I|upscale| recreating FSR 3 1715x965 -> 2560x1440
-  4.00171|I|FSR| context destroyed (FSR 3)
-  4.03351|I|FSR| FSR 3 context created 1715x965 -> 2560x1440, provider '3.1.5'
-  4.03652|I|upscale| view 'main' allocated sceneDepth 0x212a605b900 1715x965 sceneColor 1715x965
-  4.06002|I|upscale| history reset, jitter -0.188,-0.130
-  4.16066|I|GELua.core_locales.core_locales| Locale files loaded from: /locales/translations/ru_RU/
-  4.18282|D|GELua.core_input_bindings.bindings| Loaded 362 bindings for device keyboard0
-  4.18303|D|GELua.core_input_bindings.bindings| Loaded 21 bindings for device mouse0
-  4.20054|D|GELua.core_cameraModes_relative.core_camera.relative| No refNodes found, using default fallback
-  4.20590|I|GpuCull| registry: 64 instances, 1 groups, 1 cmds, 1 batches, 11 KiB scene + 0 KiB per view
-  4.35170|I|GELua.beamngEarth| Connected to companion server
-  4.35174|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
-  5.76833|I|GELua.beamngEarth| Connected to companion server
-  5.76838|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
-  7.47794|I|CEF.MainGEUI#local://local/ui/ui-vue/dist/runtime.js:798| [runtime-sfc] static cache: mode=base base=419 total=419
-  8.02611|I|GELua.beamngEarth| Connected to companion server
-  8.02614|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
-  8.42507|D|GELua.util_richPresence.Rich Presence| Playing
-  8.42517|I|GELua.util_richPresence.Rich Presence| Setting activity to main_menu
-  8.52560|D|GELua.core_modmanager.core_modmanager| getModsDisabledAfterUpdate: checkedOnce=true, setting=
-  9.59494|D|GELua.util_richPresence.Rich Presence| Playing
- 10.14601|I|GELua.beamngEarth| Connected to companion server
- 10.14605|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 12.20558|I|GELua.beamngEarth| Connected to companion server
- 12.20563|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 14.23943|I|GELua.beamngEarth| Connected to companion server
- 14.23950|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 16.28604|I|GELua.beamngEarth| Connected to companion server
- 16.28608|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 18.31950|I|GELua.beamngEarth| Connected to companion server
- 18.31954|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 20.16825|D|ScePadInputDeviceSystem| removing unused sce devices
- 20.26867|I|GELua.lua.utils| "adding runtime module: beamngEarthMap"
- 20.26883|I|GELua.lua.utils| "adding runtime module: beamngEarthSettings"
- 20.26902|I|GELua.lua.utils| "adding runtime module: beamngEarthWelcome"
- 20.26913|I|GELua.lua.utils| "adding runtime module: beamngEarthMap3d"
- 20.35277|I|GELua.beamngEarth| Connected to companion server
- 20.35281|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 20.80393|D|GELua.core_gamestate.gamestate| show main menu (true)
- 20.80405|D|GELua.util_richPresence.Rich Presence| Playing
- 20.80415|D|GELua.core_modmanager.core_modmanager| getModsDisabledAfterUpdate: checkedOnce=true, setting=
- 20.81119|D|GELua.ge_extensions_ui_router_managers_transitionManager.TransitionManager| Transition started: menu (transition_1_ad63df62-e290-4979-9ffc-e5914c959ee7)
- 20.81348|D|GELua.core_modmanager.core_modmanager| getModsDisabledAfterUpdate: checkedOnce=true, setting=
- 20.81350|D|GELua.core_gamestate.gamestate| ui finished loading
- 20.91393|D|GELua.core_gamestate.gamestate| ui told us loading screen is now loaded
- 20.95806|D|GELua.ge_extensions_ui_router_managers_transitionManager.Router| Router phase startup -> mountReady for route: menu after 0.08s
- 21.30018|D|GELua.ge_extensions_ui_router_managers_transitionManager.TransitionManager| Transition completed: transition_1_ad63df62-e290-4979-9ffc-e5914c959ee7
- 22.72102|I|GELua.beamngEarth| Connected to companion server
- 22.72106|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 24.75433|I|GELua.beamngEarth| Connected to companion server
- 24.75437|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 26.78770|I|GELua.beamngEarth| Connected to companion server
- 26.78775|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 28.82100|I|GELua.beamngEarth| Connected to companion server
- 28.82107|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 30.85439|I|GELua.beamngEarth| Connected to companion server
- 30.85443|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 32.88773|I|GELua.beamngEarth| Connected to companion server
- 32.88778|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 34.92105|I|GELua.beamngEarth| Connected to companion server
- 34.92110|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 37.20668|I|GELua.beamngEarth| Connected to companion server
- 37.20673|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 39.23978|I|GELua.beamngEarth| Connected to companion server
- 39.23982|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 40.07270|I|GELua.freeroam_freeroamConfigurator.freeroamConfigurator| Loaded configuration from settings/freeroamConfigurator.json
- 40.07286|D|GELua.ge_extensions_ui_router_managers_transitionManager.TransitionManager| Transition started: menu.freeroamLevels (transition_2_dd60640b-884b-47a2-8c68-c7c1346cf7ca)
- 40.18862|D|GELua.ge_extensions_ui_router_managers_transitionManager.Router| Router phase startup -> routeCommit for route: menu.freeroamLevels after 0.05s
- 40.25531|D|GELua.ge_extensions_ui_router_managers_transitionManager.Router| Router phase routeCommit -> mountReady for route: menu.freeroamLevels after 0.02s
- 40.27434|D|GELua.ge_extensions_ui_router_managers_transitionManager.TransitionManager| Transition completed: transition_2_dd60640b-884b-47a2-8c68-c7c1346cf7ca
- 40.28864|I|GELua.ui_freeroamSelector_general.| Reloading gameplay data for gameplay selector
- 41.27530|I|GELua.beamngEarth| Connected to companion server
- 41.27539|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 43.27204|D|GELua.core_gamestate.gamestate| ui told us loading screen is now loaded
- 43.56178|W|GELua.core_vehicles.| Warning: vehicle folder does not contain any jbeam files: /vehicles/escaesv. Ignored.
- 43.56431|I|GELua.core_vehiclePaints.| Found 260 paints, 55 paint collections, 59 multiPaintSetups in 5 paint libraries, 1 same-name paint names
- 43.56466|D|GELua.core_gamestate.gamestate| loading screen request from: freeroam; value before was: nil; first = true; loadingActive = true
- 43.56467|D|GELua.core_gamestate.gamestate| sending show loading screen
- 43.56469|D|GELua.core_gamestate.gamestate| exec fun direct
- 43.64856|D|GELua.ge_extensions_gameplay_crawl_boundary.crawl_boundary| Reset boundary objects tracking
- 43.64861|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 12
- 43.64956|D|GELua.core_gamestate.gamestate| loading screen request from: levels; value before was: nil; first = false; loadingActive = true
- 43.64958|D|GELua.core_gamestate.gamestate| exec fun direct
- 43.64963|D|GELua.core_gamestate.gamestate| loading screen request from: server.lua; value before was: nil; first = false; loadingActive = true
- 43.64967|D|GELua.core_gamestate.gamestate| exec fun direct
- 43.64969|I|GELua.levelLoading| Level loading: '/levels/e2r_world/'...
- 43.68013|D|LoadingManager| Starting to load objects for /levels/e2r_world/main/
- 43.71129|D|LoadingManager| Loaded     1x engine.loading.stage.Environment::CloudLayer           in 0.029s (0.029s each; 0.029s total so far in this category)
- 43.74560|I|ScatterSky| coordinate grid VB ready: 760 segments
- 43.74606|I|ScatterSky| equatorial grid VB ready: 816 segments
- 43.74643|I|ScatterSky| meridian VB ready: 76 segments
- 43.74681|I|ScatterSky| moon path VB ready: 72 segments
- 43.74703|I|ScatterSky| loaded 743 constellation segments
- 43.75540|I|ScatterSky| loaded 8404 stars (mag <= 6.5)
- 43.75556|I|ScatterSky| star VB ready: 8404 stars, 16808 tris
- 43.75608|I|ScatterSky| constellation VB ready: 743 segments
- 43.75618|I|ScatterSky| loaded 88 constellation labels
- 43.75653|D|LoadingManager| Loaded     1x engine.loading.stage.Environment::ScatterSky           in 0.045s (0.045s each; 0.074s total so far in this category)
- 43.77463|D|LoadingManager| Loaded     1x engine.loading.stage.Meshes::TSStatic             in 0.017s (0.017s each; 0.017s total so far in this category)
- 43.77492|I|engine::SceneStaticManagerRender::_onObjectsReady| *** Built static data in 0.000s
- 43.77654|I|GELua.levelLoading| Level loaded: /levels/e2r_world/main.level.json
- 43.77695|I|PhysicsPlugin| Physics collision reloading...
- 43.77700|I|collisionCache| shared mesh cache: 1 unique meshes, 1 instances
- 43.77701|I|collisionCache|   unique 0.00mb, total (no sharing) 0.00mb, saved by sharing 0.00mb
- 43.77702|I|PhysicsPlugin| Physics collision reloaded in 0.000s (1 instances generated in 0.000s, using  0.00mb)
- 43.77757|I|GELua.spawn.lua| spawning etkc at initial position (-3000.000000,0.000000,0.600000)
- 43.77764|D|GELua.spawn.lua| Spawning vehicle 'etkc', available memory: 18.049 GB free
- 43.77772|I|spawn| Spawning object 'etkc' with config: vehicles/etkc/kc8_ttsport_heritage_M.pc
- 43.84218|D|GELua.core_vehicle_manager.vehicleLoader| partConfigData [string] = "vehicles/etkc/kc8_ttsport_heritage_M.pc"
- 44.22110|W|GELua.core_licensePlateDesign.licensePlateDesign| could not find vehicles/common/licenseplates/e2r_world/licensePlate-default.sktemplate.json
- 44.24039|I|flexPaint| loaded 3 atlas fonts from art/sktemplates/fonts.json
- 44.29662|I|collada|  # Mesh Cache rebuilt summary: 7 of 189 files freshly loaded, 0 files already in cache
- 44.29665|I|collada| 403 of 3371 meshes loaded -> 11.95 % 
- 44.32868|D|GELua.core_vehicle_manager.loader| GE load time: 0.4865158 s
- 44.33237|I|vehicleOverrideMat| shape built, bindless partData=10687440 velocity=10696320
- 44.73651|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10687440 velocity=10696320 flexVisibility=false
- 44.73831|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10687440 velocity=10696320 flexVisibility=false
- 44.74047|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10687440 velocity=10696320 flexVisibility=false
- 44.74221|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10687440 velocity=10696320 flexVisibility=false
- 44.81936|D|GELua.core_cameraModes_relative.core_camera.relative| No refNodes found, using default fallback
- 44.81966|D|GELua.core_camera.| Camera switched to "orbit"
- 44.82055|D|GELua.util_richPresence.Rich Presence| Playing with ETK K-Series
- 44.82749|D|GELua.core_input_bindings.bindings| Loaded 362 bindings for device keyboard0
- 44.82767|D|GELua.core_input_bindings.bindings| Loaded 21 bindings for device mouse0
- 44.82975|D|inputHelper| Step 2: No matches found for player 0, device 'keyboard0' (abandoning search on this device)
- 44.82976|D|inputHelper|           Failed to assign any FFB interface for action "steering" in vehicle 'etkc', vehicle ID 18367. Dumping the 0 binding candidates that were considered:
- 44.82976|D|engine::InputRegistry::logFFBInterfaces| Found 0 FFBInterface candidates (unsorted)
- 44.82977|D|inputHelper| Step 1: No matches found for player 0, device 'keyboard0', control 'up' (abandoning search on this device)
- 44.82978|D|inputHelper| Step 2: No matches found for player 0, device 'keyboard0' (abandoning search on this device)
- 44.82979|D|inputHelper|           Failed to assign any FFB interface for action "accelerate" in vehicle 'etkc', vehicle ID 18367. Dumping the 1 binding candidates that were considered:
- 44.82980|D|inputHelper|            * playerBinding: Player 0, devName "keyboard0", control "up"
- 44.82980|D|engine::InputRegistry::logFFBInterfaces| Found 0 FFBInterface candidates (unsorted)
- 44.82981|D|inputHelper| Step 1: No matches found for player 0, device 'keyboard0', control 'down' (abandoning search on this device)
- 44.82982|D|inputHelper| Step 2: No matches found for player 0, device 'keyboard0' (abandoning search on this device)
- 44.82982|D|inputHelper|           Failed to assign any FFB interface for action "brake" in vehicle 'etkc', vehicle ID 18367. Dumping the 1 binding candidates that were considered:
- 44.82983|D|inputHelper|            * playerBinding: Player 0, devName "keyboard0", control "down"
- 44.82983|D|engine::InputRegistry::logFFBInterfaces| Found 0 FFBInterface candidates (unsorted)
- 44.82985|D|inputHelper| Step 2: No matches found for player 0, device 'keyboard0' (abandoning search on this device)
- 44.82986|D|inputHelper|           Failed to assign any FFB interface for action "steering" in vehicle 'etkc', vehicle ID 18367. Dumping the 0 binding candidates that were considered:
- 44.82986|D|engine::InputRegistry::logFFBInterfaces| Found 0 FFBInterface candidates (unsorted)
- 44.87595|D|libbeamng.:18367| Checking for existence of platform-specific settings (platform='', path='/settings/.json')...
- 44.87750|D|libbeamng.default.init:18367| spawning vehicle /vehicles/etkc/
- 44.94176|D|libbeamng.loader:18367| Vehicle loading took: 7.4752000000018 ms
- 44.98126|D|libbeamng.controller.init:18367| Using relocated controller controller 'vehicleController' at '/vehicleController/vehicleController.lua', original file path: '/vehicleController.lua'
- 44.98132|D|libbeamng.controller.init:18367| Using relocated controller controller 'adaptiveBrakeLights' at '/braking/adaptiveBrakeLights.lua', original file path: '/adaptiveBrakeLights.lua'
- 44.98132|D|libbeamng.controller.init:18367| Using relocated controller controller 'postCrashBrake' at '/braking/postCrashBrake.lua', original file path: '/postCrashBrake.lua'
- 45.04150|D|GELua.util_richPresence.Rich Presence| Playing Freeroam with ETK K-Series
- 45.04168|I|GELua.util_richPresence.Rich Presence| Setting activity to level_generic
- 45.04193|D|GELua.util_richPresence.Rich Presence| Playing Freeroam on E2r World with ETK K-Series
- 45.04216|I|GELua.beamngEarth| rebase distance 15000 m
- 45.05144|I|GELua.freeroam_freeroam.freeroam| Setting environment date to: 2026-06-20
- 45.11709|D|GELua.clientStartMission| starting levelPath: /levels/e2r_world/main.level.json
- 45.11890|D|GELua.freeroam_facilities.| Loaded facilities on level e2r_world (0 garages, 0 gasStations, 0 dealerships)
- 45.12056|I|GELua.core_environment.environment.nightLights| Registered 0 night lights, 0 night emissive TSStatics and 0 day/night intensity lights
- 45.12104|E|GELua.gameplay_achievement._cbVehicleFavourite| no metric found
- 45.12132|D|GELua.gameplay_achievement.gameplay_achievement| maybeSubmitStat: "meters_driven", 575637
- 45.12138|D|GELua.gameplay_achievement.gameplay_achievement| maybeSubmitStat: "spawned_vehicle_stat", 67
- 45.12143|D|GELua.gameplay_achievement.gameplay_achievement| maybeSubmitStat: "air_time_minute", 6
- 45.12149|D|GELua.gameplay_achievement.gameplay_achievement| maybeSubmitStat: "roll_over_stat", 47
- 45.12486|D|GELua.ge_extensions_ui_router_managers_transitionManager.TransitionManager| Transition started: play (transition_3_429bf082-4c55-4e72-aad5-dea860045eb7)
- 45.12490|I|GELua.levelLoading| Loading screen disabled after 1.475s
- 45.12491|I|GELua.levelLoading| Level loaded in 1.475s: init 0.001s + datablocks 0.025s + materials 0.005s + objects 0.097s + ai.map 0.000s + decals 0.000s + physics 0.000s + cam 0.000s + player 1.258s + fade 0.090s
- 45.12492|D|GELua.core_gamestate.gamestate| loading screen request from: worldReadyState; value before was: nil; first = false; loadingActive = true
- 45.12493|D|GELua.core_gamestate.gamestate| exec fun direct
- 45.12726|D|GELua.ge_extensions_ui_gridSelectorUtils_filterModule.| Resetting set filter: Источник
- 45.12728|D|GELua.ge_extensions_ui_gridSelectorUtils_filterModule.| Resetting set filter: Размер карты
- 45.12729|D|GELua.ge_extensions_ui_gridSelectorUtils_filterModule.| Resetting set filter: Регион
- 45.12741|I|GELua.ui_vehicleSelector_general.| Reloading vehicle data for vehicle selector
- 45.29737|I|GELua.ui_uinavi.| No minimap data found in levels info.json. Creating minimap data from terrainblock data...
- 45.29935|D|GELua.serverConnection| Everything should be loaded setting worldReadyState to 1
- 45.31682|D|GELua.gameplay_playmodeMarkers.| Playmode markers/clusters cleared. New Generation: 12
- 45.37077|D|GELua.gameplay_missions_missions.| Found 551 file-based missions.
- 45.37784|D|GELua._lua_ge_extensions_gameplay_missions_proceduralMissionGenerators_timeTrialMissions.| Hid 0 prodecural TimeTrials missions because they were hidden by real missions.
- 45.37786|D|GELua.gameplay_missions_missions.| Found 0 procedural missions for level e2r_world.
- 45.37795|D|GELua.gameplay_crawl_saveSystem.crawl_save_system| Found 0 trail files in path: /levels/e2r_world/crawls/
- 45.39105|D|GELua.gamestate| Checking material finished loading
- 45.39108|D|GELua.core_gamestate.gamestate| show main menu (false)
- 45.39110|D|GELua.core_gamestate.gamestate| sending hide loading screen; showing main menu (false)
- 45.39817|I|GpuCull| registry: 128 instances, 2 groups, 2 cmds, 2 batches, 22 KiB scene + 0 KiB per view
- 45.41246|I|GpuCull| more than 4 culled views in one frame, the pool wraps and the reused views get a barrier first
- 45.42594|I|StarDbg| initStarShader ok: cbufferSize=208
- 45.54740|I|GELua.beamngEarth| Connected to companion server
- 45.54744|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 45.64333|I|upscale| history reset, jitter 0.062,-0.463
- 45.65102|I|CEF.MainGEUI#/ui/ui-vue/src/views/NotFound.vue:51751| Loading Screen: deactivating (false)
- 45.66000|D|inputHelper| Step 2: No matches found for player 0, device 'keyboard0' (abandoning search on this device)
- 45.66002|D|inputHelper|           Failed to assign any FFB interface for action "steering" in vehicle 'etkc', vehicle ID 18367. Dumping the 0 binding candidates that were considered:
- 45.66003|D|engine::InputRegistry::logFFBInterfaces| Found 0 FFBInterface candidates (unsorted)
- 45.66056|I|GELua.core_gamestate.gamestate| ui told us loading screen is unloaded: 1
- 45.68108|D|GELua.ge_extensions_ui_router_managers_transitionManager.Router| Router phase startup -> mountReady for route: play after 0.08s
- 46.36305|D|GELua.ge_extensions_ui_router_managers_transitionManager.TransitionManager| Transition completed: transition_3_429bf082-4c55-4e72-aad5-dea860045eb7
- 46.78116|I|CEF.MainGEUI#/ui/modules/apps/topCenterApps/app.vue:78| visibleApps [object Object]
- 46.94325|I|GELua.beamngEarth| Connected to companion server
- 46.94330|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 47.28811|I|CEF.MainGEUI#/ui/modules/apps/topCenterApps/app.vue:78| visibleApps [object Object]
- 47.89103|I|GELua.core_gamestate.gamestate| ui told us loading screen is unloaded: 2
- 47.89110|I|GELua.ui_apps_minimap_minimap.| Setting minimap transform: 0.01664, 0.71486, 0.14792, 0.26296
- 47.89348|I|GELua.ui_apps_minimap_minimap.| Canvas Pos and size valid again: 0, 0, 2560, 1440
- 47.89352|I|GELua.ui_apps_minimap_minimap.| Window Pos and size: 0, 979.39587402344, 471.27084350586, 460.60412597656
- 48.99818|I|GELua.beamngEarth| Connected to companion server
- 48.99823|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 50.79044|D|GELua.ge_extensions_editor_api_gui.gui| initialize
- 50.84050|W|GELua.| [This extension is quite slow and should be optimized] onExtensionLoaded ui_console: 50.31 ms
- 51.09658|I|GELua.beamngEarth| Connected to companion server
- 51.09662|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 53.16331|I|GELua.beamngEarth| Connected to companion server
- 53.16335|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 55.21650|I|GELua.beamngEarth| Connected to companion server
- 55.21663|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 56.89586|I|GELua.ui_console.exec| GELua(Sandboxed) < 'local w = extensions.e2r_world  print("\\n========== EARTHNG NEXTGEN DIAGNOSTICS ==========")  print("\\n--- EXTENSION ---") print("Name:", w and w.__extensionName__) print("Path:", w and w.__extensionPath__) print("Version:", w and w.version and tostring(w.version()) or "n/a")  print("\\n--- NEXTGEN API ---") local api = {   "setNextGenFarPreviewEnabled",   "updateNextGenFarPreview",   "nextGenFarPreviewStats",   "setNextGenFarHandoffEnabled",   "nextGenFarStreamer",   "far",   "farSource",   "farWhole",   "farSwap" } for _, k in ipairs(api) do   print(k .. ":", w and type(w[k]) or "missing") end  print("\\n--- FAR RENDERER ---") if w and w.far then   print("Far status:")   if type(w.far.status) == "function" then     dump(w.far.status())   else     dump(w.far)   end else   print("No far module") end  print("\\n--- STREAMER MODULE ---") local ok, streamer = pcall(require, "ge/extensions/e2r/far_quadtree_streamer") print("Require success:", ok) if ok and type(streamer) == "table" then   for k,v in pairs(streamer) do     print("streamer." .. tostring(k) .. ":", type(v))   end else   print("Streamer result:", tostring(streamer)) end  print("\\n--- EXTENSION FUNCTIONS ---") if w then   for k,v in pairs(w) do     if type(v) == "function" and       (string.find(string.lower(k), "far") or        string.find(string.lower(k), "terrain") or        string.find(string.lower(k), "preview")) then       print(k)     end   end end  print("\\n--- END DIAGNOSTICS ---\\n")'
- 56.89605|I|GELua.lua.utils| {
-  buildMs = 0,
+  0.91073|I|GELua.core_locales.core_locales| Locale files loaded from: /locales/translations/en-US/
+  0.91086|D|GELua.core_versionUpdate.| Current version: '"0.41.0.0.332972"' ('"0.41"'), last version: '"0.41.0.0.332972"' ('"0.41"'), newInstall: 'false'
+  0.91087|D|GELua.core_versionUpdate.| Folder cleanup skipped
+  0.91106|D|GELua.util_richPresence.Rich Presence| Rich Presence is enabled. internal=false settings=true
+  0.91135|D|GELua.gameplay_missions_progress.| Loaded 0 condition types from 0 files.
+  0.91503|D|GELua.gameplay_missions_missions.| Loaded 2 procedural Mission Generators from 2 files.
+  0.91899|D|GELua.gameplay_missions_unlocks.| Loaded 10 condition types from 4 files.
+  0.91901|I|GELua.gameplay_statistic.onExtensionLoaded| loading data
+  0.92140|I|GELua.ui_multiseat_assignmentCache.multiseatAssignmentCache| initialized with manual unload mode
+  0.94232|D|GELua.core_modmanager.core_modmanager| getModsDisabledAfterUpdate: checkedOnce=false, setting=
+  0.94235|D|GELua.core_modmanager.getModsDisabledAfterUpdate| Checking if mods should be disabled after update. updatedFromVersion: ''
+  0.94235|D|GELua.core_modmanager.getModsDisabledAfterUpdate| No need to disable mods: no version update detected
+  0.94277|D|engine|  - GameEngineLua in 0.23 seconds
+  0.94283|D|engine| ... all modules loaded in 0.556 seconds
+  0.94321|D|engine::Platform::SteamSaveData::initSteamSDK| Steam Cloud is disabled for account, Steam SaveData backend unavailable
+  0.94323|D|engine::Platform::EosSaveData::initPlatform| EOS not in use, EOS SaveData backend unavailable
+  0.94324|D|engine::MainLoop::init| SaveData cloud sync status: inactive
+  0.95288|I|gfx.gpuInfo| Loading optional GPU type detector from System32: dxcore.dll
+  0.95304|D|gfx.gpuInfo| Creating DXCore adapter factory
+  0.95377|I|gfx.gpuInfo| DXCore GPU type detector initialized successfully
+  0.95379|I|gfx.defaultApi| Looking up the DirectX 12 runtime already loaded in this process: d3d12.dll
+  0.95381|I|gfx.defaultApi| d3d12.dll loaded from 'C:\Windows\SYSTEM32\d3d12.dll'
+  0.95382|D|gfx.defaultApi| Resolving D3D12CreateDevice
+  0.95383|I|gfx.defaultApi| DirectX 12 capability probe initialized successfully
+  0.95383|I|gfx.defaultApi| Graphics cards detected:
+  0.95412|I|gfx.defaultApi|   GPU 0: AMD Radeon RX 5700 XT
+  0.95413|I|gfx.defaultApi|     PCI IDs: vendor 0x1002, device 0x731F
+  0.95414|I|gfx.defaultApi|     Memory:
+  0.95415|I|gfx.defaultApi|       Dedicated VRAM: 8546471936 bytes (8150 MB / 7.96 GB)
+  0.95415|I|gfx.defaultApi|       Dedicated system RAM: 0 bytes (0 MB / 0.00 GB)
+  0.95416|I|gfx.defaultApi|       Shared system RAM: 17139435520 bytes (16345 MB / 15.96 GB)
+  0.95418|I|gfx.defaultApi|     Type: dedicated
+  0.95419|D|gfx.defaultApi| Creating a throwaway DirectX 12 device on this GPU
+  1.01335|D|gfx.defaultApi| DirectX 12 device created, releasing it again
+  1.02213|D|gfx.defaultApi| Throwaway DirectX 12 device released
+  1.02217|I|gfx.defaultApi|     DirectX 12: supported
+  1.02248|D|gfx.defaultApi| Software renderer ignored: 'Microsoft Basic Render Driver'
+  1.02250|I|gfx.defaultApi| Using GPU 0 (dedicated) with the most dedicated VRAM among the 1 DirectX 12 capable GPUs: 7.96 GB
+  1.02275|I|gfx.defaultApi| Graphics API: DirectX 12 (7.96 GB VRAM meets the 5.50 GB minimum)
+  1.02277|I|engine::MainLoop::handleCommandLine| --supportLaunchTokenId=d7357ebe-e4c2-4f14-8e86-7f883c22e041
+  1.08044|D|gfx| Available adapters: 2
+  1.08047|D|gfx|  - name:AMD Radeon RX 5700 XT (D3D12), outputName:\\.\DISPLAY1, gfx:D3D12, gpu:AMD Radeon RX 5700 XT
+  1.08047|D|gfx|  - name:GFX Null Device, outputName:, gfx:, gpu:
+  1.08048|D|gfx| Attempting to create GFX device 0: AMD Radeon RX 5700 XT (D3D12) [with output \\.\DISPLAY1]
+  1.08049|D|gfx| shader model: 6.6 , available video modes: 91
+  1.08054|D|gfx| Device created, setting adapter and enumerating modes
+  1.13683|I|d3d12| runtime D3D12SDKVersion 619 (requested 619) from C:\Program Files (x86)\Steam\steamapps\common\BeamNG.drive\Bin64\D3D12\D3D12Core.dll
+  1.13686|I|d3d12| bindless enabled (resourceBindingTier2=true sm60=true)
+  1.13687|I|d3d12| GPU-driven multi-draw enabled (-nogfxgpudriven=false)
+  1.13687|I|d3d12| bindless cbv array enabled (resourceBindingTier3=true)
+  1.13688|I|d3d12| bindless primitive cbv array enabled (materialCbvArray=true)
+  1.13689|I|d3d12| indirect draw constants: enabled=true commandStride=52 prefixBytes=20 requiredRootDwords=5
+  1.13690|I|d3d12| shaderFloat16 enabled (native16BitOps=true sm62=true)
+  1.13692|I|d3d12| memory segments: local budget 7382 MB, non local budget 15577 MB
+  1.13693|I|d3d12| GPU upload heap (ReBAR) supported: volatile ring budget 128 MB
+  1.17545|W|d3d12| swap chain init: hwnd client extent 2542x1393 differs from target extent 1280x720, using client extent
+  1.17548|D|d3d12| GFXd3d12WindowTarget::init begin: size=2542x1393 vsync=false usesSwapChain=true
+  1.18930|D|d3d12| GFXd3d12WindowTarget::init done
+  1.18934|D|gfx| GFXCardProfiler (d3d12) - Setting capability 'maxTextureWidth' to 8192.
+  1.18935|D|gfx| GFXCardProfiler (d3d12) - Setting capability 'maxTextureHeight' to 8192.
+  1.18936|D|gfx| GFXCardProfiler (d3d12) - Setting capability 'maxTextureSize' to 8192.
+  1.18937|D|gfx| GFXCardProfiler (d3d12) - Setting capability 'autoMipMapLevel' to 1.
+  1.18937|D|gfx| GFXCardProfiler (d3d12) - Setting capability 'lerpDetailBlend' to 1.
+  1.18938|D|gfx| GFXCardProfiler (d3d12) - Setting capability 'fourStageDetailBlend' to 1.
+  1.18999|I|d3d12| D3D12 device: AMD Radeon RX 5700 XT
+  1.19001|I|d3d12| Vendor: AMD (0x1002)
+  1.19001|I|d3d12| Device id: 0x731f, subsys id: 0x05ad1043, revision: 193
+  1.19002|I|d3d12| Driver version: 32.0.21045.35002
+  1.19002|I|d3d12| Dedicated video memory: 8150 MB
+  1.19003|I|d3d12| Dedicated system memory: 0 MB
+  1.19004|I|d3d12| Shared system memory: 16345 MB
+  1.19005|I|engine::loadD3d12PipelineCache| D3D12: serializing AMD pipeline creation to avoid concurrent driver compilation crashes
+  1.22067|I|DLSS| upscaler created
+  1.22103|E|DLSS| NGX init failed (0xbad00001)
+  1.22105|I|DLSS| upscaler destroyed
+  1.22106|I|FSR| upscaler created (FSR 3)
+  1.23939|I|FSR| provider 0: '3.1.5' (FSR 3)
+  1.23941|I|FSR| provider 1: '2.3.4' (FSR 2)
+  1.23942|I|FSR| upscaler destroyed (FSR 3)
+  1.23942|I|FSR| upscaler created (FSR 4)
+  1.23943|I|FSR| upscaler destroyed (FSR 4)
+  1.23944|I|XeSS| upscaler created
+  1.24548|I|XeSS| context destroyed
+  1.24550|I|XeSS| upscaler destroyed
+  1.24551|I|fsrCustom| upscaler created
+  1.24552|I|fsrCustom| upscaler destroyed
+  1.24565|D|engine::ShaderGen::initShaderGen| Failed to remove file /temp/shaders/procedural/autogenConditioners.h
+  1.27995|I|bindless| descriptor ring: 5 sets x 65808 srv descriptors plus 8192 material cbvs and 8192 primitive cbvs
+  1.28340|I|bindless| arenas resident 320 MiB of at most 5120 MiB, page sizes byte 256 MiB / index 64 MiB, 16 pages each, 65536 texture and 256 cubemap slots
+  1.28677|D|engine::GFXd3d12Device::init| d3d12 render initialized
+  1.28788|I|d3d12| Crash diagnostics v2 enabled=false: buffer lifetime history (32768 events), draw/dispatch bindings and indirect snapshots; capture gaps are reported explicitly
+  1.28885|D|window| AntialiasLevel: 0, BitDepth: 32, DisplayMode: Window, RefreshRate: 75, Resolution: 2560x1440, wideScreen: false
+  1.30117|D|window|    moving window to: 0, 0 / 2578, 1487
+  1.30195|D|GELua.core_settings_graphic.graphic| Sanitizing display - //./DISPLAY1: Passed.
+  1.30198|D|GELua.core_settings_graphic.graphic| Sanitizing display mode - Window: Passed.
+  1.30199|D|GELua.core_settings_graphic.graphic| Sanitizing display resolution for Window mode - 2560 1415: Passed.
+  1.30375|D|GELua.core_settings_graphic.graphic| Sanitizing display - //./DISPLAY1: Passed.
+  1.30377|D|GELua.core_settings_graphic.graphic| Sanitizing display mode - Window: Passed.
+  1.30378|D|GELua.core_settings_graphic.graphic| Sanitizing display resolution for Window mode - 2560 1351: Passed.
+  1.30933|D|imgui| Loading 12 imgui fonts...
+  1.30941|D|imgui| Adding fonts to imgui:
+  1.30964|D|imgui| 	'cairo_bold'->'ui/common/Cairo-Bold.ttf' Scale: 1.3  RangeCount: 3
+  1.30978|D|imgui| 	'cairo_regular'->'ui/common/Cairo-Regular.ttf' Scale: 1.3  RangeCount: 3
+  1.30987|D|imgui| 	'cairo_regular_medium'->'ui/common/Cairo-Regular.ttf' Scale: 1.8  RangeCount: 3
+  1.31000|D|imgui| 	'cairo_semibold_large'->'ui/common/Cairo-SemiBold.ttf' Scale: 2  RangeCount: 3
+  1.31017|D|imgui| 	'icons'->'ui/common/fa-solid-900.ttf' Scale: 3  RangeCount: 1
+  1.31184|D|imgui| 	'notosans_jp_regular'->'ui/common/Noto_Sans_JP/static/NotoSansJP-Regular.ttf' Scale: 1  RangeCount: 3004
+  1.31393|D|imgui| 	'notosans_kr_regular'->'ui/common/Noto_Sans_KR/static/NotoSansKR-Regular.ttf' Scale: 1  RangeCount: 3
+  1.31694|D|imgui| 	'notosans_sc_regular'->'ui/common/Noto_Sans_SC/static/NotoSansSC-Regular.ttf' Scale: 1  RangeCount: 2506
+  1.31915|D|imgui| 	'notosans_tc_regular'->'ui/common/Noto_Sans_TC/static/NotoSansTC-Regular.ttf' Scale: 1  RangeCount: 7
+  1.31932|D|imgui| 	'opensans_regular'->'ui/common/Open_Sans/static/OpenSans-Regular.ttf' Scale: 1  RangeCount: 4
+  1.31955|D|imgui| 	'prompt_regular'->'ui/common/Prompt-Regular.ttf' Scale: 1  RangeCount: 3
+  1.31971|D|imgui| 	'robotomono_regular'->'ui/common/Roboto_Mono/static/RobotoMono-Regular.ttf' Scale: 1  RangeCount: 4
+  1.31972|D|imgui| font atlas contains 12 fonts
+  1.31973|D|imgui|  - cairo_bold           [24.3 px]
+  1.31973|D|imgui|  - cairo_regular        [24.3 px]
+  1.31974|D|imgui|  - cairo_regular_medium [33.7 px]
+  1.31974|D|imgui|  - cairo_semibold_large [37.4 px]
+  1.31975|D|imgui|  - icons                [56.1 px]
+  1.31975|D|imgui|  - notosans_jp_regular  [18.7 px]
+  1.31976|D|imgui|  - notosans_kr_regular  [18.7 px]
+  1.31977|D|imgui|  - notosans_sc_regular  [18.7 px]
+  1.31977|D|imgui|  - notosans_tc_regular  [18.7 px]
+  1.31978|D|imgui|  - opensans_regular     [18.7 px]
+  1.31978|D|imgui|  - prompt_regular       [18.7 px]
+  1.31979|D|imgui|  - robotomono_regular   [18.7 px]
+  1.33416|D|engine::Material::_mapMaterial| [Material::mapMaterial] - Cannot map unnamed Material - 
+  1.54953|I|GELua.| ============== GELUA VM loaded ================
+  1.63459|D|engine::run| Started up in 1.65 seconds: fs: 19ms, crashrpt: 54ms, fs: 93ms, platform: 234ms, modules: 556ms, TScmdline: 608ms, cef2: 83ms
+  1.63957|I|input| Trying to acquire device 'mouse0' (attempt 1)
+  1.63961|D|input| Successfully set device 'mouse0' cooperative level scope=background, access=non-exclusive
+  1.64651|D|input| Successfully acquired device 'mouse0' with requested cooperative level scope=background, access=non-exclusive
+  1.64659|I|input| Trying to acquire device 'keyboard0' (attempt 1)
+  1.64665|D|input| Successfully set device 'keyboard0' cooperative level scope=background, access=non-exclusive
+  1.64683|D|input| Successfully acquired device 'keyboard0' with requested cooperative level scope=background, access=non-exclusive
+  1.82155|D|Steam| auth ticket valid
+  1.91657|D|fmod| Opened project 'main_preload' in 0.040 seconds. [Preload sample data]
+  2.36336|D|fmod| Opened project 'vehicle_preload' in 0.041 seconds. [Preload sample data]
+  2.50777|D|fmod| Opened project 'vehicle' in 0.121 seconds. 
+  2.63859|D|fmod| Opened project 'music' in 0.062 seconds. 
+  2.70770|D|fmod| Opened project 'ambient_maps' in 0.041 seconds. 
+  2.79796|D|fmod| Opened project 'ui' in 0.041 seconds. 
+  2.87857|D|fmod| Opened project 'speech' in 0.042 seconds. 
+  2.93929|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 36 in file /settings/inputmaps/keyboard.json: { action = "launch_optick", control = "ctrl alt o" }
+  2.93940|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 37 in file /settings/inputmaps/keyboard.json: { action = "optick_rolling_capture", control = "ctrl alt shift o" }
+  2.94736|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 36 in file /settings/inputmaps/keyboard.json: { action = "launch_optick", control = "ctrl alt o" }
+  2.94742|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 37 in file /settings/inputmaps/keyboard.json: { action = "optick_rolling_capture", control = "ctrl alt shift o" }
+  2.96209|D|GELua.core_input_bindings.bindings| Loaded 327 bindings for device keyboard0
+  2.96229|D|GELua.core_input_bindings.bindings| Loaded 21 bindings for device mouse0
+  2.96480|D|sfx| Using default audio device: Динамики (USB Audio Device)
+  2.96491|I|GELua.core_settings_graphic.settings_graphic| GraphicUpscalingSharpness 0.5
+  2.96504|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 1
+  2.96505|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 2
+  2.96506|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 3
+  2.96507|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 4
+  2.96508|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 5
+  2.96508|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 6
+  2.96514|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 7
+  2.96515|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 8
+  2.96530|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 9
+  2.96533|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 10
+  2.96540|D|engine::GFXDevice::updateVsyncMode| Windows desktop composition is already performing vsync. Consider disabling game-side vsync to decrease graphics lag
+  2.96599|D|GELua.core_settings_settings.| refreshLanguages(): oldLanguage = ""  appliedLanguage = "" userLanguage = ""
+  2.96600|D|GELua.core_settings_settings.|        switching language.
+  3.01017|D|engine::tryLoadLanguage| Loaded language 'ru' (short fallback 'ru_RU') from directory '/locales/translations/ru_RU'
+  3.01020|D|engine::reloadLanguages| Switched to Steam language: '' -> 'russian' aka 'ru' ('ru_RU')
+  3.01222|D|GELua.core_settings_settings.| set font: opensans_regular
+  3.01227|D|GELua.core_settings_graphic.graphic| Sanitizing display - //./DISPLAY1: Passed.
+  3.01228|D|GELua.core_settings_graphic.graphic| Sanitizing display mode - Fullscreen: Passed.
+  3.01245|D|GELua.core_settings_graphic.graphic| Sanitizing display resolution - 2560 1440: Passed.
+  3.01256|D|GELua.core_settings_graphic.graphic| Sanitizing refresh rate - 75: Passed.
+  3.01329|D|GELua.core_settings_graphic.graphic| Applying graphic settings: \\.\DISPLAY1, Fullscreen, 2560 x 1440 75 Hz
+  3.01332|D|window| AntialiasLevel: 0, BitDepth: 32, DisplayMode: Fullscreen, RefreshRate: 75, Resolution: 2560x1440, wideScreen: false
+  3.01332|D|window| Win32Window::setVideoMode - invoking curtain
+  3.03454|D|GELua.core_settings_graphic.graphic| Available Video Modes : { "2560 1440", "1920 1200", "1920 1080", "1760 990", "1680 1050", "1600 1200", "1600 900", "1440 900", "1366 768", "1280 1024", "1280 960", "1280 800", "1280 720", "1152 870", "1128 634", "1024 768", "800 600", "720 576", "720 480", "640 480" }
+  3.03626|D|sfx| Using default audio device: Динамики (USB Audio Device)
+  3.04033|I|GELua.telemetry_core.telemetry| Telemetry disabled via settings - operating in no-op mode
+  3.04060|D|GELua.core_modmanager.core_modmanager| getModsDisabledAfterUpdate: checkedOnce=true, setting=
+  3.13827|D|GELua.core_modmanager.initDB| mountEntry -- /mods/unpacked/beamng_earth/:  : beamng_earth
+  3.15116|I|upscale| velocity dynamic mask on, rebuilding materials
+  3.15118|I|FSR| upscaler created (FSR 3)
+  3.19224|I|FSR| FSR 3 context created 2560x1440 -> 2560x1440, provider '3.1.5'
+  3.19754|I|upscale| view 'main' allocated sceneDepth 0x1e442074b00 2560x1440 sceneColor 2560x1440
+  3.24609|I|upscale| history reset, jitter -0.375,-0.056
+  3.45415|D|GELua.core_modmanager.initDB| mountEntry -- /mods/earthng_ireland-and-northern-ireland_area-df77b78cd0d3b5d5.zip:  : earthng_ireland-and-northern-ireland_area-df77b78cd0d3b5d5
+  3.45427|D|GELua.core_modmanager.initDB| mountEntry -- /mods/earthng_planet.zip:  : earthng_planet
+  3.45456|D|GELua.core_modmanager.initDB| mountEntry -- /mods/earthng_polygon.zip:  : earthng_polygon
+  3.45467|D|GELua.core_modmanager.initDB| mountEntry -- /mods/earthng_slovakia_area-bf51d5b7787ed631.zip:  : earthng_slovakia_area-bf51d5b7787ed631
+  3.45475|D|GELua.core_modmanager.initDB| mountEntry -- /mods/earthng_switzerland.zip:  : earthng_switzerland
+  3.48281|D|GELua.core_modmanager.initDB| Notification : took 5.9900000000002ms to reorganise 25713 files
+  3.50644|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped/
+  3.50649|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_man_a/
+  3.50651|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_woman_a/
+  3.50654|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_man_b/
+  3.50657|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_woman_b/
+  3.50662|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_man_c/
+  3.50663|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_woman_c/
+  3.50669|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_man_d/
+  3.50673|D|GELua.core_vehicle_manager.vehicleLoader| Materials changed in vehicle path, invalidating cache: /vehicles/e2r_ped_woman_d/
+  3.53282|D|GELua.core_modmanager.initDB| Notification : took 50.0161ms to callback
+  3.54156|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 11
+  3.71221|W|GELua.| [This extension is quite slow and should be optimized] extensionLoadInternal e2r_world: 148.52 ms
+  3.72960|I|GELua.e2r_world.e2r_world| Earth2Road planet extension loaded
+  3.81190|W|GELua.| [This extension is quite slow and should be optimized] extensionLoadInternal beamngEarth_core: 73.10 ms
+  3.81350|I|GELua.beamngEarth| beamngEarth_core loaded
+  3.81505|I|GELua.beamngEarth| rebase distance 15000 m
+  3.84805|I|GELua.beamngEarth_airtraffic.beamngEarth.airtraffic| live air traffic loaded (off)
+  3.86199|D|GELua.core_versionUpdate.| Saving lastVersion to disk: "0.41.0.0.332972"
+  3.91711|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 36 in file /settings/inputmaps/keyboard.json: { action = "launch_optick", control = "ctrl alt o" }
+  3.91719|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 37 in file /settings/inputmaps/keyboard.json: { action = "optick_rolling_capture", control = "ctrl alt shift o" }
+  3.92594|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 36 in file /settings/inputmaps/keyboard.json: { action = "launch_optick", control = "ctrl alt o" }
+  3.92602|D|GELua.core_input_bindings.bindings| Skipping invalid 'action' field on binding 37 in file /settings/inputmaps/keyboard.json: { action = "optick_rolling_capture", control = "ctrl alt shift o" }
+  3.93842|D|GELua.core_input_bindings.bindings| Loaded 362 bindings for device keyboard0
+  3.93863|D|GELua.core_input_bindings.bindings| Loaded 21 bindings for device mouse0
+  3.95677|I|GELua.beamngEarth| Connected to companion server
+  3.95681|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+  4.00480|I|upscale| recreating FSR 3 1715x965 -> 2560x1440
+  4.01194|I|FSR| context destroyed (FSR 3)
+  4.04366|I|FSR| FSR 3 context created 1715x965 -> 2560x1440, provider '3.1.5'
+  4.04666|I|upscale| view 'main' allocated sceneDepth 0x1e428f8b900 1715x965 sceneColor 1715x965
+  4.07175|I|upscale| history reset, jitter -0.188,-0.130
+  4.17178|I|GELua.core_locales.core_locales| Locale files loaded from: /locales/translations/ru_RU/
+  4.19352|D|GELua.core_input_bindings.bindings| Loaded 362 bindings for device keyboard0
+  4.19373|D|GELua.core_input_bindings.bindings| Loaded 21 bindings for device mouse0
+  4.20996|D|GELua.core_cameraModes_relative.core_camera.relative| No refNodes found, using default fallback
+  4.21535|I|GpuCull| registry: 64 instances, 1 groups, 1 cmds, 1 batches, 11 KiB scene + 0 KiB per view
+  4.36180|I|GELua.beamngEarth| Connected to companion server
+  4.36185|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+  5.77855|I|GELua.beamngEarth| Connected to companion server
+  5.77859|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+  7.51905|I|CEF.MainGEUI#local://local/ui/ui-vue/dist/runtime.js:798| [runtime-sfc] static cache: mode=base base=419 total=419
+  8.03589|I|GELua.beamngEarth| Connected to companion server
+  8.03593|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+  8.45179|D|GELua.util_richPresence.Rich Presence| Playing
+  8.45189|I|GELua.util_richPresence.Rich Presence| Setting activity to main_menu
+  8.55037|D|GELua.core_modmanager.core_modmanager| getModsDisabledAfterUpdate: checkedOnce=true, setting=
+  9.58432|D|GELua.util_richPresence.Rich Presence| Playing
+ 10.15193|I|GELua.beamngEarth| Connected to companion server
+ 10.15197|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 12.21267|I|GELua.beamngEarth| Connected to companion server
+ 12.21272|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 14.24590|I|GELua.beamngEarth| Connected to companion server
+ 14.24594|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 16.29220|I|GELua.beamngEarth| Connected to companion server
+ 16.29224|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 18.32552|I|GELua.beamngEarth| Connected to companion server
+ 18.32556|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 20.10809|I|GELua.lua.utils| "adding runtime module: beamngEarthMap"
+ 20.10824|I|GELua.lua.utils| "adding runtime module: beamngEarthSettings"
+ 20.10837|I|GELua.lua.utils| "adding runtime module: beamngEarthWelcome"
+ 20.10847|I|GELua.lua.utils| "adding runtime module: beamngEarthMap3d"
+ 20.15775|D|ScePadInputDeviceSystem| removing unused sce devices
+ 20.36262|I|GELua.beamngEarth| Connected to companion server
+ 20.36266|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 20.52945|D|GELua.core_gamestate.gamestate| show main menu (true)
+ 20.52958|D|GELua.util_richPresence.Rich Presence| Playing
+ 20.52969|D|GELua.core_modmanager.core_modmanager| getModsDisabledAfterUpdate: checkedOnce=true, setting=
+ 20.54031|D|GELua.ge_extensions_ui_router_managers_transitionManager.TransitionManager| Transition started: menu (transition_1_2d7a7b7a-0467-4573-862d-eb2c072e2316)
+ 20.54251|D|GELua.core_modmanager.core_modmanager| getModsDisabledAfterUpdate: checkedOnce=true, setting=
+ 20.54254|D|GELua.core_gamestate.gamestate| ui finished loading
+ 20.64441|D|GELua.core_gamestate.gamestate| ui told us loading screen is now loaded
+ 20.68351|D|GELua.ge_extensions_ui_router_managers_transitionManager.Router| Router phase startup -> mountReady for route: menu after 0.08s
+ 21.02739|D|GELua.ge_extensions_ui_router_managers_transitionManager.TransitionManager| Transition completed: transition_1_2d7a7b7a-0467-4573-862d-eb2c072e2316
+ 22.73155|I|GELua.beamngEarth| Connected to companion server
+ 22.73159|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 24.76483|I|GELua.beamngEarth| Connected to companion server
+ 24.76488|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 26.16446|I|GELua.freeroam_freeroamConfigurator.freeroamConfigurator| Loaded configuration from settings/freeroamConfigurator.json
+ 26.16460|D|GELua.ge_extensions_ui_router_managers_transitionManager.TransitionManager| Transition started: menu.freeroamLevels (transition_2_a7016e9a-460f-4962-861a-b9c22498fc58)
+ 26.28092|D|GELua.ge_extensions_ui_router_managers_transitionManager.Router| Router phase startup -> mountReady for route: menu.freeroamLevels after 0.03s
+ 26.33270|D|GELua.ge_extensions_ui_router_managers_transitionManager.TransitionManager| Transition completed: transition_2_a7016e9a-460f-4962-861a-b9c22498fc58
+ 26.34722|I|GELua.ui_freeroamSelector_general.| Reloading gameplay data for gameplay selector
+ 26.81524|I|GELua.beamngEarth| Connected to companion server
+ 26.81529|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 28.84827|I|GELua.beamngEarth| Connected to companion server
+ 28.84832|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 29.29708|D|GELua.core_gamestate.gamestate| ui told us loading screen is now loaded
+ 29.58200|W|GELua.core_vehicles.| Warning: vehicle folder does not contain any jbeam files: /vehicles/escaesv. Ignored.
+ 29.58446|I|GELua.core_vehiclePaints.| Found 260 paints, 55 paint collections, 59 multiPaintSetups in 5 paint libraries, 1 same-name paint names
+ 29.58479|D|GELua.core_gamestate.gamestate| loading screen request from: freeroam; value before was: nil; first = true; loadingActive = true
+ 29.58480|D|GELua.core_gamestate.gamestate| sending show loading screen
+ 29.58484|D|GELua.core_gamestate.gamestate| exec fun direct
+ 29.67098|D|GELua.ge_extensions_gameplay_crawl_boundary.crawl_boundary| Reset boundary objects tracking
+ 29.67102|D|GELua.gameplay_rawPois.| Raw Poi Lists Cleared. New Generation: 12
+ 29.67193|D|GELua.core_gamestate.gamestate| loading screen request from: levels; value before was: nil; first = false; loadingActive = true
+ 29.67194|D|GELua.core_gamestate.gamestate| exec fun direct
+ 29.67200|D|GELua.core_gamestate.gamestate| loading screen request from: server.lua; value before was: nil; first = false; loadingActive = true
+ 29.67201|D|GELua.core_gamestate.gamestate| exec fun direct
+ 29.67201|I|GELua.levelLoading| Level loading: '/levels/e2r_world/'...
+ 29.69949|D|LoadingManager| Starting to load objects for /levels/e2r_world/main/
+ 29.73061|D|LoadingManager| Loaded     1x engine.loading.stage.Environment::CloudLayer           in 0.029s (0.029s each; 0.029s total so far in this category)
+ 29.76465|I|ScatterSky| coordinate grid VB ready: 760 segments
+ 29.76512|I|ScatterSky| equatorial grid VB ready: 816 segments
+ 29.76550|I|ScatterSky| meridian VB ready: 76 segments
+ 29.76586|I|ScatterSky| moon path VB ready: 72 segments
+ 29.76607|I|ScatterSky| loaded 743 constellation segments
+ 29.77459|I|ScatterSky| loaded 8404 stars (mag <= 6.5)
+ 29.77472|I|ScatterSky| star VB ready: 8404 stars, 16808 tris
+ 29.77522|I|ScatterSky| constellation VB ready: 743 segments
+ 29.77535|I|ScatterSky| loaded 88 constellation labels
+ 29.77583|D|LoadingManager| Loaded     1x engine.loading.stage.Environment::ScatterSky           in 0.045s (0.045s each; 0.074s total so far in this category)
+ 29.79413|D|LoadingManager| Loaded     1x engine.loading.stage.Meshes::TSStatic             in 0.017s (0.017s each; 0.017s total so far in this category)
+ 29.79443|I|engine::SceneStaticManagerRender::_onObjectsReady| *** Built static data in 0.000s
+ 29.79605|I|GELua.levelLoading| Level loaded: /levels/e2r_world/main.level.json
+ 29.79648|I|PhysicsPlugin| Physics collision reloading...
+ 29.79655|I|collisionCache| shared mesh cache: 1 unique meshes, 1 instances
+ 29.79656|I|collisionCache|   unique 0.00mb, total (no sharing) 0.00mb, saved by sharing 0.00mb
+ 29.79657|I|PhysicsPlugin| Physics collision reloaded in 0.000s (1 instances generated in 0.000s, using  0.00mb)
+ 29.79720|I|GELua.spawn.lua| spawning etkc at initial position (-3000.000000,0.000000,0.600000)
+ 29.79732|D|GELua.spawn.lua| Spawning vehicle 'etkc', available memory: 18.250 GB free
+ 29.79740|I|spawn| Spawning object 'etkc' with config: vehicles/etkc/kc8_ttsport_heritage_M.pc
+ 29.86150|D|GELua.core_vehicle_manager.vehicleLoader| partConfigData [string] = "vehicles/etkc/kc8_ttsport_heritage_M.pc"
+ 30.23096|W|GELua.core_licensePlateDesign.licensePlateDesign| could not find vehicles/common/licenseplates/e2r_world/licensePlate-default.sktemplate.json
+ 30.25020|I|flexPaint| loaded 3 atlas fonts from art/sktemplates/fonts.json
+ 30.30319|I|collada|  # Mesh Cache rebuilt summary: 7 of 189 files freshly loaded, 0 files already in cache
+ 30.30321|I|collada| 403 of 3371 meshes loaded -> 11.95 % 
+ 30.33616|D|GELua.core_vehicle_manager.loader| GE load time: 0.4746739 s
+ 30.33982|I|vehicleOverrideMat| shape built, bindless partData=10687440 velocity=10696320
+ 30.74675|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10687440 velocity=10696320 flexVisibility=false
+ 30.74870|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10687440 velocity=10696320 flexVisibility=false
+ 30.75090|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10687440 velocity=10696320 flexVisibility=false
+ 30.75268|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10687440 velocity=10696320 flexVisibility=false
+ 30.83073|D|GELua.core_cameraModes_relative.core_camera.relative| No refNodes found, using default fallback
+ 30.83111|D|GELua.core_camera.| Camera switched to "orbit"
+ 30.83179|D|GELua.util_richPresence.Rich Presence| Playing with ETK K-Series
+ 30.83961|D|GELua.core_input_bindings.bindings| Loaded 362 bindings for device keyboard0
+ 30.83991|D|GELua.core_input_bindings.bindings| Loaded 21 bindings for device mouse0
+ 30.84283|D|inputHelper| Step 2: No matches found for player 0, device 'keyboard0' (abandoning search on this device)
+ 30.84285|D|inputHelper|           Failed to assign any FFB interface for action "steering" in vehicle 'etkc', vehicle ID 18366. Dumping the 0 binding candidates that were considered:
+ 30.84285|D|engine::InputRegistry::logFFBInterfaces| Found 0 FFBInterface candidates (unsorted)
+ 30.84286|D|inputHelper| Step 1: No matches found for player 0, device 'keyboard0', control 'up' (abandoning search on this device)
+ 30.84287|D|inputHelper| Step 2: No matches found for player 0, device 'keyboard0' (abandoning search on this device)
+ 30.84288|D|inputHelper|           Failed to assign any FFB interface for action "accelerate" in vehicle 'etkc', vehicle ID 18366. Dumping the 1 binding candidates that were considered:
+ 30.84288|D|inputHelper|            * playerBinding: Player 0, devName "keyboard0", control "up"
+ 30.84289|D|engine::InputRegistry::logFFBInterfaces| Found 0 FFBInterface candidates (unsorted)
+ 30.84290|D|inputHelper| Step 1: No matches found for player 0, device 'keyboard0', control 'down' (abandoning search on this device)
+ 30.84291|D|inputHelper| Step 2: No matches found for player 0, device 'keyboard0' (abandoning search on this device)
+ 30.84291|D|inputHelper|           Failed to assign any FFB interface for action "brake" in vehicle 'etkc', vehicle ID 18366. Dumping the 1 binding candidates that were considered:
+ 30.84292|D|inputHelper|            * playerBinding: Player 0, devName "keyboard0", control "down"
+ 30.84292|D|engine::InputRegistry::logFFBInterfaces| Found 0 FFBInterface candidates (unsorted)
+ 30.84294|D|inputHelper| Step 2: No matches found for player 0, device 'keyboard0' (abandoning search on this device)
+ 30.84295|D|inputHelper|           Failed to assign any FFB interface for action "steering" in vehicle 'etkc', vehicle ID 18366. Dumping the 0 binding candidates that were considered:
+ 30.84295|D|engine::InputRegistry::logFFBInterfaces| Found 0 FFBInterface candidates (unsorted)
+ 30.89455|D|libbeamng.:18366| Checking for existence of platform-specific settings (platform='', path='/settings/.json')...
+ 30.89615|D|libbeamng.default.init:18366| spawning vehicle /vehicles/etkc/
+ 30.96418|D|libbeamng.loader:18366| Vehicle loading took: 7.8432999999976 ms
+ 31.00636|D|libbeamng.controller.init:18366| Using relocated controller controller 'vehicleController' at '/vehicleController/vehicleController.lua', original file path: '/vehicleController.lua'
+ 31.00640|D|libbeamng.controller.init:18366| Using relocated controller controller 'adaptiveBrakeLights' at '/braking/adaptiveBrakeLights.lua', original file path: '/adaptiveBrakeLights.lua'
+ 31.00640|D|libbeamng.controller.init:18366| Using relocated controller controller 'postCrashBrake' at '/braking/postCrashBrake.lua', original file path: '/postCrashBrake.lua'
+ 31.06860|D|GELua.util_richPresence.Rich Presence| Playing Freeroam with ETK K-Series
+ 31.06882|I|GELua.util_richPresence.Rich Presence| Setting activity to level_generic
+ 31.06911|D|GELua.util_richPresence.Rich Presence| Playing Freeroam on E2r World with ETK K-Series
+ 31.06930|I|GELua.beamngEarth| rebase distance 15000 m
+ 31.08371|I|GELua.freeroam_freeroam.freeroam| Setting environment date to: 2026-06-20
+ 31.15616|D|GELua.clientStartMission| starting levelPath: /levels/e2r_world/main.level.json
+ 31.15907|D|GELua.freeroam_facilities.| Loaded facilities on level e2r_world (0 garages, 0 gasStations, 0 dealerships)
+ 31.16135|I|GELua.core_environment.environment.nightLights| Registered 0 night lights, 0 night emissive TSStatics and 0 day/night intensity lights
+ 31.16196|E|GELua.gameplay_achievement._cbVehicleFavourite| no metric found
+ 31.16221|D|GELua.gameplay_achievement.gameplay_achievement| maybeSubmitStat: "meters_driven", 575637
+ 31.16227|D|GELua.gameplay_achievement.gameplay_achievement| maybeSubmitStat: "spawned_vehicle_stat", 67
+ 31.16232|D|GELua.gameplay_achievement.gameplay_achievement| maybeSubmitStat: "air_time_minute", 6
+ 31.16238|D|GELua.gameplay_achievement.gameplay_achievement| maybeSubmitStat: "roll_over_stat", 47
+ 31.16641|D|GELua.ge_extensions_ui_router_managers_transitionManager.TransitionManager| Transition started: play (transition_3_bc052481-9add-4202-8e25-d9b7ff661e7f)
+ 31.16649|I|GELua.levelLoading| Loading screen disabled after 1.494s
+ 31.16650|I|GELua.levelLoading| Level loaded in 1.494s: init 0.001s + datablocks 0.022s + materials 0.005s + objects 0.097s + ai.map 0.000s + decals 0.000s + physics 0.000s + cam 0.000s + player 1.264s + fade 0.106s
+ 31.16652|D|GELua.core_gamestate.gamestate| loading screen request from: worldReadyState; value before was: nil; first = false; loadingActive = true
+ 31.16652|D|GELua.core_gamestate.gamestate| exec fun direct
+ 31.16955|D|GELua.ge_extensions_ui_gridSelectorUtils_filterModule.| Resetting set filter: Источник
+ 31.16958|D|GELua.ge_extensions_ui_gridSelectorUtils_filterModule.| Resetting set filter: Размер карты
+ 31.16959|D|GELua.ge_extensions_ui_gridSelectorUtils_filterModule.| Resetting set filter: Регион
+ 31.16969|I|GELua.ui_vehicleSelector_general.| Reloading vehicle data for vehicle selector
+ 31.34374|I|GELua.ui_uinavi.| No minimap data found in levels info.json. Creating minimap data from terrainblock data...
+ 31.34551|D|GELua.serverConnection| Everything should be loaded setting worldReadyState to 1
+ 31.36351|D|GELua.gameplay_playmodeMarkers.| Playmode markers/clusters cleared. New Generation: 12
+ 31.40841|D|GELua.gameplay_missions_missions.| Found 551 file-based missions.
+ 31.41535|D|GELua._lua_ge_extensions_gameplay_missions_proceduralMissionGenerators_timeTrialMissions.| Hid 0 prodecural TimeTrials missions because they were hidden by real missions.
+ 31.41537|D|GELua.gameplay_missions_missions.| Found 0 procedural missions for level e2r_world.
+ 31.41548|D|GELua.gameplay_crawl_saveSystem.crawl_save_system| Found 0 trail files in path: /levels/e2r_world/crawls/
+ 31.43060|D|GELua.gamestate| Checking material finished loading
+ 31.43064|D|GELua.core_gamestate.gamestate| show main menu (false)
+ 31.43066|D|GELua.core_gamestate.gamestate| sending hide loading screen; showing main menu (false)
+ 31.43740|I|GpuCull| registry: 128 instances, 2 groups, 2 cmds, 2 batches, 22 KiB scene + 0 KiB per view
+ 31.45235|I|GpuCull| more than 4 culled views in one frame, the pool wraps and the reused views get a barrier first
+ 31.46515|I|StarDbg| initStarShader ok: cbufferSize=208
+ 31.68100|I|upscale| history reset, jitter 0.031,0.426
+ 31.68971|I|CEF.MainGEUI#/ui/ui-vue/src/views/NotFound.vue:51751| Loading Screen: deactivating (false)
+ 31.69853|D|inputHelper| Step 2: No matches found for player 0, device 'keyboard0' (abandoning search on this device)
+ 31.69856|D|inputHelper|           Failed to assign any FFB interface for action "steering" in vehicle 'etkc', vehicle ID 18366. Dumping the 0 binding candidates that were considered:
+ 31.69856|D|engine::InputRegistry::logFFBInterfaces| Found 0 FFBInterface candidates (unsorted)
+ 31.69927|I|GELua.core_gamestate.gamestate| ui told us loading screen is unloaded: 1
+ 31.71959|D|GELua.ge_extensions_ui_router_managers_transitionManager.Router| Router phase startup -> mountReady for route: play after 0.07s
+ 32.38494|I|CEF.MainGEUI#/ui/modules/apps/topCenterApps/app.vue:78| visibleApps [object Object]
+ 32.71105|D|GELua.ge_extensions_ui_router_managers_transitionManager.TransitionManager| Transition completed: transition_3_bc052481-9add-4202-8e25-d9b7ff661e7f
+ 32.83975|I|GELua.beamngEarth| Connected to companion server
+ 32.83979|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 33.31190|I|CEF.MainGEUI#/ui/modules/apps/topCenterApps/app.vue:78| visibleApps [object Object]
+ 34.07200|I|GELua.core_gamestate.gamestate| ui told us loading screen is unloaded: 2
+ 34.08607|I|GELua.ui_apps_minimap_minimap.| Setting minimap transform: 0.01664, 0.71486, 0.14792, 0.26296
+ 34.08882|I|GELua.ui_apps_minimap_minimap.| Canvas Pos and size valid again: 0, 0, 2560, 1440
+ 34.08885|I|GELua.ui_apps_minimap_minimap.| Window Pos and size: 0, 979.39587402344, 471.27084350586, 460.60412597656
+ 34.87286|I|GELua.beamngEarth| Connected to companion server
+ 34.87291|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 36.93948|I|GELua.beamngEarth| Connected to companion server
+ 36.93955|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 39.04650|I|GELua.beamngEarth| Connected to companion server
+ 39.04654|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 41.08605|I|GELua.beamngEarth| Connected to companion server
+ 41.08613|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 42.28581|I|GELua.e2r_world.e2r_world| landing at 53.34521, -6.26930 asked by Land here in the picker (state pick)
+ 42.29902|I|GELua.spawn.lua| spawning e2r_worker at initial position (2.000000,0.000000,-100.000000)
+ 42.29917|D|GELua.spawn.lua| Spawning vehicle 'e2r_worker', available memory: 17.204 GB free
+ 42.29921|I|spawn| Spawning object 'e2r_worker' with config: vehicles/e2r_worker/base.pc
+ 42.29931|D|GELua.core_vehicle_manager.vehicleLoader| partConfigData [string] = "vehicles/e2r_worker/base.pc"
+ 42.35153|I|collada|  # Mesh Cache rebuilt summary: 6 files already in cache, nothing loaded.
+ 42.35162|D|GELua.core_vehicle_manager.loader| GE load time: 0.052309000000001 s
+ 42.35292|I|vehicleOverrideMat| shape built, bindless partData=13581344 velocity=13423904
+ 42.35511|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=13581344 velocity=13423904 flexVisibility=false
+ 42.35704|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=13581344 velocity=13423904 flexVisibility=false
+ 42.35884|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=13581344 velocity=13423904 flexVisibility=false
+ 42.36058|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=13581344 velocity=13423904 flexVisibility=false
+ 42.36142|D|GELua.core_cameraModes_relative.core_camera.relative| No refNodes found, using default fallback
+ 42.36164|D|GELua.core_camera.| Camera switched to "orbit"
+ 42.37470|D|libbeamng.:19834| Checking for existence of platform-specific settings (platform='', path='/settings/.json')...
+ 42.37548|D|libbeamng.default.init:19834| spawning vehicle /vehicles/e2r_worker/
+ 42.40996|D|libbeamng.loader:19834| Vehicle loading took: 0.025200000003167 ms
+ 42.41086|D|libbeamng.controller.init:19834| No controllers found, adding a dummy controller!
+ 42.49532|I|GELua.spawn.lua| spawning e2r_worker at initial position (4.000000,0.000000,-100.000000)
+ 42.49545|D|GELua.spawn.lua| Spawning vehicle 'e2r_worker', available memory: 17.189 GB free
+ 42.49548|I|spawn| Spawning object 'e2r_worker' with config: vehicles/e2r_worker/base.pc
+ 42.49553|D|GELua.core_vehicle_manager.vehicleLoader| partConfigData [string] = "vehicles/e2r_worker/base.pc"
+ 42.54469|I|collada|  # Mesh Cache rebuilt summary: 6 files already in cache, nothing loaded.
+ 42.54481|D|GELua.core_vehicle_manager.loader| GE load time: 0.049284700000001 s
+ 42.54618|I|vehicleOverrideMat| shape built, bindless partData=10532816 velocity=13424128
+ 42.54735|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10532816 velocity=13424128 flexVisibility=false
+ 42.54835|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10532816 velocity=13424128 flexVisibility=false
+ 42.54926|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10532816 velocity=13424128 flexVisibility=false
+ 42.55012|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10532816 velocity=13424128 flexVisibility=false
+ 42.55111|D|GELua.core_cameraModes_relative.core_camera.relative| No refNodes found, using default fallback
+ 42.55133|D|GELua.core_camera.| Camera switched to "orbit"
+ 42.61364|D|libbeamng.:19845| Checking for existence of platform-specific settings (platform='', path='/settings/.json')...
+ 42.61450|D|libbeamng.default.init:19845| spawning vehicle /vehicles/e2r_worker/
+ 42.64727|D|libbeamng.loader:19845| Vehicle loading took: 0.030399999999986 ms
+ 42.64825|D|libbeamng.controller.init:19845| No controllers found, adding a dummy controller!
+ 42.72693|I|GELua.spawn.lua| spawning e2r_worker at initial position (6.000000,0.000000,-100.000000)
+ 42.72708|D|GELua.spawn.lua| Spawning vehicle 'e2r_worker', available memory: 16.769 GB free
+ 42.72711|I|spawn| Spawning object 'e2r_worker' with config: vehicles/e2r_worker/base.pc
+ 42.72716|D|GELua.core_vehicle_manager.vehicleLoader| partConfigData [string] = "vehicles/e2r_worker/base.pc"
+ 42.77243|I|collada|  # Mesh Cache rebuilt summary: 6 files already in cache, nothing loaded.
+ 42.77254|D|GELua.core_vehicle_manager.loader| GE load time: 0.045383100000002 s
+ 42.77384|I|vehicleOverrideMat| shape built, bindless partData=10533584 velocity=13424352
+ 42.77499|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10533584 velocity=13424352 flexVisibility=false
+ 42.77593|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10533584 velocity=13424352 flexVisibility=false
+ 42.77685|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10533584 velocity=13424352 flexVisibility=false
+ 42.77781|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10533584 velocity=13424352 flexVisibility=false
+ 42.77881|D|GELua.core_cameraModes_relative.core_camera.relative| No refNodes found, using default fallback
+ 42.77906|D|GELua.core_camera.| Camera switched to "orbit"
+ 42.84112|D|libbeamng.:19854| Checking for existence of platform-specific settings (platform='', path='/settings/.json')...
+ 42.84192|D|libbeamng.default.init:19854| spawning vehicle /vehicles/e2r_worker/
+ 42.87467|D|libbeamng.loader:19854| Vehicle loading took: 0.02359999999868 ms
+ 42.87551|D|libbeamng.controller.init:19854| No controllers found, adding a dummy controller!
+ 43.11296|I|GELua.spawn.lua| spawning e2r_worker at initial position (8.000000,0.000000,-100.000000)
+ 43.11310|D|GELua.spawn.lua| Spawning vehicle 'e2r_worker', available memory: 16.027 GB free
+ 43.11313|I|spawn| Spawning object 'e2r_worker' with config: vehicles/e2r_worker/base.pc
+ 43.11318|D|GELua.core_vehicle_manager.vehicleLoader| partConfigData [string] = "vehicles/e2r_worker/base.pc"
+ 43.15775|I|collada|  # Mesh Cache rebuilt summary: 6 files already in cache, nothing loaded.
+ 43.15787|D|GELua.core_vehicle_manager.loader| GE load time: 0.044698799999999 s
+ 43.15915|I|vehicleOverrideMat| shape built, bindless partData=10534352 velocity=10535120
+ 43.16023|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10534352 velocity=10535120 flexVisibility=false
+ 43.16113|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10534352 velocity=10535120 flexVisibility=false
+ 43.16202|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10534352 velocity=10535120 flexVisibility=false
+ 43.16286|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10534352 velocity=10535120 flexVisibility=false
+ 43.16372|D|GELua.core_cameraModes_relative.core_camera.relative| No refNodes found, using default fallback
+ 43.16392|D|GELua.core_camera.| Camera switched to "orbit"
+ 43.17696|D|libbeamng.:19863| Checking for existence of platform-specific settings (platform='', path='/settings/.json')...
+ 43.17775|D|libbeamng.default.init:19863| spawning vehicle /vehicles/e2r_worker/
+ 43.21043|D|libbeamng.loader:19863| Vehicle loading took: 0.022999999998774 ms
+ 43.21133|D|libbeamng.controller.init:19863| No controllers found, adding a dummy controller!
+ 43.28185|I|GELua.spawn.lua| spawning e2r_worker at initial position (10.000000,0.000000,-100.000000)
+ 43.28200|D|GELua.spawn.lua| Spawning vehicle 'e2r_worker', available memory: 16.025 GB free
+ 43.28202|I|spawn| Spawning object 'e2r_worker' with config: vehicles/e2r_worker/base.pc
+ 43.28208|D|GELua.core_vehicle_manager.vehicleLoader| partConfigData [string] = "vehicles/e2r_worker/base.pc"
+ 43.32708|I|collada|  # Mesh Cache rebuilt summary: 6 files already in cache, nothing loaded.
+ 43.32719|D|GELua.core_vehicle_manager.loader| GE load time: 0.045123400000001 s
+ 43.32854|I|vehicleOverrideMat| shape built, bindless partData=10535280 velocity=10536048
+ 43.32962|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10535280 velocity=10536048 flexVisibility=false
+ 43.33056|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10535280 velocity=10536048 flexVisibility=false
+ 43.33144|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10535280 velocity=10536048 flexVisibility=false
+ 43.33234|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10535280 velocity=10536048 flexVisibility=false
+ 43.33321|D|GELua.core_cameraModes_relative.core_camera.relative| No refNodes found, using default fallback
+ 43.33340|D|GELua.core_camera.| Camera switched to "orbit"
+ 43.40478|D|libbeamng.:19872| Checking for existence of platform-specific settings (platform='', path='/settings/.json')...
+ 43.40575|D|libbeamng.default.init:19872| spawning vehicle /vehicles/e2r_worker/
+ 43.44033|D|libbeamng.loader:19872| Vehicle loading took: 0.023900000002186 ms
+ 43.44124|D|libbeamng.controller.init:19872| No controllers found, adding a dummy controller!
+ 43.52364|I|GELua.spawn.lua| spawning e2r_worker at initial position (12.000000,0.000000,-100.000000)
+ 43.52378|D|GELua.spawn.lua| Spawning vehicle 'e2r_worker', available memory: 15.627 GB free
+ 43.52381|I|spawn| Spawning object 'e2r_worker' with config: vehicles/e2r_worker/base.pc
+ 43.52385|D|GELua.core_vehicle_manager.vehicleLoader| partConfigData [string] = "vehicles/e2r_worker/base.pc"
+ 43.57075|I|collada|  # Mesh Cache rebuilt summary: 6 files already in cache, nothing loaded.
+ 43.57088|D|GELua.core_vehicle_manager.loader| GE load time: 0.0470319 s
+ 43.57227|I|vehicleOverrideMat| shape built, bindless partData=10536240 velocity=10537008
+ 43.57338|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10536240 velocity=10537008 flexVisibility=false
+ 43.57437|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10536240 velocity=10537008 flexVisibility=false
+ 43.57526|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10536240 velocity=10537008 flexVisibility=false
+ 43.57626|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10536240 velocity=10537008 flexVisibility=false
+ 43.57708|D|GELua.core_cameraModes_relative.core_camera.relative| No refNodes found, using default fallback
+ 43.57728|D|GELua.core_camera.| Camera switched to "orbit"
+ 43.64740|D|libbeamng.:19883| Checking for existence of platform-specific settings (platform='', path='/settings/.json')...
+ 43.64825|D|libbeamng.default.init:19883| spawning vehicle /vehicles/e2r_worker/
+ 43.68110|D|libbeamng.loader:19883| Vehicle loading took: 0.023099999999943 ms
+ 43.68196|D|libbeamng.controller.init:19883| No controllers found, adding a dummy controller!
+ 43.75139|I|GELua.spawn.lua| spawning e2r_worker at initial position (14.000000,0.000000,-100.000000)
+ 43.75152|D|GELua.spawn.lua| Spawning vehicle 'e2r_worker', available memory: 15.217 GB free
+ 43.75155|I|spawn| Spawning object 'e2r_worker' with config: vehicles/e2r_worker/base.pc
+ 43.75159|D|GELua.core_vehicle_manager.vehicleLoader| partConfigData [string] = "vehicles/e2r_worker/base.pc"
+ 43.79706|I|collada|  # Mesh Cache rebuilt summary: 6 files already in cache, nothing loaded.
+ 43.79715|D|GELua.core_vehicle_manager.loader| GE load time: 0.0455659 s
+ 43.79848|I|vehicleOverrideMat| shape built, bindless partData=10537232 velocity=10538000
+ 43.79954|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10537232 velocity=10538000 flexVisibility=false
+ 43.80049|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10537232 velocity=10538000 flexVisibility=false
+ 43.80137|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10537232 velocity=10538000 flexVisibility=false
+ 43.80223|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10537232 velocity=10538000 flexVisibility=false
+ 43.80294|D|GELua.core_cameraModes_relative.core_camera.relative| No refNodes found, using default fallback
+ 43.80312|D|GELua.core_camera.| Camera switched to "orbit"
+ 43.87354|D|libbeamng.:19892| Checking for existence of platform-specific settings (platform='', path='/settings/.json')...
+ 43.87431|D|libbeamng.default.init:19892| spawning vehicle /vehicles/e2r_worker/
+ 43.90640|D|libbeamng.loader:19892| Vehicle loading took: 0.023699999999849 ms
+ 43.90722|D|libbeamng.controller.init:19892| No controllers found, adding a dummy controller!
+ 43.97467|I|GELua.spawn.lua| spawning e2r_worker at initial position (16.000000,0.000000,-100.000000)
+ 43.97480|D|GELua.spawn.lua| Spawning vehicle 'e2r_worker', available memory: 14.820 GB free
+ 43.97483|I|spawn| Spawning object 'e2r_worker' with config: vehicles/e2r_worker/base.pc
+ 43.97487|D|GELua.core_vehicle_manager.vehicleLoader| partConfigData [string] = "vehicles/e2r_worker/base.pc"
+ 44.02020|I|collada|  # Mesh Cache rebuilt summary: 6 files already in cache, nothing loaded.
+ 44.02031|D|GELua.core_vehicle_manager.loader| GE load time: 0.045444799999999 s
+ 44.02161|I|vehicleOverrideMat| shape built, bindless partData=10538224 velocity=10538992
+ 44.02271|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10538224 velocity=10538992 flexVisibility=false
+ 44.02364|I|vehicleOverrideMat| 'VehicleHighlightMat' custom=true partData=10538224 velocity=10538992 flexVisibility=false
+ 44.02453|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10538224 velocity=10538992 flexVisibility=false
+ 44.02540|I|vehicleOverrideMat| 'vehicleGhost' custom=true partData=10538224 velocity=10538992 flexVisibility=false
+ 44.02619|D|GELua.core_cameraModes_relative.core_camera.relative| No refNodes found, using default fallback
+ 44.02639|D|GELua.core_camera.| Camera switched to "orbit"
+ 44.09941|D|libbeamng.:19901| Checking for existence of platform-specific settings (platform='', path='/settings/.json')...
+ 44.10018|D|libbeamng.default.init:19901| spawning vehicle /vehicles/e2r_worker/
+ 44.13237|D|libbeamng.loader:19901| Vehicle loading took: 0.027600000002792 ms
+ 44.13322|D|libbeamng.controller.init:19901| No controllers found, adding a dummy controller!
+ 44.71529|I|GELua.beamngEarth| Connected to companion server
+ 44.71533|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 46.65051|I|GELua.beamngEarth| Connected to companion server
+ 46.65055|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 49.88881|W|engine::GFXTextureManager::createTexture| texture invalid filepath '/assets/materials/tileable/wood/eca_bld_woodcladding_new/eca_bld_woodcladding_new_d.png' corrected to '/assets/materials/tileable/wood/eca_bld_woodcladding_new/eca_bld_woodcladding_new_d.dds' 
+ 49.89333|W|engine::GFXTextureManager::createTexture| texture invalid filepath '/assets/materials/tileable/wood/eca_bld_woodcladding_new/eca_bld_woodcladding_new_n.png' corrected to '/assets/materials/tileable/wood/eca_bld_woodcladding_new/eca_bld_woodcladding_new_n.dds' 
+ 50.48804|I|GpuCull| registry: 4480 instances, 251 groups, 748 cmds, 73 batches, 820 KiB scene + 112 KiB per view
+ 50.51355|I|upscale| history reset, jitter -0.469,0.093
+ 52.19590|I|GELua.beamngEarth| Connected to companion server
+ 52.19596|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 53.27735|I|PhysicsPlugin| Physics collision reloading...
+ 53.27742|I|collisionCache| shared mesh cache: 22 unique meshes, 22 instances
+ 53.27743|I|collisionCache|   unique 0.00mb, total (no sharing) 0.00mb, saved by sharing 0.00mb
+ 53.27744|I|PhysicsPlugin| Physics collision reloaded in 0.000s (22 instances generated in 0.000s, using  0.00mb)
+ 53.27802|W|forest|  === Old forest file format detected. Please resave the forest and delete the old files. ===
+ 53.27804|W|forest| no forest files loaded
+ 53.63747|I|GpuCull| registry: 7616 instances, 417 groups, 981 cmds, 98 batches, 1378 KiB scene + 169 KiB per view
+ 54.09352|I|GpuCull| registry: 11648 instances, 646 groups, 1464 cmds, 107 batches, 2106 KiB scene + 259 KiB per view
+ 54.46945|I|GpuCull| registry: 14016 instances, 793 groups, 1935 cmds, 113 batches, 2544 KiB scene + 327 KiB per view
+ 54.67558|I|PhysicsPlugin| Physics collision reloading...
+ 54.67574|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+ 54.69229|I|collisionCache| shared mesh cache: 27 unique meshes, 38 instances
+ 54.69231|I|collisionCache|   unique 0.91mb, total (no sharing) 1.81mb, saved by sharing 0.90mb
+ 54.69233|I|PhysicsPlugin| Physics collision reloaded in 0.017s (38 instances generated in 0.017s, using  1.81mb)
+ 54.72532|I|libbeamng.engine.staticCollision| *** Loaded Static Collision in 0.002s, Verts: 26850, Tris: 26399, Memory: 1.17MB
+ 54.97983|I|GpuCull| registry: 16320 instances, 918 groups, 2250 cmds, 119 batches, 2962 KiB scene + 379 KiB per view
+ 55.96928|I|GpuCull| registry: 18816 instances, 1043 groups, 2513 cmds, 119 batches, 3410 KiB scene + 428 KiB per view
+ 56.06125|I|GpuCull| registry: 19072 instances, 1059 groups, 2553 cmds, 119 batches, 3456 KiB scene + 434 KiB per view
+ 56.19317|I|engine::ResourceManager::reloadResource| File changed [/e2r_stream/turf/block_1.ter]
+ 56.19530|I|GELua.beamngEarth| Connected to companion server
+ 56.19537|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 56.73470|I|PhysicsPlugin| Physics collision reloading...
+ 56.74756|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+ 56.80464|I|collisionCache| shared mesh cache: 110 unique meshes, 172 instances
+ 56.80468|I|collisionCache|   unique 2.99mb, total (no sharing) 4.90mb, saved by sharing 1.91mb
+ 56.80471|I|PhysicsPlugin| Physics collision reloaded in 0.070s (172 instances generated in 0.070s, using  4.90mb)
+ 56.80909|I|libbeamng.engine.staticCollision| *** Loaded Static Collision in 0.004s, Verts: 95373, Tris: 82073, Memory: 3.77MB
+ 56.95792|I|TerrainCellMaterial| Texture added for packing, because cache outdated: /temp/art/terrainMaterialCache/3EF93BF582D9056C.dds
+ 56.95929|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/3EF93BF582D9056C.dds] started importing
+ 57.02968|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/3EF93BF582D9056C.dds] imported in 0.07 secs
+ 57.03715|I|TerrainCellMaterial| Texture added for packing, because cache outdated: /temp/art/terrainMaterialCache/76FD99942B2FB9DD.dds
+ 57.03820|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/76FD99942B2FB9DD.dds] started importing
+ 57.08826|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/76FD99942B2FB9DD.dds] imported in 0.05 secs
+ 57.09519|I|TerrainCellMaterial| Texture added for packing, because cache outdated: /temp/art/terrainMaterialCache/D63950B6C8F9FAEA.dds
+ 57.09617|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/D63950B6C8F9FAEA.dds] started importing
+ 57.14553|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/D63950B6C8F9FAEA.dds] imported in 0.049 secs
+ 57.15526|I|TerrainCellMaterial| Texture added for packing, because cache outdated: /temp/art/terrainMaterialCache/B7AA60A04BAC44E8.dds
+ 57.15626|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/B7AA60A04BAC44E8.dds] started importing
+ 57.20420|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/B7AA60A04BAC44E8.dds] imported in 0.048 secs
+ 57.21014|I|TerrainCellMaterial| Texture added for packing, because cache outdated: /temp/art/terrainMaterialCache/CE3F236185FA0645.dds
+ 57.21116|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/CE3F236185FA0645.dds] started importing
+ 57.25959|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/CE3F236185FA0645.dds] imported in 0.048 secs
+ 57.26602|I|TerrainCellMaterial| Texture added for packing, because cache outdated: /temp/art/terrainMaterialCache/4731245283BCED0D.dds
+ 57.26708|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/4731245283BCED0D.dds] started importing
+ 57.31534|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/4731245283BCED0D.dds] imported in 0.048 secs
+ 57.32135|I|TerrainCellMaterial| Texture added for packing, because cache outdated: /temp/art/terrainMaterialCache/EAB5F710DB69A4BE.dds
+ 57.32234|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/EAB5F710DB69A4BE.dds] started importing
+ 57.37068|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/EAB5F710DB69A4BE.dds] imported in 0.048 secs
+ 57.37620|I|TerrainCellMaterial| Texture added for packing, because cache outdated: /temp/art/terrainMaterialCache/11D0309D6172088F.dds
+ 57.37728|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/11D0309D6172088F.dds] started importing
+ 57.42581|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/11D0309D6172088F.dds] imported in 0.049 secs
+ 57.43161|I|TerrainCellMaterial| Texture added for packing, because cache outdated: /temp/art/terrainMaterialCache/7EDB18DE9563FFB2.dds
+ 57.43259|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/7EDB18DE9563FFB2.dds] started importing
+ 57.48121|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/7EDB18DE9563FFB2.dds] imported in 0.049 secs
+ 57.49260|I|TerrainCellMaterial| Texture added for packing, because cache outdated: /temp/art/terrainMaterialCache/4422C2D182D63CA1.dds
+ 57.49357|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/4422C2D182D63CA1.dds] started importing
+ 57.54143|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/4422C2D182D63CA1.dds] imported in 0.048 secs
+ 57.54637|I|TerrainCellMaterial| Texture added for packing, because cache outdated: /temp/art/terrainMaterialCache/28731DE6FB188362.dds
+ 57.54738|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/28731DE6FB188362.dds] started importing
+ 57.59582|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/28731DE6FB188362.dds] imported in 0.048 secs
+ 57.60255|I|TerrainCellMaterial| Texture added for packing, because cache outdated: /temp/art/terrainMaterialCache/CA941A1353888F91.dds
+ 57.60354|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/CA941A1353888F91.dds] started importing
+ 57.65347|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/CA941A1353888F91.dds] imported in 0.05 secs
+ 57.66009|I|TerrainCellMaterial| Texture added for packing, because cache outdated: /temp/art/terrainMaterialCache/33EC2AA8FDA3C255.dds
+ 57.66116|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/33EC2AA8FDA3C255.dds] started importing
+ 57.70916|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/33EC2AA8FDA3C255.dds] imported in 0.048 secs
+ 57.71588|I|TerrainCellMaterial| Texture added for packing, because cache outdated: /temp/art/terrainMaterialCache/FF4AE9585481D113.dds
+ 57.71689|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/FF4AE9585481D113.dds] started importing
+ 57.76614|I|TextureCooker| Texture[/temp/art/terrainMaterialCache/FF4AE9585481D113.dds] imported in 0.049 secs
+ 57.80134|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 57.80173|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 57.95410|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 58.11115|I|GELua.beamngEarth| Connected to companion server
+ 58.11124|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 58.47307|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 58.64618|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 58.64720|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 58.73153|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 58.73226|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 58.81546|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 59.00694|I|PhysicsPlugin| Physics collision reloading...
+ 59.04041|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+ 59.07042|I|collisionCache| shared mesh cache: 204 unique meshes, 290 instances
+ 59.07046|I|collisionCache|   unique 6.08mb, total (no sharing) 9.31mb, saved by sharing 3.23mb
+ 59.07050|I|PhysicsPlugin| Physics collision reloaded in 0.064s (290 instances generated in 0.063s, using  9.31mb)
+ 59.07713|I|libbeamng.engine.staticCollision| *** Loaded Static Collision in 0.006s, Verts: 212568, Tris: 176095, Memory: 8.19MB
+ 59.42249|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 59.62873|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 59.97907|I|GELua.beamngEarth| Connected to companion server
+ 59.97915|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 63.01070|I|GELua.beamngEarth| Connected to companion server
+ 63.01077|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 63.21956|I|PhysicsPlugin| Physics collision reloading...
+ 63.25643|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+ 63.34737|I|collisionCache| shared mesh cache: 273 unique meshes, 324 instances
+ 63.34740|I|collisionCache|   unique 8.36mb, total (no sharing) 9.44mb, saved by sharing 1.09mb
+ 63.34745|I|PhysicsPlugin| Physics collision reloaded in 0.128s (324 instances generated in 0.128s, using  9.44mb)
+ 63.35535|I|libbeamng.engine.staticCollision| *** Loaded Static Collision in 0.007s, Verts: 252495, Tris: 207722, Memory: 9.68MB
+ 63.39626|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 63.59276|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 63.73748|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 64.38608|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 64.92186|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+ 65.35163|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 65.47555|E|engine::ProcessedShaderMaterial::_updateStaticMaterialShaderConst| 
+ 65.78431|I|GELua.beamngEarth| Connected to companion server
+ 65.78438|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 65.96163|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+ 67.24253|I|PhysicsPlugin| Physics collision reloading...
+ 67.30491|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+ 67.31730|I|collisionCache| shared mesh cache: 350 unique meshes, 425 instances
+ 67.31732|I|collisionCache|   unique 11.81mb, total (no sharing) 15.38mb, saved by sharing 3.57mb
+ 67.31739|I|PhysicsPlugin| Physics collision reloaded in 0.075s (425 instances generated in 0.075s, using 15.38mb)
+ 67.32763|I|libbeamng.engine.staticCollision| *** Loaded Static Collision in 0.010s, Verts: 392370, Tris: 311659, Memory: 14.68MB
+ 67.85358|I|GELua.beamngEarth| Connected to companion server
+ 67.85365|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 69.17522|I|PhysicsPlugin| Physics collision reloading...
+ 69.25220|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+ 69.25923|I|collisionCache| shared mesh cache: 1413 unique meshes, 1670 instances
+ 69.25927|I|collisionCache|   unique 16.07mb, total (no sharing) 18.46mb, saved by sharing 2.40mb
+ 69.25943|I|PhysicsPlugin| Physics collision reloaded in 0.084s (1670 instances generated in 0.084s, using 18.46mb)
+ 69.27266|I|libbeamng.engine.staticCollision| *** Loaded Static Collision in 0.013s, Verts: 473315, Tris: 381412, Memory: 17.89MB
+ 69.94795|I|GELua.beamngEarth| Connected to companion server
+ 69.94802|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 70.72725|I|PhysicsPlugin| Physics collision reloading...
+ 70.79900|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+ 70.80588|I|collisionCache| shared mesh cache: 1734 unique meshes, 1769 instances
+ 70.80590|I|collisionCache|   unique 17.57mb, total (no sharing) 17.66mb, saved by sharing 0.09mb
+ 70.80609|I|PhysicsPlugin| Physics collision reloaded in 0.079s (1769 instances generated in 0.079s, using 17.66mb)
+ 70.82138|I|libbeamng.engine.staticCollision| *** Loaded Static Collision in 0.015s, Verts: 475519, Tris: 383934, Memory: 17.99MB
+ 72.16275|I|GELua.beamngEarth| Connected to companion server
+ 72.16281|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 73.39506|I|PhysicsPlugin| Physics collision reloading...
+ 73.47181|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+ 73.50989|I|collisionCache| shared mesh cache: 909 unique meshes, 986 instances
+ 73.50992|I|collisionCache|   unique 15.09mb, total (no sharing) 15.36mb, saved by sharing 0.26mb
+ 73.51004|I|PhysicsPlugin| Physics collision reloaded in 0.115s (986 instances generated in 0.115s, using 15.36mb)
+ 73.52411|I|libbeamng.engine.staticCollision| *** Loaded Static Collision in 0.013s, Verts: 483369, Tris: 391645, Memory: 18.33MB
+ 74.87742|I|GELua.beamngEarth| Connected to companion server
+ 74.87750|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 76.94436|I|GELua.beamngEarth| Connected to companion server
+ 76.94441|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 78.28793|I|GELua.beamngEarth| Connected to companion server
+ 78.28798|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 78.34990|I|GpuCull| registry: 19200 instances, 1070 groups, 2242 cmds, 93 batches, 3462 KiB scene + 416 KiB per view
+ 79.24201|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+ 80.39564|I|GELua.beamngEarth| Connected to companion server
+ 80.39568|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 81.13460|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+ 81.14757|I|GpuCull| registry: 19264 instances, 1070 groups, 2242 cmds, 93 batches, 3473 KiB scene + 417 KiB per view
+ 81.21307|W|GELua.commands| function "getCameraQuat" is deprecated. Please use function "core_camera.getQuat" instead
+ 81.47154|I|GpuCull| registry: 19392 instances, 1070 groups, 2242 cmds, 93 batches, 3495 KiB scene + 419 KiB per view
+ 81.79809|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+ 82.65871|I|GpuCull| registry: 19776 instances, 1070 groups, 2242 cmds, 93 batches, 3561 KiB scene + 425 KiB per view
+ 83.28062|I|GELua.beamngEarth| Connected to companion server
+ 83.28069|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 85.11753|I|GELua.beamngEarth| Connected to companion server
+ 85.11758|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 85.51426|I|GpuCull| registry: 19840 instances, 1073 groups, 2247 cmds, 93 batches, 3572 KiB scene + 426 KiB per view
+ 86.60470|I|GpuCull| registry: 20224 instances, 1073 groups, 2247 cmds, 93 batches, 3638 KiB scene + 431 KiB per view
+ 87.30353|I|GELua.beamngEarth| Connected to companion server
+ 87.30359|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 89.77454|I|GELua.beamngEarth| Connected to companion server
+ 89.77459|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 90.23809|I|GpuCull| registry: 20288 instances, 1073 groups, 2247 cmds, 93 batches, 3649 KiB scene + 432 KiB per view
+ 91.84672|I|GELua.beamngEarth| Connected to companion server
+ 91.84678|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 92.26668|I|GpuCull| registry: 20352 instances, 1073 groups, 2247 cmds, 93 batches, 3660 KiB scene + 432 KiB per view
+ 92.87919|I|PhysicsPlugin| Physics collision reloading...
+ 92.95170|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+ 92.95868|I|collisionCache| shared mesh cache: 9645 unique meshes, 9936 instances
+ 92.95870|I|collisionCache|   unique 47.52mb, total (no sharing) 47.95mb, saved by sharing 0.44mb
+ 92.95977|I|PhysicsPlugin| Physics collision reloaded in 0.081s (9936 instances generated in 0.079s, using 47.95mb)
+ 92.97472|I|libbeamng.engine.staticCollision| *** Loaded Static Collision in 0.014s, Verts: 496280, Tris: 404470, Memory: 18.90MB
+ 93.88113|I|GELua.beamngEarth| Connected to companion server
+ 93.88117|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 94.20558|D|GELua.ge_extensions_editor_api_gui.gui| initialize
+ 94.25591|W|GELua.| [This extension is quite slow and should be optimized] onExtensionLoaded ui_console: 50.51 ms
+ 95.33695|I|GpuCull| registry: 20416 instances, 1074 groups, 2248 cmds, 93 batches, 3671 KiB scene + 433 KiB per view
+ 95.94089|I|GELua.beamngEarth| Connected to companion server
+ 95.94095|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 96.34597|I|GpuCull| registry: 20480 instances, 1075 groups, 2249 cmds, 93 batches, 3682 KiB scene + 433 KiB per view
+ 97.42476|I|GpuCull| registry: 20864 instances, 1075 groups, 2249 cmds, 93 batches, 3748 KiB scene + 440 KiB per view
+ 97.97789|I|GELua.beamngEarth| Connected to companion server
+ 97.97794|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+ 98.26066|I|GELua.ui_console.exec| GELua(Sandboxed) < 'local w = extensions.e2r_world  local function out(k, v)   print(tostring(k) .. " = " .. tostring(v)) end  out("extension_exists", w ~= nil) out("extension_name", w and w.__extensionName__) out("extension_path", w and w.__extensionPath__)  local api = {   "setNextGenFarPreviewEnabled",   "updateNextGenFarPreview",   "nextGenFarPreviewStats",   "setNextGenFarHandoffEnabled",   "nextGenFarStreamer",   "far",   "farSource",   "farWhole",   "farSwap" }  for _, k in ipairs(api) do   out("API." .. k, w and type(w[k]) or "missing") end  local ok, streamer = pcall(require, "ge/extensions/e2r/far_quadtree_streamer") out("streamer_require", ok) out("streamer_type", type(streamer))  if ok and type(streamer) == "table" then   for k, v in pairs(streamer) do     out("streamer." .. tostring(k), type(v))   end end  if w and type(w.nextGenFarPreviewStats) == "table" then   dump(w.nextGenFarPreviewStats) end  if w and w.far and type(w.far.status) == "function" then   dump(w.far.status()) end'
+ 98.26272|I|GELua.lua.utils| {
+  active = true,
+  buildMs = 10632.3682,
   building = false,
-  builds = 0,
-  landmarks = 0,
-  levels = 0,
-  meshMs = 0,
-  radius = 0,
-  rasters = 0,
-  spawnMs = 0,
-  triangles = 0
+  builds = 5,
+  doomedLeft = 0,
+  landmarks = 21,
+  levels = 5,
+  meshMax = 10.588499999997,
+  meshMs = 344.27559999995,
+  meshTop = { { 10.5, "e2rfar_L1_1_g1", 3970 }, { 10.4, "e2rfar_L1_3_g1", 3584 }, { 8.9, "e2rfar_L1_4_g1", 4096 }, { 8.1, "e2rfar_L0_15_g3", 1920 }, { 7.1, "e2rfar_L0_13_g2", 1920 }, { 7.1, "e2rfar_L1_2_g1", 4122 } },
+  radius = 100000,
+  rasters = 1,
+  revealMax = 0.10600000000238,
+  spawnMax = 10.995600000001,
+  spawnMs = 360.95819999993,
+  spawnTop = { { 10.9, "e2rfar_L1_1_g1", 3970 }, { 10.9, "e2rfar_L1_3_g1", 3584 }, { 9.1, "e2rfar_L1_4_g1", 4096 }, { 8.4, "e2rfar_L0_15_g3", 1920 }, { 7.5, "e2rfar_L1_2_g1", 4122 }, { 7.4, "e2rfar_L0_13_g2", 1920 } },
+  spawns = 83,
+  state = "ready",
+  triangles = 47554,
+  why = {
+    h0 = 4,
+    n4m = 1
+  }
 }
- 56.89766|I|GELua.print| 
-========== EARTHNG NEXTGEN DIAGNOSTICS ==========
- 56.89767|I|GELua.print| 
---- EXTENSION ---
- 56.89768|I|GELua.print| Name:
- 56.89768|I|GELua.print| Path:
- 56.89769|I|GELua.print| Version:
- 56.89770|I|GELua.print| 
---- NEXTGEN API ---
- 56.89770|I|GELua.print| setNextGenFarPreviewEnabled:
- 56.89771|I|GELua.print| updateNextGenFarPreview:
- 56.89771|I|GELua.print| nextGenFarPreviewStats:
- 56.89772|I|GELua.print| setNextGenFarHandoffEnabled:
- 56.89772|I|GELua.print| nextGenFarStreamer:
- 56.89773|I|GELua.print| far:
- 56.89773|I|GELua.print| farSource:
- 56.89774|I|GELua.print| farWhole:
- 56.89775|I|GELua.print| farSwap:
- 56.89775|I|GELua.print| 
---- FAR RENDERER ---
- 56.89776|I|GELua.print| Far status:
- 56.89776|I|GELua.print| 
---- STREAMER MODULE ---
- 56.89777|I|GELua.print| Require success:
- 56.89777|I|GELua.print| Streamer result:
- 56.89778|I|GELua.print| 
---- EXTENSION FUNCTIONS ---
- 56.89778|I|GELua.print| farSwap
- 56.89779|I|GELua.print| 
---- END DIAGNOSTICS ---
-
- 57.29650|I|GELua.beamngEarth| Connected to companion server
- 57.29654|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 59.47316|I|GELua.beamngEarth| Connected to companion server
- 59.47320|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 61.48899|I|GELua.beamngEarth| Connected to companion server
- 61.48903|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 63.49798|I|GELua.beamngEarth| Connected to companion server
- 63.49802|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 65.55249|I|GELua.beamngEarth| Connected to companion server
- 65.55262|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 67.53849|I|GELua.beamngEarth| Connected to companion server
- 67.53853|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 68.78998|E|GELua.ui_apps_minimap_minimap.| Canvas size is invalid: 0, 0
- 69.54341|I|GELua.beamngEarth| Connected to companion server
- 69.54346|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 71.60152|I|GELua.beamngEarth| Connected to companion server
- 71.60158|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 73.64252|I|GELua.beamngEarth| Connected to companion server
- 73.64258|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 75.64576|I|GELua.beamngEarth| Connected to companion server
- 75.64581|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 77.59417|I|GELua.beamngEarth| Connected to companion server
- 77.59421|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 79.45240|I|GELua.ui_apps_minimap_minimap.| Canvas Pos and size valid again: 0, 0, 2560, 1440
- 79.45246|I|GELua.ui_apps_minimap_minimap.| Window Pos and size: 0, 979.39587402344, 471.27084350586, 460.60412597656
- 79.94546|I|GELua.beamngEarth| Connected to companion server
- 79.94550|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 81.97634|I|GELua.beamngEarth| Connected to companion server
- 81.97638|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 83.96284|I|GELua.beamngEarth| Connected to companion server
- 83.96288|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
- 84.87363|I|engine::GuiCanvas::handleAppEvent| Window closed
- 84.87415|D|engine::MainLoop::shutdown| *** shutdown ***
- 84.87438|I|GELua.|      136 bytes   0.0187 ms TOTAL onPreExit()
- 84.87441|I|GELua.|      136 bytes   0.0187 ms[++++++++++] extensions.onPreExit
- 84.87704|I|GELua.server.lua| *** Level ended: /levels/e2r_world/main.level.json
- 84.88246|I|GELua.gameplay_speedTrapLeaderboards.| Saving leaderboards to settings/cloud/speedTrapLeaderboards/
- 84.89793|D|GELua.gameplay_playmodeMarkers.| Playmode clusters and markers cleared
- 84.90738|D|GELua.util_richPresence.Rich Presence| Playing Freeroam on E2r World
- 84.91262|D|GELua.core_input_bindings.bindings| Loaded 362 bindings for device keyboard0
- 84.91285|D|GELua.core_input_bindings.bindings| Loaded 21 bindings for device mouse0
- 84.94401|D|vfs| Empty path will be resolved to root but should not be used: '' -> ''
- 84.94687|I|GELua.|  3024596 bytes  72.0867 ms TOTAL onExit()
- 84.94690|I|GELua.|     8328 bytes   2.5797 ms[+         ] extensions.onExit
- 84.94691|I|GELua.|        0 bytes   0.0012 ms[          ] disconnectWrapper.bool
- 84.94692|I|GELua.|      160 bytes   0.0040 ms[          ] disconnectActual.physicsStopSimulation
- 84.94693|I|GELua.|        0 bytes   0.0033 ms[          ] disconnectActual.findCanvas
- 84.94694|I|GELua.|        0 bytes   0.0096 ms[          ] disconnectActual.hideMouse
- 84.94694|I|GELua.|        0 bytes   0.0057 ms[          ] disconnectActual.setVars
- 84.94695|I|GELua.|        0 bytes   0.0076 ms[          ] server.destroy.setvar (x2)
- 84.94696|I|GELua.|      140 bytes   0.0390 ms[          ] endMission.vars
- 84.94697|I|GELua.|  2036927 bytes  22.5777 ms[++++++++++] endMission.clientEndMission
- 84.94698|I|GELua.|        0 bytes   0.0014 ms[          ] endMission.editorGui
- 84.94699|I|GELua.|        0 bytes   0.0009 ms[          ] endMission.audio
- 84.94700|I|GELua.|        0 bytes   0.0151 ms[          ] endMission.decals
- 84.94701|I|GELua.|   957485 bytes  22.2902 ms[+++++++++ ] endMission.deleteObjects
- 84.94701|I|GELua.|        0 bytes   0.0669 ms[          ] endMission.delete
- 84.94702|I|GELua.|       64 bytes   6.7605 ms[++        ] endMission.cleanup
- 84.94703|I|GELua.|       64 bytes   0.3031 ms[          ] endMission.levelLoading
- 84.94704|I|GELua.|        0 bytes   0.0035 ms[          ] endMission.clearLogs
- 84.94705|I|GELua.|        0 bytes   0.0030 ms[          ] endMission.finalSet
- 84.94706|I|GELua.|        0 bytes   0.0014 ms[          ] server.destroy.endMission
- 84.94706|I|GELua.|        0 bytes   0.0101 ms[          ] server.destroy.physics
- 84.94707|I|GELua.|        0 bytes  14.8489 ms[++++++    ] server.destroy.datablocks
- 84.94708|I|GELua.|        0 bytes   0.0060 ms[          ] server.destroy.sessioncount
- 84.94709|I|GELua.|        0 bytes   0.0017 ms[          ] server.destroy.rawsets
- 84.94710|I|GELua.|        0 bytes   0.0007 ms[          ] disconnectActual.server
- 84.94711|I|GELua.|        0 bytes   0.0399 ms[          ] disconnectActual.filename
- 84.94711|I|GELua.|        0 bytes   0.0002 ms[          ] disconnectActual.requestExitLoadingScreen
- 84.94712|I|GELua.|        0 bytes   0.0013 ms[          ] disconnectActual.callback
- 84.94715|I|GELua.|        0 bytes   0.0006 ms[          ] disconnectWrapper.help
- 84.94716|I|GELua.|        0 bytes   0.0011 ms[          ] noLoadingScreenDisconnect
- 84.94717|I|GELua.|        0 bytes   0.0023 ms[          ] PhysicsPlugin
- 84.94717|I|GELua.|        0 bytes   0.0002 ms[          ] ParentOnExit
- 84.94718|I|GELua.|       64 bytes   0.0088 ms[          ] MainEventManager.find
- 84.94719|I|GELua.|        0 bytes   0.0061 ms[          ] MainEventManager.onExit
- 84.94720|I|GELua.|    21364 bytes   2.4850 ms[+         ] settings
- 84.94721|I|PlayerActionLog| Last 4 player actions (oldest first, consecutive repeats merged):
- 84.94722|I|PlayerActionLog|  -     3.035s (    1x) apply video mode \\.\DISPLAY1, Fullscreen, 2560 x 1440 75 Hz
- 84.94722|I|PlayerActionLog|  -     3.879s (    1x) change setting folderCleanupRequested
- 84.94723|I|PlayerActionLog|  -    43.678s (    1x) load level /levels/e2r_world/main.level.json
- 84.94726|I|PlayerActionLog|  -    43.805s (    1x) spawn vehicle 'etkc' config 'vehicles/etkc/kc8_ttsport_heritage_M.pc'
- 84.94735|D|input| Succesfully unacquired directinput device mouse0
- 84.94747|D|input| Succesfully unacquired directinput device keyboard0
- 85.21750|D|engine::DiscordIntegration::shutdown| Discord shutting down ...
- 85.21761|D|Steam| Shutting down ...
- 85.22004|D|Steam| Shut down.
- 85.27881|D|fmod| main_preload: Closing project
- 85.28386|D|fmod| vehicle_preload: Closing project
- 85.28648|D|fmod| vehicle: Closing project
- 85.33388|D|fmod| music: Closing project
- 85.33398|D|fmod| ambient_maps: Closing project
- 85.33478|D|fmod| ui: Closing project
- 85.33529|D|fmod| speech: Closing project
- 85.81929|I|FSR| context destroyed (FSR 3)
- 85.81931|I|FSR| upscaler destroyed (FSR 3)
- 85.97475|I|engine::MainLoop::shutdown| This part of shutdown procedure took 1.10 seconds. These are the sub-stages that took more than 10ms to shutdown: LUA.onExit: 73ms, ModuleManager.shutdown.GameEngineLua: 270ms, ModuleManager.shutdown.BBEF_SHUT:GFXModule: 59ms, ModuleManager.shutdown.SFXModule: 210ms, ModuleManager.shutdown.Sim: 66ms, ModuleManager.shutdown.ModuleCEF: 47ms, ModuleManager.shutdown.BBEF_SHUT:GFXModule: 63ms, ModuleManager.shutdown.BBEF_SHUT:GFXModule: 82ms, ModuleManager.shutdown.BBEF_SHUT:MaterialManagerModule: 63ms, ModuleManager.shutdown.GFXModule: 92ms, Platform: 70ms
+ 98.26278|I|GELua.print| extension_exists = true
+ 98.26278|I|GELua.print| extension_name = e2r_world
+ 98.26279|I|GELua.print| extension_path = e2r/world
+ 98.26280|I|GELua.print| API.setNextGenFarPreviewEnabled = nil
+ 98.26280|I|GELua.print| API.updateNextGenFarPreview = nil
+ 98.26281|I|GELua.print| API.nextGenFarPreviewStats = nil
+ 98.26281|I|GELua.print| API.setNextGenFarHandoffEnabled = nil
+ 98.26282|I|GELua.print| API.nextGenFarStreamer = nil
+ 98.26282|I|GELua.print| API.far = table
+ 98.26283|I|GELua.print| API.farSource = nil
+ 98.26284|I|GELua.print| API.farWhole = nil
+ 98.26284|I|GELua.print| API.farSwap = function
+ 98.26285|I|GELua.print| streamer_require = false
+ 98.26285|I|GELua.print| streamer_type = string
+ 98.44047|I|GpuCull| registry: 21248 instances, 1075 groups, 2249 cmds, 93 batches, 3814 KiB scene + 447 KiB per view
+ 99.04082|I|GpuCull| registry: 21312 instances, 1075 groups, 2249 cmds, 93 batches, 3825 KiB scene + 449 KiB per view
+ 99.20870|I|GpuCull| registry: 21376 instances, 1075 groups, 2249 cmds, 93 batches, 3836 KiB scene + 450 KiB per view
+ 99.43544|I|GpuCull| registry: 21440 instances, 1075 groups, 2249 cmds, 93 batches, 3847 KiB scene + 452 KiB per view
+ 99.48328|I|GpuCull| registry: 21824 instances, 1075 groups, 2249 cmds, 93 batches, 3913 KiB scene + 458 KiB per view
+ 99.60617|I|GpuCull| registry: 22016 instances, 1075 groups, 2249 cmds, 93 batches, 3946 KiB scene + 462 KiB per view
+ 99.88480|I|GpuCull| registry: 22080 instances, 1075 groups, 2249 cmds, 93 batches, 3957 KiB scene + 463 KiB per view
+ 99.98807|I|GELua.beamngEarth| Connected to companion server
+ 99.98811|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+100.16864|I|GpuCull| registry: 22720 instances, 1075 groups, 2249 cmds, 93 batches, 4067 KiB scene + 470 KiB per view
+100.43908|I|GpuCull| registry: 23104 instances, 1075 groups, 2249 cmds, 93 batches, 4133 KiB scene + 476 KiB per view
+100.58525|I|GpuCull| registry: 23168 instances, 1075 groups, 2249 cmds, 93 batches, 4144 KiB scene + 477 KiB per view
+100.75473|I|GpuCull| registry: 23616 instances, 1075 groups, 2249 cmds, 93 batches, 4221 KiB scene + 484 KiB per view
+101.01924|I|GpuCull| registry: 24256 instances, 1075 groups, 2249 cmds, 93 batches, 4331 KiB scene + 494 KiB per view
+101.15429|I|GpuCull| registry: 24896 instances, 1075 groups, 2249 cmds, 93 batches, 4441 KiB scene + 502 KiB per view
+102.12098|I|GpuCull| registry: 25536 instances, 1075 groups, 2249 cmds, 93 batches, 4551 KiB scene + 509 KiB per view
+102.13571|I|GELua.beamngEarth| Connected to companion server
+102.13577|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+102.23974|I|GpuCull| registry: 26176 instances, 1075 groups, 2249 cmds, 93 batches, 4661 KiB scene + 517 KiB per view
+102.52540|I|GpuCull| registry: 26240 instances, 1076 groups, 2251 cmds, 93 batches, 4672 KiB scene + 517 KiB per view
+102.68557|I|GpuCull| registry: 26560 instances, 1076 groups, 2251 cmds, 93 batches, 4727 KiB scene + 520 KiB per view
+102.86098|I|GpuCull| registry: 27264 instances, 1076 groups, 2251 cmds, 93 batches, 4848 KiB scene + 528 KiB per view
+103.87750|I|GpuCull| registry: 27904 instances, 1076 groups, 2251 cmds, 93 batches, 4958 KiB scene + 536 KiB per view
+103.98457|I|GpuCull| registry: 28608 instances, 1076 groups, 2251 cmds, 93 batches, 5079 KiB scene + 547 KiB per view
+104.07815|I|GELua.beamngEarth| Connected to companion server
+104.07821|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+104.27488|I|GpuCull| registry: 29056 instances, 1076 groups, 2251 cmds, 93 batches, 5156 KiB scene + 554 KiB per view
+104.43720|I|GpuCull| registry: 29312 instances, 1076 groups, 2251 cmds, 93 batches, 5200 KiB scene + 557 KiB per view
+104.59335|I|GpuCull| registry: 29568 instances, 1076 groups, 2251 cmds, 93 batches, 5244 KiB scene + 560 KiB per view
+104.94823|I|GpuCull| registry: 29632 instances, 1077 groups, 2252 cmds, 93 batches, 5256 KiB scene + 560 KiB per view
+106.01046|I|GpuCull| registry: 29888 instances, 1077 groups, 2252 cmds, 93 batches, 5300 KiB scene + 564 KiB per view
+106.14959|I|GELua.beamngEarth| Connected to companion server
+106.14968|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+106.35602|I|GpuCull| registry: 29952 instances, 1077 groups, 2252 cmds, 93 batches, 5311 KiB scene + 565 KiB per view
+106.48325|I|GpuCull| registry: 30016 instances, 1077 groups, 2252 cmds, 93 batches, 5322 KiB scene + 565 KiB per view
+106.65354|I|GpuCull| registry: 30528 instances, 1077 groups, 2252 cmds, 93 batches, 5410 KiB scene + 571 KiB per view
+106.79290|I|GpuCull| registry: 31104 instances, 1077 groups, 2252 cmds, 93 batches, 5509 KiB scene + 578 KiB per view
+106.94363|I|GpuCull| registry: 31168 instances, 1077 groups, 2252 cmds, 93 batches, 5520 KiB scene + 579 KiB per view
+108.26183|I|GELua.beamngEarth| Connected to companion server
+108.26187|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+110.24499|I|GELua.beamngEarth| Connected to companion server
+110.24503|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+110.97123|I|GpuCull| registry: 31872 instances, 1077 groups, 2252 cmds, 93 batches, 5641 KiB scene + 593 KiB per view
+111.90213|I|GpuCull| registry: 32256 instances, 1077 groups, 2252 cmds, 93 batches, 5707 KiB scene + 599 KiB per view
+112.34121|I|GELua.beamngEarth| Connected to companion server
+112.34125|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+112.97840|I|GpuCull| registry: 32960 instances, 1077 groups, 2252 cmds, 93 batches, 5828 KiB scene + 613 KiB per view
+113.95265|I|GpuCull| registry: 33024 instances, 1077 groups, 2252 cmds, 93 batches, 5839 KiB scene + 614 KiB per view
+114.36435|I|GELua.beamngEarth| Connected to companion server
+114.36439|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+116.41763|I|GELua.beamngEarth| Connected to companion server
+116.41768|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+117.05166|I|GpuCull| registry: 33088 instances, 1077 groups, 2252 cmds, 93 batches, 5850 KiB scene + 615 KiB per view
+118.09145|I|GpuCull| registry: 33152 instances, 1077 groups, 2252 cmds, 93 batches, 5861 KiB scene + 616 KiB per view
+118.43735|I|GELua.beamngEarth| Connected to companion server
+118.43739|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+118.99727|I|GpuCull| registry: 33216 instances, 1080 groups, 2257 cmds, 93 batches, 5872 KiB scene + 617 KiB per view
+119.28715|I|GpuCull| registry: 33664 instances, 1080 groups, 2257 cmds, 93 batches, 5949 KiB scene + 624 KiB per view
+119.41676|I|GpuCull| registry: 34304 instances, 1080 groups, 2257 cmds, 93 batches, 6059 KiB scene + 634 KiB per view
+119.54799|I|GpuCull| registry: 35008 instances, 1080 groups, 2257 cmds, 93 batches, 6180 KiB scene + 645 KiB per view
+119.68652|I|GpuCull| registry: 35712 instances, 1080 groups, 2257 cmds, 93 batches, 6301 KiB scene + 653 KiB per view
+119.99595|I|GpuCull| registry: 35776 instances, 1080 groups, 2257 cmds, 93 batches, 6312 KiB scene + 655 KiB per view
+120.13471|I|GpuCull| registry: 35840 instances, 1080 groups, 2257 cmds, 93 batches, 6323 KiB scene + 656 KiB per view
+120.27293|I|GpuCull| registry: 35904 instances, 1080 groups, 2257 cmds, 93 batches, 6334 KiB scene + 657 KiB per view
+120.40044|I|GpuCull| registry: 35968 instances, 1080 groups, 2257 cmds, 93 batches, 6345 KiB scene + 658 KiB per view
+120.48078|I|GELua.beamngEarth| Connected to companion server
+120.48085|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+120.53541|I|GpuCull| registry: 36160 instances, 1080 groups, 2257 cmds, 93 batches, 6378 KiB scene + 660 KiB per view
+120.69779|I|GpuCull| registry: 36224 instances, 1080 groups, 2257 cmds, 93 batches, 6389 KiB scene + 661 KiB per view
+120.97057|I|GpuCull| registry: 36288 instances, 1080 groups, 2257 cmds, 93 batches, 6400 KiB scene + 662 KiB per view
+121.09942|I|GpuCull| registry: 36416 instances, 1080 groups, 2257 cmds, 93 batches, 6422 KiB scene + 664 KiB per view
+121.23303|I|GpuCull| registry: 36480 instances, 1080 groups, 2257 cmds, 93 batches, 6433 KiB scene + 665 KiB per view
+121.37110|I|GpuCull| registry: 37056 instances, 1080 groups, 2257 cmds, 93 batches, 6532 KiB scene + 672 KiB per view
+121.49884|I|GpuCull| registry: 37568 instances, 1080 groups, 2257 cmds, 93 batches, 6620 KiB scene + 678 KiB per view
+122.50241|I|GELua.beamngEarth| Connected to companion server
+122.50246|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+122.51299|I|GpuCull| registry: 38272 instances, 1080 groups, 2257 cmds, 93 batches, 6741 KiB scene + 689 KiB per view
+122.76918|I|GpuCull| registry: 38336 instances, 1080 groups, 2257 cmds, 93 batches, 6752 KiB scene + 690 KiB per view
+122.82745|I|GpuCull| registry: 38976 instances, 1080 groups, 2257 cmds, 93 batches, 6862 KiB scene + 698 KiB per view
+122.93919|I|GpuCull| registry: 39680 instances, 1080 groups, 2257 cmds, 93 batches, 6983 KiB scene + 706 KiB per view
+123.08121|I|GpuCull| registry: 40064 instances, 1080 groups, 2257 cmds, 93 batches, 7049 KiB scene + 712 KiB per view
+123.22750|I|GpuCull| registry: 40704 instances, 1080 groups, 2257 cmds, 93 batches, 7159 KiB scene + 722 KiB per view
+123.48211|I|GpuCull| registry: 41152 instances, 1080 groups, 2257 cmds, 93 batches, 7236 KiB scene + 729 KiB per view
+123.61379|I|GpuCull| registry: 41216 instances, 1080 groups, 2257 cmds, 93 batches, 7247 KiB scene + 730 KiB per view
+123.75732|I|GpuCull| registry: 41280 instances, 1080 groups, 2257 cmds, 93 batches, 7258 KiB scene + 730 KiB per view
+123.92370|I|GpuCull| registry: 41536 instances, 1080 groups, 2257 cmds, 93 batches, 7302 KiB scene + 732 KiB per view
+124.03516|I|GpuCull| registry: 41664 instances, 1080 groups, 2257 cmds, 93 batches, 7324 KiB scene + 734 KiB per view
+124.24790|I|GpuCull| registry: 41792 instances, 1080 groups, 2257 cmds, 93 batches, 7346 KiB scene + 735 KiB per view
+124.68749|I|GELua.beamngEarth| Connected to companion server
+124.68757|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+125.26163|I|GpuCull| registry: 41856 instances, 1080 groups, 2257 cmds, 93 batches, 7357 KiB scene + 736 KiB per view
+125.45225|I|GpuCull| registry: 42240 instances, 1080 groups, 2257 cmds, 93 batches, 7423 KiB scene + 744 KiB per view
+125.54969|I|GpuCull| registry: 42688 instances, 1080 groups, 2257 cmds, 93 batches, 7500 KiB scene + 751 KiB per view
+125.94512|I|GpuCull| registry: 42752 instances, 1080 groups, 2257 cmds, 93 batches, 7511 KiB scene + 752 KiB per view
+126.45173|I|GpuCull| registry: 43200 instances, 1080 groups, 2257 cmds, 93 batches, 7588 KiB scene + 759 KiB per view
+126.59901|I|GELua.beamngEarth| Connected to companion server
+126.59909|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+127.00418|D|engine::BeamNGCollision::addTerrainBlock| depth image map not existing: /e2r_stream/turf/block_1.ter.depth.png all fluids will be disabled as ground type
+127.60444|I|GpuCull| registry: 43648 instances, 1080 groups, 2257 cmds, 93 batches, 7665 KiB scene + 765 KiB per view
+128.65409|I|GpuCull| registry: 44160 instances, 1080 groups, 2257 cmds, 93 batches, 7753 KiB scene + 773 KiB per view
+128.71963|I|GELua.beamngEarth| Connected to companion server
+128.71967|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+130.56861|I|GpuCull| registry: 44352 instances, 1080 groups, 2257 cmds, 93 batches, 7786 KiB scene + 776 KiB per view
+130.63615|I|GELua.beamngEarth| Connected to companion server
+130.63620|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+132.10864|I|GpuCull| registry: 44416 instances, 1080 groups, 2257 cmds, 93 batches, 7797 KiB scene + 777 KiB per view
+132.55537|I|GpuCull| registry: 44480 instances, 1080 groups, 2257 cmds, 93 batches, 7808 KiB scene + 778 KiB per view
+132.70425|I|GpuCull| registry: 44608 instances, 1080 groups, 2257 cmds, 93 batches, 7830 KiB scene + 780 KiB per view
+132.71958|I|GELua.beamngEarth| Connected to companion server
+132.71965|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+133.03097|I|GpuCull| registry: 44992 instances, 1080 groups, 2257 cmds, 93 batches, 7896 KiB scene + 784 KiB per view
+133.18259|I|GpuCull| registry: 45440 instances, 1080 groups, 2257 cmds, 93 batches, 7973 KiB scene + 790 KiB per view
+133.33061|I|GpuCull| registry: 46080 instances, 1080 groups, 2257 cmds, 93 batches, 8083 KiB scene + 797 KiB per view
+133.47760|I|GpuCull| registry: 46784 instances, 1080 groups, 2257 cmds, 93 batches, 8204 KiB scene + 808 KiB per view
+133.62225|I|GpuCull| registry: 47232 instances, 1080 groups, 2257 cmds, 93 batches, 8281 KiB scene + 815 KiB per view
+133.76263|I|GpuCull| registry: 47296 instances, 1080 groups, 2257 cmds, 93 batches, 8292 KiB scene + 816 KiB per view
+133.91597|I|GpuCull| registry: 47424 instances, 1080 groups, 2257 cmds, 93 batches, 8314 KiB scene + 817 KiB per view
+134.22329|I|GpuCull| registry: 47488 instances, 1080 groups, 2257 cmds, 93 batches, 8325 KiB scene + 818 KiB per view
+134.37877|I|GpuCull| registry: 48192 instances, 1080 groups, 2257 cmds, 93 batches, 8446 KiB scene + 831 KiB per view
+134.52295|I|GpuCull| registry: 48704 instances, 1080 groups, 2257 cmds, 93 batches, 8534 KiB scene + 840 KiB per view
+134.68686|I|GpuCull| registry: 48832 instances, 1080 groups, 2257 cmds, 93 batches, 8556 KiB scene + 842 KiB per view
+134.78104|I|GELua.beamngEarth| Connected to companion server
+134.78108|I|GELua.beamngEarth| Disconnected from companion server: receive: Socket is not connected
+134.83899|I|GpuCull| registry: 48960 instances, 1080 groups, 2257 cmds, 93 batches, 8578 KiB scene + 844 KiB per view
+134.98508|I|GpuCull| registry: 49024 instances, 1080 groups, 2257 cmds, 93 batches, 8589 KiB scene + 844 KiB per view
+135.27139|I|GpuCull| registry: 49088 instances, 1080 groups, 2257 cmds, 93 batches, 8600 KiB scene + 845 KiB per view
+135.85648|I|GpuCull| registry: 49280 instances, 1080 groups, 2257 cmds, 93 batches, 8633 KiB scene + 848 KiB per view
+136.24728|I|engine::GuiCanvas::handleAppEvent| Window closed
+136.25053|E|GELua.ui_apps_minimap_minimap.| Canvas size is invalid: 0, 0
+136.35942|D|engine::MainLoop::shutdown| *** shutdown ***
+136.35959|I|GELua.|      136 bytes   0.0201 ms TOTAL onPreExit()
+136.35961|I|GELua.|      136 bytes   0.0201 ms[++++++++++] extensions.onPreExit
+136.36343|I|GELua.server.lua| *** Level ended: /levels/e2r_world/main.level.json
+136.36825|I|GELua.gameplay_speedTrapLeaderboards.| Saving leaderboards to settings/cloud/speedTrapLeaderboards/
+137.13008|D|GELua.gameplay_playmodeMarkers.| Playmode clusters and markers cleared
+137.23218|D|GELua.util_richPresence.Rich Presence| Playing Freeroam on E2r World
+137.23736|D|GELua.core_input_bindings.bindings| Loaded 362 bindings for device keyboard0
+137.23763|D|GELua.core_input_bindings.bindings| Loaded 21 bindings for device mouse0
+137.31011|D|vfs| Empty path will be resolved to root but should not be used: '' -> ''
+137.31280|I|GELua.|  3156272 bytes 952.8873 ms TOTAL onExit()
+137.31282|I|GELua.|     8920 bytes   3.7576 ms[          ] extensions.onExit
+137.31283|I|GELua.|        0 bytes   0.0020 ms[          ] disconnectWrapper.bool
+137.31284|I|GELua.|      160 bytes   0.0034 ms[          ] disconnectActual.physicsStopSimulation
+137.31285|I|GELua.|        0 bytes   0.0039 ms[          ] disconnectActual.findCanvas
+137.31286|I|GELua.|        0 bytes   0.0111 ms[          ] disconnectActual.hideMouse
+137.31287|I|GELua.|        0 bytes   0.0066 ms[          ] disconnectActual.setVars
+137.31288|I|GELua.|        0 bytes   0.0066 ms[          ] server.destroy.setvar (x2)
+137.31288|I|GELua.|       76 bytes   0.0410 ms[          ] endMission.vars
+137.31289|I|GELua.|  2153983 bytes 767.6176 ms[++++++++++] endMission.clientEndMission
+137.31290|I|GELua.|        0 bytes   0.0020 ms[          ] endMission.editorGui
+137.31291|I|GELua.|        0 bytes   0.0007 ms[          ] endMission.audio
+137.31292|I|GELua.|        0 bytes   0.0098 ms[          ] endMission.decals
+137.31293|I|GELua.|   966253 bytes 116.7774 ms[+         ] endMission.deleteObjects
+137.31293|I|GELua.|        0 bytes  16.1246 ms[          ] endMission.delete
+137.31294|I|GELua.|       64 bytes  21.3087 ms[          ] endMission.cleanup
+137.31295|I|GELua.|       64 bytes   0.2324 ms[          ] endMission.levelLoading
+137.31296|I|GELua.|        0 bytes   0.0021 ms[          ] endMission.clearLogs
+137.31296|I|GELua.|        0 bytes   0.0021 ms[          ] endMission.finalSet
+137.31297|I|GELua.|        0 bytes   0.0005 ms[          ] server.destroy.endMission
+137.31298|I|GELua.|        0 bytes   0.5640 ms[          ] server.destroy.physics
+137.31299|I|GELua.|        0 bytes  23.9401 ms[          ] server.destroy.datablocks
+137.31300|I|GELua.|        0 bytes   0.0056 ms[          ] server.destroy.sessioncount
+137.31301|I|GELua.|        0 bytes   0.0019 ms[          ] server.destroy.rawsets
+137.31301|I|GELua.|        0 bytes   0.0007 ms[          ] disconnectActual.server
+137.31302|I|GELua.|        0 bytes   0.0378 ms[          ] disconnectActual.filename
+137.31303|I|GELua.|        0 bytes   0.0002 ms[          ] disconnectActual.requestExitLoadingScreen
+137.31303|I|GELua.|        0 bytes   0.0010 ms[          ] disconnectActual.callback
+137.31304|I|GELua.|        0 bytes   0.0005 ms[          ] disconnectWrapper.help
+137.31305|I|GELua.|        0 bytes   0.0007 ms[          ] noLoadingScreenDisconnect
+137.31306|I|GELua.|        0 bytes   0.0023 ms[          ] PhysicsPlugin
+137.31306|I|GELua.|        0 bytes   0.0002 ms[          ] ParentOnExit
+137.31307|I|GELua.|       64 bytes   0.0075 ms[          ] MainEventManager.find
+137.31308|I|GELua.|        0 bytes   0.0056 ms[          ] MainEventManager.onExit
+137.31309|I|GELua.|    26688 bytes   2.4091 ms[          ] settings
+137.31309|I|PlayerActionLog| Last 5 player actions (oldest first, consecutive repeats merged):
+137.31310|I|PlayerActionLog|  -     3.041s (    1x) apply video mode \\.\DISPLAY1, Fullscreen, 2560 x 1440 75 Hz
+137.31311|I|PlayerActionLog|  -     3.890s (    1x) change setting folderCleanupRequested
+137.31311|I|PlayerActionLog|  -    29.700s (    1x) load level /levels/e2r_world/main.level.json
+137.31314|I|PlayerActionLog|  -    29.825s (    1x) spawn vehicle 'etkc' config 'vehicles/etkc/kc8_ttsport_heritage_M.pc'
+137.31314|I|PlayerActionLog|  -    42.327s (    8x) spawn vehicle 'e2r_worker' config 'vehicles/e2r_worker/base.pc'
+137.31322|D|input| Succesfully unacquired directinput device mouse0
+137.31329|D|input| Succesfully unacquired directinput device keyboard0
+137.82854|D|engine::DiscordIntegration::shutdown| Discord shutting down ...
+137.82865|D|Steam| Shutting down ...
+137.83138|D|Steam| Shut down.
+137.89194|D|fmod| main_preload: Closing project
+137.89721|D|fmod| vehicle_preload: Closing project
+137.89993|D|fmod| vehicle: Closing project
+137.94956|D|fmod| music: Closing project
+137.94967|D|fmod| ambient_maps: Closing project
+137.95050|D|fmod| ui: Closing project
+137.95103|D|fmod| speech: Closing project
+139.57146|I|FSR| context destroyed (FSR 3)
+139.57150|I|FSR| upscaler destroyed (FSR 3)
+140.22813|E|d3d12ma| UNFREED ALLOCATION; Offset: 27525120; Size: 131072; PrivateData: 0000000000000000; Name: D3D12MA_Empty
+140.22826|E|d3d12ma| UNFREED ALLOCATION; Offset: 1441792; Size: 131072; PrivateData: 0000000000000000; Name: D3D12MA_Empty
+140.22832|E|d3d12ma| UNFREED ALLOCATION; Offset: 24444928; Size: 131072; PrivateData: 0000000000000000; Name: D3D12MA_Empty
+140.22926|E|d3d12ma| UNFREED ALLOCATION; Offset: 27459584; Size: 131072; PrivateData: 0000000000000000; Name: D3D12MA_Empty
+140.22931|E|d3d12ma| UNFREED ALLOCATION; Offset: 28704768; Size: 131072; PrivateData: 0000000000000000; Name: D3D12MA_Empty
+140.22932|E|d3d12ma| UNFREED ALLOCATION; Offset: 28573696; Size: 131072; PrivateData: 0000000000000000; Name: D3D12MA_Empty
+140.22932|E|d3d12ma| UNFREED ALLOCATION; Offset: 27656192; Size: 131072; PrivateData: 0000000000000000; Name: D3D12MA_Empty
+140.22933|E|d3d12ma| UNFREED ALLOCATION; Offset: 27525120; Size: 131072; PrivateData: 0000000000000000; Name: D3D12MA_Empty
+140.22933|E|d3d12ma| UNFREED ALLOCATION; Offset: 27394048; Size: 131072; PrivateData: 0000000000000000; Name: D3D12MA_Empty
+140.22934|E|d3d12ma| UNFREED ALLOCATION; Offset: 27262976; Size: 131072; PrivateData: 0000000000000000; Name: D3D12MA_Empty
+140.22935|E|d3d12ma| UNFREED ALLOCATION; Offset: 27131904; Size: 131072; PrivateData: 0000000000000000; Name: D3D12MA_Empty
+140.22935|E|d3d12ma| UNFREED ALLOCATION; Offset: 27000832; Size: 131072; PrivateData: 0000000000000000; Name: D3D12MA_Empty
+140.22936|E|d3d12ma| UNFREED ALLOCATION; Offset: 26869760; Size: 131072; PrivateData: 0000000000000000; Name: D3D12MA_Empty
+140.22936|E|d3d12ma| UNFREED ALLOCATION; Offset: 26738688; Size: 131072; PrivateData: 0000000000000000; Name: D3D12MA_Empty
+140.65547|I|engine::MainLoop::shutdown| This part of shutdown procedure took 4.30 seconds. These are the sub-stages that took more than 10ms to shutdown: LUA.onExit: 953ms, ModuleManager.shutdown.GameEngineLua: 515ms, ModuleManager.shutdown.BBEF_SHUT:GFXModule: 60ms, ModuleManager.shutdown.SFXModule: 202ms, ModuleManager.shutdown.Sim: 1177ms, ModuleManager.shutdown.ModuleCEF: 49ms, ModuleManager.shutdown.BBEF_SHUT:GFXModule: 58ms, ModuleManager.shutdown.BBEF_SHUT:GFXModule: 85ms, ModuleManager.shutdown.BBEF_SHUT:MaterialManagerModule: 91ms, ModuleManager.shutdown.GFXModule: 672ms, Platform: 424ms

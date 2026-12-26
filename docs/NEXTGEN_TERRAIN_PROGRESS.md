@@ -254,3 +254,13 @@ Changed the preflight seam validator to check equal-LOD neighbours only. Mixed-L
 Commits: `ab6550206352b86f7807b0fe9bbe93de7bb12ea2`, `7a18bdfe70632681a1a7e99eccc9052d7805c351`, `64c18578a58156219bd4440cac77aac02b4a9703`.
 
 GitHub Actions runs `52006407573` (Tests) and `52006407550` (NextGen Windows app) were created for the final commit and are pending. Do not treat the fix as CI-verified until those runs finish. BeamNG visual seam validation is also still required.
+
+
+### 2026-12-26 — Canonical DEM heights on same-LOD tile boundaries
+
+- Dublin's repeated L5(83,723)/L5(82,723) preflight failure isolated a same-LOD edge mismatch (2.942 m), not a mixed-LOD comparison.
+- Root cause in the far mesh path: RTIN simplified each tile independently, then boundary constraints inserted explicit perimeter lattice vertices while their heights still came from each tile's independently interpolated RTIN surface.
+- The far-local mesh builder now restores every constrained perimeter lattice height from the canonical input geometry grid before computing reference error, normals and vertex positions. Interior RTIN simplification remains unchanged.
+- Added a Rust regression test building adjacent tiles with identical shared source-edge heights but deliberately different interiors; both output boundary profiles must match the source edge exactly.
+- This should eliminate LOD-induced same-level perimeter drift. It does not prove that the cached DEM sampler itself returns identical values for the same world coordinate; that remains covered by the next real Dublin build.
+- CI and the Dublin export are pending. Stable `development` remains untouched.

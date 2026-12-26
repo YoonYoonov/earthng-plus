@@ -157,6 +157,46 @@ class TerrainTileProducerTests(unittest.TestCase):
                 self.assertEqual(manifest["tileCount"], 1)
                 self.assertEqual(checked["tiles"][0]["bounds"], [0.0, 0.0, 64.0, 64.0])
 
+    def test_same_level_shared_edges_must_match(self):
+        def item(x, y, surface):
+            value = mesh()
+            value["surface"] = np.asarray(surface, dtype=float)
+            return {"level": 4, "x": x, "y": y,
+                    "bounds": [x * 4.0, y * 4.0, (x + 1) * 4.0, (y + 1) * 4.0],
+                    "max_error": 0.5, "mesh": value}
+        left = np.tile(np.array([10.0, 11.0, 12.0]), (3, 1))
+        right = np.tile(np.array([12.0, 13.0, 14.0]), (3, 1))
+        report = pack.validate_tile_seams([item(0, 0, left), item(1, 0, right)])
+        self.assertEqual(report["pairs"], 1)
+        self.assertAlmostEqual(report["maxDifference"], 0.0)
+        right[:, 0] += 1.0
+        with self.assertRaisesRegex(ValueError, "seam.*differs"):
+            pack.validate_tile_seams([item(0, 0, left), item(1, 0, right)])
+
+    def test_mixed_lod_edges_are_compared_at_union_of_sample_positions(self):
+        coarse = np.tile(np.array([0.0, 2.0, 4.0])[:, None], (1, 3))
+        fine = np.tile(np.array([0.0, 1.0, 2.0])[:, None], (1, 3))
+        a, b = mesh(), mesh()
+        a["surface"], b["surface"] = coarse, fine
+        items = [
+            {"level": 5, "bounds": [0.0, 0.0, 4.0, 4.0], "max_error": 1.0, "mesh": a},
+            {"level": 4, "bounds": [4.0, 0.0, 2.0, 2.0], "max_error": 1.0, "mesh": b},
+        ]
+        report = pack.validate_tile_seams(items, tolerance=0.01)
+        self.assertEqual(report["pairs"], 1)
+        self.assertGreater(report["comparedSamples"], 2)
+
+    def test_mixed_lod_edge_rejects_height_step(self):
+        coarse, fine = np.zeros((3, 3)), np.ones((3, 3))
+        a, b = mesh(), mesh()
+        a["surface"], b["surface"] = coarse, fine
+        items = [
+            {"level": 5, "bounds": [0.0, 0.0, 4.0, 4.0], "max_error": 0.1, "mesh": a},
+            {"level": 4, "bounds": [4.0, 0.0, 6.0, 2.0], "max_error": 0.1, "mesh": b},
+        ]
+        with self.assertRaisesRegex(ValueError, "seam.*differs"):
+            pack.validate_tile_seams(items, tolerance=0.1)
+
     def test_dem_producer_rejects_bad_sample_grid_before_mesh_kernel(self):
         class BrokenTerrain:
             def sample(self, points, smooth=False):

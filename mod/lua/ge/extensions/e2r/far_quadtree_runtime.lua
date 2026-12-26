@@ -23,16 +23,14 @@ function M.toMesh(tile, record, opts)
   local x1, y1 = tonumber(bounds[3]), tonumber(bounds[4])
   local zOrigin = tonumber(record.zOrigin)
   local sink = tonumber(opts.sink) or 0
-  local anchorX = tonumber(opts.anchorX) or 0
-  local anchorY = tonumber(opts.anchorY) or 0
   if not (finite(x0) and finite(y0) and finite(x1) and finite(y1)
-      and x1 > x0 and y1 > y0 and finite(zOrigin) and finite(sink)
-      and finite(anchorX) and finite(anchorY)) then
-    return nil, 'manifest bounds, zOrigin, sink or projected grid anchor are invalid'
+      and x1 > x0 and y1 > y0 and finite(zOrigin) and finite(sink)) then
+    return nil, 'manifest bounds, zOrigin or sink are invalid'
   end
-  -- EGFT bounds live on the shared projected-world lattice. BeamNG meshes and
-  -- the active far colour map use landing-region-local coordinates instead.
-  local localOriginX, localOriginY = x0 - anchorX, y0 - anchorY
+  -- The exporter plans tile keys on the shared projected-world lattice, but
+  -- translates each tile origin back into the landing region's local frame
+  -- before writing record.bounds. The grid anchor is for selection only.
+  local localOriginX, localOriginY = x0, y0
   local count, triangles = tonumber(tile.vertexCount), tonumber(tile.triangleCount)
   if not (count and triangles and count >= 1 and triangles >= 1
       and count == math.floor(count) and triangles == math.floor(triangles)) then

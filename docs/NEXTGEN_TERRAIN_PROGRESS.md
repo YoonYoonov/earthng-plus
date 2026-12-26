@@ -194,3 +194,10 @@ Tightened the coverage-ready gate: it now also requires all stale cached meshes 
 Tracing the exporter clarified the coordinate contract: `plan_geographic_coverage` adds the region frame origin only while choosing globally aligned quadtree tile keys, then subtracts that origin from each planned tile origin before `build_terrain_tile` writes `record.bounds`. Therefore EGFT record bounds and the active far texture UV callback are already in the landing region's local frame. The `gridAnchor` belongs to quadtree selection only and must not be subtracted again during mesh placement.
 
 The runtime adapter now keeps decoded vertex XY tile-local and places the ProceduralMesh at `record.bounds[1:3]` in the region-local frame. The region colour UV callback receives the region-local tile origin plus each tile-local vertex coordinate. This avoids sending large per-vertex coordinates to BeamNG's float mesh constructors while preserving the exporter/runtime frame contract. Tests assert tile-local vertex coordinates, region-local object origin, and the colour UV transform. CI and BeamNG validation are pending; visible hand-off remains disabled.
+
+
+## 2026-12-26 — NextGen export exposed in the country build CLI
+
+Added `--nextgen-far-level 0..9` to `earthng/country_fetch.py build`. The named-place build path forwards the option through `build_place` into the offline country exporter; planned route/box builds forward it through `selection_build` to every selected region. The selection receipt identity now includes the requested finest NextGen LOD, preventing an installed EGF1-only section from being reused as if it contained an EGFT pack. The option is rejected for non-build commands. Added a regression test that verifies selected-region builds pass the requested level through to the country builder.
+
+This makes EGFT generation invocable when the required source DEM coverage and native far-mesh kernel are available. It does not generate data automatically during `install.py`; that installer still overlays runtime files onto the installed planet baseline when private developer assets are absent.

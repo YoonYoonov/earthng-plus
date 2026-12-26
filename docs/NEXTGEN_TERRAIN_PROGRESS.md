@@ -120,3 +120,19 @@ This trades additional DEM sampling/native mesh work for a lower geometry-relate
 The country builder's resumable part recorder now writes large binary members to a per-part disk spool instead of retaining block blobs and EGFT tile payloads in the pickle-backed in-memory member list. The part file stores only member metadata and spool paths; replay streams one saved member at a time into the final temporary ZIP. Existing in-memory part records remain readable for backwards compatibility. A missing spool file invalidates the cached part so the region is rebuilt rather than replayed partially.
 
 The spool directory is kept beside the resumable part and is removed with the parts directory only after the complete country archive is committed. A regression test verifies that block and far-tile payloads are absent from the saved metadata and replay byte-for-byte, and that a missing payload invalidates the cache. This bounds the resumable recorder's payload memory, though the final archive writer and individual tile encoder still hold the current member in memory. CI remains queued; no successful test run is claimed.
+
+
+## 2026-12-26 — Mixed-LOD transition topology design
+
+The current mixed-LOD contract remains deliberately classified as **skirts-only fallback**. Matching/interpolated edge profiles and sufficient skirt depth prevent known height-step failures, but they do not make a coarse/fine mesh pair topologically conforming. Do not enable visible NextGen hand-off on the strength of the seam validator alone.
+
+The next implementation is an offline coarse-edge constraint pass, not a larger skirt:
+1. Build the complete set of adjacent tile edge overlaps from projected-world bounds, with deterministic ownership for corners and partial coarse-edge intervals.
+2. For each coarse edge, collect every fine-neighbour boundary sample coordinate in the overlap and evaluate the shared source DEM at those world coordinates. The coarse and fine sides must use the same canonical edge heights, not independently interpolated approximations.
+3. Insert those coordinates into the coarse mesh perimeter chain. Split the triangle incident to each affected perimeter segment into a winding-preserving fan, interpolating per-vertex normals and UVs from the coarse surface while assigning the canonical edge position/height.
+4. Rebuild that edge's skirt from the expanded chain so skirt faces share the exact same top vertices and cover only the remaining vertical fallback.
+5. Serialize the stitched geometry in the existing EGFT v1 payload only if the existing index/count limits remain valid; otherwise fail the pack rather than silently dropping constraints.
+
+The acceptance gate must include a 2:1 coarse/fine fixture with curved shared elevation, multiple fine tiles along one coarse edge, partial edge overlap, negative projected coordinates, all four edge orientations, and corner adjacency. Tests must assert identical world-space edge vertex coordinates and heights on both sides, no T-junction along the shared interval, valid triangle winding/indices, and deterministic byte-for-byte output. The current seam/skirt checks remain in place as an independent source-profile safety gate.
+
+No transition topology is implemented by this design note. Runtime preview remains hidden and the legacy renderer remains visible until implementation, CI, and BeamNG visual/performance checks pass.

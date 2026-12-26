@@ -152,3 +152,8 @@ The world extension now exposes an explicit opt-in hand-off. It requires a runni
 ## 33. Make-before-break LOD swaps
 
 During active NextGen streaming, new tile objects remain hidden until the full current selection is cached. The streamer then applies the desired visibility set, rolls back partial visibility changes on failure, and only afterwards retires stale tiles within the removal budget. If coverage is incomplete or a reveal fails, the previous visible terrain remains. Deferred removals are included in readiness. Regression coverage exercises multi-frame replacement during camera movement and empty/missing coverage.
+
+
+## 34. Visibility-consistent readiness and safe EGFT indices
+
+The streamer readiness contract includes successful visibility application and verifies that tracked visibility matches the desired set for every cached tile. The EGFT encoder validates triangle indices before uint32 conversion, rejecting negative, fractional, non-finite and out-of-range values. Regression tests cover both safeguards.

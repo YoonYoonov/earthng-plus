@@ -222,11 +222,15 @@ local function workerUVTransform(self)
   local uvAt = self.meshOptions and self.meshOptions.uvAt
   if type(uvAt) ~= 'function' then return nil end
   local ok, u0, v0 = pcall(uvAt, 0, 0)
-  if not ok or type(u0) ~= 'number' or type(v0) ~= 'number' then return nil end
+  if not ok or type(u0) ~= 'number' or type(v0) ~= 'number' then
+    return nil, 'region colour UV transform could not be sampled'
+  end
   local okX, ux, vx = pcall(uvAt, 1, 0)
   local okY, uy, vy = pcall(uvAt, 0, 1)
   if not okX or not okY or type(ux) ~= 'number' or type(vx) ~= 'number'
-      or type(uy) ~= 'number' or type(vy) ~= 'number' then return nil end
+      or type(uy) ~= 'number' or type(vy) ~= 'number' then
+    return nil, 'region colour UV transform is not affine-readable'
+  end
   return {u0 = u0, v0 = v0, ux = ux - u0, vx = vx - v0, uy = uy - u0, vy = vy - v0}
 end
 
@@ -240,8 +244,13 @@ local function submitWorkerReads(self, selected)
       candidates[#candidates + 1] = tile
     end
   end
-  -- Match planQueue's nearest-first order so the first completed worker read is
-  -- also the first payload eligible for bounded GE-side mesh creation.
+  local uvTransform, uvError = workerUVTransform(self)
+  if self.meshOptions and self.meshOptions.uvAt and not uvTransform then
+    self.stats.lastError = tostring(uvError or 'region colour UV transform is unavailable')
+    return
+  end
+  -- Match planQueue's nearest-first order so workers prepare the closest visible
+  -- terrain first, and GE Lua can create the most useful mesh as soon as it is ready.
   table.sort(candidates, function(a, b)
     if a.distance ~= b.distance then return a.distance < b.distance end
     return a.key < b.key
@@ -262,7 +271,7 @@ local function submitWorkerReads(self, selected)
         record = {bounds = record.bounds, zOrigin = record.zOrigin},
         sink = self.meshOptions and self.meshOptions.sink,
         uvMode = self.meshOptions and self.meshOptions.uvMode,
-        uvTransform = workerUVTransform(self),
+        uvTransform = uvTransform,
       })
       if ok and id then
         self.pending[key], self.workerJobs[key] = true, id

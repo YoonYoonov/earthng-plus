@@ -7,6 +7,8 @@ on:
     paths:
       - 'earthng/**'
       - 'rust/**'
+      - 'mod/**'
+      - 'install.py'
       - 'requirements-fast.txt'
       - '.github/workflows/nextgen-windows-app.yml'
 

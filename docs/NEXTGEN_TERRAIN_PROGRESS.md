@@ -264,3 +264,13 @@ GitHub Actions runs `52006407573` (Tests) and `52006407550` (NextGen Windows app
 - Added a Rust regression test building adjacent tiles with identical shared source-edge heights but deliberately different interiors; both output boundary profiles must match the source edge exactly.
 - This should eliminate LOD-induced same-level perimeter drift. It does not prove that the cached DEM sampler itself returns identical values for the same world coordinate; that remains covered by the next real Dublin build.
 - CI and the Dublin export are pending. Stable `development` remains untouched.
+
+## 2026-12-27 — In-game runtime mismatch after Dublin pack installation
+
+A fresh BeamNG log from an actual map load confirms that the active renderer is still the legacy far renderer: it reports `active=true`, `state=ready`, five levels and 47,554 triangles. The loaded `extensions.e2r_world` table does not expose `setNextGenFarPreviewEnabled`, `updateNextGenFarPreview`, `nextGenFarPreviewStats` or the hand-off API. The streamer module is also unavailable to that running game instance. This is not evidence that the EGFT ZIP is corrupt; it shows that the running planet runtime does not match the current feature-branch source.
+
+The repository's current `mod/lua/ge/extensions/e2r/world.lua` does contain the preview API and calls the EGFT streamer. `mod/lua/ge/extensions/e2r/far_quadtree_streamer.lua` and its reader/mesh-adapter dependencies are present. The supported installation path is the root `install.py`: it overlays the checkout's `mod/` tree onto the installed `earthng_planet.zip`, verifies the NextGen API markers and all five required runtime modules in both the built and installed ZIP, backs up the previous planet archive, and asks for a game restart. Building the country EGFT pack or the native DLL alone does not update this planet runtime.
+
+Next validation action on the developer machine: from the experimental checkout root, run `py -3.13 install.py`, restart BeamNG, and re-run the read-only API diagnostic. Do not hand off visibility yet. Once the API is present, enable hidden preview and inspect `nextGenFarPreviewStats`; the first Dublin pack only contains 11 L5 and 2 L6 tiles, so incomplete coverage outside that small export is expected. Stable `development` remains untouched.
+
+The same map log also reports `Old forest file format detected` followed by `no forest files loaded`. This is a separate vegetation-pack/runtime compatibility issue and must be traced independently; it is not evidence that the EGFT terrain streamer failed. Repeated companion-server connect/disconnect messages also remain present and are a separate offline-mode cleanup item.

@@ -69,6 +69,7 @@ function M.encode(tile, record, opts)
     positions[p], positions[p + 1], positions[p + 2] = px, py, zOrigin + pz - sink
     normals[p], normals[p + 1], normals[p + 2] = nx, ny, nz
     uvs[t], uvs[t + 1] = u, v
+    if opts.pause and i > 0 and i % 8192 == 0 then opts.pause() end
   end
   for i = 0, triangles * 3 - 1 do
     local index = tonumber(tile.indices[i])
@@ -76,6 +77,7 @@ function M.encode(tile, record, opts)
       return nil, 'invalid prepared triangle index'
     end
     indices[i] = index
+    if opts.pause and i > 0 and i % 24576 == 0 then opts.pause() end
   end
   local header = 'EGM1' .. u16(1) .. u16(0) .. i32(level) .. i32(x) .. i32(y)
     .. u32(vertices) .. u32(triangles)

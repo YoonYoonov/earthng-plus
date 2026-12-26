@@ -115,7 +115,7 @@ function M.updateNextGenFarPreview(p, source)
     if ok and type(module) == 'table' and type(module.newBeamNG) == 'function' then
       local instance, err = module.newBeamNG({
         region = region, uvMode = 'planar', visible = false,
-        radius = 12000, createBudget = 1, removeBudget = 2,
+        radius = 80000, createBudget = 1, removeBudget = 2,
       })
       if instance then
         M.nextGenFarStreamer = instance

@@ -112,3 +112,12 @@ The current exported mesh perimeter is constrained to its own source lattice, an
 The next port unit is an offline edge-constraint/stitch stage between tile planning and EGFT serialization. It must derive adjacent coarse/fine edge overlaps in projected-world coordinates, choose canonical shared edge samples/heights, insert fine-neighbour sample positions into the coarse perimeter, split incident coarse boundary triangles with preserved winding, and regenerate the coarse skirt along the expanded chain. Normals and both UV channels must remain valid for inserted vertices. Corner ownership and partial coarse-edge overlaps must be deterministic.
 
 The EGFT v1 format can remain unchanged if the stitch stage only expands its existing vertex/triangle arrays and respects current payload limits. Otherwise the format/version change must be explicit and reader compatibility retained. Required tests cover 2:1 LOD, curved profiles, multiple fine neighbours, partial overlaps, negative coordinates, four edge orientations, corners, no T-junctions, valid winding/index ranges, and deterministic output. The hidden preview and legacy visible renderer remain unchanged until these gates pass.
+
+
+## 27. Mixed-LOD boundary stitcher (initial implementation)
+
+Added `earthng/far_tile_stitch.py`, called by the second pass of the offline EGFT producer. For each coarse tile it discovers finer neighbours sharing an edge interval, maps their source-lattice edge samples into local mesh coordinates, snaps common coarse knots to canonical fine-edge elevations, inserts fine-only edge vertices, interpolates normals and both UV channels, splits incident triangles while preserving winding, and rebuilds the coarse tile skirts. The EGFT v1 binary schema and Lua reader are unchanged.
+
+Initial tests cover a 2:1 edge with an inserted midpoint, canonical elevation snapping, positive surface winding/index bounds, non-adjacent/same-level no-op, and negative world coordinates.
+
+Status is **initial implementation, CI/BeamNG validation pending**. The first-pass compact seam records retain surface grids plus z-origin/skirt metadata; full mesh geometry is still rebuilt and serialized one tile at a time. Remaining acceptance tests: all four edge orientations, multiple fine neighbours per coarse edge, partial overlaps, corner adjacency, conflicting neighbour heights, deterministic bytes, and visual/performance checks. Keep the preview hidden until all gates pass.

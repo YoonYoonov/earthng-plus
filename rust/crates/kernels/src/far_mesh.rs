@@ -167,3 +167,68 @@ mod tests {
         assert!(build(&h, &h, &h, 9, [0.0, 0.0], 256.0, 32.0, 1.0).is_err());
     }
 }
+
+
+/// C ABI for the complete far-local tile mesh. Output buffers are flat arrays:
+/// positions/normals (3 * vertex_capacity), UVs (2 * vertex_capacity),
+/// triangles (3 * triangle_capacity), surface (n*n). Returns 0 on success,
+/// 1 invalid input, 2 insufficient capacity, 3 mesh construction error.
+///
+/// # Safety
+/// Every non-null pointer must reference a writable buffer of its declared capacity.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn earthng_far_local_mesh(
+    n: usize, elev: *const f64, full: *const f64, reference: *const f64,
+    origin_x: f64, origin_y: f64, size: f64, spacing: f64, max_error: f64,
+    positions_out: *mut f64, normals_out: *mut f64, palette_uv_out: *mut f64,
+    planar_uv_out: *mut f64, triangles_out: *mut u32, surface_out: *mut f64,
+    vertex_capacity: usize, triangle_capacity: usize,
+    vertex_count_out: *mut usize, triangle_count_out: *mut usize,
+    z_origin_out: *mut f64, vertical_error_out: *mut f64,
+    normal_error_out: *mut f64, skirt_depth_out: *mut f64,
+) -> i32 {
+    if n < 3 || n > 257 || elev.is_null() || full.is_null() || reference.is_null()
+        || positions_out.is_null() || normals_out.is_null() || palette_uv_out.is_null()
+        || planar_uv_out.is_null() || triangles_out.is_null() || surface_out.is_null()
+        || vertex_count_out.is_null() || triangle_count_out.is_null() || z_origin_out.is_null()
+        || vertical_error_out.is_null() || normal_error_out.is_null() || skirt_depth_out.is_null()
+    { return 1; }
+    let Some(samples) = n.checked_mul(n) else { return 1 };
+    let Some(half) = n.checked_mul(2).and_then(|v| v.checked_sub(1)) else { return 1 };
+    let Some(reference_len) = half.checked_mul(half) else { return 1 };
+    let Some(max_vertices) = samples.checked_add(4 * (n - 1)) else { return 1 };
+    let Some(max_triangles) = (n - 1).checked_mul(n - 1).and_then(|v| v.checked_mul(2))
+        .and_then(|v| v.checked_add(8 * (n - 1))) else { return 1 };
+    if vertex_capacity < max_vertices || triangle_capacity < max_triangles { return 2; }
+    let elev = unsafe { std::slice::from_raw_parts(elev, samples) };
+    let full = unsafe { std::slice::from_raw_parts(full, samples) };
+    let reference = unsafe { std::slice::from_raw_parts(reference, reference_len) };
+    let mesh = match build(elev, full, reference, n, [origin_x, origin_y], size, spacing, max_error) {
+        Ok(mesh) => mesh,
+        Err(_) => return 3,
+    };
+    unsafe {
+        let vertices = mesh.positions.len();
+        let triangles = mesh.triangles.len();
+        let p = std::slice::from_raw_parts_mut(positions_out, vertex_capacity * 3);
+        let no = std::slice::from_raw_parts_mut(normals_out, vertex_capacity * 3);
+        let uv = std::slice::from_raw_parts_mut(palette_uv_out, vertex_capacity * 2);
+        let planar = std::slice::from_raw_parts_mut(planar_uv_out, vertex_capacity * 2);
+        let tri = std::slice::from_raw_parts_mut(triangles_out, triangle_capacity * 3);
+        for i in 0..vertices {
+            p[i*3..i*3+3].copy_from_slice(&mesh.positions[i]);
+            no[i*3..i*3+3].copy_from_slice(&mesh.normals[i]);
+            uv[i*2..i*2+2].copy_from_slice(&mesh.palette_uv[i]);
+            planar[i*2..i*2+2].copy_from_slice(&mesh.planar_uv[i]);
+        }
+        for i in 0..triangles { tri[i*3..i*3+3].copy_from_slice(&mesh.triangles[i]); }
+        std::slice::from_raw_parts_mut(surface_out, samples).copy_from_slice(&mesh.surface);
+        *vertex_count_out = vertices;
+        *triangle_count_out = triangles;
+        *z_origin_out = mesh.z_origin;
+        *vertical_error_out = mesh.vertical_error;
+        *normal_error_out = mesh.normal_error;
+        *skirt_depth_out = mesh.skirt_depth;
+    }
+    0
+}

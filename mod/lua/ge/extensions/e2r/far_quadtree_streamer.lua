@@ -213,6 +213,7 @@ function M:update(cameraX, cameraY)
     local key = tile.key
     local readStarted = clockMs()
     local decoded, readError
+    local hadStagedPayload = self.readyFiles[key] ~= nil
     if self.workerPool then
       if self.readyFiles[key] then
         local ok
@@ -253,7 +254,7 @@ function M:update(cameraX, cameraY)
           self.stats.created = self.stats.created + 1
         end
       end
-    elseif not self.workerPool then
+    elseif not self.workerPool or hadStagedPayload then
       self.stats.failed = self.stats.failed + 1
       self.stats.lastError = tostring(readError)
     end

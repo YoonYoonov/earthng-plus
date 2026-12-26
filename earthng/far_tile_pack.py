@@ -301,5 +301,15 @@ def plan_geographic_coverage(frame, coverage, *, level=4, max_tiles=250_000):
         lon = np.array([lon0, lon1, lon0, lon1], dtype=np.float64)
         lat = np.array([lat0, lat0, lat1, lat1], dtype=np.float64)
         x, y = frame.local(lon, lat)
-        local.append([float(np.min(x)), float(np.min(y)), float(np.max(x)), float(np.max(y))])
-    return plan_coverage_tiles(local, level=level, max_tiles=max_tiles)
+        # Anchor the quadtree lattice in projected world coordinates, not each region's
+        # arbitrary local origin. Adjacent regions in the same CRS then share tile keys.
+        cx, cy = float(getattr(frame, "cx", 0.0)), float(getattr(frame, "cy", 0.0))
+        local.append([float(np.min(x)) + cx, float(np.min(y)) + cy,
+                      float(np.max(x)) + cx, float(np.max(y)) + cy])
+    cx, cy = float(getattr(frame, "cx", 0.0)), float(getattr(frame, "cy", 0.0))
+    planned = plan_coverage_tiles(local, level=level, max_tiles=max_tiles)
+    for spec in planned:
+        spec["origin"] = (spec["origin"][0] - cx, spec["origin"][1] - cy)
+        spec["bounds"] = [spec["origin"][0], spec["origin"][1],
+                          spec["origin"][0] + spec["size"], spec["origin"][1] + spec["size"]]
+    return planned

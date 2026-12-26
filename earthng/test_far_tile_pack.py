@@ -75,5 +75,68 @@ class FarTilePackTests(unittest.TestCase):
                     pack.append_tiles(archive, [self.item()])
 
 
+class SyntheticTerrain:
+    def __init__(self):
+        self.calls = []
+
+    def sample(self, points, smooth=False):
+        points = np.asarray(points, dtype=float)
+        self.calls.append((points.copy(), smooth))
+        z = 120.0 + 0.02 * points[:, 0] + 0.03 * points[:, 1]
+        return z + (0.25 if smooth else 0.0)
+
+
+class CapturingKernels:
+    def __init__(self):
+        self.args = None
+
+    def far_local_mesh(self, elev, full, reference, origin, size, spacing, max_error, quantum=None):
+        self.args = (elev.copy(), full.copy(), reference.copy(), origin, size, spacing, max_error, quantum)
+        return mesh()
+
+
+class TerrainTileProducerTests(unittest.TestCase):
+    def test_dem_sampler_builds_coarse_smooth_and_half_spacing_grids(self):
+        terrain, kernels = SyntheticTerrain(), CapturingKernels()
+        item = pack.build_terrain_tile(terrain, kernels, level=2, x=4, y=7,
+                                       origin=(1000.0, 2000.0), size=256.0,
+                                       max_error=0.75, samples=9, quantum=0.25)
+        elev, full, reference, origin, size, spacing, error, quantum = kernels.args
+        self.assertEqual(elev.shape, (9, 9))
+        self.assertEqual(full.shape, (9, 9))
+        self.assertEqual(reference.shape, (17, 17))
+        self.assertEqual([call[1] for call in terrain.calls], [False, True, True])
+        np.testing.assert_allclose(full - elev, 0.25)
+        self.assertEqual((origin, size, spacing, error, quantum), ((1000.0, 2000.0), 256.0, 32.0, 0.75, 0.25))
+        self.assertEqual(item["bounds"], [1000.0, 2000.0, 1256.0, 2256.0])
+
+    def test_dem_producer_writes_complete_versioned_tile_pack(self):
+        terrain, kernels = SyntheticTerrain(), CapturingKernels()
+        with tempfile.TemporaryFile() as tmp:
+            with zipfile.ZipFile(tmp, "w") as archive:
+                manifest = pack.build_and_append_terrain_tiles(
+                    archive, terrain, kernels,
+                    [{"level": 1, "x": 0, "y": 0, "origin": (0.0, 0.0),
+                      "size": 64.0, "max_error": 1.0}],
+                    samples=9)
+            tmp.seek(0)
+            with zipfile.ZipFile(tmp) as archive:
+                checked = pack.validate_archive(archive)
+                self.assertEqual(manifest["tileCount"], 1)
+                self.assertEqual(checked["tiles"][0]["bounds"], [0.0, 0.0, 64.0, 64.0])
+
+    def test_dem_producer_rejects_bad_sample_grid_before_mesh_kernel(self):
+        class BrokenTerrain:
+            def sample(self, points, smooth=False):
+                result = np.zeros(len(points))
+                result[0] = np.nan
+                return result
+        kernels = CapturingKernels()
+        with self.assertRaisesRegex(ValueError, "non-finite"):
+            pack.build_terrain_tile(BrokenTerrain(), kernels, level=0, x=0, y=0,
+                                    origin=(0.0, 0.0), size=64.0, max_error=1.0, samples=9)
+        self.assertIsNone(kernels.args)
+
+
 if __name__ == "__main__":
     unittest.main()

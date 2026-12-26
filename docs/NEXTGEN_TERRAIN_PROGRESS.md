@@ -168,3 +168,10 @@ Added `far_tile_stitch` to the country builder's `_PART_CODE` fingerprint. Befor
 A source review found that the first stitcher implementation filtered coarse boundary vertices to the fine-neighbour overlap itself. For a partial overlap whose interval falls between two coarse lattice knots, that can leave only one coarse vertex and incorrectly reject an otherwise valid 2:1 transition. The stitcher now retains the coarse vertices bracketing the overlap, while still inserting only fine-neighbour samples inside the shared interval. Added a regression fixture with a fine tile covering only the middle half of a coarse edge; it checks the canonical endpoints and midpoint are present and all triangle indices remain valid.
 
 The same review found that far_tile_stitch.py was missing from the country builder's _PART_CODE cache fingerprint. It is now included, with a regression assertion, so cached region packs cannot silently reuse pre-stitch geometry after the stitcher changes. These are source-level fixes only; CI and in-game validation are still pending.
+
+
+## 2026-12-26 — Selected-coverage readiness gate
+
+The EGFT streamer now reports a strict `ready` state for the current camera selection. Readiness is true only when every tile selected by the coverage-aware quadtree has a successfully created mesh, no selected tile is missing from the manifest, no creation remains queued, and no operation remains pending. It counts cached selected keys explicitly; the total object cache is not used because it can contain stale tiles left behind after camera movement.
+
+This is a prerequisite signal for a future renderer hand-off, not an automatic switch. The hidden prewarm remains opt-in and the legacy far renderer remains visible. Tests cover multi-frame bounded prewarm before readiness and reject readiness when a selected root tile is absent. CI and BeamNG runtime verification are pending.

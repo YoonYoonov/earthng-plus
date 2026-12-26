@@ -70,6 +70,29 @@ class FarCurveTests(unittest.TestCase):
         self.assertNotIn('e2rfar_meadow', materials)
         self.assertNotIn('e2rfar_forest', materials)
 
+    def test_content_only_far_levels_keep_built_up_roofs_and_walls(self):
+        n = 300
+        blob = bytearray(flat_raster(30000, cls=5))
+        elevation_bytes = (n + 1) * (n + 1) * 2
+        class_bytes = n * n
+        built_at = 29 + elevation_bytes + class_bytes
+        roof_at = built_at + class_bytes
+        blob[built_at:built_at + class_bytes] = bytes([255]) * class_bytes
+        blob[roof_at:roof_at + class_bytes] = bytes([12]) * class_bytes
+        self.lua.globals().blob = bytes(blob)
+        self.lua.execute('R = far.parse(blob)')
+        self.lua.execute('out, P = far.buildContentLevels(R, {x = 150, y = -90, z = 102}, 4600, 2)')
+        materials = set()
+        for level in range(2):
+            built = self.lua.globals().out[level]
+            if built:
+                for band in built.bands.values():
+                    for mesh in band.meshes.values():
+                        materials.add(mesh.material)
+        self.assertIn('e2rfar_roofs', materials)
+        self.assertIn('e2rfar_walls', materials)
+        self.assertNotIn('e2rfar_town', materials)
+
     def test_content_only_switch_hides_combined_legacy_objects_and_is_reversible(self):
         self.lua.execute('''
           local function up(name, value, set)

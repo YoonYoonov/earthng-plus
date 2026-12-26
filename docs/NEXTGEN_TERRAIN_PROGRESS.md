@@ -384,3 +384,16 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - This is deliberately a scheduling hint only: it does not expand selected coverage, count speculative tiles as ready, or reveal meshes outside the current selection.
 - Added a regression test for forward prediction, the bounded horizon and teleport reset.
 - True out-of-envelope speculative prefetch remains a separate future stage; runtime performance has not yet been measured.
+
+
+## Bounded speculative prefetch ahead of camera
+
+- The streamer now runs the same manifest-backed quadtree selector around the short predicted camera position, using a separate small prefetch radius (default 12 km).
+- Only tiles present in the validated regional index are eligible. No network requests or companion server are introduced.
+- Current selected/visible tile reads are submitted first. Speculative reads are a lower-priority tail, capped independently (default one submission per update) and still bounded by the total worker submission budget.
+- Speculative jobs only read and prepare EGFT payloads into the worker staging area. They do not create scene objects, enter the visible cache, or alter the selected tile set.
+- Staged speculative payloads are retained only while their tiles remain in the current selection or the current predicted prefetch window; stale jobs/files are cancelled or discarded.
+- Readiness and handoff gates count pending work only for tiles selected at the current camera position. Background speculative jobs cannot delay a valid current selection, and cannot make an incomplete selection ready.
+- Added a regression test asserting that a speculative job can be pending while the current selected tile remains ready, with no scene mesh creation.
+- This is bounded prefetch within the pack's exported footprint. It cannot fill holes or fetch tiles absent from the regional archive; the Dublin pack must still be rebuilt with the terrain-only DEM expansion before it can provide meaningful forward coverage.
+- CI and in-game profiling are pending; no loading-time or FPS improvement is claimed yet.

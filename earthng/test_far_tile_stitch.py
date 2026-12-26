@@ -79,9 +79,9 @@ class MixedLodStitchTests(unittest.TestCase):
         # Surface triangles retain positive XY winding after edge subdivision.
         for face in mesh["triangles"]:
             points = mesh["positions"][face]
-            if np.all(points[:, 2] >= -1e-8):
-                area2 = np.cross(points[1, :2] - points[0, :2],
-                                 points[2, :2] - points[0, :2])
+            area2 = ((points[1, 0] - points[0, 0]) * (points[2, 1] - points[0, 1])
+                     - (points[1, 1] - points[0, 1]) * (points[2, 0] - points[0, 0]))
+            if abs(area2) > 1e-8:  # skirts are vertical and degenerate in XY
                 self.assertGreater(area2, 0.0)
         # No original long boundary edge from y=0 to y=2 remains in surface triangles.
         for face in mesh["triangles"]:

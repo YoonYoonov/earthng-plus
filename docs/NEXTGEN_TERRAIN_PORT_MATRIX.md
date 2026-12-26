@@ -12,3 +12,10 @@ This adapter is a pure conversion boundary only. It does not own ZIP access, til
 Added `mod/lua/ge/extensions/e2r/far_quadtree_stream.lua`. It validates the EGFT manifest records against the country-scoped path contract, indexes records by deterministic `level_x_y` keys, maps the region-local camera position to projected-world coordinates using `farQuadtree.gridAnchor`, and invokes the quadtree selector constrained to the one LOD level currently exported for that region. This constraint is deliberate: the exporter does not yet produce a complete L0-L9 hierarchy, so the runtime must not request absent levels.
 
 `planQueue` returns bounded, distance-prioritized create proposals and bounded stale-cache removal proposals. It excludes already-cached and pending tiles and leaves all engine/cache mutations to the caller after successful object operations. Tests cover manifest validation, coordinate transforms, fixed-LOD selection, missing records and queue budgets. No active renderer switch is made.
+
+
+## 15. EGFT runtime owner and engine lifecycle boundary
+
+Added `mod/lua/ge/extensions/e2r/far_quadtree_streamer.lua`. The owner combines manifest-backed fixed-LOD selection, bounded tile reads, EGFT decoding, mesh conversion and a bounded object lifecycle. Engine operations are injected through `create`, `setVisible` and `destroy`; the default BeamNG adapter creates hidden `ProceduralMesh` objects in a dedicated `E2R_far_nextgen` group and reveals them only after a successful mesh build. Failed reads/conversions/creation are not cached, and shutdown explicitly releases owned objects.
+
+`far.lua` exposes `meshConstructors()` to reuse its existing engine-compatible FFI structs. The streamer still requires explicit material/UV configuration and is not connected to the active update loop. The existing renderer remains the rollback path until material mapping, sink, coordinate frame, seam behaviour and performance are verified in-game.

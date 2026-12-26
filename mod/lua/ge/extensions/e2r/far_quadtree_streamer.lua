@@ -101,9 +101,99 @@ function M.new(config)
       point = config.point, corner = config.corner, uv = config.uv, uvAt = config.uvAt},
     cache = {}, pending = {}, stats = {created = 0, removed = 0, failed = 0, missing = 0},
     readTile = config.readTile,
+    workerPool = config.workerPool,
+    workerReadBudget = math.max(0, math.floor(tonumber(config.workerReadBudget) or 4)),
+    workerJobs = {}, workerFiles = {}, readyFiles = {},
     visible = config.visible ~= false,
   }
   return setmetatable(self, {__index = M})
+end
+
+local function collectWorkerReads(self)
+  local pool = self.workerPool
+  if not pool or type(pool.parts) ~= 'function' then return end
+  for key, id in pairs(self.workerJobs) do
+    local ok, parts = pcall(pool.parts, id)
+    if not ok or parts == nil then
+      self.pending[key], self.workerJobs[key] = nil, nil
+      self.workerFiles[key] = nil
+      self.stats.failed = self.stats.failed + 1
+      self.stats.lastError = tostring(parts or 'far worker job disappeared')
+    else
+      local finished, failed = false, false
+      for _, part in ipairs(parts) do
+        if part.kind == 'far' and type(part.a) == 'string' then
+          self.workerFiles[key] = part.a
+          self.stats.workerBytes = (self.stats.workerBytes or 0) + (tonumber(part.bytes) or 0)
+        elseif part.kind == 'error' then
+          failed, self.stats.lastError = true, tostring(part.a)
+        elseif part.kind == 'done' then
+          finished = true
+        end
+      end
+      if failed or finished then
+        if not failed and self.workerFiles[key] then
+          self.readyFiles[key] = self.workerFiles[key]
+          self.stats.workerCompleted = (self.stats.workerCompleted or 0) + 1
+        else
+          self.stats.failed = self.stats.failed + 1
+          if not failed then self.stats.lastError = 'far worker completed without a staged payload' end
+          if self.workerFiles[key] and type(pool.forget) == 'function' then
+            pcall(pool.forget, self.workerFiles[key])
+          end
+        end
+        self.pending[key], self.workerJobs[key], self.workerFiles[key] = nil, nil, nil
+      end
+    end
+  end
+end
+
+local function submitWorkerReads(self, selected)
+  local pool = self.workerPool
+  if not pool or type(pool.submit) ~= 'function' or self.workerReadBudget <= 0 then return end
+  local submitted = 0
+  for _, tile in ipairs(selected) do
+    if submitted >= self.workerReadBudget then break end
+    local key = tile.key
+    if not self.cache[key] and not self.pending[key] and not self.readyFiles[key] then
+      local path, pathError = self.reader.tilePath(self.descriptor, tile.level, tile.i, tile.j)
+      if not path then
+        self.stats.failed = self.stats.failed + 1
+        self.stats.lastError = tostring(pathError)
+      else
+        local ok, id = pcall(pool.submit, {
+          kind = 'farRead', source = path, manifest = self.descriptor.manifest,
+          i = tile.level, j = tile.i, size = 1,
+        })
+        if ok and id then
+          self.pending[key], self.workerJobs[key] = true, id
+          submitted = submitted + 1
+          self.stats.workerSubmitted = (self.stats.workerSubmitted or 0) + 1
+        elseif not ok then
+          self.stats.lastError = tostring(id)
+        else
+          -- No idle worker right now. Leave the tile queued; never fall back to a
+          -- synchronous archive read while a worker pool is configured.
+          break
+        end
+      end
+    end
+  end
+end
+
+local function readStagedTile(self, key, tile)
+  local path = self.readyFiles[key]
+  if not path then return nil, 'staged EGFT payload is not ready' end
+  local file, openError = io.open(path, 'rb')
+  if not file then return nil, tostring(openError) end
+  local bytes = file:read('*a')
+  file:close()
+  if type(self.workerPool) == 'table' and type(self.workerPool.forget) == 'function' then
+    pcall(self.workerPool.forget, path)
+  end
+  self.readyFiles[key] = nil
+  if type(bytes) ~= 'string' then return nil, 'worker-staged EGFT payload is empty' end
+  return self.reader.parse(bytes, {level = tile.level, x = tile.i, y = tile.j})
 end
 
 function M:update(cameraX, cameraY)
@@ -111,6 +201,9 @@ function M:update(cameraX, cameraY)
   local selected, selectionStats = stream.selectAvailable(self.index, cameraX, cameraY,
     {radius = self.radius})
   if not selected then return nil, selectionStats end
+  collectWorkerReads(self)
+  submitWorkerReads(self, selected)
+
   local cacheKeys = {}
   for key in pairs(self.cache) do cacheKeys[key] = true end
   local plan = stream.planQueue(selected, cacheKeys, self.pending,
@@ -118,18 +211,28 @@ function M:update(cameraX, cameraY)
 
   for _, tile in ipairs(plan.create) do
     local key = tile.key
-    self.pending[key] = true
-    local read = self.readTile or function(descriptor, level, x, y)
-      return self.reader.readTile(descriptor, level, x, y)
-    end
     local readStarted = clockMs()
-    local ok, decoded, readError = pcall(read, self.descriptor, tile.level, tile.i, tile.j)
-    recordPhase(self.stats, 'read', clockMs() - readStarted)
-    if not ok or not decoded then
-      self.stats.failed = self.stats.failed + 1
-      self.stats.lastError = tostring(ok and readError or decoded)
-      self.pending[key] = nil
+    local decoded, readError
+    if self.workerPool then
+      if self.readyFiles[key] then
+        local ok
+        ok, decoded, readError = pcall(readStagedTile, self, key, tile)
+        if not ok then readError, decoded = decoded, nil end
+      else
+        -- Worker pool is busy or this tile was just queued. Keep it pending for
+        -- the next frame instead of doing ZIP decompression on the render thread.
+        decoded, readError = nil, 'waiting for background EGFT read'
+      end
     else
+      local read = self.readTile or function(descriptor, level, x, y)
+        return self.reader.readTile(descriptor, level, x, y)
+      end
+      local ok
+      ok, decoded, readError = pcall(read, self.descriptor, tile.level, tile.i, tile.j)
+      if not ok then readError, decoded = decoded, nil end
+    end
+    recordPhase(self.stats, 'read', clockMs() - readStarted)
+    if decoded then
       local record = tile.record
       local meshStarted = clockMs()
       local mesh, meshError = meshAdapter.toMesh(decoded, record, self.meshOptions)
@@ -137,7 +240,6 @@ function M:update(cameraX, cameraY)
       if not mesh then
         self.stats.failed = self.stats.failed + 1
         self.stats.lastError = tostring(meshError)
-        self.pending[key] = nil
       else
         local name = 'E2R_NG_' .. self.descriptor.id .. '_' .. key:gsub('[^%w_]', '_')
         local createStarted = clockMs()
@@ -147,13 +249,13 @@ function M:update(cameraX, cameraY)
           self.stats.failed = self.stats.failed + 1
           self.stats.lastError = tostring(made and 'engine adapter returned no object' or handle)
         else
-          -- New meshes stay hidden until the complete replacement selection is
-          -- resident. This gives camera movement a make-before-break transition.
           self.cache[key] = {handle = handle, name = name, record = record, visible = false}
           self.stats.created = self.stats.created + 1
         end
-        self.pending[key] = nil
       end
+    elseif not self.workerPool then
+      self.stats.failed = self.stats.failed + 1
+      self.stats.lastError = tostring(readError)
     end
   end
 
@@ -336,7 +438,14 @@ function M:shutdown()
     local ok = pcall(self.engine.destroy, self.engine, entry.handle)
     if ok then self.cache[key] = nil else errors = errors + 1 end
   end
-  self.pending = {}
+  if self.workerPool then
+    for key, id in pairs(self.workerJobs) do
+      if type(self.workerPool.cancel) == 'function' then pcall(self.workerPool.cancel, id) end
+      local path = self.workerFiles[key] or self.readyFiles[key]
+      if path and type(self.workerPool.forget) == 'function' then pcall(self.workerPool.forget, path) end
+    end
+  end
+  self.pending, self.workerJobs, self.workerFiles, self.readyFiles = {}, {}, {}, {}
   return errors == 0, errors
 end
 

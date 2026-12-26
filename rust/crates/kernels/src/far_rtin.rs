@@ -143,7 +143,13 @@ mod tests {
     use super::*;
 
     fn grid(n: usize, f: impl Fn(f64, f64) -> f64) -> Vec<f64> {
-        (0..n).flat_map(|y| (0..n).map(move |x| f(x as f64, y as f64))).collect()
+        let mut out = Vec::with_capacity(n * n);
+        for y in 0..n {
+            for x in 0..n {
+                out.push(f(x as f64, y as f64));
+            }
+        }
+        out
     }
 
     #[test]
@@ -217,7 +223,7 @@ pub unsafe extern "C" fn earthng_far_rtin(
         Err(_) => return 3,
     };
     unsafe {
-        let out = std::slice::from_raw_parts_mut(triangles_out, triangle_capacity * 3);
+        let out = std::slice::from_raw_parts_mut(triangles_out, max_triangles * 3);
         for (i, tri) in triangles.iter().enumerate() {
             out[i * 3..i * 3 + 3].copy_from_slice(tri);
         }

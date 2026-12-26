@@ -732,5 +732,28 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertEqual(len(engine.deleted), 1)
 
 
+    def test_camera_motion_prediction_is_bounded_and_resets_on_teleport(self):
+        descriptor, manifest = self.fixture()
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest,
+            "material": "e2rfar_grass", "radius": 80000,
+            "visible": False,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        stream = self.lua.eval("require('ge.extensions.e2r.far_quadtree_stream')")
+        stream.selectAvailable = self.lua.eval(
+            "function() return {}, {missing = 0, availableCount = 0} end"
+        )
+        instance.update(instance, 0, 0)
+        instance.update(instance, 0.01, 0)
+        prediction = instance.cameraPrediction
+        self.assertIsNotNone(prediction)
+        self.assertGreater(prediction.x, 0.01)
+        self.assertLessEqual(prediction.horizon, 2.0)
+        instance.update(instance, 10000, 10000)
+        self.assertIsNone(instance.cameraPrediction)
+
+
 if __name__ == "__main__":
     unittest.main()

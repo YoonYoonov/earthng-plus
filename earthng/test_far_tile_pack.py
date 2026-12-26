@@ -265,6 +265,20 @@ class TerrainTileProducerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "skirts"):
             pack.validate_tile_seams(items, tolerance=0.5)
 
+    def test_pre_stitch_validation_skips_mixed_lod_but_checks_equal_lod(self):
+        a, b = mesh(), mesh()
+        a["surface"] = np.zeros((3, 3))
+        b["surface"] = np.ones((3, 3)) * 3.0
+        mixed = [
+            {"level": 6, "bounds": [0.0, 0.0, 4.0, 4.0], "max_error": 0.1, "mesh": a},
+            {"level": 5, "bounds": [4.0, 0.0, 6.0, 2.0], "max_error": 0.1, "mesh": b},
+        ]
+        report = pack.validate_tile_seams(mixed, same_level_only=True)
+        self.assertEqual(report["pairs"], 0)
+        mixed[1]["level"] = 6
+        with self.assertRaisesRegex(ValueError, "seam.*differs"):
+            pack.validate_tile_seams(mixed, same_level_only=True)
+
     def test_mixed_lod_edges_are_compared_at_union_of_sample_positions(self):
         coarse = np.tile(np.array([0.0, 2.0, 4.0])[:, None], (1, 3))
         fine = np.tile(np.array([0.0, 1.0, 2.0])[:, None], (1, 3))

@@ -17,6 +17,7 @@ pub mod solve;
 pub mod split;
 pub mod index;
 pub mod terrain;
+pub mod far_rtin;
 
 const BLOCK: usize = 4096;
 

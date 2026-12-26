@@ -1062,25 +1062,33 @@ def _region_end(archive, ctx, emit, cover_meta=None, vegetation=None, look=None,
                 raise RuntimeError('NextGen far export requires the native earthng far-local-mesh kernel')
             halo = 3 * GRID
             tile_specs, exported_levels = [], []
-            # The requested level is the finest offline far LOD. Add every coarser
-            # parent level through L9 so the runtime selector can refine near the
-            # camera and coarsen toward the horizon without inventing missing tiles.
+            # Terrain-only footprint: expand the region's content bounds by the runtime
+            # horizon radius. DEM acquisition happened independently of OSM coverage.
+            far_coverage = far_tile_pack.expand_geographic_coverage(
+                frame, coverage, far_tile_pack.DEFAULT_HORIZON_RADIUS)
+            horizon_complete = True
             for level in range(nextgen_far_level, 10):
                 planned = far_tile_pack.plan_geographic_coverage(
-                    frame, coverage, level=level, max_tiles=10000)
+                    frame, far_coverage, level=level, max_tiles=10000)
                 complete = [spec for spec in planned
-                            if store.covered([spec['origin'][0] - halo, spec['origin'][1] - halo,
-                                              spec['origin'][0] + spec['size'] + halo,
-                                              spec['origin'][1] + spec['size'] + halo])]
+                            if store.terrain.covers([
+                                spec['origin'][0] - halo, spec['origin'][1] - halo,
+                                spec['origin'][0] + spec['size'] + halo,
+                                spec['origin'][1] + spec['size'] + halo])]
+                if len(complete) != len(planned):
+                    horizon_complete = False
+                    emit(f'NextGen far {region_id}: DEM coverage gap at L{level} '
+                         f'({len(complete)}/{len(planned)} tiles have complete source coverage)')
                 if complete:
                     tile_specs.extend(complete)
                     exported_levels.append(level)
-                    emit(f'NextGen far {region_id}: planned {len(complete)} complete L{level} tiles')
-                # A coarser tile is larger and may not fit wholly inside a small region.
-                # Once no tile at a level has a complete DEM halo, still test coarser
-                # levels because a large region may have a sparse footprint.
+                    emit(f'NextGen far {region_id}: planned {len(complete)} terrain-only L{level} tiles')
+                if not planned:
+                    horizon_complete = False
             if not tile_specs:
-                raise RuntimeError(f'{region_id}: no complete DEM-covered NextGen far tiles from L{nextgen_far_level} to L9')
+                raise RuntimeError(f'{region_id}: no DEM-covered NextGen far tiles from L{nextgen_far_level} to L9')
+            required_levels = list(range(nextgen_far_level, 10))
+            horizon_complete = horizon_complete and exported_levels == required_levels
             far_pack = far_tile_pack.build_and_append_terrain_tiles(
                 archive, store.terrain, kernels, tile_specs, namespace=(ctx['country_id'], region_id), record=record)
             manifest['farQuadtree'] = {
@@ -1092,8 +1100,13 @@ def _region_end(archive, ctx, emit, cover_meta=None, vegetation=None, look=None,
                 'minLevel': min(exported_levels),
                 'maxLevel': max(exported_levels),
                 'gridAnchor': [float(frame.cx), float(frame.cy)],
+                'horizonRadius': far_tile_pack.DEFAULT_HORIZON_RADIUS,
+                'horizonComplete': bool(horizon_complete),
+                'terrainFootprint': far_coverage[0],
             }
-            emit(f'NextGen far {region_id}: {far_pack["tileCount"]} tiles across L{min(exported_levels)}-L{max(exported_levels)}')
+            emit(f'NextGen far {region_id}: {far_pack["tileCount"]} tiles across '
+                 f'L{min(exported_levels)}-L{max(exported_levels)}; '
+                 f'80 km horizon {"certified" if horizon_complete else "INCOMPLETE"}')
         if landing is not None:
             manifest['landing'] = landing
         manifest['natureVersion'] = nature.VERSION

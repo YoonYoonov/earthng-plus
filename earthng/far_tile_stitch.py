@@ -123,6 +123,9 @@ def stitch_tile(item, neighbours):
     if not constraints:
         return item
 
+    # Mesh XY coordinates are tile-local, while manifest bounds are projected-world.
+    local_bounds = [0.0, 0.0, float(bounds[2]) - float(bounds[0]),
+                    float(bounds[3]) - float(bounds[1])]
     # Process each constrained edge as one ordered chain. Existing coarse boundary
     # vertices are retained; fine-only samples are inserted with interpolated attributes.
     groups = {}
@@ -130,7 +133,8 @@ def stitch_tile(item, neighbours):
         groups.setdefault((value[0], value[1], value[4]), []).append(value)
 
     for (axis, coordinate, side), values in groups.items():
-        vertices = _edge_vertices(positions, bounds, side)
+        vertices = [i for i in _edge_vertices(positions, local_bounds, side)
+                    if i < top_vertex_limit]
         along_axis = 1 if axis == "v" else 0
         vertices = [i for i in vertices if (
             (positions[i][along_axis] >= min(v[2] for v in values) - _EPS) and

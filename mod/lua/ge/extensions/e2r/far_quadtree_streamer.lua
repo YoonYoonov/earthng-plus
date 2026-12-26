@@ -72,7 +72,7 @@ function M.new(config)
     createBudget = math.max(0, math.floor(tonumber(config.createBudget) or 1)),
     removeBudget = math.max(0, math.floor(tonumber(config.removeBudget) or 2)),
     meshOptions = {uvMode = uvMode, material = config.material, sink = config.sink,
-      point = config.point, corner = config.corner, uv = config.uv},
+      point = config.point, corner = config.corner, uv = config.uv, uvAt = config.uvAt},
     cache = {}, pending = {}, stats = {created = 0, removed = 0, failed = 0, missing = 0},
     readTile = config.readTile,
   }
@@ -179,6 +179,15 @@ function M.newBeamNG(config)
   copy.point = copy.point or point
   copy.corner = copy.corner or corner
   copy.uv = copy.uv or uv
+  if copy.region and (not copy.material or not copy.uvAt) then
+    if type(far.textureBinding) ~= 'function' then
+      return nil, 'active far colour texture binding is unavailable'
+    end
+    local binding, bindingError = far.textureBinding(copy.region)
+    if not binding then return nil, bindingError end
+    copy.material = copy.material or binding.material
+    copy.uvAt = copy.uvAt or binding.uvAt
+  end
   copy.engine = copy.engine or beamNGEngine(copy.groupName)
   return M.new(copy)
 end

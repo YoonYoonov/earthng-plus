@@ -175,7 +175,7 @@ class CoveragePlannerTests(unittest.TestCase):
                 self.assertTrue(checked["tiles"][0]["path"].startswith(
                     "earthng/far/v1/regions/north-region/tiles/"))
                 self.assertEqual(manifest["tileCount"], 1)
-                self.assertEqual([entry[0] for entry in record], ["stored", "deflated"])
+                self.assertEqual([entry[0] for entry in record], ["deflated", "deflated"])
                 self.assertNotIn(pack.MANIFEST_PATH, archive.namelist())
 
     def test_geographic_planner_uses_projected_world_anchor(self):

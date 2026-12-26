@@ -1850,4 +1850,10 @@ function M.reachOver(R, p, maxR, built, t)
   return r
 end
 
+-- Reuse the engine-compatible FFI value constructors for experimental EGFT meshes.
+-- This is intentionally only a constructor export; it does not activate the NextGen renderer.
+function M.meshConstructors()
+  return POINT, CORNER, MESHUV
+end
+
 return M

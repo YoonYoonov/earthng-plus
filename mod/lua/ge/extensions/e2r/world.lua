@@ -82,10 +82,54 @@ M.far = NATIVE and require('ge/extensions/e2r/far') or nil   -- the land to the 
 -- have been validated. Enable from the Lua console with setNextGenFarPreviewEnabled(true).
 M.nextGenFarPreviewEnabled = false
 
+function M.setNextGenFarHandoffEnabled(enabled)
+  enabled = enabled == true
+  local streamer = M.nextGenFarStreamer
+  if enabled then
+    if not M.nextGenFarPreviewEnabled or not streamer then
+      return false, 'NextGen hidden prewarm is not running'
+    end
+    if not (M.nextGenFarPreviewStats and M.nextGenFarPreviewStats.ready == true) then
+      return false, 'NextGen coverage is not ready for the current camera position'
+    end
+    local shown, showError = streamer:setVisible(true)
+    if not shown then return false, 'could not reveal NextGen meshes: ' .. tostring(showError) end
+    local resetOk, resetError = pcall(M.far.reset)
+    if not resetOk then
+      pcall(streamer.setVisible, streamer, false)
+      return false, 'could not retire legacy far meshes: ' .. tostring(resetError)
+    end
+    local visibilityOk, visibilityError = pcall(M.far.setNextGenVisibility, true, 80000)
+    if not visibilityOk then
+      pcall(streamer.setVisible, streamer, false)
+      M.farEnabled = true
+      return false, 'could not apply NextGen visibility envelope: ' .. tostring(visibilityError)
+    end
+    M.farEnabled = false
+    M.nextGenFarHandoffEnabled = true
+    M.nextGenFarPreviewStats.state = 'NextGen visible; legacy far renderer suspended'
+    return true
+  end
+
+  M.nextGenFarHandoffEnabled = false
+  M.farEnabled = true
+  if streamer then
+    local hidden, hideError = streamer:setVisible(false)
+    if not hidden then return false, 'could not hide NextGen meshes: ' .. tostring(hideError) end
+  end
+  if M.far and M.far.setNextGenVisibility then
+    local restored, restoreError = pcall(M.far.setNextGenVisibility, false)
+    if not restored then return false, 'could not restore legacy visibility envelope: ' .. tostring(restoreError) end
+  end
+  M.nextGenFarPreviewStats = {state = 'legacy far renderer restoring'}
+  return true
+end
+
 function M.setNextGenFarPreviewEnabled(enabled)
   enabled = enabled == true
   M.nextGenFarPreviewEnabled = enabled
   if not enabled then
+    if M.nextGenFarHandoffEnabled then M.setNextGenFarHandoffEnabled(false) end
     local streamer = M.nextGenFarStreamer
     if streamer then pcall(streamer.shutdown, streamer) end
     M.nextGenFarStreamer, M.nextGenFarRegion = nil, nil
@@ -103,6 +147,7 @@ function M.updateNextGenFarPreview(p, source)
     return
   end
   if M.nextGenFarRegion ~= region then
+    if M.nextGenFarHandoffEnabled then M.setNextGenFarHandoffEnabled(false) end
     local previous = M.nextGenFarStreamer
     if previous then pcall(previous.shutdown, previous) end
     M.nextGenFarStreamer, M.nextGenFarRegion = nil, region

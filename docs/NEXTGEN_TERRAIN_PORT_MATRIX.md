@@ -96,3 +96,10 @@ This constrains same-lattice tile boundaries and reduces same-level T-junction r
 `build_and_append_terrain_tiles` now has a validation pass and a serialization pass. The first pass retains only each tile's source surface grid and seam metadata, not its complete RTIN vertex/normal/UV/index buffers. After the full set passes seam validation, the second pass rebuilds and serializes one tile at a time. `append_tiles` writes each encoded member immediately and no longer holds a duplicate list of all payloads in addition to the manifest records.
 
 This deliberately trades a second DEM/native-kernel pass for lower peak geometry memory. Tests cover two builds per tile and verify that a seam failure leaves the ZIP untouched. The resumable country-part recorder still stores payload bytes in memory until its part is persisted; a disk-backed spool remains future work. CI and BeamNG validation are pending.
+
+
+## 25. Disk-backed resumable part payloads
+
+`earthng/build_country.py` now uses `_PartRecorder` for the country builder's resumable region parts. Large block blobs and encoded EGFT members are written to per-part `.data` spool files; the pickle stores paths, archive member names and the block CRC/size metadata only. `_replay_part` reads one payload at a time and preserves the existing ZIP write path. Legacy list-based part records remain supported. Missing spool members invalidate the saved part, and successful country archive completion removes the parts tree (including spools).
+
+The far tile writer now accepts any append-capable recorder rather than requiring a list. A regression test checks byte-identical replay for block and far members, verifies that no payload bytes are held in the serialized part metadata, and checks missing-spool invalidation. The current member is still resident while it is being encoded/written; this removes whole-region payload retention, not all transient memory.

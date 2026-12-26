@@ -595,6 +595,34 @@ if __name__ == '__main__':
 
 
 class ResumablePartTests(unittest.TestCase):
+
+    def test_nextgen_far_region_members_survive_saved_part_replay(self):
+        import far_tile_pack
+
+        mesh = {
+            'positions': np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]], dtype=float),
+            'normals': np.array([[0, 0, 1]] * 3, dtype=float),
+            'palette_uv': np.array([[0, 0], [1, 0], [0, 1]], dtype=float),
+            'planar_uv': np.array([[0, 0], [1, 0], [0, 1]], dtype=float),
+            'triangles': np.array([[0, 1, 2]], dtype=np.uint32),
+            'z_origin': 0.0, 'vertical_error': 0.0, 'normal_error': 0.0,
+            'skirt_depth': 2.0, 'sink': None,
+        }
+        record = []
+        item = {'level': 0, 'x': 1, 'y': -1, 'bounds': [256, -256, 512, 0],
+                'size': 256, 'spacing': 8, 'max_error': 0.5, 'mesh': mesh}
+        with tempfile.TemporaryFile() as first:
+            with zipfile.ZipFile(first, 'w') as archive:
+                far_tile_pack.append_tiles(archive, [item], namespace='test-region', record=record)
+            first.seek(0)
+            with zipfile.ZipFile(first) as source:
+                with tempfile.TemporaryFile() as second:
+                    with zipfile.ZipFile(second, 'w') as target:
+                        country._replay_part(target, {'result': None, 'members': record})
+                    second.seek(0)
+                    with zipfile.ZipFile(second) as replayed:
+                        self.assertEqual(far_tile_pack.validate_archive(replayed, namespace='test-region')['tileCount'], 1)
+
     def test_a_part_is_reused_only_for_the_same_region_and_settings(self):
         import tempfile
         from pathlib import Path

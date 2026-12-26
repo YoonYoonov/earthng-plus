@@ -326,7 +326,7 @@ This is a safety gate, not the finished terrain solution. Next work is to build 
 ## 2026-12-27 — Independent far DEM acquisition and terrain-only LOD footprint
 
 Implemented the first exporter stage that separates far terrain from OSM content bounds:
-- `far_tile_pack.expand_dem_index()` adds a synthetic DEM-only coverage entry to a copy of the source index. It expands the source footprint by 80 km plus a 20 km fetch margin, accounting for Web Mercator scale at latitude. The original OSM index is not mutated.
+- `far_tile_pack.expand_dem_index()` adds a synthetic DEM-only coverage entry to a copy of the source index. It expands global z12 acquisition by 80 km plus a 150 km margin for whole snapped L9 tile overhang, and separately limits regional LiDAR acquisition to the horizon plus 20 km. Both buffers account for Web Mercator scale at latitude. The original OSM index is not mutated.
 - `country_fetch._build_rest()` fetches global z12 DEM and available Mapterhorn regional detail against that expanded DEM-only index whenever NextGen far export is requested.
 - `far_tile_pack.expand_geographic_coverage()` expands the region's content bounds in its projected frame by the 80 km runtime horizon.
 - `fast_sources.Terrain.covers()` verifies every required global z12 fallback tile (including the bilinear tile halo) is actually present. It does not confuse OSM coverage with terrain coverage.

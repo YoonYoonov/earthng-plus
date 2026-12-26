@@ -22,6 +22,11 @@ local function beamNGEngine(groupName)
         obj:registerObject(name)
         obj.canSave = false
         group():addObject(obj.obj)
+        -- NextGen terrain is visual-only. BeamNG's reloadCollision gathers every
+        -- visible ProceduralMesh in the scene unless collisionType is set to None
+        -- before createMesh. Otherwise far-terrain triangles can enter the vehicle's
+        -- static collision and cause invisible impacts or violent vehicle reactions.
+        obj:setField('collisionType', 0, 'None')
         obj:setHidden(true)
         obj:createMesh({mesh})
         obj:setPosition(vec3(position[1], position[2], position[3]))

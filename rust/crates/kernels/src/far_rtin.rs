@@ -346,7 +346,6 @@ mod ffi_tests {
     }
 
     #[test]
-    #[test]
     fn ctypes_abi_exposes_normal_error_and_skirt_depth() {
         let reference = [10.0f64; 9];
         let model = [0.0f64; 9];
@@ -362,6 +361,7 @@ mod ffi_tests {
         assert!((depth - 5.12).abs() < 1e-10);
     }
 
+    #[test]
     fn ctypes_abi_rejects_short_output_buffers() {
         let n = 9usize;
         let heights = vec![0.0; n * n];

@@ -114,34 +114,70 @@ function M:update(cameraX, cameraY)
           self.stats.failed = self.stats.failed + 1
           self.stats.lastError = tostring(made and 'engine adapter returned no object' or handle)
         else
-          local shown, showError = true, nil
-          if self.visible then
-            shown, showError = pcall(self.engine.setVisible, self.engine, handle, true)
-          end
-          if shown then
-            self.cache[key] = {handle = handle, name = name, record = record}
-            self.stats.created = self.stats.created + 1
-          else
-            pcall(self.engine.destroy, self.engine, handle)
-            self.stats.failed = self.stats.failed + 1
-            self.stats.lastError = tostring(showError)
-          end
+          -- New meshes stay hidden until the complete replacement selection is
+          -- resident. This gives camera movement a make-before-break transition.
+          self.cache[key] = {handle = handle, name = name, record = record, visible = false}
+          self.stats.created = self.stats.created + 1
         end
         self.pending[key] = nil
       end
     end
   end
 
-  for _, key in ipairs(plan.remove) do
-    local entry = self.cache[key]
-    if entry then
-      local hidden, hideError = pcall(self.engine.setVisible, self.engine, entry.handle, false)
-      local deleted, deleteError = pcall(self.engine.destroy, self.engine, entry.handle)
-      if deleted then
-        self.cache[key] = nil
-        self.stats.removed = self.stats.removed + 1
-      else
-        self.stats.lastError = tostring(deleteError or hideError)
+  local selectedCachedBeforeSwap = 0
+  for _, tile in ipairs(selected) do
+    if self.cache[tile.key] then selectedCachedBeforeSwap = selectedCachedBeforeSwap + 1 end
+  end
+  local pendingBeforeSwap = 0
+  for _ in pairs(self.pending) do pendingBeforeSwap = pendingBeforeSwap + 1 end
+  local selectedComplete = #selected > 0
+    and selectionStats.missing == 0
+    and selectedCachedBeforeSwap == #selected
+    and plan.queuedCreate == 0
+    and pendingBeforeSwap == 0
+
+  -- While the replacement selection is incomplete, keep the old visible set
+  -- intact. Once every desired tile exists, reveal the new set and hide stale
+  -- tiles as one visibility transaction, then retire stale objects.
+  local visibilityOk = true
+  if self.visible and selectedComplete then
+    local changed = {}
+    for key, entry in pairs(self.cache) do
+      local shouldShow = plan.desired[key] == true
+      if entry.visible ~= shouldShow then
+        local ok, err = pcall(self.engine.setVisible, self.engine, entry.handle, shouldShow)
+        if ok then
+          changed[#changed + 1] = {entry = entry, previous = entry.visible}
+          entry.visible = shouldShow
+        else
+          visibilityOk = false
+          self.stats.lastError = tostring(err)
+          break
+        end
+      end
+    end
+    if not visibilityOk then
+      for i = #changed, 1, -1 do
+        local change = changed[i]
+        pcall(self.engine.setVisible, self.engine, change.entry.handle, change.previous)
+        change.entry.visible = change.previous
+      end
+    end
+  end
+
+  local removedNow = 0
+  if selectedComplete and visibilityOk then
+    for _, key in ipairs(plan.remove) do
+      local entry = self.cache[key]
+      if entry then
+        local deleted, deleteError = pcall(self.engine.destroy, self.engine, entry.handle)
+        if deleted then
+          self.cache[key] = nil
+          self.stats.removed = self.stats.removed + 1
+          removedNow = removedNow + 1
+        else
+          self.stats.lastError = tostring(deleteError)
+        end
       end
     end
   end
@@ -149,7 +185,7 @@ function M:update(cameraX, cameraY)
   self.stats.missing = selectionStats.missing
   self.stats.selected = selectionStats.availableCount
   self.stats.queuedCreate = plan.queuedCreate
-  self.stats.queuedRemove = plan.queuedRemove
+  self.stats.queuedRemove = math.max(0, #plan.remove - removedNow)
   self.stats.cached = 0
   for _ in pairs(self.cache) do self.stats.cached = self.stats.cached + 1 end
 
@@ -186,13 +222,29 @@ end
 function M:setVisible(visible)
   visible = visible == true
   local changed, errors = {}, 0
-  for key, entry in pairs(self.cache) do
-    local ok, err = pcall(self.engine.setVisible, self.engine, entry.handle, visible)
-    if ok then changed[#changed + 1] = key
-    else errors = errors + 1; self.stats.lastError = tostring(err) end
+  for _, entry in pairs(self.cache) do
+    if entry.visible ~= visible then
+      local ok, err = pcall(self.engine.setVisible, self.engine, entry.handle, visible)
+      if ok then
+        changed[#changed + 1] = {entry = entry, previous = entry.visible}
+        entry.visible = visible
+      else
+        errors = errors + 1
+        self.stats.lastError = tostring(err)
+        break
+      end
+    end
   end
-  if errors == 0 then self.visible = visible end
-  return errors == 0, errors
+  if errors > 0 then
+    for i = #changed, 1, -1 do
+      local change = changed[i]
+      pcall(self.engine.setVisible, self.engine, change.entry.handle, change.previous)
+      change.entry.visible = change.previous
+    end
+    return false, errors
+  end
+  self.visible = visible
+  return true, 0
 end
 
 function M:shutdown()

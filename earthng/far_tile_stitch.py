@@ -233,6 +233,16 @@ def stitch_tile(item, neighbours):
                 triangles.append([top, last_low, low])
             previous = (top, low)
 
+    # Drop the obsolete skirt vertices and any unused RTIN vertices so the stitched
+    # tile does not pay twice for its old and regenerated perimeter buffers.
+    used = sorted({int(index) for face in triangles for index in face})
+    remap = {old: new for new, old in enumerate(used)}
+    positions = [positions[i] for i in used]
+    normals = [normals[i] for i in used]
+    palette = [palette[i] for i in used]
+    planar = [planar[i] for i in used]
+    triangles = [[remap[int(i)] for i in face] for face in triangles]
+
     mesh["positions"] = np.asarray(positions, dtype=np.float64)
     mesh["normals"] = np.asarray(normals, dtype=np.float64)
     mesh["palette_uv"] = np.asarray(palette, dtype=np.float64)

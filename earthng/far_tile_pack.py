@@ -39,17 +39,33 @@ def _finite_scalar(value, label, *, positive=False, nonnegative=False):
     return value
 
 
-def tile_path(level, x, y):
+def _namespace_root(namespace=None):
+    if namespace is None:
+        return TILE_ROOT
+    if not isinstance(namespace, str) or not _KEY.fullmatch(namespace):
+        raise ValueError("far tile namespace must be a short lowercase identifier")
+    return f"earthng/far/v1/regions/{namespace}/tiles"
+
+
+def manifest_path(namespace=None):
+    if namespace is None:
+        return MANIFEST_PATH
+    if not isinstance(namespace, str) or not _KEY.fullmatch(namespace):
+        raise ValueError("far tile namespace must be a short lowercase identifier")
+    return f"earthng/far/v1/regions/{namespace}/manifest.json"
+
+
+def tile_path(level, x, y, namespace=None):
     if any(isinstance(v, bool) or not isinstance(v, int) for v in (level, x, y)):
         raise ValueError("tile level and coordinates must be integers")
     if level < -2 or level > 10:
         raise ValueError("tile level must be in [-2, 10]")
-    return f"{TILE_ROOT}/{level}/{x}/{y}.egft"
+    return f"{_namespace_root(namespace)}/{level}/{x}/{y}.egft"
 
 
-def encode_tile(level, x, y, mesh):
+def encode_tile(level, x, y, mesh, namespace=None):
     """Encode the output of Kernels.far_local_mesh as a bounded little-endian tile."""
-    path = tile_path(level, x, y)
+    path = tile_path(level, x, y, namespace)
     arrays = {}
     expected = {"positions": 3, "normals": 3, "palette_uv": 2, "planar_uv": 2, "triangles": 3}
     for name, width in expected.items():
@@ -100,7 +116,7 @@ def _tile_record(level, x, y, bounds, size, spacing, max_error, mesh, path, payl
     }
 
 
-def append_tiles(archive, tiles, *, generator="earthng-nextgen"):
+def append_tiles(archive, tiles, *, generator="earthng-nextgen", namespace=None, record=None):
     """Append unique tile payloads and one deterministic manifest to an open ZipFile.
 
     Each item is a mapping with level/x/y/bounds/size/spacing/max_error/mesh.
@@ -111,13 +127,16 @@ def append_tiles(archive, tiles, *, generator="earthng-nextgen"):
         raise ValueError("archive must be an open writable ZipFile")
     if not isinstance(generator, str) or not _KEY.fullmatch(generator):
         raise ValueError("generator must be a short lowercase identifier")
+    if record is not None and not isinstance(record, list):
+        raise ValueError("record must be a list when supplied")
+    manifest_member = manifest_path(namespace)
     existing = set(archive.namelist())
-    if MANIFEST_PATH in existing:
+    if manifest_member in existing:
         raise ValueError("far quadtree manifest already exists in archive")
     records, payloads, seen = [], [], set()
     for item in tiles:
         level, x, y = item["level"], item["x"], item["y"]
-        path, payload = encode_tile(level, x, y, item["mesh"])
+        path, payload = encode_tile(level, x, y, item["mesh"], namespace)
         if path in existing or path in seen:
             raise ValueError(f"duplicate far tile path: {path}")
         seen.add(path)
@@ -137,17 +156,21 @@ def append_tiles(archive, tiles, *, generator="earthng-nextgen"):
         info.compress_type = zipfile.ZIP_STORED
         info.external_attr = 0o600 << 16
         archive.writestr(info, payload)
-    info = zipfile.ZipInfo(MANIFEST_PATH, date_time=(2020, 1, 1, 0, 0, 0))
+        if record is not None:
+            record.append(("stored", path, payload))
+    info = zipfile.ZipInfo(manifest_member, date_time=(2020, 1, 1, 0, 0, 0))
     info.compress_type = zipfile.ZIP_DEFLATED
     info.external_attr = 0o600 << 16
     archive.writestr(info, encoded)
+    if record is not None:
+        record.append(("deflated", manifest_member, encoded))
     return manifest
 
 
-def validate_archive(archive):
+def validate_archive(archive, namespace=None):
     """Verify schema, unique paths, tile hashes, headers and geometry counts."""
     try:
-        manifest = json.loads(archive.read(MANIFEST_PATH))
+        manifest = json.loads(archive.read(manifest_path(namespace)))
     except (KeyError, ValueError, UnicodeDecodeError) as exc:
         raise ValueError("missing or invalid NextGen far manifest") from exc
     if manifest.get("schema") != SCHEMA or manifest.get("formatVersion") != FORMAT_VERSION:
@@ -158,7 +181,7 @@ def validate_archive(archive):
     seen = set()
     for record in tiles:
         path = record.get("path")
-        if not isinstance(path, str) or path in seen or path != tile_path(record["level"], record["x"], record["y"]):
+        if not isinstance(path, str) or path in seen or path != tile_path(record["level"], record["x"], record["y"], namespace):
             raise ValueError("far manifest contains an invalid or duplicate tile path")
         seen.add(path)
         try:
@@ -215,12 +238,13 @@ def build_terrain_tile(terrain, kernels, *, level, x, y, origin, size, max_error
 
 
 def build_and_append_terrain_tiles(archive, terrain, kernels, tile_specs, *,
-                                   samples=33, quantum=None, generator="earthng-nextgen"):
+                                   samples=33, quantum=None, generator="earthng-nextgen",
+                                   namespace=None, record=None):
     """Build and append a non-empty iterable of {level,x,y,origin,size,max_error} specs."""
     items = (build_terrain_tile(terrain, kernels, samples=samples, quantum=quantum, **spec)
              for spec in tile_specs)
     # Materialize before writing so a DEM/native failure cannot leave a partial manifest.
-    return append_tiles(archive, list(items), generator=generator)
+    return append_tiles(archive, list(items), generator=generator, namespace=namespace, record=record)
 
 
 def plan_coverage_tiles(coverage, *, level=4, max_tiles=250_000):

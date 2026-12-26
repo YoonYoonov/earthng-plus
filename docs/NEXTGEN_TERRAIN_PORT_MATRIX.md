@@ -142,3 +142,8 @@ The regular country build CLI exposes `--nextgen-far-level N` (N in 0..9). It fo
 ## 31. Installer packaging verification
 
 `install.py` now treats the NextGen Lua runtime as a required set: selector, EGFT reader, mesh adapter, stream planner and streamer must all be present in the planet ZIP, and `world.lua` must contain the preview integration hooks. This prevents a partially overlaid archive from passing verification while lacking a runtime dependency. A test covers complete and incomplete archives.
+
+
+## 32. Readiness-gated visible hand-off
+
+The world extension now exposes an explicit opt-in hand-off. It requires a running hidden prewarm and a non-empty current selection for which all tiles are present, built, and current, with no pending work or stale cache entries. It reveals NextGen, resets the legacy far renderer, and applies the shared visibility/fog envelope. Rollback hides NextGen, restores the normal environment settings, and re-enables legacy far generation. Region changes and preview shutdown trigger rollback. Empty selection and partial visibility failures cannot be reported as a successful hand-off. Default runtime behaviour remains unchanged. BeamNG visual, performance and rollback testing is still mandatory before beta.

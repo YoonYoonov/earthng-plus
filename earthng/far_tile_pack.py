@@ -39,20 +39,37 @@ def _finite_scalar(value, label, *, positive=False, nonnegative=False):
     return value
 
 
-def _namespace_root(namespace=None):
+def _namespace_parts(namespace):
     if namespace is None:
+        return None
+    if isinstance(namespace, (tuple, list)) and len(namespace) == 2:
+        country, region = namespace
+        if not all(isinstance(v, str) and _KEY.fullmatch(v) for v in (country, region)):
+            raise ValueError("country/region far namespace must contain lowercase identifiers")
+        return country, region
+    if isinstance(namespace, str) and _KEY.fullmatch(namespace):
+        return namespace
+    raise ValueError("far tile namespace must be a short lowercase identifier or (country, region)")
+
+
+def _namespace_root(namespace=None):
+    parts = _namespace_parts(namespace)
+    if parts is None:
         return TILE_ROOT
-    if not isinstance(namespace, str) or not _KEY.fullmatch(namespace):
-        raise ValueError("far tile namespace must be a short lowercase identifier")
-    return f"earthng/far/v1/regions/{namespace}/tiles"
+    if isinstance(parts, tuple):
+        country, region = parts
+        return f"earthng/countries/{country}/far/v1/regions/{region}/tiles"
+    return f"earthng/far/v1/regions/{parts}/tiles"
 
 
 def manifest_path(namespace=None):
-    if namespace is None:
+    parts = _namespace_parts(namespace)
+    if parts is None:
         return MANIFEST_PATH
-    if not isinstance(namespace, str) or not _KEY.fullmatch(namespace):
-        raise ValueError("far tile namespace must be a short lowercase identifier")
-    return f"earthng/far/v1/regions/{namespace}/manifest.json"
+    if isinstance(parts, tuple):
+        country, region = parts
+        return f"earthng/countries/{country}/far/v1/regions/{region}/manifest.json"
+    return f"earthng/far/v1/regions/{parts}/manifest.json"
 
 
 def tile_path(level, x, y, namespace=None):

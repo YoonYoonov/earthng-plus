@@ -105,6 +105,8 @@ class MixedLodStitchTests(unittest.TestCase):
         coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
         lower = tile(4, (4.0, 0.0, 6.0, 2.0), [100.0, 101.0, 102.0])
         upper = tile(4, (4.0, 2.0, 6.0, 4.0), [102.0, 103.0, 104.0])
+        upper["mesh"]["surface"][:, 0] = [102.0, 103.0, 104.0]
+        upper["mesh"]["positions"][[0, 3, 6], 2] = [2.0, 3.0, 4.0]
         stitch_tile(coarse, [lower, upper])
         positions = coarse["mesh"]["positions"]
         for y, z in ((1.0, 1.0), (3.0, 3.0)):
@@ -115,6 +117,7 @@ class MixedLodStitchTests(unittest.TestCase):
         coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
         first = tile(4, (4.0, 0.0, 6.0, 2.0), [100.0, 101.0, 102.0])
         second = tile(4, (4.0, 2.0, 6.0, 4.0), [102.0, 103.0, 104.0])
+        second["mesh"]["surface"][:, 0] = [102.0, 103.0, 104.0]
         # Two fine tiles overlap at the join but disagree on its canonical elevation.
         second["mesh"]["surface"][0, 0] += 1.0
         with self.assertRaisesRegex(ValueError, "disagree"):

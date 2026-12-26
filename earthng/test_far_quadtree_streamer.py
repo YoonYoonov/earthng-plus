@@ -230,14 +230,14 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
           function source.tilePath(descriptor, level, x, y) return '/mounted/source.egft' end
           function source.parse(bytes, expected) return payload end
           local pool = {submitted = 0, forgotten = {}}
-          function pool.submit(args) self.submitted = self.submitted + 1; self.args = args; return 91 end
+          function pool.submit(args) pool.submitted = pool.submitted + 1; pool.args = args; return 91 end
           function pool.parts(id)
             return {
               {kind = 'far', a = '/temp/e2r_tiles/worker/5_0_91.egft', bytes = 128},
               {kind = 'done', a = '', bytes = 128},
             }
           end
-          function pool.forget(path) self.forgotten[#self.forgotten + 1] = path end
+          function pool.forget(path) pool.forgotten[#pool.forgotten + 1] = path end
           function pool.cancel(id) end
           local oldOpen = io.open
           io.open = function(path, mode)

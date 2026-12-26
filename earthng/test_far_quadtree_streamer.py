@@ -194,6 +194,68 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertGreater(errors, 0)
         self.assertFalse(instance.visible)
 
+    def test_visible_lod_swap_keeps_old_coverage_until_replacement_is_complete(self):
+        descriptor, manifest = self.fixture()
+        engine = self.lua.execute("""
+          local E = {created = {}, visible = {}, deleted = {}}
+          function E:create(name, mesh, position)
+            local obj = {name = name}; self.created[name] = obj; return obj
+          end
+          function E:setVisible(obj, visible) self.visible[obj.name] = visible end
+          function E:destroy(obj) self.deleted[#self.deleted + 1] = obj.name end
+          return E
+        """)
+        tile_payload = self.lua.execute("""
+          local ffi = require('ffi')
+          return {
+            vertexCount = 3, triangleCount = 1,
+            positions = ffi.new('float[9]', {0,0,0, 100,0,0, 0,100,0}),
+            normals = ffi.new('float[9]', {0,0,1, 0,0,1, 0,0,1}),
+            paletteUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            planarUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            indices = ffi.new('uint32_t[3]', {0,1,2})
+          }
+        """)
+        read = self.lua.eval("function(payload) return function() return payload end end")(tile_payload)
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "material": "e2rfar_grass", "radius": 120,
+            "createBudget": 1, "removeBudget": 8, "visible": True, "readTile": read,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        stream = self.lua.eval("require('ge.extensions.e2r.far_quadtree_stream')")
+        stream.selectAvailable = self.lua.eval("""
+          function(index, x, y)
+            local function tile(key, i)
+              return {key = key, level = 2, i = i, j = 0, distance = i,
+                record = {bounds = {i * 10, 0, (i + 1) * 10, 10}, zOrigin = 0}}
+            end
+            if x == 0 then return {tile('old', 0)}, {missing = 0, availableCount = 1} end
+            return {tile('new-a', 1), tile('new-b', 2)}, {missing = 0, availableCount = 2}
+          end
+        """)
+        stats, update_error = instance.update(instance, 0, 0)
+        self.assertIsNone(update_error)
+        self.assertTrue(stats.ready)
+        self.assertTrue(engine.visible["E2R_NG_test-region_old"])
+
+        stats, update_error = instance.update(instance, 1, 0)
+        self.assertIsNone(update_error)
+        self.assertFalse(stats.ready)
+        self.assertTrue(engine.visible["E2R_NG_test-region_old"])
+        self.assertFalse(engine.visible["E2R_NG_test-region_new_a"])
+        self.assertGreater(stats.staleCached, 0)
+        self.assertEqual(len(engine.deleted), 0)
+
+        stats, update_error = instance.update(instance, 1, 0)
+        self.assertIsNone(update_error)
+        self.assertTrue(stats.ready)
+        self.assertFalse(engine.visible["E2R_NG_test-region_old"])
+        self.assertTrue(engine.visible["E2R_NG_test-region_new_a"])
+        self.assertTrue(engine.visible["E2R_NG_test-region_new_b"])
+        self.assertIn("E2R_NG_test-region_old", engine.deleted)
+
     def test_readiness_waits_for_every_selected_tile(self):
         descriptor, manifest = self.fixture()
         engine = self.lua.execute("""

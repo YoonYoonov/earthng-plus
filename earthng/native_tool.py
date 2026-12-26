@@ -175,6 +175,14 @@ class Kernels:
             lib.earthng_split_roads.argtypes = [ctypes.c_size_t, P, ctypes.c_size_t, P, P, P]
             lib.earthng_split_roads.restype = P
 
+        # Adaptive far-terrain RTIN mesh (rust/crates/kernels/far_rtin.rs).
+        self.has_far_rtin = hasattr(lib, 'earthng_far_rtin')
+        if self.has_far_rtin:
+            lib.earthng_far_rtin.argtypes = [ctypes.c_size_t, P, ctypes.c_double, P, ctypes.c_size_t,
+                                             ctypes.POINTER(ctypes.c_size_t), P, ctypes.c_size_t,
+                                             ctypes.POINTER(ctypes.c_double)]
+            lib.earthng_far_rtin.restype = ctypes.c_int32
+
         D = ctypes.c_void_p
         lib.earthng_dem_open.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_int32, ctypes.c_uint32,
                                          ctypes.c_double, ctypes.c_double, ctypes.c_double]
@@ -188,6 +196,33 @@ class Kernels:
         lib.earthng_dem_grid.argtypes = [D, P, ctypes.c_size_t, P, ctypes.c_size_t, ctypes.c_double, ctypes.c_double, P]
         for name in ('earthng_dem_sample', 'earthng_dem_despiked', 'earthng_dem_grid'):
             getattr(lib, name).restype = ctypes.c_int32
+
+    def far_rtin(self, heights, max_error):
+        """Adaptive RTIN triangles, piecewise surface and worst vertical error for a square DEM grid."""
+        import numpy as np
+        if not self.has_far_rtin:
+            raise RuntimeError('loaded native library does not export earthng_far_rtin')
+        grid = np.ascontiguousarray(heights, dtype=np.float64)
+        if grid.ndim != 2 or grid.shape[0] != grid.shape[1] or grid.shape[0] < 3:
+            raise ValueError('far RTIN expects a square (2^k + 1) height grid')
+        n = int(grid.shape[0])
+        if (n - 1) & (n - 2):
+            raise ValueError('far RTIN grid edge must be a power of two')
+        capacity = 2 * (n - 1) * (n - 1)
+        triangles = np.empty((capacity, 3), dtype=np.uint32)
+        surface = np.empty((n, n), dtype=np.float64)
+        count = self.ctypes.c_size_t()
+        worst = self.ctypes.c_double()
+        status = self.lib.earthng_far_rtin(n, grid.ctypes.data, float(max_error), triangles.ctypes.data,
+                                           capacity, self.ctypes.byref(count), surface.ctypes.data,
+                                           n * n, self.ctypes.byref(worst))
+        if status == 1:
+            raise ValueError('invalid far RTIN dimensions, pointers or error tolerance')
+        if status == 2:
+            raise RuntimeError('far RTIN output buffers are too small')
+        if status != 0:
+            raise RuntimeError(f'far RTIN kernel failed (status {status})')
+        return triangles[:count.value].copy(), surface, worst.value
 
     def dem(self, cache, zoom, crs, cx, cy, lift):
         """A native fast_sources.Terrain (and Despiked) of the frame crs, or None for a CRS

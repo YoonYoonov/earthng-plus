@@ -625,3 +625,26 @@ Added `earthng/test_far_quadtree.py` for single-coverage, near-level, hysteresis
 Retained the upstream MIT licence at `third_party/beamng-earth/LICENSE`. The selector is a first isolated code slice, not yet wired into `e2r/far.lua`. It does not create meshes, textures, global geotiles, PVS, vegetation/object LOD or local-pack tile assets. The existing clipmap remains the active renderer until the reference-compatible producer and runtime are ready to switch atomically.
 
 Next: port the geometry/error/skirt contract and offline tile builder; then implement a local-pack reader and wire the selector to real assets. Do not raise visibleDistance alone or claim horizon reach until tiles exist to fill it.
+
+
+---
+
+## 2026-12-26 — First quadtree tile geometry slice
+
+Inspected the pinned upstream `server/farfield.py` geometry contract in detail:
+- Local tiles use a fixed grid whose cells follow the alternating TerrainBlock `split45` diagonal pattern.
+- Upstream computes a finer reference surface and measures the actual triangulated tile's vertical error against it; skirt depth is tied to this error.
+- The upstream production path then passes sampled elevation/reference arrays into the native `far_local_mesh` kernel, which also handles adaptive RTIN simplification, normals, palette UVs, quantisation, sink depth and normal-space error.
+
+Added `mod/lua/ge/extensions/e2r/far_quadtree_mesh.lua` as an isolated EarthNG-side first geometry slice:
+- Emits a regular tile mesh in the existing `{verts, normals, uvs, faces, material}` shape consumed by the current far renderer's mesh submission path.
+- Uses the upstream alternating split45 triangle layout.
+- Samples vertex normals and an optional 2x finer reference surface; computes error against the actual triangulated surface, not the nearest vertex.
+- Adds perimeter skirts with depth at least the measured geometric error and a configurable minimum.
+- Exposes counts, height range, error and skirt depth for tests/telemetry.
+
+Added `earthng/test_far_quadtree_mesh.py` for flat-mesh counts, skirts, nonlinear reference error, planar normals and invalid sample rejection.
+
+Important boundary: this is not yet a full port of `earthfast.far_local_mesh`. It does not implement RTIN simplification, upstream quantisation/sink logic, palette texture generation, global Mercator tiles, clipped tile pieces or swap-group deltas. It is not connected to the active `far.lua` renderer. That integration stays deferred until the local-pack producer and tile lifecycle can be switched coherently.
+
+Validation: static source review only. This environment has no Lua/LuaJIT runtime or `lupa`, so neither the selector nor mesh tests have been executed. No in-game render, pack build or visual comparison was performed. Stable `development` was not modified.

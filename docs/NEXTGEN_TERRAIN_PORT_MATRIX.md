@@ -137,3 +137,8 @@ The adapter stores vertices in tile-local XY and positions each ProceduralMesh a
 ## 30. NextGen offline export command
 
 The regular country build CLI exposes `--nextgen-far-level N` (N in 0..9). It forwards the finest requested level through named-place builds and planned route/box section builds; the selection-build receipt includes this setting so EGF1-only installed sections cannot be reused as though they contained EGFT terrain. Generation still requires available DEM coverage and the native far-local-mesh kernel. `install.py` does not fabricate or regenerate those source datasets when only the installed planet baseline is available.
+
+
+## 31. Installer packaging verification
+
+`install.py` now treats the NextGen Lua runtime as a required set: selector, EGFT reader, mesh adapter, stream planner and streamer must all be present in the planet ZIP, and `world.lua` must contain the preview integration hooks. This prevents a partially overlaid archive from passing verification while lacking a runtime dependency. A test covers complete and incomplete archives.

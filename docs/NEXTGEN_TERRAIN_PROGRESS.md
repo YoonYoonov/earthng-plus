@@ -406,3 +406,12 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - Added tests for successful balancing and unavailable-child preservation.
 - This reduces extreme adjacent LOD jumps but is not a crack-free transition topology: even a 2:1 edge can still contain T-junctions. Explicit edge stitching/transition triangles remain required before visible handoff.
 - CI and in-game profiling are pending; stable `development` remains untouched.
+
+
+### Mixed-LOD boundary topology stitching
+- The offline EGFT builder runs a bounded-memory second pass and applies `earthng/far_tile_stitch.py` to each tile against the retained seam profiles.
+- A coarser tile adopts every finer-neighbour edge sample over the shared interval, snaps shared coarse knots to the same canonical DEM heights, inserts missing boundary vertices, and splits the incident surface triangles into a winding-preserving fan. The perimeter skirts are rebuilt from the expanded boundary chain.
+- The EGFT payload schema is unchanged; no expensive topology work is moved into the BeamNG Lua runtime.
+- Regression coverage includes partial edge overlap, multiple fine neighbours, all four edge orientations, conflicting source heights/corners, deterministic attributes, and a direct assertion that the stitched coarse boundary contains only the expected consecutive edge segments (no long edge crossing a fine sample).
+- This is an edge-constrained fan stitch, not a generic arbitrary polygon remesher. The 2:1 selector balance and manifest-backed availability checks remain important prerequisites. Same-level edge consistency and four-way corner behaviour still require pack-level validation.
+- CI is pending; no claim of runtime crack-free rendering or performance improvement until the updated pack is built and inspected in BeamNG. Stable `development` remains untouched.

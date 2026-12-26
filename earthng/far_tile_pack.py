@@ -264,14 +264,84 @@ def build_terrain_tile(terrain, kernels, *, level, x, y, origin, size, max_error
     }
 
 
+def validate_tile_seams(items, *, tolerance=None):
+    """Validate shared edge elevation profiles for same- and mixed-LOD neighbours."""
+    import numpy as np
+
+    if tolerance is not None:
+        tolerance = _finite_scalar(tolerance, "seam tolerance", nonnegative=True)
+    vertical, horizontal = {}, {}
+
+    def add_edge(index, coordinate, side, lo, hi, samples, origin, step, error_budget):
+        index.setdefault(coordinate, {"negative": [], "positive": []})[side].append(
+            (lo, hi, samples, origin, step, error_budget))
+
+    for item in items:
+        bounds, mesh = item.get("bounds"), item.get("mesh")
+        if not isinstance(bounds, (list, tuple)) or len(bounds) != 4 or not isinstance(mesh, dict):
+            raise ValueError("seam validation requires tile bounds and mesh data")
+        x0, y0, x1, y1 = (_finite_scalar(v, "seam tile bound") for v in bounds)
+        surface = np.asarray(mesh.get("surface"), dtype=np.float64)
+        if surface.ndim != 2 or surface.shape[0] != surface.shape[1] or surface.shape[0] < 2:
+            raise ValueError("seam validation requires a square mesh.surface grid")
+        if not np.isfinite(surface).all():
+            raise ValueError("seam surface contains non-finite elevations")
+        n = surface.shape[0]
+        if not math.isclose(x1 - x0, y1 - y0, rel_tol=1e-9, abs_tol=1e-6):
+            raise ValueError("seam validation requires square tile bounds")
+        step = (x1 - x0) / (n - 1)
+        error_budget = _finite_scalar(item.get("max_error", 0.0), "seam tile error budget", nonnegative=True)
+        add_edge(vertical, x0, "negative", y0, y1, surface[:, 0].copy(), y0, step, error_budget)
+        add_edge(vertical, x1, "positive", y0, y1, surface[:, -1].copy(), y0, step, error_budget)
+        add_edge(horizontal, y0, "negative", x0, x1, surface[0, :].copy(), x0, step, error_budget)
+        add_edge(horizontal, y1, "positive", x0, x1, surface[-1, :].copy(), x0, step, error_budget)
+
+    report = {"maxDifference": 0.0, "pairs": 0, "comparedSamples": 0}
+
+    def compare_groups(groups, axis_name):
+        for coordinate, sides in groups.items():
+            negative = sorted(sides["negative"], key=lambda edge: edge[0])
+            positive = sorted(sides["positive"], key=lambda edge: edge[0])
+            left = right = 0
+            while left < len(negative) and right < len(positive):
+                a, b = negative[left], positive[right]
+                lo, hi = max(a[0], b[0]), min(a[1], b[1])
+                if hi > lo:
+                    xa = a[3] + np.arange(len(a[2])) * a[4]
+                    xb = b[3] + np.arange(len(b[2])) * b[4]
+                    points = np.unique(np.concatenate(([lo, hi], xa, xb)))
+                    points = points[(points >= lo - 1e-8) & (points <= hi + 1e-8)]
+                    za, zb = np.interp(points, xa, a[2]), np.interp(points, xb, b[2])
+                    difference = float(np.max(np.abs(za - zb)))
+                    allowed = tolerance if tolerance is not None else max(0.05, 0.25 * (a[5] + b[5]))
+                    report["maxDifference"] = max(report["maxDifference"], difference)
+                    report["pairs"] += 1
+                    report["comparedSamples"] += len(points)
+                    if difference > allowed:
+                        raise ValueError(
+                            f"{axis_name} seam at {coordinate:g} differs by {difference:.3f} m "
+                            f"(allowed {allowed:.3f} m)")
+                if a[1] <= b[1]:
+                    left += 1
+                if b[1] <= a[1]:
+                    right += 1
+
+    compare_groups(vertical, "vertical")
+    compare_groups(horizontal, "horizontal")
+    return report
+
+
 def build_and_append_terrain_tiles(archive, terrain, kernels, tile_specs, *,
                                    samples=33, quantum=None, generator="earthng-nextgen",
                                    namespace=None, record=None):
     """Build and append a non-empty iterable of {level,x,y,origin,size,max_error} specs."""
     items = (build_terrain_tile(terrain, kernels, samples=samples, quantum=quantum, **spec)
              for spec in tile_specs)
-    # Materialize before writing so a DEM/native failure cannot leave a partial manifest.
-    return append_tiles(archive, list(items), generator=generator, namespace=namespace, record=record)
+    # Validate all shared boundaries before writing anything, so seam failures cannot
+    # leave a partially written archive.
+    built = list(items)
+    validate_tile_seams(built)
+    return append_tiles(archive, built, generator=generator, namespace=namespace, record=record)
 
 
 def plan_coverage_tiles(coverage, *, level=4, max_tiles=250_000):

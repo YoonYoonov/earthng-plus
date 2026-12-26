@@ -46,6 +46,13 @@ def flat_raster(half, step=200.0, height=100.0, cls=2, forest_box=None):
     return head + elev + bytes(classes) + bytes(n * n) + bytes(n * n) + struct.pack('<I', 0)
 
 
+class FarCurveTests(unittest.TestCase):
+    def setUp(self):
+        self.lua = LuaRuntime()
+        self.lua.globals().far = self.lua.execute(ROOT.read_text(encoding='utf8'))
+        self.far = self.lua.globals().far
+
+
     def test_content_only_far_levels_keep_forest_canopy_without_legacy_ground(self):
         self.lua.globals().blob = flat_raster(30000, forest_box=(-12000, 6000, -8000, 9000))
         self.lua.execute('R = far.parse(blob)')
@@ -62,13 +69,6 @@ def flat_raster(half, step=200.0, height=100.0, cls=2, forest_box=None):
         self.assertNotIn('e2rfar_grass', materials)
         self.assertNotIn('e2rfar_meadow', materials)
         self.assertNotIn('e2rfar_forest', materials)
-
-
-class FarCurveTests(unittest.TestCase):
-    def setUp(self):
-        self.lua = LuaRuntime()
-        self.lua.globals().far = self.lua.execute(ROOT.read_text(encoding='utf8'))
-        self.far = self.lua.globals().far
 
     def test_flat_inside_the_near_world_then_a_sphere(self):
         r_eff = float(self.far.FAR.R_EFF)

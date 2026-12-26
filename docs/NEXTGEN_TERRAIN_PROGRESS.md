@@ -187,3 +187,10 @@ The runtime streamer now reports `ready=true` only when every currently selected
 ## 2026-12-26 — Readiness also waits for stale mesh retirement
 
 Tightened the coverage-ready gate: it now also requires all stale cached meshes from the previous camera selection to have been removed successfully. This matters when the camera moves across LOD boundaries; a total cache count or a fully populated new selection is insufficient while old parent/child geometry remains resident. Added a regression test that moves the camera, blocks removals with a zero removal budget, confirms readiness stays false while stale meshes remain, then allows cleanup and confirms readiness becomes true. This remains a telemetry gate only, not a visible renderer hand-off.
+
+
+## 2026-12-26 — Projected-world to BeamNG region-local coordinates
+
+A source-level integration audit found a blocking coordinate-frame mismatch in the EGFT-to-ProceduralMesh adapter. Tile manifest bounds and quadtree keys are on the shared projected-world lattice, while BeamNG object placement and the active far colour texture UV transform use landing-region-local coordinates. The adapter previously wrote projected-world XY directly into mesh vertices and passed those same coordinates to the region texture callback, while placing every object at the origin. On regions whose grid anchor is nonzero this would put geometry at the wrong world position and sample the wrong part of the colour map.
+
+The adapter now subtracts the manifest's `gridAnchor` from the tile origin, keeps vertex XY tile-local (also improving float precision), places the ProceduralMesh at the resulting region-local tile origin, and evaluates the active region colour UV transform in region-local coordinates. The streamer passes the validated index anchor into the adapter. Tests now assert tile-local vertex coordinates, region-local object placement, and region-local texture UV sampling. CI and BeamNG validation are pending; visible hand-off remains disabled.

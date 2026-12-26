@@ -8,6 +8,7 @@ from lupa.luajit21 import LuaRuntime
 ROOT = Path(__file__).resolve().parents[1]
 STREAM = ROOT / "mod/lua/ge/extensions/e2r/far_quadtree_stream.lua"
 PACK = ROOT / "mod/lua/ge/extensions/e2r/far_tile_pack.lua"
+PREPARE = ROOT / "mod/lua/ge/extensions/e2r/far_quadtree_prepare.lua"
 MESH = ROOT / "mod/lua/ge/extensions/e2r/far_quadtree_runtime.lua"
 MODULE = ROOT / "mod/lua/ge/extensions/e2r/far_quadtree_streamer.lua"
 SELECTOR = ROOT / "mod/lua/ge/extensions/e2r/far_quadtree.lua"
@@ -20,6 +21,7 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
             ("ge.extensions.e2r.far_quadtree", SELECTOR),
             ("ge.extensions.e2r.far_quadtree_stream", STREAM),
             ("ge.extensions.e2r.far_tile_pack", PACK),
+            ("ge.extensions.e2r.far_quadtree_prepare", PREPARE),
             ("ge.extensions.e2r.far_quadtree_runtime", MESH),
         ]:
             self.lua.execute(
@@ -248,21 +250,24 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
           local payload = ...
           local source = {}
           function source.tilePath(descriptor, level, x, y) return '/mounted/source.egft' end
-          function source.parse(bytes, expected) return payload end
+          local prepare = require('ge.extensions.e2r.far_quadtree_prepare')
+          local record = {bounds = {0, 0, 1024, 1024}, zOrigin = 100}
+          local chunks = assert(prepare.encode(payload, record, {sink = 2, uvMode = 'planar'}))
+          local staged = table.concat(chunks)
           local pool = {submitted = 0, forgotten = {}}
           function pool.submit(args) pool.submitted = pool.submitted + 1; pool.args = args; return 91 end
           function pool.parts(id)
             return {
-              {kind = 'far', a = '/temp/e2r_tiles/worker/5_0_91.egft', bytes = 128},
-              {kind = 'done', a = '', bytes = 128},
+              {kind = 'farPrepared', a = '/temp/e2r_tiles/worker/5_0_91.egm', bytes = #staged},
+              {kind = 'done', a = '', bytes = #staged},
             }
           end
           function pool.forget(path) pool.forgotten[#pool.forgotten + 1] = path end
           function pool.cancel(id) end
           local oldOpen = io.open
           io.open = function(path, mode)
-            if path == '/temp/e2r_tiles/worker/5_0_91.egft' and mode == 'rb' then
-              return {read = function() return 'staged' end, close = function() end}
+            if path == '/temp/e2r_tiles/worker/5_0_91.egm' and mode == 'rb' then
+              return {read = function() return staged end, close = function() end}
             end
             return oldOpen(path, mode)
           end

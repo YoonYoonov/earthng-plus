@@ -43,7 +43,8 @@ function M.toMesh(tile, record, opts)
   if uvMode ~= 'planar' and uvMode ~= 'palette' then
     return nil, 'UV mode must be planar or palette'
   end
-  local uvSource = uvMode == 'palette' and tile.paletteUV or tile.planarUV
+  local uvSource = tile.prepared and tile.uvs
+    or (uvMode == 'palette' and tile.paletteUV or tile.planarUV)
   if not tile.positions or not tile.normals or not uvSource or not tile.indices then
     return nil, 'decoded tile is missing a geometry array'
   end
@@ -55,7 +56,7 @@ function M.toMesh(tile, record, opts)
     local nx, ny, nz = tonumber(tile.normals[n]), tonumber(tile.normals[n + 1]), tonumber(tile.normals[n + 2])
     local u, v = tonumber(uvSource[t]), tonumber(uvSource[t + 1])
     local regionX, regionY = localOriginX + x, localOriginY + y
-    if type(opts.uvAt) == 'function' then
+    if not tile.prepared and type(opts.uvAt) == 'function' then
       local ok, mappedU, mappedV = pcall(opts.uvAt, regionX, regionY)
       if not ok then return nil, 'region colour UV transform failed: ' .. tostring(mappedU) end
       u, v = tonumber(mappedU), tonumber(mappedV)
@@ -65,7 +66,7 @@ function M.toMesh(tile, record, opts)
       return nil, 'decoded tile contains non-finite vertex attributes'
     end
     -- Keep vertex XY tile-local to preserve float precision at large projected offsets.
-    mesh.verts[i + 1] = Point(x, y, zOrigin + z - sink)
+    mesh.verts[i + 1] = Point(x, y, tile.prepared and z or (zOrigin + z - sink))
     mesh.normals[i + 1] = Point(nx, ny, nz)
     mesh.uvs[i + 1] = UV(u, v)
   end

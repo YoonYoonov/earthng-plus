@@ -31,6 +31,7 @@ class FarQuadtreeStreamTests(unittest.TestCase):
             "manifest": "/earthng/countries/ua/regions/test-region/manifest.json",
             "farQuadtree": self.lua.table_from({
                 "schema": "earthng-far-quadtree-v1", "level": 2,
+                "levels": self.lua.table_from([2]), "minLevel": 2, "maxLevel": 2,
                 "gridAnchor": self.lua.table_from([512, -256]),
             }),
         })
@@ -63,6 +64,36 @@ class FarQuadtreeStreamTests(unittest.TestCase):
         selected, stats = self.stream.selectAvailable(index, 0, 0, self.lua.table_from({"radius": 9000}))
         self.assertEqual(stats.candidateCount, stats.availableCount + stats.missing)
         self.assertTrue(all(tile.level == 2 for tile in selected))
+
+    def test_selects_adaptively_across_multiple_exported_levels(self):
+        descriptor = self.descriptor
+        descriptor.farQuadtree.level = 4
+        descriptor.farQuadtree.levels = self.lua.table_from([4, 5, 6])
+        descriptor.farQuadtree.minLevel = 4
+        descriptor.farQuadtree.maxLevel = 6
+        records = []
+        # A complete synthetic patch at all three LODs, using the same projected lattice.
+        for level in (4, 5, 6):
+            size = 256 * (2 ** level)
+            for x in range(-2, 3):
+                for y in range(-2, 3):
+                    records.append(self.lua.table_from({
+                        "level": level, "x": x, "y": y,
+                        "path": f"earthng/countries/ua/far/v1/regions/test-region/tiles/{level}/{x}/{y}.egft",
+                        "bounds": self.lua.table_from([x*size, y*size, (x+1)*size, (y+1)*size]),
+                        "zOrigin": 100,
+                    }))
+        manifest = self.lua.table_from({
+            "schema": "earthng-far-quadtree-v1", "formatVersion": 1,
+            "tileCount": len(records), "tiles": self.lua.table_from(records),
+        })
+        index, error = self.stream.buildIndex(descriptor, manifest)
+        self.assertIsNone(error)
+        selected, stats = self.stream.selectAvailable(index, 0, 0, self.lua.table_from({"radius": 120000}))
+        self.assertGreater(stats.availableCount, 0)
+        levels = {tile.level for tile in selected}
+        self.assertGreaterEqual(len(levels), 2)
+        self.assertTrue(levels.issubset({4, 5, 6}))
 
     def test_rejects_duplicate_or_misnamespaced_records(self):
         manifest = self.manifest()

@@ -19,6 +19,20 @@ local function sample(fn, x, y, fallback)
   return z
 end
 
+local function surfaceAt(grid, cells, gx, gy)
+  local i, j = math.min(floor(gx), cells - 1), math.min(floor(gy), cells - 1)
+  local fx, fy = gx - i, gy - j
+  local function h(x, y) return grid[y * (cells + 1) + x + 1] end
+  local sw, se = h(i, j), h(i + 1, j)
+  local nw, ne = h(i, j + 1), h(i + 1, j + 1)
+  if (i + j) % 2 == 0 then
+    if fy <= fx then return sw * (1 - fx) + se * (fx - fy) + ne * fy end
+    return sw * (1 - fy) + ne * fx + nw * (fy - fx)
+  end
+  if fx + fy >= 1 then return sw * (1 - fx) + se * (fx + fy - 1) + nw * (1 - fy) end
+  return se * fx + ne * fy + nw * (1 - fx - fy)
+end
+
 local function emitTriangle(faces, a, b, c)
   local n = #faces
   faces[n + 1], faces[n + 2], faces[n + 3] = a, b, c
@@ -63,15 +77,6 @@ function M.build(opts)
       assert(z ~= nil, 'height sampler returned a missing/non-finite tile vertex')
       grid[at(i, j)] = z
       minZ, maxZ = math.min(minZ, z), math.max(maxZ, z)
-      if reference then
-        for _, p in ipairs({{x - spacing * .25, y - spacing * .25},
-                            {x + spacing * .25, y - spacing * .25},
-                            {x - spacing * .25, y + spacing * .25},
-                            {x + spacing * .25, y + spacing * .25}}) do
-          local rz = sample(reference, p[1], p[2])
-          if rz ~= nil then errorMax = max(errorMax, abs(rz - z)) end
-        end
-      end
       local nx, ny, nz = normalAt(height, x, y, spacing * .5)
       local u, v = 0, 0
       if opts.sampleUV then u, v = opts.sampleUV(x, y, z, nx, ny, nz) end
@@ -80,6 +85,21 @@ function M.build(opts)
       mesh.normals[k + 1] = Point(nx, ny, nz)
       mesh.uvs[k + 1] = UV(u or 0, v or 0)
       refs[at(i, j)] = Corner(k, k, k)
+    end
+  end
+
+  if reference then
+    -- Compare the actual triangulated tile against a 2x finer reference lattice,
+    -- not against the nearest vertex. This is the vertical geometric LOD error.
+    for j = 0, 2 * cells do
+      for i = 0, 2 * cells do
+        local x, y = x0 + i * spacing * .5, y0 + j * spacing * .5
+        local rz = sample(reference, x, y)
+        if rz ~= nil then
+          local represented = surfaceAt(grid, cells, i * .5, j * .5)
+          errorMax = max(errorMax, abs(rz - represented))
+        end
+      end
     end
   end
 

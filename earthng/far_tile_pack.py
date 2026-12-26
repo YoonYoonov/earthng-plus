@@ -406,7 +406,8 @@ def build_and_append_terrain_tiles(archive, terrain, kernels, tile_specs, *,
 
 
 DEFAULT_HORIZON_RADIUS = 80_000.0
-DEM_FETCH_MARGIN = 20_000.0
+DEM_FETCH_MARGIN = 150_000.0
+REGIONAL_DEM_MARGIN = 20_000.0
 
 
 def expand_geographic_coverage(frame, coverage, radius=DEFAULT_HORIZON_RADIUS):
@@ -452,7 +453,7 @@ def expand_dem_index(index, radius=DEFAULT_HORIZON_RADIUS, margin=DEM_FETCH_MARG
     """Add terrain-only geographic coverage for global and regional DEM acquisition.
 
     Providers consume only each entry's geographic coverage; the synthetic entry is never
-    written to or used as an OSM source index. A margin absorbs projection and tile-edge rounding.
+    written to or used as an OSM source index. Separate margins allow coarse global DEM to cover whole snapped L9 tiles, while high-resolution regional acquisition stays close to the visible horizon.
     """
     radius = _finite_scalar(radius, "far horizon radius", nonnegative=True)
     margin = _finite_scalar(margin, "far DEM fetch margin", nonnegative=True)

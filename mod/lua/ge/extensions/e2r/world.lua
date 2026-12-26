@@ -190,6 +190,8 @@ function M.updateNextGenFarPreview(p, source)
       local instance, err = module.newBeamNG({
         region = region, uvMode = 'planar', visible = false,
         radius = 80000, createBudget = 1, removeBudget = 2,
+        workerPool = (M.workers and S.poolStarted) and M.workers or nil,
+        workerReadBudget = 4,
       })
       if instance then
         M.nextGenFarStreamer = instance

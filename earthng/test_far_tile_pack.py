@@ -171,19 +171,20 @@ class TerrainTileProducerTests(unittest.TestCase):
         self.assertEqual(kernels.builds, 4)
 
     def test_seam_failure_happens_before_any_tile_is_written(self):
-        class DiscontinuousTerrain(SyntheticTerrain):
-            def sample(self, points, smooth=False):
-                values = super().sample(points, smooth=smooth)
-                points = np.asarray(points)
-                values = values.copy()
-                values[points[:, 0] >= 64.0] += 10.0
-                return values
+        class DiscontinuousKernels(CapturingKernels):
+            def far_local_mesh(self, elev, full, reference, origin, size, spacing,
+                               max_error, quantum=None):
+                result = super().far_local_mesh(
+                    elev, full, reference, origin, size, spacing, max_error, quantum)
+                if origin[0] >= 64.0:
+                    result["surface"] = result["surface"] + 10.0
+                return result
 
         with tempfile.TemporaryFile() as tmp:
             with zipfile.ZipFile(tmp, "w") as archive:
                 with self.assertRaisesRegex(ValueError, "seam.*differs"):
                     pack.build_and_append_terrain_tiles(
-                        archive, DiscontinuousTerrain(), CapturingKernels(),
+                        archive, SyntheticTerrain(), DiscontinuousKernels(),
                         [
                             {"level": 1, "x": 0, "y": 0, "origin": (0.0, 0.0),
                              "size": 64.0, "max_error": 0.1},

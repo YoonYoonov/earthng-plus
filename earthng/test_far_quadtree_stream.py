@@ -112,8 +112,8 @@ class FarQuadtreeStreamTests(unittest.TestCase):
         child_size = size / 2
         for x, y in [(0, 0), (1, 0), (0, 1)]:
             records.append(self.lua.table_from({
-                "level": 5, "x": x, "y": x,
-                "path": f"earthng/countries/ua/far/v1/regions/test-region/tiles/5/{x}/{x}.egft",
+                "level": 5, "x": x, "y": y,
+                "path": f"earthng/countries/ua/far/v1/regions/test-region/tiles/5/{x}/{y}.egft",
                 "bounds": self.lua.table_from([x*child_size, y*child_size, (x+1)*child_size, (y+1)*child_size]),
                 "zOrigin": 100,
             }))

@@ -54,7 +54,7 @@ function M.buildIndex(descriptor, manifest)
     end
     local expectedPath, pathError = reader.tilePath(descriptor, level, record.x, record.y)
     if not expectedPath then return nil, pathError end
-    if record.path ~= expectedPath then return nil, 'far tile path does not match its region namespace' end
+    if record.path ~= expectedPath:gsub('^/', '') then return nil, 'far tile path does not match its region namespace' end
     index.tiles[tileKey] = record
   end
   return index

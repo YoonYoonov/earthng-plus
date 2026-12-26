@@ -65,6 +65,33 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         })
         return descriptor, manifest
 
+    def test_beamng_engine_disables_collision_before_creating_far_mesh(self):
+        log = self.lua.execute("""
+          local events = {}
+          scenetree = {findObject = function() return nil end}
+          createObject = function(class)
+            local obj = {obj = {}}
+            function obj:registerObject(name) events[#events + 1] = 'register:' .. name end
+            function obj:addObject(child) events[#events + 1] = 'addObject' end
+            function obj:setField(name, index, value)
+              events[#events + 1] = 'field:' .. name .. '=' .. value
+            end
+            function obj:setHidden(hidden) events[#events + 1] = 'hidden:' .. tostring(hidden) end
+            function obj:createMesh(meshes) events[#events + 1] = 'createMesh' end
+            function obj:setPosition(position) events[#events + 1] = 'setPosition' end
+            function obj:delete() end
+            return obj
+          end
+          vec3 = function(x, y, z) return {x, y, z} end
+          local engine = require('ge.extensions.e2r.far_quadtree_streamer').beamNGEngine('test-far')
+          engine:create('tile', {}, {0, 0, 0})
+          return events
+        """)
+        events = [log[i] for i in range(1, len(log) + 1)]
+        collision = events.index("field:collisionType=None")
+        create_mesh = events.index("createMesh")
+        self.assertLess(collision, create_mesh)
+
     def test_beamng_constructor_reuses_far_mesh_value_types(self):
         descriptor, manifest = self.fixture()
         config = self.lua.table_from({

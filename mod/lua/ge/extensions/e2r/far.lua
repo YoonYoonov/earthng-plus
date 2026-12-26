@@ -1516,6 +1516,17 @@ function M.reset()
   active, M.applied = false, false
 end
 
+-- The NextGen far renderer shares the planet's visible-distance and atmospheric fog
+-- envelope. It may keep that envelope after the legacy far meshes are reset.
+function M.setNextGenVisibility(enabled, radius)
+  if enabled then
+    apply(true, tonumber(radius) or FAR.VIEW)
+  else
+    apply(false)
+  end
+  return true
+end
+
 -- the outer radius drawn now (0: none)
 function M.radius()
   return active and FAR.VIEW or 0

@@ -86,6 +86,7 @@ class FarQuadtreeStreamTests(unittest.TestCase):
         manifest = self.lua.table_from({
             "schema": "earthng-far-quadtree-v1", "formatVersion": 1,
             "tileCount": len(records), "tiles": self.lua.table_from(records),
+            "levels": self.lua.table_from([4, 5, 6]), "minLevel": 4, "maxLevel": 6,
         })
         index, error = self.stream.buildIndex(descriptor, manifest)
         self.assertIsNone(error)
@@ -100,6 +101,7 @@ class FarQuadtreeStreamTests(unittest.TestCase):
         descriptor.farQuadtree.levels = self.lua.table_from([2])
         manifest = self.manifest()
         manifest.levels = self.lua.table_from([1])
+        manifest.minLevel, manifest.maxLevel = 1, 1
         index, error = self.stream.buildIndex(descriptor, manifest)
         self.assertIsNone(index)
         self.assertIn("LOD levels do not match", error)

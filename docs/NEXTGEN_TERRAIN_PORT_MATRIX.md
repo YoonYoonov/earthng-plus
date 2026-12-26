@@ -105,13 +105,11 @@ This deliberately trades a second DEM/native-kernel pass for lower peak geometry
 The far tile writer now accepts any append-capable recorder rather than requiring a list. A regression test checks byte-identical replay for block and far members, verifies that no payload bytes are held in the serialized part metadata, and checks missing-spool invalidation. The current member is still resident while it is being encoded/written; this removes whole-region payload retention, not all transient memory.
 
 
-## 26. Mixed-LOD transition topology: implementation gate
+## 26. Mixed-LOD transition topology: initial implementation and remaining gate
 
-The current exported mesh perimeter is constrained to its own source lattice, and the offline validator compares same- and mixed-LOD elevation profiles. The skirt-depth check is only a fallback against visible vertical gaps; it does not eliminate coarse/fine T-junctions. This status must not be described as stitched or crack-free.
+The first offline coarse-edge stitcher is now implemented in `earthng/far_tile_stitch.py` and called between DEM tile rebuild and EGFT serialization. It inserts finer-neighbour boundary samples into coarse perimeter chains, snaps common knots to canonical heights, splits incident faces with preserved winding, rebuilds skirts and compacts vertex arrays. A follow-up handles partial edge overlaps by retaining the coarse vertices bracketing the fine interval. Another follow-up rejects conflicting elevations where different finer-neighbour edge groups meet at the same coarse corner.
 
-The next port unit is an offline edge-constraint/stitch stage between tile planning and EGFT serialization. It must derive adjacent coarse/fine edge overlaps in projected-world coordinates, choose canonical shared edge samples/heights, insert fine-neighbour sample positions into the coarse perimeter, split incident coarse boundary triangles with preserved winding, and regenerate the coarse skirt along the expanded chain. Normals and both UV channels must remain valid for inserted vertices. Corner ownership and partial coarse-edge overlaps must be deterministic.
-
-The EGFT v1 format can remain unchanged if the stitch stage only expands its existing vertex/triangle arrays and respects current payload limits. Otherwise the format/version change must be explicit and reader compatibility retained. Required tests cover 2:1 LOD, curved profiles, multiple fine neighbours, partial overlaps, negative coordinates, four edge orientations, corners, no T-junctions, valid winding/index ranges, and deterministic output. The hidden preview and legacy visible renderer remain unchanged until these gates pass.
+This is an initial implementation, not a production crack-free guarantee. Remaining gates include successful corner-adjacency fixtures, deterministic serialized payload comparison, boundary normal continuity, EGFT size/count limits under worst-case refinement, full CI, and visual/performance testing in BeamNG. Keep the hidden preview and legacy visible renderer unchanged until these gates pass.
 
 
 ## 27. Mixed-LOD boundary stitcher (initial implementation)

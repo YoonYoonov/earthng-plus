@@ -165,7 +165,9 @@ class CoveragePlannerTests(unittest.TestCase):
         record = []
         with tempfile.TemporaryFile() as tmp:
             with zipfile.ZipFile(tmp, "w") as archive:
-                manifest = pack.append_tiles(archive, [self.item()], namespace="north-region", record=record)
+                item = {"level": 0, "x": 0, "y": 0, "bounds": [0, 0, 1, 1],
+                        "size": 1.0, "spacing": 0.25, "max_error": 0.5, "mesh": mesh()}
+                manifest = pack.append_tiles(archive, [item], namespace="north-region", record=record)
             tmp.seek(0)
             with zipfile.ZipFile(tmp) as archive:
                 checked = pack.validate_archive(archive, namespace="north-region")

@@ -1147,8 +1147,42 @@ def _part_key(region, *settings):
     return f'{label}-{digest.hexdigest()[:16]}.part'
 
 
+class _PartRecorder:
+    """Keep resumable part metadata in RAM and large binary members on disk."""
+    def __init__(self, part_path):
+        self.directory = part_path.with_name(part_path.name + '.data')
+        shutil.rmtree(self.directory, ignore_errors=True)
+        self.directory.mkdir(parents=True, exist_ok=True)
+        self.members = []
+        self.sequence = 0
+
+    def _spool(self, payload):
+        path = self.directory / f'{self.sequence:08d}.bin'
+        self.sequence += 1
+        with open(path, 'wb') as stream:
+            stream.write(payload)
+        return str(path)
+
+    def append(self, member):
+        if len(member) == 4 and isinstance(member[3], bytes):
+            path, crc, size, payload = member
+            self.members.append(('file-block', path, crc, size, self._spool(payload)))
+        elif len(member) == 3 and member[0] in ('stored', 'deflated') and isinstance(member[2], bytes):
+            mode, path, payload = member
+            self.members.append(('file-' + mode, path, self._spool(payload)))
+        else:
+            self.members.append(member)
+
+    def discard(self):
+        shutil.rmtree(self.directory, ignore_errors=True)
+
+
 def _save_part(path, result, members):
     import pickle
+    if isinstance(members, _PartRecorder):
+        members = members.members
+        if result is None:
+            shutil.rmtree(path.with_name(path.name + '.data'), ignore_errors=True)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + '.tmp')
     with open(temporary, 'wb') as f:
@@ -1161,14 +1195,33 @@ def _load_part(path):
     try:
         with open(path, 'rb') as f:
             part = pickle.load(f)
-        return part if isinstance(part, dict) and 'members' in part else None
+        if not isinstance(part, dict) or 'members' not in part:
+            return None
+        for member in part['members']:
+            if member and member[0] in ('file-block', 'file-deflated', 'file-stored'):
+                spool = Path(member[-1])
+                if not spool.is_file():
+                    return None
+        return part
     except (OSError, EOFError, ValueError, pickle.UnpicklingError, AttributeError):
         return None
 
 
 def _replay_part(archive, part):
     for member in part['members']:
-        if len(member) == 4:
+        if member[0] == 'file-block':
+            with open(member[4], 'rb') as stream:
+                _write_deflated(archive, member[1], member[2], member[3], stream.read())
+        elif member[0] == 'file-deflated':
+            with open(member[2], 'rb') as stream:
+                _write(archive, member[1], stream.read())
+        elif member[0] == 'file-stored':
+            with open(member[2], 'rb') as stream:
+                info = zipfile.ZipInfo(member[1], date_time=(2020, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_STORED
+                info.external_attr = 0o600 << 16
+                archive.writestr(info, stream.read())
+        elif len(member) == 4:
             _write_deflated(archive, *member)
         elif len(member) == 3 and member[0] == 'stored':
             info = zipfile.ZipInfo(member[1], date_time=(2020, 1, 1, 0, 0, 0))
@@ -1286,11 +1339,12 @@ def build_country(country_id, title, version, regions, out, bbox=None, emit=prin
 
             def end(region, ctx):
                 part = parts / _part_key(region, *settings)
-                members = []
+                members = _PartRecorder(part)
                 try:
                     result = _region_end(archive, ctx, emit, cover_meta, vegetation, look, cancel, members,
                                          experiments=experiments, nextgen_far_level=nextgen_far_level)
                 except ValueError as exc:
+                    members.discard()
                     skipped(region, exc)
                     _save_part(part, None, [('skip', str(exc))])
                     return

@@ -543,6 +543,39 @@ class CountryTests(unittest.TestCase):
         heights = np.array(country.compile_cell(self.store, [0, 0, 1000, 1000])['terrain']['heights']).reshape(41, 41)
         self.assertEqual(heights[12, 12], sources.LIFT + 90.0)
 
+
+    def test_opt_in_nextgen_far_export_writes_region_scoped_dem_tiles(self):
+        import far_tile_pack
+        import native_tool
+
+        class FakeKernels:
+            def far_local_mesh(self, elev, full, reference, origin, size, spacing, max_error, quantum=None):
+                return {
+                    'positions': np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]], dtype=float),
+                    'normals': np.array([[0, 0, 1]] * 3, dtype=float),
+                    'palette_uv': np.array([[0, 0], [1, 0], [0, 1]], dtype=float),
+                    'planar_uv': np.array([[0, 0], [1, 0], [0, 1]], dtype=float),
+                    'triangles': np.array([[0, 1, 2]], dtype=np.uint32),
+                    'z_origin': 0.0, 'vertical_error': 0.1, 'normal_error': 0.2,
+                    'skirt_depth': 2.0, 'sink': None,
+                }
+
+        with patch.object(sources, 'Store', return_value=self.store), \
+             patch.object(native_tool, 'kernels', return_value=FakeKernels()):
+            result = country.build_country('ua', 'Україна', '0.1.0', [self.region],
+                self.root / 'mods', (-1000, 0, 2000, 1000), emit=lambda _: None,
+                nextgen_far_level=0)
+        with zipfile.ZipFile(result) as archive:
+            region_path = 'earthng/countries/ua/regions/test-region/manifest.json'
+            region_manifest = json.loads(archive.read(region_path))
+            far = region_manifest['farQuadtree']
+            self.assertEqual(far['schema'], far_tile_pack.SCHEMA)
+            self.assertEqual(far['level'], 0)
+            self.assertGreater(far['tileCount'], 0)
+            checked = far_tile_pack.validate_archive(archive, namespace='test-region')
+            self.assertEqual(checked['tileCount'], far['tileCount'])
+            self.assertEqual(far['gridAnchor'], [self.store.frame.cx, self.store.frame.cy])
+
     def test_nonfinite_geometry_and_terrain_are_rejected(self):
         data = copy.deepcopy(ROAD)
         self.assertNotIn('e2r_way', country.road_feature(1, data)['tags'])

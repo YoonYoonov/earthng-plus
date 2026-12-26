@@ -714,3 +714,10 @@ Extended `earthng/far_tile_pack.py` with `build_terrain_tile` and `build_and_app
 Added synthetic tests for the three sampling grids, spacing/origin propagation, archive round-trip, and rejection of non-finite DEM samples before invoking the native kernel.
 
 Integration boundary remains explicit: `build_country` does not yet choose quadtree tile coverage or call this producer; its existing `_add_far` continues writing legacy EGF1 products. No Lua reader or installer schema gate exists yet, and active rendering remains unchanged. Tests are authored but not executed locally in this environment.
+
+
+## 2026-12-26 — Add deterministic region coverage tile planning
+
+Added `plan_coverage_tiles` and `plan_geographic_coverage` to `earthng/far_tile_pack.py`. The planner maps local projected coverage rectangles onto the same globally aligned 256 m quadtree lattice used by the Lua selector, deduplicates overlaps, produces deterministic row-major tile specs, derives a conservative per-level error target, and rejects invalid geometry or tile counts above the configured limit. Added tests for negative coordinates, boundary alignment, overlap deduplication, invalid boxes and tile-count caps.
+
+Scope is deliberately bounded: the first country-wide plan is one configurable coarse LOD level (default L4, 4.096 km). Generating all fine levels for an entire country is not a viable static ZIP strategy. The planner is not yet invoked by `build_country`; per-region manifest namespaces, DEM-complete edge handling, producer integration and Lua loading are still required. Active EGF1 generation and runtime rendering remain unchanged. Tests are authored but not executed locally.

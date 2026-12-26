@@ -603,6 +603,37 @@ if __name__ == '__main__':
 
 class ResumablePartTests(unittest.TestCase):
 
+    def test_large_region_members_are_spooled_outside_the_pickle(self):
+        import hashlib
+        import build_country
+
+        with tempfile.TemporaryDirectory() as tmp:
+            part_path = Path(tmp) / 'region.part'
+            recorder = build_country._PartRecorder(part_path)
+            block = b'large-block-payload' * 100
+            far = b'large-far-tile-payload' * 100
+            recorder.append(('region/blocks/0_0.bin', zlib.crc32(block), len(block), block))
+            recorder.append(('deflated', 'region/far/tile.egft', far))
+            build_country._save_part(part_path, {'id': 'region'}, recorder)
+
+            saved = build_country._load_part(part_path)
+            self.assertIsNotNone(saved)
+            self.assertEqual(len(saved['members']), 2)
+            self.assertTrue(all(member[0].startswith('file-') for member in saved['members']))
+            self.assertTrue(all(not isinstance(value, bytes) for member in saved['members'] for value in member))
+
+            output = Path(tmp) / 'replayed.zip'
+            with zipfile.ZipFile(output, 'w') as archive:
+                build_country._replay_part(archive, saved)
+            with zipfile.ZipFile(output) as archive:
+                self.assertEqual(archive.read('region/blocks/0_0.bin'), block)
+                self.assertEqual(archive.read('region/far/tile.egft'), far)
+
+            # A missing spool invalidates the cache entry instead of replaying a partial region.
+            Path(saved['members'][1][2]).unlink()
+            self.assertIsNone(build_country._load_part(part_path))
+
+
     def test_nextgen_far_region_members_survive_saved_part_replay(self):
         import far_tile_pack
 

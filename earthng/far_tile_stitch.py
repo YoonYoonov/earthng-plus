@@ -139,13 +139,19 @@ def stitch_tile(item, neighbours):
         vertices = [i for i in _edge_vertices(positions, local_bounds, side)
                     if i < top_vertex_limit]
         along_axis = 1 if axis == "v" else 0
-        vertices = [i for i in vertices if (
-            (positions[i][along_axis] >= min(v[2] for v in values) - _EPS) and
-            (positions[i][along_axis] <= max(v[2] for v in values) + _EPS))]
-        if len(vertices) < 2:
-            raise ValueError("mixed-LOD stitch could not find a coarse boundary segment")
         vertices.sort(key=lambda i: positions[i][along_axis])
         samples = sorted(values, key=lambda v: v[2])
+        # A fine neighbour may cover only part of the coarse edge. Keep the
+        # coarse vertices bracketing that interval, even when they lie outside
+        # the overlap, so a fine sample between two coarse knots can be inserted.
+        lo, hi = samples[0][2], samples[-1][2]
+        start = max((index for index, vertex in enumerate(vertices)
+                     if positions[vertex][along_axis] <= lo + _EPS), default=0)
+        end = next((index for index, vertex in enumerate(vertices)
+                    if positions[vertex][along_axis] >= hi - _EPS), len(vertices) - 1)
+        vertices = vertices[start:end + 1]
+        if len(vertices) < 2:
+            raise ValueError("mixed-LOD stitch could not find a coarse boundary segment")
         for u, v in zip(vertices, vertices[1:]):
             au, av = positions[u][along_axis], positions[v][along_axis]
             # Snap existing coarse lattice vertices to the canonical fine-edge

@@ -360,3 +360,29 @@ mod ffi_tests {
         assert_eq!(status, 2);
     }
 }
+
+
+/// C ABI for normal-space LOD error. Returns 0 on success, 1 for invalid arguments.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn earthng_far_normal_error(
+    n: usize, reference: *const f64, model: *const f64, spacing: f64, out: *mut f64,
+) -> i32 {
+    if n < 2 || n > 513 || reference.is_null() || model.is_null() || out.is_null() { return 1; }
+    let Some(len) = n.checked_mul(n) else { return 1 };
+    let reference = unsafe { std::slice::from_raw_parts(reference, len) };
+    let model = unsafe { std::slice::from_raw_parts(model, len) };
+    match normal_error(reference, model, n, spacing) {
+        Ok(value) => { unsafe { *out = value; } 0 }
+        Err(_) => 1,
+    }
+}
+
+/// C ABI for the reference far-tile skirt depth. Returns 0 on success, 1 for invalid arguments.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn earthng_far_skirt_depth(size: f64, error: f64, out: *mut f64) -> i32 {
+    if out.is_null() { return 1; }
+    match skirt_depth(size, error) {
+        Ok(value) => { unsafe { *out = value; } 0 }
+        Err(_) => 1,
+    }
+}

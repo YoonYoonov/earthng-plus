@@ -129,7 +129,7 @@ class MixedLodStitchTests(unittest.TestCase):
 
     def test_all_four_edge_orientations_receive_fine_samples(self):
         cases = [
-            ("minx", (-2.0, 0.0, 0.0, 2.0), (0.0, 1.0), 0.0),
+            ("minx", (-2.0, 0.0, 0.0, 2.0), (0.0, 1.0), 1.0),
             ("maxx", (4.0, 0.0, 6.0, 2.0), (4.0, 1.0), 1.0),
             ("miny", (0.0, -2.0, 2.0, 0.0), (1.0, 0.0), 1.0),
             ("maxy", (0.0, 4.0, 2.0, 6.0), (1.0, 4.0), 5.0),

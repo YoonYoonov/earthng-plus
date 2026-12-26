@@ -667,3 +667,10 @@ Registered the module in `rust/crates/kernels/src/lib.rs` and added `Kernels.far
 Added Rust unit tests for planar two-triangle output, adaptive refinement within the requested error, zero-tolerance full-grid refinement and invalid inputs. Updated the Windows unit workflow to install stable Rust and run `cargo test --manifest-path rust/Cargo.toml -p kernels` before Python tests.
 
 Validation boundary: this environment has no Rust toolchain, so the crate and tests have not been compiled or run here. The CI workflow now performs that compilation on pushes. The RTIN function is not yet called by the country far-tile producer; full `far_local_mesh` assembly (normals, palette UV, height quantisation, normal-space error, sink, skirts and tile serialization) remains the next integration stage. No BeamNG in-game test was performed. Stable `development` remains untouched.
+
+
+### RTIN far-local metric follow-up
+
+Extended the Rust port with the upstream split45 surface sampler, normal-space LOD error metric and skirt-depth rule. These are exposed through bounded C ABI functions and Python `Kernels.far_normal_error()` / `Kernels.far_skirt_depth()` wrappers. Added Rust unit coverage for split45 sampling, steep-surface normal projection, skirt rules and the metric ABI.
+
+The current native kernel now supplies adaptive triangles plus the two LOD metrics needed by the full local mesh assembler. Palette precision/UV generation, DEM quantisation, sink calculation, full vertex/normal assembly and producer integration are still pending. CI runs are queued for the current branch head; they have not reported a result yet.

@@ -234,3 +234,48 @@ pub unsafe extern "C" fn earthng_far_rtin(
     }
     0
 }
+
+
+#[cfg(test)]
+mod ffi_tests {
+    use super::earthng_far_rtin;
+
+    #[test]
+    fn ctypes_abi_writes_triangles_surface_and_error() {
+        let n = 9usize;
+        let heights: Vec<f64> = (0..n * n).map(|k| {
+            let x = (k % n) as f64;
+            let y = (k / n) as f64;
+            5.0 + 2.0 * x - y
+        }).collect();
+        let capacity = 2 * (n - 1) * (n - 1);
+        let mut triangles = vec![u32::MAX; capacity * 3];
+        let mut surface = vec![f64::NAN; n * n];
+        let mut count = usize::MAX;
+        let mut worst = f64::NAN;
+        let status = unsafe {
+            earthng_far_rtin(n, heights.as_ptr(), 0.0, triangles.as_mut_ptr(), capacity,
+                             &mut count, surface.as_mut_ptr(), surface.len(), &mut worst)
+        };
+        assert_eq!(status, 0);
+        assert_eq!(count, 2);
+        assert!(worst < 1e-10);
+        assert!(surface.iter().zip(&heights).all(|(a, b)| (a - b).abs() < 1e-10));
+        assert!(triangles[..count * 3].iter().all(|&i| i < (n * n) as u32));
+    }
+
+    #[test]
+    fn ctypes_abi_rejects_short_output_buffers() {
+        let n = 9usize;
+        let heights = vec![0.0; n * n];
+        let mut triangles = vec![0u32; 3];
+        let mut surface = vec![0.0; n * n];
+        let mut count = 0usize;
+        let mut worst = 0.0;
+        let status = unsafe {
+            earthng_far_rtin(n, heights.as_ptr(), 0.0, triangles.as_mut_ptr(), 1,
+                             &mut count, surface.as_mut_ptr(), surface.len(), &mut worst)
+        };
+        assert_eq!(status, 2);
+    }
+}

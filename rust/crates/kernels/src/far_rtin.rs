@@ -228,7 +228,7 @@ mod tests {
         let steep = vec![0.0, 0.0, 0.0, 100.0, 100.0, 100.0, 200.0, 200.0, 200.0];
         let error = normal_error(&reference, &steep, 3, 1.0).unwrap();
         assert!(error < 10.0);
-        assert_eq!(skirt_depth(256.0, 0.0).unwrap(), 5.12);
+        assert!((skirt_depth(256.0, 0.0).unwrap() - 5.12).abs() < 1e-10);
         assert_eq!(skirt_depth(64.0, 20.0).unwrap(), 51.0);
         assert!(skirt_depth(0.0, 1.0).is_err());
     }

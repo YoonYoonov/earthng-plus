@@ -180,3 +180,50 @@ mod tests {
         assert!(build(&h, 9, 0.1).is_err());
     }
 }
+
+
+/// C ABI for the Python/ctypes map builder. The caller allocates the maximum regular
+/// lattice capacity: 2*(n-1)^2 triangles, n*n surface samples. Triangle output is
+/// packed as consecutive triples of u32 grid indices. Return codes: 0 success,
+/// 1 invalid pointer/dimension/tolerance, 2 insufficient output capacity, 3 kernel error.
+///
+/// # Safety
+/// All non-null pointers must reference buffers of the capacities supplied by the caller.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn earthng_far_rtin(
+    n: usize,
+    heights: *const f64,
+    max_error: f64,
+    triangles_out: *mut u32,
+    triangle_capacity: usize,
+    triangle_count_out: *mut usize,
+    surface_out: *mut f64,
+    surface_capacity: usize,
+    worst_out: *mut f64,
+) -> i32 {
+    if n < 3 || n > 257 || heights.is_null() || triangles_out.is_null()
+        || triangle_count_out.is_null() || surface_out.is_null() || worst_out.is_null()
+    {
+        return 1;
+    }
+    let Some(samples) = n.checked_mul(n) else { return 1 };
+    let Some(max_triangles) = (n - 1).checked_mul(n - 1).and_then(|v| v.checked_mul(2)) else { return 1 };
+    if surface_capacity < samples || triangle_capacity < max_triangles {
+        return 2;
+    }
+    let input = unsafe { std::slice::from_raw_parts(heights, samples) };
+    let (triangles, surface, worst) = match build(input, n, max_error) {
+        Ok(value) => value,
+        Err(_) => return 3,
+    };
+    unsafe {
+        let out = std::slice::from_raw_parts_mut(triangles_out, triangle_capacity * 3);
+        for (i, tri) in triangles.iter().enumerate() {
+            out[i * 3..i * 3 + 3].copy_from_slice(tri);
+        }
+        std::slice::from_raw_parts_mut(surface_out, surface_capacity)[..samples].copy_from_slice(&surface);
+        *triangle_count_out = triangles.len();
+        *worst_out = worst;
+    }
+    0
+}

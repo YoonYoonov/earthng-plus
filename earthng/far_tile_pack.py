@@ -221,3 +221,61 @@ def build_and_append_terrain_tiles(archive, terrain, kernels, tile_specs, *,
              for spec in tile_specs)
     # Materialize before writing so a DEM/native failure cannot leave a partial manifest.
     return append_tiles(archive, list(items), generator=generator)
+
+
+def plan_coverage_tiles(coverage, *, level=4, max_tiles=250_000):
+    """Return a deterministic, deduplicated tile lattice intersecting local XY coverage.
+
+    Coverage boxes are [min_x, min_y, max_x, max_y] in the region's projected frame.
+    Tile keys use the same global 256 m quadtree lattice as far_quadtree.lua. This first
+    country-builder slice deliberately plans one coarse level: generating every level
+    across an entire country would multiply DEM work by roughly 4/3 per finer level and
+    produce an impractical archive. Fine near-field levels are a separate streaming step.
+    """
+    if isinstance(level, bool) or not isinstance(level, int) or level < 0 or level > 9:
+        raise ValueError("coverage tile level must be an integer in [0, 9]")
+    if isinstance(max_tiles, bool) or not isinstance(max_tiles, int) or max_tiles < 1:
+        raise ValueError("max_tiles must be a positive integer")
+    size = 256.0 * (2 ** level)
+    boxes = []
+    for box in coverage:
+        if len(box) != 4:
+            raise ValueError("coverage boxes must contain four coordinates")
+        values = [_finite_scalar(v, "coverage coordinate") for v in box]
+        if values[2] <= values[0] or values[3] <= values[1]:
+            raise ValueError("coverage boxes must have positive area")
+        boxes.append(values)
+    keys = set()
+    for x0, y0, x1, y1 in boxes:
+        i0, i1 = math.floor(x0 / size), math.ceil(x1 / size) - 1
+        j0, j1 = math.floor(y0 / size), math.ceil(y1 / size) - 1
+        count = (i1 - i0 + 1) * (j1 - j0 + 1)
+        if count < 0 or len(keys) + count > max_tiles * 2:
+            raise ValueError("coverage expands beyond the configured tile planning limit")
+        for j in range(j0, j1 + 1):
+            for i in range(i0, i1 + 1):
+                keys.add((i, j))
+                if len(keys) > max_tiles:
+                    raise ValueError(f"coverage requires more than {max_tiles} far tiles at level {level}")
+    return [
+        {"level": level, "x": i, "y": j,
+         "origin": (i * size, j * size), "size": size,
+         "max_error": max(0.5, size / 2048.0)}
+        for i, j in sorted(keys, key=lambda key: (key[1], key[0]))
+    ]
+
+
+def plan_geographic_coverage(frame, coverage, *, level=4, max_tiles=250_000):
+    """Convert lon/lat coverage boxes to the region frame, then plan the global XY lattice."""
+    local = []
+    for box in coverage:
+        if len(box) != 4:
+            raise ValueError("geographic coverage boxes must contain four coordinates")
+        lon0, lat0, lon1, lat1 = (_finite_scalar(v, "geographic coverage coordinate") for v in box)
+        if lon1 <= lon0 or lat1 <= lat0:
+            raise ValueError("geographic coverage boxes must have positive area")
+        lon = np.array([lon0, lon1, lon0, lon1], dtype=np.float64)
+        lat = np.array([lat0, lat0, lat1, lat1], dtype=np.float64)
+        x, y = frame.local(lon, lat)
+        local.append([float(np.min(x)), float(np.min(y)), float(np.max(x)), float(np.max(y))])
+    return plan_coverage_tiles(local, level=level, max_tiles=max_tiles)

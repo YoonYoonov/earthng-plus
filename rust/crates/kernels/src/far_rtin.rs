@@ -18,7 +18,7 @@
 ///
 /// The input lattice must be square with n - 1 a power of two.
 pub fn build(heights: &[f64], n: usize, max_error: f64) -> Result<(Vec<[u32; 3]>, Vec<f64>, f64), &'static str> {
-    if n < 3 || !(n - 1).is_power_of_two() {
+    if n < 3 || n > 257 || !(n - 1).is_power_of_two() {
         return Err("RTIN grid edge must be a power of two");
     }
     if heights.len() != n * n {

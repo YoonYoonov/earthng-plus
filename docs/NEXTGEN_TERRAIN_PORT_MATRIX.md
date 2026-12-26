@@ -40,3 +40,19 @@ The existing pack already ships a region-wide aerial colour DDS beside the EGF1 
 Added `far.textureBinding(region)`, which exposes the already-loaded active home-region material and its region-wide UV transform without performing IO or yielding. The EGFT mesh adapter accepts an optional `uvAt(x,y)` callback and uses it to map tile vertices into the existing region DDS. The BeamNG streamer can derive its compact reader descriptor from the native runtime region object and obtain this material/UV binding automatically.
 
 This resolves the colour mapping for the active region only after the legacy far raster has loaded and only when its colour DDS exists. It is not yet a live renderer switch. Remaining gates: default-off A/B integration at the world update call, visibility hand-off without overlap/gaps, lifecycle cleanup, no-colour fallback, and multi-level export/selection. The old renderer remains the default and rollback path.
+
+
+## 18. First world-loop integration: hidden prewarm only
+
+`world.lua` now owns a default-off preview switch:
+`extensions.e2r_world.setNextGenFarPreviewEnabled(true|false)`.
+The existing frame update invokes the preview owner only after the legacy far renderer update, so the current region raster/material can be reused. The owner derives the EGFT descriptor from the active native region and constructs the streamer lazily, retrying unavailable assets at two-second intervals.
+
+The first in-game mode is intentionally **hidden prewarm**, not visible terrain replacement:
+- The streamer creates real `ProceduralMesh` objects with the active region colour material and global region UVs, but leaves them hidden.
+- A 12 km radius and one-mesh-per-frame creation budget limit the initial engine workload.
+- Region changes shut down the old owner before constructing a new one.
+- Disabling the switch, mission end and extension unload destroy the preview objects.
+- The legacy far renderer remains fully enabled and visible.
+
+The streamer also exposes `setVisible(bool)` for later controlled A/B work; the world integration must not call it with `true` until multi-level coverage, holes/seams and overlap have been validated. Runtime telemetry is in `extensions.e2r_world.nextGenFarPreviewStats`. CI and BeamNG execution are still required; no passing result or visible NextGen render is claimed.

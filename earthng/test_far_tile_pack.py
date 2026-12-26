@@ -188,6 +188,19 @@ class TerrainTileProducerTests(unittest.TestCase):
         self.assertEqual(report["pairs"], 1)
         self.assertAlmostEqual(report["maxDifference"], 0.0)
 
+    def test_mixed_lod_seam_requires_skirts_deeper_than_edge_mismatch(self):
+        a, b = mesh(), mesh()
+        a["surface"] = np.zeros((3, 3))
+        b["surface"] = np.zeros((3, 3))
+        b["surface"][:, 0] = 0.2
+        a["skirt_depth"] = b["skirt_depth"] = 0.1
+        items = [
+            {"level": 1, "bounds": [0.0, 0.0, 4.0, 4.0], "max_error": 0.5, "mesh": a},
+            {"level": 0, "bounds": [4.0, 0.0, 8.0, 4.0], "max_error": 0.5, "mesh": b},
+        ]
+        with self.assertRaisesRegex(ValueError, "skirts"):
+            pack.validate_tile_seams(items, tolerance=0.5)
+
     def test_mixed_lod_edges_are_compared_at_union_of_sample_positions(self):
         coarse = np.tile(np.array([0.0, 2.0, 4.0])[:, None], (1, 3))
         fine = np.tile(np.array([0.0, 1.0, 2.0])[:, None], (1, 3))

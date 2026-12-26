@@ -9,7 +9,7 @@ This adapter is a pure conversion boundary only. It does not own ZIP access, til
 
 ## 14. Manifest-backed streaming planner
 
-Added `mod/lua/ge/extensions/e2r/far_quadtree_stream.lua`. It validates the EGFT manifest records against the country-scoped path contract, indexes records by deterministic `level_x_y` keys, maps the region-local camera position to projected-world coordinates using `farQuadtree.gridAnchor`, and invokes the quadtree selector constrained to the one LOD level currently exported for that region. This constraint is deliberate: the exporter does not yet produce a complete L0-L9 hierarchy, so the runtime must not request absent levels.
+Added `mod/lua/ge/extensions/e2r/far_quadtree_stream.lua`. It validates the EGFT manifest records against the country-scoped path contract, indexes records by deterministic `level_x_y` keys, maps the region-local camera position to projected-world coordinates using `farQuadtree.gridAnchor`, and initially invoked the selector constrained to the one LOD level exported for that region. This single-level constraint has now been superseded by the multi-level EGFT hierarchy and min/max LOD selection described in section 19.
 
 `planQueue` returns bounded, distance-prioritized create proposals and bounded stale-cache removal proposals. It excludes already-cached and pending tiles and leaves all engine/cache mutations to the caller after successful object operations. Tests cover manifest validation, coordinate transforms, fixed-LOD selection, missing records and queue budgets. No active renderer switch is made.
 

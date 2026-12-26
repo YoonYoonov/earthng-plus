@@ -132,3 +132,8 @@ The EGFT streamer reports a strict readiness state for the current camera select
 The global quadtree tile lattice uses `farQuadtree.gridAnchor` only to map the active region-local camera position to globally stable tile keys. `plan_geographic_coverage` translates planned tile origins back into region-local coordinates before tile generation, so EGFT record bounds and the active `far.lua` colour UV callback already share the BeamNG landing frame. Do not subtract the grid anchor again in the mesh adapter.
 
 The adapter stores vertices in tile-local XY and positions each ProceduralMesh at the tile's region-local `bounds[0:2]`. The UV callback receives the region-local tile origin plus the tile-local vertex offset. This keeps float vertex values small without changing the region frame. Tests cover local vertex coordinates, object placement, and colour UV sampling. CI and in-game validation remain required.
+
+
+## 30. NextGen offline export command
+
+The regular country build CLI exposes `--nextgen-far-level N` (N in 0..9). It forwards the finest requested level through named-place builds and planned route/box section builds; the selection-build receipt includes this setting so EGF1-only installed sections cannot be reused as though they contained EGFT terrain. Generation still requires available DEM coverage and the native far-local-mesh kernel. `install.py` does not fabricate or regenerate those source datasets when only the installed planet baseline is available.

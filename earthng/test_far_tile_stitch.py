@@ -1,0 +1,98 @@
+"""Mixed-LOD boundary topology tests for the offline far-tile stitcher."""
+import unittest
+import numpy as np
+
+from far_tile_stitch import stitch_tile
+
+
+def tile(level, bounds, edge_values, z_origin=100.0):
+    x0, y0, x1, y1 = bounds
+    n = 3
+    xs = np.linspace(0.0, x1 - x0, n)
+    ys = np.linspace(0.0, y1 - y0, n)
+    positions = []
+    normals = []
+    palette = []
+    planar = []
+    surface = np.empty((n, n), dtype=float)
+    for j, y in enumerate(ys):
+        for i, x in enumerate(xs):
+            z = z_origin + y
+            if abs(x - (x1 - x0)) < 1e-8:
+                z = edge_values[j]
+            surface[j, i] = z
+            positions.append([x, y, z - z_origin])
+            normals.append([0.0, 0.0, 1.0])
+            palette.append([0.2, 0.5])
+            planar.append([x / max(x1 - x0, 1), y / max(y1 - y0, 1)])
+    faces = []
+    for j in range(n - 1):
+        for i in range(n - 1):
+            bl = j*n+i
+            br, tl, tr = bl+1, bl+n, bl+n+1
+            faces.extend([[bl, br, tr], [bl, tr, tl]])
+    # Original skirts: duplicate each edge's vertices below the surface.
+    for run in ([0,1,2], [2,5,8], [8,7,6], [6,3,0]):
+        previous = None
+        for top in run:
+            low = len(positions)
+            p = positions[top]
+            positions.append([p[0], p[1], p[2]-2.0])
+            normals.append(normals[top][:])
+            palette.append(palette[top][:])
+            planar.append(planar[top][:])
+            if previous:
+                lt, ll = previous
+                faces.extend([[lt,ll,top],[top,ll,low]])
+            previous = (top,low)
+    return {
+        "level": level, "bounds": list(bounds),
+        "mesh": {
+            "positions": np.asarray(positions), "normals": np.asarray(normals),
+            "palette_uv": np.asarray(palette), "planar_uv": np.asarray(planar),
+            "triangles": np.asarray(faces, dtype=np.uint32),
+            "surface": surface, "z_origin": z_origin, "skirt_depth": 2.0,
+        },
+    }
+
+
+class MixedLodStitchTests(unittest.TestCase):
+    def test_inserts_fine_boundary_sample_and_splits_incident_triangle(self):
+        coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
+        fine = tile(4, (4.0, 0.0, 6.0, 2.0), [100.0, 101.0, 102.0])
+        before = len(coarse["mesh"]["positions"])
+        stitch_tile(coarse, [fine])
+        mesh = coarse["mesh"]
+        # Fine-only y=1 sample is inserted at coarse local x=4.
+        matches = [i for i,p in enumerate(mesh["positions"])
+                   if abs(p[0]-4.0)<1e-8 and abs(p[1]-1.0)<1e-8 and abs(p[2]-1.0)<1e-8]
+        self.assertEqual(len(matches), 1)
+        self.assertGreater(len(mesh["positions"]), before)
+        self.assertTrue(all(int(i) < len(mesh["positions"]) for i in mesh["triangles"].ravel()))
+        # No original long boundary edge from y=0 to y=2 remains in surface triangles.
+        for face in mesh["triangles"]:
+            points = mesh["positions"][face]
+            for a,b in zip(points, np.roll(points, -1, axis=0)):
+                self.assertFalse(
+                    abs(a[0]-4.0)<1e-8 and abs(b[0]-4.0)<1e-8
+                    and {round(a[1],6), round(b[1],6)} == {0.0,2.0}
+                    and a[2] >= -1e-8 and b[2] >= -1e-8
+                )
+
+    def test_same_level_and_non_adjacent_tiles_are_unchanged(self):
+        coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
+        same = tile(5, (4.0, 0.0, 8.0, 4.0), [100.0, 102.0, 104.0])
+        before = coarse["mesh"]["positions"].copy()
+        stitch_tile(coarse, [same])
+        np.testing.assert_array_equal(coarse["mesh"]["positions"], before)
+
+    def test_negative_world_coordinates_are_converted_to_local_mesh_space(self):
+        coarse = tile(5, (-8.0, -4.0, -4.0, 0.0), [100.0, 102.0, 104.0])
+        fine = tile(4, (-4.0, -4.0, -2.0, -2.0), [100.0, 101.0, 102.0])
+        stitch_tile(coarse, [fine])
+        self.assertTrue(any(abs(p[0]-4.0)<1e-8 and abs(p[1]-1.0)<1e-8
+                            for p in coarse["mesh"]["positions"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

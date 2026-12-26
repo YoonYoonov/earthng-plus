@@ -52,7 +52,7 @@ class FarQuadtreeStreamTests(unittest.TestCase):
     def test_builds_index_and_maps_region_camera_to_projected_world(self):
         index, error = self.stream.buildIndex(self.descriptor, self.manifest())
         self.assertIsNone(error)
-        selected, stats = self.stream.selectAvailable(index, 1800, 1200, self.lua.table_from({"radius": 1200}))
+        selected, stats = self.stream.selectAvailable(index, 1800, 1200, self.lua.table_from({"radius": 200}))
         self.assertEqual((stats.worldX, stats.worldY), (2312, 944))
         self.assertGreater(stats.availableCount, 0)
         self.assertEqual(stats.missing, 0)

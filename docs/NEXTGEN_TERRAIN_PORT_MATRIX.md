@@ -147,3 +147,8 @@ The regular country build CLI exposes `--nextgen-far-level N` (N in 0..9). It fo
 ## 32. Readiness-gated visible hand-off
 
 The world extension now exposes an explicit opt-in hand-off. It requires a running hidden prewarm and a non-empty current selection for which all tiles are present, built, and current, with no pending work or stale cache entries. It reveals NextGen, resets the legacy far renderer, and applies the shared visibility/fog envelope. Rollback hides NextGen, restores the normal environment settings, and re-enables legacy far generation. Region changes and preview shutdown trigger rollback. Empty selection and partial visibility failures cannot be reported as a successful hand-off. Default runtime behaviour remains unchanged. BeamNG visual, performance and rollback testing is still mandatory before beta.
+
+
+## 33. Make-before-break LOD swaps
+
+During active NextGen streaming, new tile objects remain hidden until the full current selection is cached. The streamer then applies the desired visibility set, rolls back partial visibility changes on failure, and only afterwards retires stale tiles within the removal budget. If coverage is incomplete or a reveal fails, the previous visible terrain remains. Deferred removals are included in readiness. Regression coverage exercises multi-frame replacement during camera movement and empty/missing coverage.

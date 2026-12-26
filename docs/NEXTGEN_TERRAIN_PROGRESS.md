@@ -341,3 +341,11 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - Added Lua lifecycle assertions for the telemetry fields. This is measurement groundwork; no unsafe increase to synchronous create budget or worker load was made.
 - The far DEM planner now rejects a requested footprint beyond the global Mercator elevation source limit instead of clipping it and issuing a false complete-coverage certificate.
 
+
+## 2026-12-27 — Background EGFT reads
+
+- Added a dedicated `farRead` job to the existing tileworker VM protocol. Worker VMs read/decompress mounted EGFT files in bounded slices and stage the resulting bytes under the existing temporary worker directory.
+- Connected the hidden NextGen streamer to the already-running world worker pool. It submits a bounded number of reads per update, polls completion messages, then parses staged bytes and creates ProceduralMesh objects on GE Lua only.
+- Engine object creation and visibility remain on the owning game-engine thread; worker VMs never create scene objects or touch collision state.
+- If the worker pool is configured but all workers are busy, far reads remain queued instead of falling back to synchronous archive IO on the render thread. Without a worker pool, the previous synchronous path remains available.
+- Added protocol and streamer lifecycle tests for staged reads, completion, cleanup, and delayed mesh creation. CI/runtime results are pending.

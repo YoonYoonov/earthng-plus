@@ -187,7 +187,7 @@ class CoveragePlannerTests(unittest.TestCase):
         keys = {(tile["x"], tile["y"]) for tile in tiles}
         self.assertEqual(keys, {(3, -3), (4, -3), (3, -2), (4, -2)})
         self.assertEqual(tiles[0]["origin"], (-232.0, -268.0))
-        self.assertEqual(tiles[0]["bounds"], [-232.0, -268.0, 24.0, -12.0])
+        self.assertEqual(tiles[0]["size"], 256.0)
 
 
 if __name__ == "__main__":

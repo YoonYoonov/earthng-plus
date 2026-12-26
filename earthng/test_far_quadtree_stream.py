@@ -75,8 +75,8 @@ class FarQuadtreeStreamTests(unittest.TestCase):
         # A complete synthetic patch at all three LODs, using the same projected lattice.
         for level in (4, 5, 6):
             size = 256 * (2 ** level)
-            for x in range(-2, 3):
-                for y in range(-2, 3):
+            for x in range(-10, 11):
+                for y in range(-10, 11):
                     records.append(self.lua.table_from({
                         "level": level, "x": x, "y": y,
                         "path": f"earthng/countries/ua/far/v1/regions/test-region/tiles/{level}/{x}/{y}.egft",

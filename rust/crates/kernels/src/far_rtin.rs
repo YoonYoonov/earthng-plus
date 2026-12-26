@@ -9,6 +9,64 @@
 //! every source grid point it contains. The resulting mesh stays within max_error
 //! metres of the source samples and has no T-junctions.
 
+
+/// Evaluate the alternating split45 surface at a fractional grid coordinate.
+/// This is the same triangle selection used by the upstream far-field surface sampler.
+pub fn surface_at_split45(grid: &[f64], n: usize, gx: f64, gy: f64) -> Result<f64, &'static str> {
+    if n < 2 || grid.len() != n * n || !gx.is_finite() || !gy.is_finite() {
+        return Err("invalid split45 surface grid or coordinate");
+    }
+    let last = (n - 2) as isize;
+    let i = (gx.floor() as isize).clamp(0, last) as usize;
+    let j = (gy.floor() as isize).clamp(0, last) as usize;
+    let (a, b) = (gx - i as f64, gy - j as f64);
+    let sw = j * n + i;
+    let (se, nw, ne) = (sw + 1, sw + n, sw + n + 1);
+    let (base, dx, dy, a, b) = if (i + j) % 2 == 0 {
+        if a >= b {
+            (sw, (se, sw), (ne, se), a, b)
+        } else {
+            (sw, (ne, nw), (nw, sw), a, b)
+        }
+    } else if a + b <= 1.0 {
+        (sw, (se, sw), (nw, sw), a, b)
+    } else {
+        (ne, (nw, ne), (se, ne), 1.0 - a, 1.0 - b)
+    };
+    Ok(grid[base] + a * (grid[dx.0] - grid[dx.1]) + b * (grid[dy.0] - grid[dy.1]))
+}
+
+/// Maximum vertical deviation projected onto the local surface normal.
+/// On steep terrain this measures the apparent sideways face displacement.
+pub fn normal_error(reference: &[f64], model: &[f64], n: usize, spacing: f64) -> Result<f64, &'static str> {
+    if n < 2 || reference.len() != n * n || model.len() != n * n || !spacing.is_finite() || spacing <= 0.0 {
+        return Err("normal error expects matching square grids and positive spacing");
+    }
+    let mut worst = 0.0f64;
+    for j in 0..n {
+        let (j0, j1) = (j.saturating_sub(1), (j + 1).min(n - 1));
+        for i in 0..n {
+            let k = j * n + i;
+            let delta = (reference[k] - model[k]).abs();
+            if delta <= worst { continue; }
+            let (i0, i1) = (i.saturating_sub(1), (i + 1).min(n - 1));
+            let gx = (model[j * n + i1] - model[j * n + i0]) / ((i1 - i0) as f64 * spacing);
+            let gy = (model[j1 * n + i] - model[j0 * n + i]) / ((j1 - j0) as f64 * spacing);
+            worst = worst.max(delta / (1.0 + gx * gx + gy * gy).sqrt());
+        }
+    }
+    Ok(worst)
+}
+
+/// Upstream skirt rule: at least 2 m, 2% of tile width, or 2.5 times
+/// vertical mesh error plus 1 m, whichever is greatest.
+pub fn skirt_depth(size: f64, error: f64) -> Result<f64, &'static str> {
+    if !size.is_finite() || size <= 0.0 || !error.is_finite() || error < 0.0 {
+        return Err("invalid far tile size or geometric error");
+    }
+    Ok(2.0f64.max(0.02 * size).max(2.5 * error + 1.0))
+}
+
 /// Build an adaptive RTIN mesh.
 ///
 /// heights is row-major, south-to-north, with n*n finite DEM samples.
@@ -150,6 +208,29 @@ mod tests {
             }
         }
         out
+    }
+
+
+    #[test]
+    fn split45_sampler_uses_both_diagonal_patterns() {
+        let h: Vec<f64> = (0..16).map(|k| k as f64).collect();
+        let a = surface_at_split45(&h, 4, 0.75, 0.25).unwrap();
+        let b = surface_at_split45(&h, 4, 1.25, 0.75).unwrap();
+        assert!(a.is_finite() && b.is_finite());
+        assert!(surface_at_split45(&h, 4, f64::NAN, 0.0).is_err());
+    }
+
+    #[test]
+    fn normal_error_and_skirt_follow_upstream_contract() {
+        let reference = vec![10.0; 9];
+        let flat = vec![0.0; 9];
+        assert!((normal_error(&reference, &flat, 3, 1.0).unwrap() - 10.0).abs() < 1e-10);
+        let steep = vec![0.0, 0.0, 0.0, 100.0, 100.0, 100.0, 200.0, 200.0, 200.0];
+        let error = normal_error(&reference, &steep, 3, 1.0).unwrap();
+        assert!(error < 10.0);
+        assert_eq!(skirt_depth(256.0, 0.0).unwrap(), 5.12);
+        assert_eq!(skirt_depth(64.0, 20.0).unwrap(), 51.0);
+        assert!(skirt_depth(0.0, 1.0).is_err());
     }
 
     #[test]

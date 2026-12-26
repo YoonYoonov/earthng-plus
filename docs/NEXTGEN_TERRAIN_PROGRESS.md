@@ -725,7 +725,7 @@ Scope is deliberately bounded: the first country-wide plan is one configurable c
 
 ## 2026-12-26 — Wire opt-in NextGen far generation into country packs
 
-Connected the region coverage planner and DEM producer to `build_country._region_end`. A country export can now opt in with `nextgen_far_level` (CLI: `--nextgen-far-level 0..9`). The default remains disabled, so existing country builds and EGF1 output are unchanged.
+Connected the region coverage planner and DEM producer to `build_country._region_end`. A country export can now opt in with `nextgen_far_level` (CLI: `--nextgen-far-level 0..9`). The default remains disabled, so existing country builds and EGF1 output are unchanged. The high-level `country_fetch.build_place(..., nextgen_far_level=4)` path forwards the same opt-in into both one-region and streaming whole-country jobs, validating the value before source acquisition.
 
 For each exported region the builder:
 - Plans one selected LOD against geographic region coverage, anchored to projected world coordinates (`Frame.cx/cy`) so regions in the same CRS share tile keys.

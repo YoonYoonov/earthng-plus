@@ -273,17 +273,17 @@ def build_terrain_tile(terrain, kernels, *, level, x, y, origin, size, max_error
     }
 
 
-def validate_tile_seams(items, *, tolerance=None):
-    """Validate shared edge elevation profiles for same- and mixed-LOD neighbours."""
+def validate_tile_seams(items, *, tolerance=None, same_level_only=False):
+    """Validate shared edge profiles, optionally limiting preflight to equal LODs."""
     import numpy as np
 
     if tolerance is not None:
         tolerance = _finite_scalar(tolerance, "seam tolerance", nonnegative=True)
     vertical, horizontal = {}, {}
 
-    def add_edge(index, coordinate, side, lo, hi, samples, origin, step, error_budget, skirt_depth):
+    def add_edge(index, coordinate, side, lo, hi, samples, origin, step, error_budget, skirt_depth, level):
         index.setdefault(round(coordinate, 6), {"negative": [], "positive": []})[side].append(
-            (lo, hi, samples, origin, step, error_budget, skirt_depth))
+            (lo, hi, samples, origin, step, error_budget, skirt_depth, level))
 
     for item in items:
         bounds, mesh = item.get("bounds"), item.get("mesh")
@@ -303,10 +303,11 @@ def validate_tile_seams(items, *, tolerance=None):
         step = (x1 - x0) / (n - 1)
         error_budget = _finite_scalar(item.get("max_error", 0.0), "seam tile error budget", nonnegative=True)
         skirt_depth = _finite_scalar(mesh.get("skirt_depth"), "seam tile skirt depth", positive=True)
-        add_edge(vertical, x0, "negative", y0, y1, surface[:, 0].copy(), y0, step, error_budget, skirt_depth)
-        add_edge(vertical, x1, "positive", y0, y1, surface[:, -1].copy(), y0, step, error_budget, skirt_depth)
-        add_edge(horizontal, y0, "negative", x0, x1, surface[0, :].copy(), x0, step, error_budget, skirt_depth)
-        add_edge(horizontal, y1, "positive", x0, x1, surface[-1, :].copy(), x0, step, error_budget, skirt_depth)
+        level = item.get("level")
+        add_edge(vertical, x0, "negative", y0, y1, surface[:, 0].copy(), y0, step, error_budget, skirt_depth, level)
+        add_edge(vertical, x1, "positive", y0, y1, surface[:, -1].copy(), y0, step, error_budget, skirt_depth, level)
+        add_edge(horizontal, y0, "negative", x0, x1, surface[0, :].copy(), x0, step, error_budget, skirt_depth, level)
+        add_edge(horizontal, y1, "positive", x0, x1, surface[-1, :].copy(), x0, step, error_budget, skirt_depth, level)
 
     report = {"maxDifference": 0.0, "pairs": 0, "comparedSamples": 0}
 
@@ -318,7 +319,7 @@ def validate_tile_seams(items, *, tolerance=None):
             while left < len(negative) and right < len(positive):
                 a, b = negative[left], positive[right]
                 lo, hi = max(a[0], b[0]), min(a[1], b[1])
-                if hi > lo:
+                if hi > lo and not (same_level_only and a[7] != b[7]):
                     xa = a[3] + np.arange(len(a[2])) * a[4]
                     xb = b[3] + np.arange(len(b[2])) * b[4]
                     points = np.unique(np.concatenate(([lo, hi], xa, xb)))
@@ -376,7 +377,9 @@ def build_and_append_terrain_tiles(archive, terrain, kernels, tile_specs, *,
                      "z_origin": mesh["z_origin"]},
         })
         del item, mesh
-    validate_tile_seams(seam_items)
+    # Equal-LOD boundaries must agree before stitching. Mixed-LOD sampled grids
+    # have different spacing, so interpolation here is not a valid seam test.
+    validate_tile_seams(seam_items, same_level_only=True)
     # Keep compact seam grids for the second pass. Each rebuilt full mesh is stitched
     # against finer neighbours and immediately serialized, preserving bounded geometry RAM.
     from far_tile_stitch import stitch_tile

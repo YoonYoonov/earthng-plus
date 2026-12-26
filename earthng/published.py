@@ -301,13 +301,19 @@ def target(entry, mods):
 
 
 def state(entry, mods):
-    """'installed' (the catalogue's size), 'other' (another build: a local one, or an older
-    publication) or 'missing'."""
+    """'installed' only when the file matches the current catalogue entry; 'other' means
+    another build or an older publication, even when its byte size happens to be identical."""
+    path = target(entry, mods)
     try:
-        size = target(entry, mods).stat().st_size
+        size = path.stat().st_size
     except OSError:
         return 'missing'
-    return 'installed' if size == entry['size'] else 'other'
+    if size != entry['size']:
+        return 'other'
+    expected = entry.get('sha256')
+    if expected and file_sha256(path) != expected:
+        return 'other'
+    return 'installed'
 
 
 def file_sha256(path):
@@ -348,7 +354,7 @@ def fetch(entry, root, mods, emit=print, cancel=None, progress=None):
     already installed with the catalogue's bytes is left as it is. Returns (path, 'installed' |
     'kept')."""
     final = target(entry, mods)
-    if state(entry, mods) == 'installed' and (not entry.get('sha256') or file_sha256(final) == entry['sha256']):
+    if state(entry, mods) == 'installed':
         emit(f"{entry['file']} is already installed")
         if progress:
             progress(entry['size'])

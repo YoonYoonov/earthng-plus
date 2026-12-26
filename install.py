@@ -46,6 +46,7 @@ NEXTGEN_RUNTIME_FILES = (
     "lua/ge/extensions/e2r/far_quadtree.lua",
     "lua/ge/extensions/e2r/far_tile_pack.lua",
     "lua/ge/extensions/e2r/far_quadtree_runtime.lua",
+    "lua/ge/extensions/e2r/far_quadtree_prepare.lua",
     "lua/ge/extensions/e2r/far_quadtree_stream.lua",
     "lua/ge/extensions/e2r/far_quadtree_streamer.lua",
 )

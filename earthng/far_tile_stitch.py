@@ -131,6 +131,23 @@ def stitch_tile(item, neighbours):
                     float(bounds[3]) - float(bounds[1])]
     # Process each constrained edge as one ordered chain. Existing coarse boundary
     # vertices are retained; fine-only samples are inserted with interpolated attributes.
+    # Two fine neighbours can meet at a coarse tile corner while constraining
+    # different edge groups. Check that shared corner before either group snaps
+    # the same coarse vertex; otherwise iteration order could choose one height.
+    x0, y0, x1, y1 = map(float, bounds)
+    corner_heights = {}
+    for axis, coordinate, along, world_z, side in constraints.values():
+        world_x, world_y = ((coordinate, y0 + along) if axis == "v"
+                            else (x0 + along, coordinate))
+        at_corner = ((abs(world_x - x0) <= _EPS or abs(world_x - x1) <= _EPS)
+                     and (abs(world_y - y0) <= _EPS or abs(world_y - y1) <= _EPS))
+        if at_corner:
+            corner = (round(world_x, 6), round(world_y, 6))
+            previous = corner_heights.get(corner)
+            if previous is not None and abs(previous - world_z) > 1e-4:
+                raise ValueError("finer neighbours disagree on a shared corner elevation")
+            corner_heights[corner] = world_z
+
     groups = {}
     for value in constraints.values():
         groups.setdefault((value[0], value[1], value[4]), []).append(value)

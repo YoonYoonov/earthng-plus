@@ -674,3 +674,25 @@ Validation boundary: this environment has no Rust toolchain, so the crate and te
 Extended the Rust port with the upstream split45 surface sampler, normal-space LOD error metric and skirt-depth rule. These are exposed through bounded C ABI functions and Python `Kernels.far_normal_error()` / `Kernels.far_skirt_depth()` wrappers. Added Rust unit coverage for split45 sampling, steep-surface normal projection, skirt rules and the metric ABI.
 
 The current native kernel now supplies adaptive triangles plus the two LOD metrics needed by the full local mesh assembler. Palette precision/UV generation, DEM quantisation, sink calculation, full vertex/normal assembly and producer integration are still pending. CI runs are queued for the current branch head; they have not reported a result yet.
+
+
+## 2026-12-26 — Full local far-mesh assembly slice
+
+Compared the Rust implementation against the pinned upstream `server/farfield.py::build_tile`, `native/earthfast/src/farlocal.rs::build` and `native/earthfast/src/farglobal.rs` helpers.
+
+Added `rust/crates/kernels/src/far_mesh.rs`:
+- Calls the adaptive RTIN kernel and remaps only referenced source vertices into a compact indexed mesh.
+- Builds full-resolution DEM shading normals independently of simplified geometry.
+- Reproduces palette UV and planar tile UV generation.
+- Emits the four independent perimeter skirt runs used upstream, including their corner ownership and triangle winding.
+- Computes vertical and normal-space error against the half-spacing reference grid.
+- Supports optional height quantum rounding and optional sink measurement against the TerrainBlock lattice.
+- Uses the upstream rounded mean-height origin and skirt-depth rule.
+
+Added the bounded `earthng_far_local_mesh` C ABI and exposed it through `Kernels.far_local_mesh()` in `earthng/native_tool.py`. The Python wrapper returns compact NumPy arrays and mesh metrics, and accepts optional quantum and terrain-sink references.
+
+Added Rust tests for flat and curved tiles, UV/normal array alignment, skirts, error metrics, quantisation, sink calculation and the C ABI. Buffer capacities are bounded before writing.
+
+Remaining differences from the complete upstream path: adaptive vertex-budget retry (`fine_limit`), exact float16 palette-UV rounding, source image/colour-map texture generation, far-global clipped meshes and quadtree pack serialization are not implemented. Most importantly, `earthng-mapbuilder far` still writes the existing EGF1 raster and DDS products; it does not yet call this mesh builder. The active Lua clipmap is unchanged.
+
+Validation: no local Rust compiler is available. GitHub Actions runs for the feature branch are still queued, so compilation and test success are not yet confirmed. No new pack was generated and no in-game render was performed. Stable `development` remains untouched.

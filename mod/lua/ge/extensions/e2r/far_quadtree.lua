@@ -248,7 +248,6 @@ function M.balance(tiles, hasTile, cx, cy)
         stats.refined = stats.refined + 1
         changed = true
       else
-        stats.unresolved = stats.unresolved + 1
         -- Do not spin on an unavailable transition. This pack cannot balance it.
         break
       end

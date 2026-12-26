@@ -178,12 +178,90 @@ function M.select(cx, cy, opts)
     for i = i0, i1 do visit(maxLevel, i, j) end
   end
 
+  local balanceStats
+  selected, balanceStats = M.balance(selected, opts.has_tile, cx, cy)
   table.sort(selected, function(a, b)
     if a.level ~= b.level then return a.level < b.level end
     if a.j ~= b.j then return a.j < b.j end
     return a.i < b.i
   end)
-  return selected, refined
+  return selected, refined, balanceStats
+end
+
+-- Refine coarse neighbours until adjacent leaves differ by at most one LOD.
+-- Refinement preserves the parent's exact footprint and is only allowed when all
+-- four children are present in the local pack. Missing data never creates a hole.
+local function shareEdge(a, b)
+  local eps = 1e-7 * math.max(1, a.size or 1, b.size or 1)
+  local vertical = (abs(a.x1 - b.x0) <= eps or abs(b.x1 - a.x0) <= eps)
+    and math.min(a.y1, b.y1) - math.max(a.y0, b.y0) > eps
+  local horizontal = (abs(a.y1 - b.y0) <= eps or abs(b.y1 - a.y0) <= eps)
+    and math.min(a.x1, b.x1) - math.max(a.x0, b.x0) > eps
+  return vertical or horizontal
+end
+
+function M.balance(tiles, hasTile, cx, cy)
+  if type(tiles) ~= 'table' or type(hasTile) ~= 'function' then
+    return tiles, {refined = 0, unresolved = 0}
+  end
+  local result = {}
+  for i, tile in ipairs(tiles) do result[i] = tile end
+  local stats = {refined = 0, unresolved = 0}
+  local changed = true
+  local passes = 0
+  while changed and passes < 12 do
+    changed, passes = false, passes + 1
+    local coarseIndex
+    for i = 1, #result do
+      for j = i + 1, #result do
+        local a, b = result[i], result[j]
+        if abs(a.level - b.level) > 1 and shareEdge(a, b) then
+          coarseIndex = a.level > b.level and i or j
+          break
+        end
+      end
+      if coarseIndex then break end
+    end
+    if coarseIndex then
+      local parent = result[coarseIndex]
+      local childLevel, ci, cj = parent.level - 1, parent.i * 2, parent.j * 2
+      local children, complete = {}, true
+      for dy = 0, 1 do
+        for dx = 0, 1 do
+          local x, y = ci + dx, cj + dy
+          local ok, available = pcall(hasTile, childLevel, x, y)
+          if not ok or available ~= true then complete = false end
+          local size = M.tileSize(childLevel)
+          children[#children + 1] = {
+            level = childLevel, i = x, j = y,
+            key = nodeKey(childLevel, x, y),
+            x0 = x * size, y0 = y * size,
+            x1 = (x + 1) * size, y1 = (y + 1) * size,
+            size = size,
+            distance = tileDistance(x * size, y * size, (x + 1) * size, (y + 1) * size, cx, cy)
+          }
+        end
+      end
+      if complete then
+        table.remove(result, coarseIndex)
+        for _, child in ipairs(children) do result[#result + 1] = child end
+        stats.refined = stats.refined + 1
+        changed = true
+      else
+        stats.unresolved = stats.unresolved + 1
+        -- Do not spin on an unavailable transition. This pack cannot balance it.
+        break
+      end
+    end
+  end
+  for i = 1, #result do
+    for j = i + 1, #result do
+      if abs(result[i].level - result[j].level) > 1 and shareEdge(result[i], result[j]) then
+        stats.unresolved = stats.unresolved + 1
+      end
+    end
+  end
+  return result, stats
 end
 
 function M.validateCoverage(tiles, cx, cy, radius, samples)

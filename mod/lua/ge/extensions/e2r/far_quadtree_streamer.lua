@@ -249,10 +249,22 @@ local function submitWorkerReads(self, selected)
     self.stats.lastError = tostring(uvError or 'region colour UV transform is unavailable')
     return
   end
-  -- Match planQueue's nearest-first order so workers prepare the closest visible
-  -- terrain first, and GE Lua can create the most useful mesh as soon as it is ready.
+  -- Predict a short distance along the camera's recent ground-plane motion.
+  -- This only changes preparation priority inside the selected coverage; it never
+  -- expands readiness or makes an unselected tile eligible for visibility.
+  local prediction = self.cameraPrediction
   table.sort(candidates, function(a, b)
-    if a.distance ~= b.distance then return a.distance < b.distance end
+    local da, db = a.distance or math.huge, b.distance or math.huge
+    if prediction then
+      local function predictedDistance(tile)
+        local bounds = tile.record and tile.record.bounds
+        if type(bounds) ~= 'table' then return tile.distance or math.huge end
+        local cx, cy = (bounds[1] + bounds[3]) * 0.5, (bounds[2] + bounds[4]) * 0.5
+        return (cx - prediction.x) ^ 2 + (cy - prediction.y) ^ 2
+      end
+      da, db = predictedDistance(a), predictedDistance(b)
+    end
+    if da ~= db then return da < db end
     return a.key < b.key
   end)
   local submitted = 0
@@ -309,6 +321,24 @@ end
 function M:update(cameraX, cameraY)
   local updateStarted = clockMs()
   self.stats.dataCacheHitsLastUpdate = 0
+  cameraX, cameraY = tonumber(cameraX), tonumber(cameraY)
+  if cameraX and cameraY then
+    local previous = self.lastCamera
+    if previous then
+      local dt = math.max(0.001, math.min(0.25, (updateStarted - previous.time) / 1000))
+      local vx, vy = (cameraX - previous.x) / dt, (cameraY - previous.y) / dt
+      local speed = math.sqrt(vx * vx + vy * vy)
+      -- Ignore teleport-sized jumps and clamp prediction to a conservative 2 s.
+      if speed <= 250 then
+        local horizon = math.min(2.0, math.max(0.35, self.prefetchSeconds or 1.25))
+        self.cameraPrediction = {x = cameraX + vx * horizon, y = cameraY + vy * horizon,
+          speed = speed, horizon = horizon}
+      else
+        self.cameraPrediction = nil
+      end
+    end
+    self.lastCamera = {x = cameraX, y = cameraY, time = updateStarted}
+  end
   local selected, selectionStats = stream.selectAvailable(self.index, cameraX, cameraY,
     {radius = self.radius})
   if not selected then return nil, selectionStats end

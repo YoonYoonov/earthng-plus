@@ -90,3 +90,9 @@ This constrains same-lattice tile boundaries and reduces same-level T-junction r
 
 `earthng/far_tile_pack.py` now validates that both tiles sharing an edge have a finite positive skirt depth and that the shallower skirt exceeds the measured boundary height mismatch by at least 5 cm. The new regression test covers a mixed-LOD edge where the surface mismatch is within the allowed profile tolerance but the skirts are too shallow. This formalizes the current skirt-based crack fallback; it does not claim that mixed-LOD boundary topology has been stitched into a single conforming mesh.
 
+
+## 24. Bounded-memory offline far export
+
+`build_and_append_terrain_tiles` now has a validation pass and a serialization pass. The first pass retains only each tile's source surface grid and seam metadata, not its complete RTIN vertex/normal/UV/index buffers. After the full set passes seam validation, the second pass rebuilds and serializes one tile at a time. `append_tiles` writes each encoded member immediately and no longer holds a duplicate list of all payloads in addition to the manifest records.
+
+This deliberately trades a second DEM/native-kernel pass for lower peak geometry memory. Tests cover two builds per tile and verify that a seam failure leaves the ZIP untouched. The resumable country-part recorder still stores payload bytes in memory until its part is persisted; a disk-backed spool remains future work. CI and BeamNG validation are pending.

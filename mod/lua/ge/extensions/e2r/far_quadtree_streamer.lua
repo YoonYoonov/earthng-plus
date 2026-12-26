@@ -100,6 +100,11 @@ function M.new(config)
     meshOptions = {uvMode = uvMode, material = config.material, sink = config.sink,
       point = config.point, corner = config.corner, uv = config.uv, uvAt = config.uvAt},
     cache = {}, pending = {}, stats = {created = 0, removed = 0, failed = 0, missing = 0},
+    -- Keep decoded FFI tile arrays after a mesh leaves the scene. A bounded LRU
+    -- avoids repeated ZIP reads/parsing when the camera turns back without allowing
+    -- a long drive to retain every terrain tile ever visited.
+    dataCache = {}, dataCacheBytes = 0, dataCacheClock = 0,
+    dataCacheLimit = math.max(0, math.floor(tonumber(config.dataCacheBytes) or 134217728)),
     readTile = config.readTile,
     workerPool = config.workerPool,
     workerReadBudget = math.max(0, math.floor(tonumber(config.workerReadBudget) or 4)),
@@ -107,6 +112,49 @@ function M.new(config)
     visible = config.visible ~= false,
   }
   return setmetatable(self, {__index = M})
+end
+
+local function decodedTileBytes(tile)
+  if type(tile) ~= 'table' then return 0 end
+  local vertices, triangles = tonumber(tile.vertexCount) or 0, tonumber(tile.triangleCount) or 0
+  if vertices < 1 or triangles < 1 then return 0 end
+  -- positions + normals + both UV sets are ten float32 values per vertex;
+  -- triangle indices are three uint32 values per face.
+  return math.floor(vertices * 40 + triangles * 12)
+end
+
+local function takeDecoded(self, key)
+  local entry = self.dataCache[key]
+  if not entry then return nil end
+  self.dataCache[key] = nil
+  self.dataCacheBytes = math.max(0, self.dataCacheBytes - entry.bytes)
+  self.stats.dataCacheHits = (self.stats.dataCacheHits or 0) + 1
+  return entry.tile
+end
+
+local function cacheDecoded(self, key, tile)
+  local bytes = decodedTileBytes(tile)
+  local limit = self.dataCacheLimit or 0
+  if bytes <= 0 or bytes > limit then return false end
+  local previous = self.dataCache[key]
+  if previous then
+    self.dataCacheBytes = math.max(0, self.dataCacheBytes - previous.bytes)
+  end
+  self.dataCacheClock = self.dataCacheClock + 1
+  self.dataCache[key] = {tile = tile, bytes = bytes, used = self.dataCacheClock}
+  self.dataCacheBytes = self.dataCacheBytes + bytes
+  while self.dataCacheBytes > limit do
+    local oldestKey, oldest
+    for candidate, entry in pairs(self.dataCache) do
+      if not oldest or entry.used < oldest then oldestKey, oldest = candidate, entry.used end
+    end
+    if not oldestKey then break end
+    local removed = self.dataCache[oldestKey]
+    self.dataCache[oldestKey] = nil
+    self.dataCacheBytes = math.max(0, self.dataCacheBytes - removed.bytes)
+    self.stats.dataCacheEvictions = (self.stats.dataCacheEvictions or 0) + 1
+  end
+  return self.dataCache[key] ~= nil
 end
 
 local function collectWorkerReads(self)
@@ -176,7 +224,7 @@ local function submitWorkerReads(self, selected)
   local candidates = {}
   for _, tile in ipairs(selected) do
     local key = tile.key
-    if not self.cache[key] and not self.pending[key] and not self.readyFiles[key] then
+    if not self.cache[key] and not self.pending[key] and not self.readyFiles[key] and not self.dataCache[key] then
       candidates[#candidates + 1] = tile
     end
   end
@@ -246,9 +294,10 @@ function M:update(cameraX, cameraY)
   for _, tile in ipairs(plan.create) do
     local key = tile.key
     local readStarted = clockMs()
-    local decoded, readError
+    local decoded, readError = takeDecoded(self, key)
+    local fromDataCache = decoded ~= nil
     local hadStagedPayload = self.readyFiles[key] ~= nil
-    if self.workerPool then
+    if not decoded and self.workerPool then
       if self.readyFiles[key] then
         local ok
         ok, decoded, readError = pcall(readStagedTile, self, key, tile)
@@ -258,7 +307,7 @@ function M:update(cameraX, cameraY)
         -- the next frame instead of doing ZIP decompression on the render thread.
         decoded, readError = nil, 'waiting for background EGFT read'
       end
-    else
+    elseif not decoded then
       local read = self.readTile or function(descriptor, level, x, y)
         return self.reader.readTile(descriptor, level, x, y)
       end
@@ -267,6 +316,7 @@ function M:update(cameraX, cameraY)
       if not ok then readError, decoded = decoded, nil end
     end
     recordPhase(self.stats, 'read', clockMs() - readStarted)
+    if fromDataCache then self.stats.dataCacheHitsLastUpdate = (self.stats.dataCacheHitsLastUpdate or 0) + 1 end
     if decoded then
       local record = tile.record
       local meshStarted = clockMs()
@@ -284,7 +334,7 @@ function M:update(cameraX, cameraY)
           self.stats.failed = self.stats.failed + 1
           self.stats.lastError = tostring(made and 'engine adapter returned no object' or handle)
         else
-          self.cache[key] = {handle = handle, name = name, record = record, visible = false}
+          self.cache[key] = {handle = handle, name = name, record = record, decoded = decoded, visible = false}
           self.stats.created = self.stats.created + 1
         end
       end
@@ -353,6 +403,7 @@ function M:update(cameraX, cameraY)
         local deleted, deleteError = pcall(self.engine.destroy, self.engine, entry.handle)
         if deleted then
           self.cache[key] = nil
+          if entry.decoded then cacheDecoded(self, key, entry.decoded) end
           self.stats.removed = self.stats.removed + 1
           removedNow = removedNow + 1
         else
@@ -421,6 +472,10 @@ function M:update(cameraX, cameraY)
     and visibilityConsistent
   recordPhase(self.stats, 'remove', clockMs() - removeStarted)
   recordPhase(self.stats, 'update', clockMs() - updateStarted)
+  self.stats.dataCacheBytes = self.dataCacheBytes
+  self.stats.dataCacheTiles = 0
+  for _ in pairs(self.dataCache) do self.stats.dataCacheTiles = self.stats.dataCacheTiles + 1 end
+  self.stats.dataCacheLimit = self.dataCacheLimit
   self.stats.createBudget = self.createBudget
   self.stats.removeBudget = self.removeBudget
   return self.stats
@@ -484,6 +539,7 @@ function M:shutdown()
     end
   end
   self.pending, self.workerJobs, self.workerFiles, self.readyFiles = {}, {}, {}, {}
+  self.dataCache, self.dataCacheBytes = {}, 0
   return errors == 0, errors
 end
 
@@ -529,5 +585,8 @@ function M.newBeamNG(config)
   return M.new(copy)
 end
 
+-- Exposed for deterministic LRU tests; runtime callers use the stream lifecycle.
+M.cacheDecoded = cacheDecoded
+M.takeDecoded = takeDecoded
 M.beamNGEngine = beamNGEngine
 return M

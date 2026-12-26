@@ -206,3 +206,10 @@ This makes EGFT generation invocable when the required source DEM coverage and n
 ## 2026-12-26 — Installer validates NextGen runtime packaging
 
 The planet installer now verifies that the ZIP contains the quadtree selector, EGFT Lua reader, mesh adapter, stream planner and streamer, and that `world.lua` includes the NextGen preview integration hooks. A planet archive with the legacy far renderer and HUD markers but a missing NextGen runtime module now fails verification before installation. Added a test for both a complete runtime module set and a deliberately incomplete archive.
+
+
+## 2026-12-26 — Readiness-gated visible hand-off and rollback
+
+Added an explicit `extensions.e2r_world.setNextGenFarHandoffEnabled(true)` path. It refuses to switch unless hidden prewarm is active and the current camera selection has a non-empty, complete set of successfully created EGFT meshes, with no pending creation/removal or stale cached objects. The hand-off reveals the prepared NextGen meshes, resets the legacy far renderer, then applies the shared far visibility/fog envelope for the 80 km NextGen radius. The legacy renderer is suspended only after the new meshes are revealed. Disabling the hand-off hides NextGen first, restores the normal visibility envelope and lets the legacy renderer rebuild. Region changes and preview shutdown automatically roll back to the legacy renderer before discarding the old streamer. Empty tile selections are explicitly not considered ready. Added streamer regression tests for empty coverage and visibility failures.
+
+This is an opt-in engineering hand-off, not a public beta: actual material appearance, large-area coverage, frame-time impact and rollback behaviour still require BeamNG in-game validation. The default remains legacy-visible with NextGen hidden.

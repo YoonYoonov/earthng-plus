@@ -374,3 +374,13 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - File parsing rejects truncated arrays, trailing bytes, mismatched tile identity, invalid counts, non-finite geometry and out-of-range indices.
 - Added LuaJIT tests for bounded-piece encoding, direct file-backed parsing, geometry round-trip and truncated/trailing payload rejection.
 - Runtime memory and frame-time improvements remain unmeasured in BeamNG. The FFI arrays and final BeamNG mesh structures still coexist during scene-object creation, so this removes a redundant full-payload string but does not eliminate all geometry duplication.
+
+
+## Camera-motion-aware far tile preparation priority
+
+- The streamer tracks consecutive region-local camera positions and estimates bounded ground-plane velocity.
+- A short prediction horizon (default 1.25 s, hard-capped at 2 s) is used to prioritize worker preparation among tiles already selected by the current coverage selector.
+- Teleport-sized camera jumps and implausible speeds clear the prediction rather than creating a misleading forward vector.
+- This is deliberately a scheduling hint only: it does not expand selected coverage, count speculative tiles as ready, or reveal meshes outside the current selection.
+- Added a regression test for forward prediction, the bounded horizon and teleport reset.
+- True out-of-envelope speculative prefetch remains a separate future stage; runtime performance has not yet been measured.

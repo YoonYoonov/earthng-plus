@@ -1098,7 +1098,7 @@ def build_place(place, mods, root=ROOT, **options):
 
 def _build_place(place, mods, root=ROOT, look=None, include=None, box=None, jobs=None,
                  landing=None, by_id=None, emit=print, cancel=None, progress=None, local_dem=False,
-                 road_register=False, section=None, allow_pbf=False):
+                 road_register=False, section=None, allow_pbf=False, nextgen_far_level=None):
     """Download sources if needed and write the country zip, then copy it into mods.
     allow_pbf: the user agreed to download the country's PBF (tile_source).
     local_dem: burn the Estonian Land Board's 10 m LiDAR terrain into the elevation tiles.
@@ -1171,14 +1171,15 @@ def _build_place(place, mods, root=ROOT, look=None, include=None, box=None, jobs
                 map_data = None
         try:
             return _build_rest(place, mods, root, look, include, jobs, landing, emit, cancel, stage, slug_id, tiles,
-                               index, map_data, map_job, local_dem, road_register, section, ahead)
+                               index, map_data, map_job, local_dem, road_register, section, ahead,
+                               nextgen_far_level)
         finally:
             if map_job is not None:
                 map_job.stop()
 
 
 def _build_rest(place, mods, root, look, include, jobs, landing, emit, cancel, stage, slug_id, tiles, index,
-                map_data, map_job, local_dem, road_register, section, ahead=None):
+                map_data, map_job, local_dem, road_register, section, ahead=None, nextgen_far_level=None):
     import sysmem
     dem = Path(root) / 'out' / 'world' / 'cache'
     with stage('Elevation'):
@@ -1194,7 +1195,7 @@ def _build_rest(place, mods, root, look, include, jobs, landing, emit, cancel, s
     work = Path(root) / 'out' / 'world'
     if section is None and PACK_JOB:
         return _pack_rest(place, mods, root, look, include, jobs, landing, emit, cancel, stage, slug_id, tiles,
-                          index, map_data, map_job, road_register, dem, work)
+                          index, map_data, map_job, road_register, dem, work, nextgen_far_level)
     emit('region index')
     with stage('Region index'):
         # The index pool dies in the detached Map Builder window. A section is the same
@@ -1236,7 +1237,7 @@ def _build_rest(place, mods, root, look, include, jobs, landing, emit, cancel, s
                        'look': look, 'include': include,
                        # Same mapped POIs and runtime details as the Kyiv oblast experiment.
                        'rich_data': True, 'experiments': {'detail': True, 'shopfront': True},
-                       'require_far': True,
+                       'require_far': True, 'nextgen_far_level': nextgen_far_level,
                        'map_data': None if map_data is None else str(map_data),
                        'photo_index': str(photo_index),
                        'work': str(work), 'result': str(export_path), 'credits': credits,
@@ -1273,7 +1274,7 @@ def _credits(index, dem, road_register):
 
 
 def _pack_rest(place, mods, root, look, include, jobs, landing, emit, cancel, stage, slug_id, tiles, index,
-               map_data, map_job, road_register, dem, work):
+               map_data, map_job, road_register, dem, work, nextgen_far_level=None):
     """Index, export and install of a whole country with the index and the export in one job.
     The map imagery and the map detail run beside it from the first second; the job waits for
     them only to write them at its end (they stood before the cells: 6-14 min for Ukraine)."""
@@ -1320,7 +1321,8 @@ def _pack_rest(place, mods, root, look, include, jobs, landing, emit, cancel, st
                        'look': look, 'include': include,
                        # Same mapped POIs and runtime details as the Kyiv oblast experiment.
                        'rich_data': True, 'experiments': {'detail': True, 'shopfront': True},
-                       'require_far': True, 'work': str(work), 'result': str(result_path), 'credits': credits,
+                       'require_far': True, 'nextgen_far_level': nextgen_far_level,
+                       'work': str(work), 'result': str(result_path), 'credits': credits,
                        'section': None},
                       seen, cancel)
         result = json.loads(result_path.read_text(encoding='utf-8'))

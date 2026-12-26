@@ -13,7 +13,7 @@
 /// Evaluate the alternating split45 surface at a fractional grid coordinate.
 /// This is the same triangle selection used by the upstream far-field surface sampler.
 pub fn surface_at_split45(grid: &[f64], n: usize, gx: f64, gy: f64) -> Result<f64, &'static str> {
-    if n < 2 || grid.len() != n * n || !gx.is_finite() || !gy.is_finite() {
+    if n < 2 || n > 513 || grid.len() != n * n || !gx.is_finite() || !gy.is_finite() {
         return Err("invalid split45 surface grid or coordinate");
     }
     let last = (n - 2) as isize;
@@ -39,7 +39,7 @@ pub fn surface_at_split45(grid: &[f64], n: usize, gx: f64, gy: f64) -> Result<f6
 /// Maximum vertical deviation projected onto the local surface normal.
 /// On steep terrain this measures the apparent sideways face displacement.
 pub fn normal_error(reference: &[f64], model: &[f64], n: usize, spacing: f64) -> Result<f64, &'static str> {
-    if n < 2 || reference.len() != n * n || model.len() != n * n || !spacing.is_finite() || spacing <= 0.0 {
+    if n < 2 || n > 513 || reference.len() != n * n || model.len() != n * n || !spacing.is_finite() || spacing <= 0.0 {
         return Err("normal error expects matching square grids and positive spacing");
     }
     let mut worst = 0.0f64;
@@ -346,6 +346,22 @@ mod ffi_tests {
     }
 
     #[test]
+    #[test]
+    fn ctypes_abi_exposes_normal_error_and_skirt_depth() {
+        let reference = [10.0f64; 9];
+        let model = [0.0f64; 9];
+        let mut normal = 0.0;
+        let status = unsafe {
+            super::earthng_far_normal_error(3, reference.as_ptr(), model.as_ptr(), 1.0, &mut normal)
+        };
+        assert_eq!(status, 0);
+        assert!((normal - 10.0).abs() < 1e-10);
+        let mut depth = 0.0;
+        let status = unsafe { super::earthng_far_skirt_depth(256.0, 0.0, &mut depth) };
+        assert_eq!(status, 0);
+        assert!((depth - 5.12).abs() < 1e-10);
+    }
+
     fn ctypes_abi_rejects_short_output_buffers() {
         let n = 9usize;
         let heights = vec![0.0; n * n];

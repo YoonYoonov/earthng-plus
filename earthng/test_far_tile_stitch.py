@@ -101,6 +101,38 @@ class MixedLodStitchTests(unittest.TestCase):
         np.testing.assert_array_equal(coarse["mesh"]["positions"], before)
 
 
+
+    def test_all_four_edge_orientations_receive_fine_samples(self):
+        cases = [
+            ("minx", (-2.0, 0.0, 0.0, 2.0), (0.0, 1.0), 0.0),
+            ("maxx", (4.0, 0.0, 6.0, 2.0), (4.0, 1.0), 1.0),
+            ("miny", (0.0, -2.0, 2.0, 0.0), (1.0, 0.0), 1.0),
+            ("maxy", (0.0, 4.0, 2.0, 6.0), (1.0, 4.0), 5.0),
+        ]
+        for side, fine_bounds, inserted_xy, expected_z in cases:
+            with self.subTest(side=side):
+                coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
+                fine = tile(4, fine_bounds, [100.0, 101.0, 102.0])
+                surface = fine["mesh"]["surface"]
+                pos = fine["mesh"]["positions"]
+                if side == "minx":
+                    surface[:, 2] = [100.0, 101.0, 102.0]
+                    pos[[2, 5, 8], 2] = [0.0, 1.0, 2.0]
+                elif side == "maxx":
+                    surface[:, 0] = [100.0, 101.0, 102.0]
+                    pos[[0, 3, 6], 2] = [0.0, 1.0, 2.0]
+                elif side == "miny":
+                    surface[2, :] = [100.0, 101.0, 102.0]
+                    pos[[6, 7, 8], 2] = [0.0, 1.0, 2.0]
+                else:
+                    surface[0, :] = [104.0, 105.0, 106.0]
+                    pos[[0, 1, 2], 2] = [4.0, 5.0, 6.0]
+                stitch_tile(coarse, [fine])
+                self.assertTrue(any(abs(p[0]-inserted_xy[0])<1e-8
+                                    and abs(p[1]-inserted_xy[1])<1e-8
+                                    and abs(p[2]-expected_z)<1e-8
+                                    for p in coarse["mesh"]["positions"]))
+
     def test_multiple_fine_neighbours_expand_one_coarse_edge(self):
         coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
         lower = tile(4, (4.0, 0.0, 6.0, 2.0), [100.0, 101.0, 102.0])

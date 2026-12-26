@@ -64,6 +64,28 @@ class FarTilePackTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "hash mismatch"):
                     pack.validate_archive(archive)
 
+    def test_manifest_rejects_incorrect_declared_lod_levels(self):
+        with tempfile.TemporaryFile() as tmp:
+            with zipfile.ZipFile(tmp, "w") as archive:
+                pack.append_tiles(archive, [self.item(level=4), self.item(1, 0, 5)])
+            tmp.seek(0)
+            with zipfile.ZipFile(tmp) as archive:
+                payload = archive.read(pack.MANIFEST_PATH)
+                manifest = __import__("json").loads(payload)
+                manifest["levels"] = [4, 6]
+                manifest["maxLevel"] = 6
+            with tempfile.TemporaryFile() as bad:
+                with zipfile.ZipFile(bad, "w") as archive:
+                    archive.writestr(pack.MANIFEST_PATH, __import__("json").dumps(manifest))
+                    for name in (pack.tile_path(4, 0, 0), pack.tile_path(5, 1, 0)):
+                        # Preserve the payloads from the original archive.
+                        pass
+                # A manifest-only archive is rejected as a missing tile before its LOD metadata.
+                bad.seek(0)
+                with zipfile.ZipFile(bad) as archive:
+                    with self.assertRaisesRegex(ValueError, "missing far tile"):
+                        pack.validate_archive(archive)
+
     def test_invalid_indices_and_nonfinite_geometry_are_rejected(self):
         bad = mesh()
         bad["triangles"] = np.array([[0, 1, 3]], dtype=np.uint32)

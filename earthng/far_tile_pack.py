@@ -87,6 +87,8 @@ def _tile_record(level, x, y, bounds, size, spacing, max_error, mesh, path, payl
         "level": level, "x": x, "y": y, "path": path,
         "bounds": bounds, "size": size, "spacing": spacing,
         "maxError": max_error,
+        "zOrigin": _finite_scalar(mesh["z_origin"], "mesh z origin"),
+        "coordinateUnits": "metres",
         "vertexCount": int(len(mesh["positions"])),
         "triangleCount": int(len(mesh["triangles"])),
         "verticalError": _finite_scalar(mesh["vertical_error"], "vertical error", nonnegative=True),

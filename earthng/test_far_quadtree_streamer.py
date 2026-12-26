@@ -132,6 +132,47 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertEqual(engine.visible[engine.created[1].name], True)
         self.assertLessEqual(stats.created, 1)
 
+    def test_hidden_preload_does_not_reveal_new_meshes(self):
+        descriptor, manifest = self.fixture()
+        engine = self.lua.execute("""
+          local E = {created = {}, visible = {}}
+          function E:create(name, mesh, position)
+            local obj = {name = name}; self.created[#self.created + 1] = obj; return obj
+          end
+          function E:setVisible(obj, visible) self.visible[obj.name] = visible end
+          function E:destroy(obj) end
+          return E
+        """)
+        tile_payload = self.lua.execute("""
+          local ffi = require('ffi')
+          return {
+            level = 2, x = 0, y = 0, vertexCount = 3, triangleCount = 1,
+            positions = ffi.new('float[9]', {0,0,0, 100,0,0, 0,100,0}),
+            normals = ffi.new('float[9]', {0,0,1, 0,0,1, 0,0,1}),
+            paletteUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            planarUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            indices = ffi.new('uint32_t[3]', {0,1,2})
+          }
+        """)
+        read = self.lua.eval("function(payload) return function() return payload end end")(tile_payload)
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "material": "e2rfar_grass", "radius": 120,
+            "createBudget": 1, "visible": False, "readTile": read,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        stats, update_error = instance.update(instance, 0, 0)
+        self.assertIsNone(update_error)
+        self.assertEqual(stats.created, 1)
+        self.assertEqual(len(engine.visible), 0)
+        self.assertFalse(instance.visible)
+        ok, errors = instance.setVisible(instance, True)
+        self.assertTrue(ok)
+        self.assertEqual(errors, 0)
+        self.assertTrue(instance.visible)
+        self.assertTrue(engine.visible[engine.created[1].name])
+
     def test_retries_failed_reads_and_does_not_cache_partial_objects(self):
         descriptor, manifest = self.fixture()
         engine = self.lua.execute("""

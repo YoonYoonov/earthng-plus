@@ -755,5 +755,65 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertIsNone(instance.cameraPrediction)
 
 
+    def test_speculative_prefetch_stays_hidden_and_does_not_block_selected_readiness(self):
+        descriptor, manifest = self.fixture()
+        engine = self.lua.execute("""
+          local E = {}
+          function E:create(name, mesh, position) error('speculative tile must not create a scene mesh') end
+          function E:setVisible(obj, visible) end
+          function E:destroy(obj) end
+          return E
+        """)
+        support = self.lua.execute("""
+          local pool = {submitted = {}, forgotten = {}}
+          function pool.submit(args)
+            self.submitted[#self.submitted + 1] = args
+            return #self.submitted
+          end
+          function pool.parts(id) return {} end
+          function pool.cancel(id) end
+          function pool.forget(path) self.forgotten[#self.forgotten + 1] = path end
+          return pool
+        """)
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "workerPool": support, "workerReadBudget": 2, "prefetchBudget": 1,
+            "prefetchRadius": 500, "material": "e2rfar_grass",
+            "radius": 120, "visible": False,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        instance.cache["current"] = self.lua.table_from({
+            "handle": self.lua.table(), "name": "current",
+            "record": self.lua.table(), "visible": False,
+        })
+        instance.lastCamera = self.lua.table_from({
+            "x": 0, "y": 0, "time": self.lua.eval("os.clock() * 1000") - 1000,
+        })
+        stream = self.lua.eval("require('ge.extensions.e2r.far_quadtree_stream')")
+        stream.selectAvailable = self.lua.eval("""
+          function(index, x, y, opts)
+            local function tile(key, i, distance)
+              return {{key = key, level = 2, i = i, j = 0, distance = distance,
+                record = {bounds = {i * 1024, 0, (i + 1) * 1024, 1024}, zOrigin = 0}}}
+            end
+            if x >= 100 then return tile('ahead', 1, 0), {missing = 0, availableCount = 1} end
+            return tile('current', 0, 0), {missing = 0, availableCount = 1}
+          end
+        """)
+        stats, update_error = instance.update(instance, 20, 0)
+        self.assertIsNone(update_error)
+        self.assertTrue(stats.ready)
+        self.assertEqual(stats.selected, 1)
+        self.assertEqual(stats.selectedCached, 1)
+        self.assertEqual(stats.pending, 1)
+        self.assertEqual(stats.prefetchCandidates, 1)
+        self.assertEqual(stats.prefetchSubmitted, 1)
+        self.assertEqual(len(support.submitted), 1)
+        self.assertEqual(support.submitted[1].i, 2)
+        self.assertEqual(support.submitted[1].j, 1)
+        self.assertEqual(len(engine and []), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

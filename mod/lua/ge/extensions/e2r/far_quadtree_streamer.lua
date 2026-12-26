@@ -108,6 +108,10 @@ function M.new(config)
     readTile = config.readTile,
     workerPool = config.workerPool,
     workerReadBudget = math.max(0, math.floor(tonumber(config.workerReadBudget) or 4)),
+    -- Speculative reads are a small, lower-priority tail behind selected visible tiles.
+    prefetchRadius = math.max(0, tonumber(config.prefetchRadius) or 12000),
+    prefetchBudget = math.max(0, math.floor(tonumber(config.prefetchBudget) or 1)),
+    prefetchMaxSpeed = math.max(0, tonumber(config.prefetchMaxSpeed) or 250),
     workerJobs = {}, workerFiles = {}, readyFiles = {},
     visible = config.visible ~= false,
   }
@@ -196,9 +200,10 @@ local function collectWorkerReads(self)
   end
 end
 
-local function discardUnselectedWorkerReads(self, selected)
+local function discardUnselectedWorkerReads(self, selected, prefetched)
   local wanted = {}
   for _, tile in ipairs(selected) do wanted[tile.key] = true end
+  for _, tile in ipairs(prefetched or {}) do wanted[tile.key] = true end
   local pool = self.workerPool
   for key, id in pairs(self.workerJobs) do
     if not wanted[key] then
@@ -234,7 +239,7 @@ local function workerUVTransform(self)
   return {u0 = u0, v0 = v0, ux = ux - u0, vx = vx - v0, uy = uy - u0, vy = vy - v0}
 end
 
-local function submitWorkerReads(self, selected)
+local function submitWorkerReads(self, selected, prefetched)
   local pool = self.workerPool
   if not pool or type(pool.submit) ~= 'function' or self.workerReadBudget <= 0 then return end
   local candidates = {}
@@ -268,35 +273,57 @@ local function submitWorkerReads(self, selected)
     return a.key < b.key
   end)
   local submitted = 0
-  for _, tile in ipairs(candidates) do
-    if submitted >= self.workerReadBudget then break end
+  local function submit(tile, speculative)
     local key = tile.key
+    if self.cache[key] or self.pending[key] or self.readyFiles[key] or self.dataCache[key] then
+      return true
+    end
     local path, pathError = self.reader.tilePath(self.descriptor, tile.level, tile.i, tile.j)
     if not path then
-      self.stats.failed = self.stats.failed + 1
-      self.stats.lastError = tostring(pathError)
-    else
-      local record = tile.record
-      local ok, id = pcall(pool.submit, {
-        kind = 'farPrepare', source = path,
-        i = tile.level, j = tile.i, k = tile.j,
-        record = {bounds = record.bounds, zOrigin = record.zOrigin},
-        sink = self.meshOptions and self.meshOptions.sink,
-        uvMode = self.meshOptions and self.meshOptions.uvMode,
-        uvTransform = uvTransform,
-      })
-      if ok and id then
-        self.pending[key], self.workerJobs[key] = true, id
-        submitted = submitted + 1
-        self.stats.workerSubmitted = (self.stats.workerSubmitted or 0) + 1
-      elseif not ok then
-        self.stats.lastError = tostring(id)
-      else
-        -- No idle worker right now. Leave the tile queued; never fall back to
-        -- synchronous archive IO while a worker pool is configured.
-        break
+      if not speculative then
+        self.stats.failed = self.stats.failed + 1
+        self.stats.lastError = tostring(pathError)
       end
+      return true
     end
+    local record = tile.record
+    local ok, id = pcall(pool.submit, {
+      kind = 'farPrepare', source = path,
+      i = tile.level, j = tile.i, k = tile.j,
+      record = {bounds = record.bounds, zOrigin = record.zOrigin},
+      sink = self.meshOptions and self.meshOptions.sink,
+      uvMode = self.meshOptions and self.meshOptions.uvMode,
+      uvTransform = uvTransform,
+    })
+    if ok and id then
+      self.pending[key], self.workerJobs[key] = true, id
+      submitted = submitted + 1
+      self.stats.workerSubmitted = (self.stats.workerSubmitted or 0) + 1
+      if speculative then
+        self.stats.prefetchSubmitted = (self.stats.prefetchSubmitted or 0) + 1
+      end
+      return true
+    elseif not ok then
+      self.stats.lastError = tostring(id)
+      return true
+    end
+    -- No idle worker. Keep the remaining candidates queued for a later frame.
+    return false
+  end
+  for _, tile in ipairs(candidates) do
+    if submitted >= self.workerReadBudget then break end
+    if not submit(tile, false) then return end
+  end
+  -- Prefetch is strictly lower priority and gets its own tiny cap. Its payloads
+  -- are staged only; the GE thread creates meshes only after the tile enters the
+  -- current selector result. A speculative read can never make the region ready.
+  local speculativeSubmitted = 0
+  for _, tile in ipairs(prefetched or {}) do
+    if submitted >= self.workerReadBudget
+        or speculativeSubmitted >= self.prefetchBudget then break end
+    local before = submitted
+    if not submit(tile, true) then break end
+    if submitted > before then speculativeSubmitted = speculativeSubmitted + 1 end
   end
 end
 
@@ -343,8 +370,29 @@ function M:update(cameraX, cameraY)
     {radius = self.radius})
   if not selected then return nil, selectionStats end
   collectWorkerReads(self)
-  discardUnselectedWorkerReads(self, selected)
-  submitWorkerReads(self, selected)
+  local prefetched = {}
+  local prediction = self.cameraPrediction
+  if prediction and prediction.speed >= 2 and self.prefetchRadius > 0
+      and prediction.speed <= self.prefetchMaxSpeed then
+    local ahead, aheadStats = stream.selectAvailable(self.index, prediction.x, prediction.y,
+      {radius = self.prefetchRadius})
+    if ahead then
+      local selectedKeys = {}
+      for _, tile in ipairs(selected) do selectedKeys[tile.key] = true end
+      table.sort(ahead, function(a, b)
+        if a.distance ~= b.distance then return a.distance < b.distance end
+        return a.key < b.key
+      end)
+      for _, tile in ipairs(ahead) do
+        if not selectedKeys[tile.key] then
+          prefetched[#prefetched + 1] = tile
+        end
+      end
+    end
+  end
+  discardUnselectedWorkerReads(self, selected, prefetched)
+  submitWorkerReads(self, selected, prefetched)
+  self.stats.prefetchCandidates = #prefetched
 
   local cacheKeys = {}
   for key in pairs(self.cache) do cacheKeys[key] = true end

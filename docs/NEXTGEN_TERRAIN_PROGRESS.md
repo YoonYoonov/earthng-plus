@@ -161,3 +161,10 @@ Known limits / required follow-up:
 ## 2026-12-26 — Mixed-LOD cache invalidation
 
 Added `far_tile_stitch` to the country builder's `_PART_CODE` fingerprint. Before this fix, a cached region part could be reused after the stitcher changed because the stitcher module itself was not included in the cache key. That could silently ship pre-stitch EGFT tiles even though the source code had been updated. A regression assertion now verifies the stitcher is a build dependency. Existing part payloads remain safe: their cache key changes and the affected region is rebuilt. This does not alter `development` or the stable runtime.
+
+
+## 2026-12-26 — Partial mixed-LOD edge overlap
+
+A source review found that the first stitcher implementation filtered coarse boundary vertices to the fine-neighbour overlap itself. For a partial overlap whose interval falls between two coarse lattice knots, that can leave only one coarse vertex and incorrectly reject an otherwise valid 2:1 transition. The stitcher now retains the coarse vertices bracketing the overlap, while still inserting only fine-neighbour samples inside the shared interval. Added a regression fixture with a fine tile covering only the middle half of a coarse edge; it checks the canonical endpoints and midpoint are present and all triangle indices remain valid.
+
+The same review found that far_tile_stitch.py was missing from the country builder's _PART_CODE cache fingerprint. It is now included, with a regression assertion, so cached region packs cannot silently reuse pre-stitch geometry after the stitcher changes. These are source-level fixes only; CI and in-game validation are still pending.

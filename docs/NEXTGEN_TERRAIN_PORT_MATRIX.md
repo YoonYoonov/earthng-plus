@@ -65,3 +65,10 @@ The streamer also exposes `setVisible(bool)` for later controlled A/B work; the 
 The Lua index validates tile keys against the declared level set and selects over `minLevel..maxLevel`, allowing the existing quadtree selector to choose a finer LOD near the camera and coarser LOD farther away. Legacy single-level manifests are still accepted. Levels without complete DEM coverage are omitted rather than represented by empty or fabricated tiles. A large country may need a coarser finest-level setting to stay within the 10,000-tile per-level planning cap.
 
 This is the first offline multi-level hierarchy, not yet proof of seamless visible transitions. The hidden BeamNG prewarm remains default-off; visible switching still waits on coverage, seam, and performance validation.
+
+
+## 20. Coverage-aware parent fallback
+
+The quadtree selector now checks the availability of all four immediate children before refining a parent. The manifest-backed stream index provides the lookup. If even one child is missing, a complete parent remains selected, preventing a partial four-child replacement from exposing a coverage hole. A Lua regression test covers a complete L6 parent with only three L5 children.
+
+This is a coverage guard, not a complete crack-free transition system. Vertical edge agreement, skirt visibility/material behaviour, cross-region seams and live visible hand-off remain separate validation gates.

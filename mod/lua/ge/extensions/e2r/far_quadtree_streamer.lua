@@ -176,6 +176,21 @@ function M.newBeamNG(config)
   local point, corner, uv = far.meshConstructors()
   local copy = {}
   for key, value in pairs(config) do copy[key] = value end
+  -- native.farSource().region is the validated runtime region object. The pack
+  -- reader needs a compact descriptor, while the colour binding needs the full
+  -- region object owned by far.lua.
+  if copy.region and not copy.descriptor then
+    local runtimeRegion = copy.region
+    local sourceDescriptor = runtimeRegion.descriptor
+    local regionData = runtimeRegion.data
+    if type(sourceDescriptor) == 'table' and type(regionData) == 'table' then
+      copy.descriptor = {
+        id = sourceDescriptor.id,
+        manifest = sourceDescriptor.manifest,
+        farQuadtree = regionData.farQuadtree or sourceDescriptor.farQuadtree,
+      }
+    end
+  end
   copy.point = copy.point or point
   copy.corner = copy.corner or corner
   copy.uv = copy.uv or uv

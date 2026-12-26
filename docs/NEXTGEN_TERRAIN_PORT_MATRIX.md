@@ -130,3 +130,8 @@ The country region exporter now accepts `nextgen_far_level`; the CLI exposes `--
 The quadtree lattice is anchored to projected world coordinates using each frame's UTM origin, so region frames in the same CRS can share tile keys. Region pack members are recorded in the existing resumable-part cache and replayed with their original ZIP storage mode. The higher-level `country_fetch.build_place(..., nextgen_far_level=...)` API forwards the opt-in through both streaming pack and separate export jobs.
 
 Automated tests have been added for namespaced archive validation, world anchoring, country-builder opt-in generation and part replay. This does not yet activate runtime rendering: EGFT Lua loading, quadtree selector integration, versioned asset manifest checks and installer support remain outstanding. The old EGF1 writer and default build path are unchanged.
+
+
+## 12. Lua EGFT reader
+
+Added `mod/lua/ge/extensions/e2r/far_tile_pack.lua` as a LuaJIT FFI decoder for EGFT v1. It checks header/version/flags, tile identity, geometry bounds, exact payload length, finite vertex attributes and index ranges, and resolves paths under the owning country pack using the region descriptor. This is intentionally not wired into the active renderer yet. The selector still needs a bounded tile cache, camera-to-world-grid key conversion, manifest lookup, mesh/material conversion and safe swap/removal budgets.

@@ -1555,11 +1555,15 @@ def main():
                         'as its own zip; list them with the sections command')
     parser.add_argument('--road-register', action='store_true',
                         help='Estonia: state road widths, shoulders and guard rails from the road register')
+    parser.add_argument('--nextgen-far-level', type=int, choices=range(10),
+                        help='export offline NextGen far terrain from this finest LOD through L9 (0-9)')
     for slot in looks.SLOTS:
         parser.add_argument(f'--{slot}', default='')
     for key, _label, _default in looks.LAYERS:
         parser.add_argument(f'--no-{key}', dest=f'no_{key}', action='store_true')
     args = parser.parse_args()
+    if args.nextgen_far_level is not None and args.command != 'build':
+        parser.error('--nextgen-far-level is only valid with the build command')
     if args.command == 'places':
         found = places.search(places.load_index(ROOT, args.refresh_index), args.query)
         for place in found:
@@ -1630,14 +1634,16 @@ def main():
     if plan:
         custom = args.block or any(getattr(args, slot) for slot in looks.SLOTS)
         paths = selection_build.build(plan, index, args.mods, ROOT, look=looks.canonical(base) if custom else None,
-                                      include=include, jobs=args.jobs or None, allow_pbf=True)
+                                      include=include, jobs=args.jobs or None, allow_pbf=True,
+                                      nextgen_far_level=args.nextgen_far_level)
         for path in paths:
             print(path)
         return
     built = build_place(place, args.mods, look=looks.canonical(base), include=include,
                         box=args.box, jobs=args.jobs or None, by_id=index,
                         landing=tuple(args.landing) if args.landing else None,
-                        local_dem=args.local_dem, road_register=args.road_register, section=section)
+                        local_dem=args.local_dem, road_register=args.road_register, section=section,
+                        nextgen_far_level=args.nextgen_far_level)
     print(built)
 
 

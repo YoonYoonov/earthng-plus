@@ -1,0 +1,82 @@
+name: NextGen Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/nextgen-terrain]
+    paths:
+      - 'earthng/**'
+      - 'rust/**'
+      - 'requirements-fast.txt'
+      - '.github/workflows/nextgen-windows-app.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.2'
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build standalone Windows app with embedded NextGen builder
+        run: python earthng/prepare_app.py --out out/nextgen-app
+
+      - name: Verify the embedded builder payload
+        shell: pwsh
+        run: |
+          @'
+          import hashlib, io, json, pathlib, zipfile
+
+          exe = pathlib.Path("out/nextgen-app/EarthNG.exe").read_bytes()
+          magic = b"EARTHNG-RUNTIME1"
+          if not exe.endswith(magic):
+              raise SystemExit("EarthNG.exe runtime trailer is missing")
+          length_at = len(exe) - len(magic) - 8
+          payload_size = int.from_bytes(exe[length_at:length_at + 8], "little")
+          digest_at = length_at - 32
+          payload_at = digest_at - payload_size
+          if payload_at < 2 or hashlib.sha256(exe[payload_at:digest_at]).digest() != exe[digest_at:length_at]:
+              raise SystemExit("Embedded runtime checksum/length is invalid")
+          with zipfile.ZipFile(io.BytesIO(exe[payload_at:digest_at])) as runtime:
+              names = set(runtime.namelist())
+              required = {
+                  "BUILD_INFO.json",
+                  "earthng/country_fetch.py",
+                  "earthng/build_country.py",
+                  "earthng/mapterhorn_dem.py",
+                  "earthng/mapterhorn_coverage.py",
+                  "earthng/mapterhorn_pmtiles.py",
+                  "earthng/mapterhorn_regional.py",
+                  "earthng/mapterhorn_ground.py",
+                  "earthng/mapterhorn_vertical.py",
+                  "earthng/mapterhorn_class.py",
+              }
+              missing = sorted(required - names)
+              if missing:
+                  raise SystemExit("NextGen builder modules missing from EXE: " + ", ".join(missing))
+              info = json.loads(runtime.read("BUILD_INFO.json"))
+              if info.get("sourceCommit") != "${{ github.sha }}":
+                  raise SystemExit("Embedded source commit does not match this workflow revision")
+              print("Embedded builder verified:", info)
+          '@ | python -
+          if (-not (Test-Path out/nextgen-app/EarthNG.json)) {
+            throw "EarthNG.json manifest was not generated"
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EarthNG-NextGen-Windows-${{ github.sha }}
+          path: |
+            out/nextgen-app/EarthNG.exe
+            out/nextgen-app/EarthNG.json
+          if-no-files-found: error
+          retention-days: 14

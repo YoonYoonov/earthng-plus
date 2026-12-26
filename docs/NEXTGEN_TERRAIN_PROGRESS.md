@@ -136,3 +136,23 @@ The next implementation is an offline coarse-edge constraint pass, not a larger 
 The acceptance gate must include a 2:1 coarse/fine fixture with curved shared elevation, multiple fine tiles along one coarse edge, partial edge overlap, negative projected coordinates, all four edge orientations, and corner adjacency. Tests must assert identical world-space edge vertex coordinates and heights on both sides, no T-junction along the shared interval, valid triangle winding/indices, and deterministic byte-for-byte output. The current seam/skirt checks remain in place as an independent source-profile safety gate.
 
 No transition topology is implemented by this design note. Runtime preview remains hidden and the legacy renderer remains visible until implementation, CI, and BeamNG visual/performance checks pass.
+
+
+## 2026-12-26 — First mixed-LOD boundary stitcher
+
+Implemented the first offline geometry pass in `earthng/far_tile_stitch.py` and integrated it into the second pass of `build_and_append_terrain_tiles`.
+
+- The first pass retains each tile's compact sampled surface grid, skirt depth, and z-origin for seam validation and neighbour lookup.
+- During the second pass, each full mesh is rebuilt individually. A coarse tile finds finer neighbours sharing a positive-length edge interval in projected-world bounds.
+- Fine-neighbour boundary samples are converted into the coarse tile's local XY coordinates. Existing coarse boundary vertices are snapped to the fine neighbour's canonical absolute DEM elevations; fine-only samples are inserted with interpolated normals, palette UVs and planar UVs.
+- Every incident coarse boundary triangle is split into a winding-preserving fan over the expanded edge chain.
+- Old skirts are removed and regenerated from the expanded complete perimeter. The EGFT v1 payload and Lua reader remain unchanged.
+- Conflicting canonical heights from two fine neighbours are rejected rather than silently choosing one.
+
+Tests added in `earthng/test_far_tile_stitch.py` for a 2:1 coarse/fine shared edge, inserted fine sample, snapping existing coarse knots, winding/index validity, unchanged same-level neighbours, and negative projected coordinates.
+
+Known limits / required follow-up:
+- This is the first implementation slice, not yet a fully validated production stitcher. The new tests and integration have not been executed in this session; CI must pass before relying on it.
+- Add explicit fixtures for all four edge orientations, multiple fine neighbours along one coarse edge, partial overlaps, corner adjacency, and deterministic serialized output.
+- Verify skirt regeneration and UV/normal continuity in BeamNG, then profile build-time and pack size.
+- Mixed-LOD preview remains hidden; legacy far renderer remains visible. Do not enable visible hand-off yet.

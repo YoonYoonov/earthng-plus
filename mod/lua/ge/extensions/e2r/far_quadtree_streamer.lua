@@ -293,15 +293,17 @@ local function readStagedTile(self, key, tile)
   if not path then return nil, 'staged EGFT payload is not ready' end
   local file, openError = io.open(path, 'rb')
   if not file then return nil, tostring(openError) end
-  local bytes = file:read('*a')
-  file:close()
+  local prepare = require('ge.extensions.e2r.far_quadtree_prepare')
+  local ok, decoded, parseError = pcall(prepare.parseFile, file,
+    {level = tile.level, x = tile.i, y = tile.j})
+  local closeOk, closeError = pcall(file.close, file)
   if type(self.workerPool) == 'table' and type(self.workerPool.forget) == 'function' then
     pcall(self.workerPool.forget, path)
   end
   self.readyFiles[key] = nil
-  if type(bytes) ~= 'string' then return nil, 'worker-staged EGFT payload is empty' end
-  local prepare = require('ge.extensions.e2r.far_quadtree_prepare')
-  return prepare.parse(bytes, {level = tile.level, x = tile.i, y = tile.j})
+  if not ok then return nil, tostring(decoded) end
+  if not closeOk then return nil, tostring(closeError) end
+  return decoded, parseError
 end
 
 function M:update(cameraX, cameraY)

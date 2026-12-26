@@ -153,7 +153,7 @@ class CoveragePlannerTests(unittest.TestCase):
         self.assertEqual(len(keys), len(set(keys)))
 
     def test_tile_limit_and_invalid_coverage_are_rejected(self):
-        with self.assertRaisesRegex(ValueError, "more than 2"):
+        with self.assertRaisesRegex(ValueError, "planning limit"):
             pack.plan_coverage_tiles([[0, 0, 10000, 10000]], level=0, max_tiles=2)
         with self.assertRaisesRegex(ValueError, "positive area"):
             pack.plan_coverage_tiles([[0, 0, 0, 100]], level=0)

@@ -196,12 +196,13 @@ class Kernels:
         if self.has_far_mesh:
             lib.earthng_far_local_mesh.argtypes = [
                 ctypes.c_size_t, P, P, P,
-                ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+                ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+                P, ctypes.c_size_t, ctypes.c_double, ctypes.c_double,
                 P, P, P, P, P, P,
                 ctypes.c_size_t, ctypes.c_size_t,
                 ctypes.POINTER(ctypes.c_size_t), ctypes.POINTER(ctypes.c_size_t),
                 ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double),
-                ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double),
+                ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double),
             ]
             lib.earthng_far_local_mesh.restype = ctypes.c_int32
 
@@ -272,7 +273,7 @@ class Kernels:
             raise ValueError('invalid far skirt arguments')
         return out.value
 
-    def far_local_mesh(self, elev, full, reference, origin, size, spacing, max_error):
+    def far_local_mesh(self, elev, full, reference, origin, size, spacing, max_error, quantum=None, terrain=None, terrain_spacing=2.0, margin=0.5):
         """Build a complete BeamNG.Earth-style local far tile mesh using the native RTIN kernel."""
         import numpy as np
         if not self.has_far_mesh:
@@ -289,6 +290,17 @@ class Kernels:
             raise ValueError('far mesh grid edge must be a power of two')
         if len(origin) != 2:
             raise ValueError('far mesh origin must contain projected x and y')
+        quantum = 0.0 if quantum is None else float(quantum)
+        if terrain is None:
+            terrain_grid = None
+            terrain_n = 0
+            terrain_ptr = None
+        else:
+            terrain_grid = np.ascontiguousarray(terrain, dtype=np.float64)
+            if terrain_grid.ndim != 2 or terrain_grid.shape[0] != terrain_grid.shape[1] or terrain_grid.shape[0] < 2:
+                raise ValueError('far mesh sink reference must be a square terrain grid')
+            terrain_n = int(terrain_grid.shape[0])
+            terrain_ptr = terrain_grid.ctypes.data
         vertex_capacity = n * n + 4 * n
         triangle_capacity = 2 * (n - 1) ** 2 + 8 * (n - 1)
         positions = np.empty((vertex_capacity, 3), dtype=np.float64)
@@ -299,10 +311,11 @@ class Kernels:
         surface = np.empty((n, n), dtype=np.float64)
         vertex_count = self.ctypes.c_size_t()
         triangle_count = self.ctypes.c_size_t()
-        metrics = [self.ctypes.c_double() for _ in range(4)]
+        metrics = [self.ctypes.c_double() for _ in range(5)]
         status = self.lib.earthng_far_local_mesh(
             n, elev.ctypes.data, full.ctypes.data, reference.ctypes.data,
-            float(origin[0]), float(origin[1]), float(size), float(spacing), float(max_error),
+            float(origin[0]), float(origin[1]), float(size), float(spacing), float(max_error), quantum,
+            terrain_ptr, terrain_n, float(terrain_spacing), float(margin),
             positions.ctypes.data, normals.ctypes.data, palette_uv.ctypes.data,
             planar_uv.ctypes.data, triangles.ctypes.data, surface.ctypes.data,
             vertex_capacity, triangle_capacity, self.ctypes.byref(vertex_count),
@@ -325,6 +338,7 @@ class Kernels:
             'vertical_error': metrics[1].value,
             'normal_error': metrics[2].value,
             'skirt_depth': metrics[3].value,
+            'sink': metrics[4].value if np.isfinite(metrics[4].value) else None,
         }
 
     def dem(self, cache, zoom, crs, cx, cy, lift):

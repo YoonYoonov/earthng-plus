@@ -696,3 +696,12 @@ Added Rust tests for flat and curved tiles, UV/normal array alignment, skirts, e
 Remaining differences from the complete upstream path: adaptive vertex-budget retry (`fine_limit`), exact float16 palette-UV rounding, source image/colour-map texture generation, far-global clipped meshes and quadtree pack serialization are not implemented. Most importantly, `earthng-mapbuilder far` still writes the existing EGF1 raster and DDS products; it does not yet call this mesh builder. The active Lua clipmap is unchanged.
 
 Validation: no local Rust compiler is available. GitHub Actions runs for the feature branch are still queued, so compilation and test success are not yet confirmed. No new pack was generated and no in-game render was performed. Stable `development` remains untouched.
+
+
+## 2026-12-26 — Define versioned local quadtree far-tile serialization
+
+Added `earthng/far_tile_pack.py` and `earthng/test_far_tile_pack.py` on `feature/nextgen-terrain`.
+
+The serializer accepts the native `Kernels.far_local_mesh()` result and writes deterministic `EGFT` v1 binary tiles with a fixed little-endian layout for positions, normals, palette UVs, planar UVs and triangle indices. A versioned JSON manifest records tile coordinates/bounds, spacing, requested and observed error, skirt depth, TerrainBlock sink, geometry counts, payload size and SHA-256. The archive validator checks schema/version, unique tile identity, binary header, exact payload size and hashes.
+
+Important boundary: this is a serialization primitive, not yet the map producer. `build_country._add_far` still creates the existing EGF1 raster products; no NextGen quadtree tile is being emitted into player packs, and no Lua reader exists. The active runtime is unchanged. The new tests are authored but have not been executed in this environment; Rust compilation and GitHub Actions results must be checked separately. Do not switch the renderer until DEM sampling, tile production, pack inclusion, Lua loading and installer version checks are integrated as one vertical slice.

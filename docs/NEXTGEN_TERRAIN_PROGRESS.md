@@ -242,3 +242,15 @@ Added `docs/NEXTGEN_TERRAIN_FIRST_PACK.md` with the exact Windows developer prer
 ## 2026-12-26 — Fail-fast native kernel preflight
 
 `country_fetch.py build --nextgen-far-level N` now loads and checks `earthng_native.dll` / `earthng_far_local_mesh` before `tile_source`, PBF acquisition/cutting, or DEM fetching. Missing native capability fails immediately with the exact Cargo build command. Added a regression test that patches the kernel as absent and asserts source acquisition is never entered. This avoids starting an expensive country build that cannot possibly produce EGFT.
+
+
+
+## 2026-12-26 — Mixed-LOD seam preflight correction
+
+The first Dublin EGFT export planned 11 complete L5 tiles and 2 complete L6 tiles, then stopped because the pre-stitch seam validator compared the coarse L6 DEM edge against a finer L5 edge using linear interpolation and reported a 2.942 m difference. That comparison was premature: mixed-LOD edges are specifically reconciled by the offline boundary stitcher, which inserts finer edge samples and snaps the coarse edge to the finer neighbour's canonical elevations.
+
+Changed the preflight seam validator to check equal-LOD neighbours only. Mixed-LOD validation now happens inside `stitch_tile` against the actual resulting boundary vertices, with a strict 0.1 mm elevation match to every canonical fine sample. Equal-LOD seam checks, conflicting fine-neighbour/corner checks, and skirt rebuilding remain in place. Added a regression test proving mixed-LOD preflight is skipped while equal-LOD discontinuities still fail.
+
+Commits: `ab6550206352b86f7807b0fe9bbe93de7bb12ea2`, `7a18bdfe70632681a1a7e99eccc9052d7805c351`, `64c18578a58156219bd4440cac77aac02b4a9703`.
+
+GitHub Actions runs `52006407573` (Tests) and `52006407550` (NextGen Windows app) were created for the final commit and are pending. Do not treat the fix as CI-verified until those runs finish. BeamNG visual seam validation is also still required.

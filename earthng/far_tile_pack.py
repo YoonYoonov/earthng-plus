@@ -273,7 +273,7 @@ def validate_tile_seams(items, *, tolerance=None):
     vertical, horizontal = {}, {}
 
     def add_edge(index, coordinate, side, lo, hi, samples, origin, step, error_budget):
-        index.setdefault(coordinate, {"negative": [], "positive": []})[side].append(
+        index.setdefault(round(coordinate, 6), {"negative": [], "positive": []})[side].append(
             (lo, hi, samples, origin, step, error_budget))
 
     for item in items:

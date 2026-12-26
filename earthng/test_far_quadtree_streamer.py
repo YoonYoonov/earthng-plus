@@ -93,6 +93,19 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertEqual(instance.meshOptions.material, "region_colour")
         self.assertIsNotNone(instance.meshOptions.uvAt)
 
+    def test_streamer_passes_manifest_grid_anchor_to_mesh_adapter(self):
+        descriptor, manifest = self.fixture()
+        descriptor.farQuadtree.gridAnchor[1] = 12345.5
+        descriptor.farQuadtree.gridAnchor[2] = -6789.25
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest,
+            "material": "e2rfar_grass", "uvMode": "planar",
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        self.assertEqual(instance.meshOptions.anchorX, 12345.5)
+        self.assertEqual(instance.meshOptions.anchorY, -6789.25)
+
     def test_streamer_creates_tiles_with_bounded_budget(self):
         descriptor, manifest = self.fixture()
         engine = self.lua.execute("""

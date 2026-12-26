@@ -7,10 +7,17 @@ from unittest.mock import patch
 import zipfile
 
 import build_mod
+import importlib.util
 import fast_art
 import build_basemap
 import build_climate
 import prepare_release
+
+_INSTALL_SPEC = importlib.util.spec_from_file_location(
+    "earthng_planet_install", Path(__file__).resolve().parents[1] / "install.py"
+)
+planet_install = importlib.util.module_from_spec(_INSTALL_SPEC)
+_INSTALL_SPEC.loader.exec_module(planet_install)
 
 
 class SharedPlanetTests(unittest.TestCase):
@@ -95,3 +102,34 @@ class InstallTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 build_mod.install(Path(tmp) / 'missing.zip', target)
             self.assertEqual(target.read_bytes(), b'old planet')
+
+class NextGenArchiveMarkerTests(unittest.TestCase):
+    def test_installer_requires_all_nextgen_runtime_modules(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app = root / "mod" / "ui" / "modules" / "apps" / "EarthNGBuildNumber"
+            app.mkdir(parents=True)
+            (app / "app.js").write_text("BUILD 1", encoding="utf-8")
+            members = {
+                planet_install.RELEASE_INFO_PATH: "build 1",
+                planet_install.WORLD_LUA_PATH: (
+                    planet_install.EXPECTED_GRASS_EVENT
+                    + " setNextGenFarPreviewEnabled updateNextGenFarPreview"
+                ),
+                "lua/ge/extensions/e2r/far.lua": "BASE = 100 LEVELS = 5 meshMs = stats.meshMs",
+            }
+            members.update({name: "return {}" for name in planet_install.NEXTGEN_RUNTIME_FILES})
+            archive_path = root / "planet.zip"
+            with patch.object(planet_install, "ROOT", root):
+                with zipfile.ZipFile(archive_path, "w") as archive:
+                    for name, value in members.items():
+                        archive.writestr(name, value)
+                planet_install.verify_archive_markers(archive_path, "Test archive")
+
+                with zipfile.ZipFile(archive_path, "w") as archive:
+                    for name, value in members.items():
+                        if name != planet_install.NEXTGEN_RUNTIME_FILES[-1]:
+                            archive.writestr(name, value)
+                with self.assertRaisesRegex(RuntimeError, "far_quadtree_streamer.lua"):
+                    planet_install.verify_archive_markers(archive_path, "Incomplete archive")
+

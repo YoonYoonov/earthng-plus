@@ -194,6 +194,13 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertEqual(len(engine.created), 1)
         self.assertEqual(engine.visible[engine.created[1].name], True)
         self.assertLessEqual(stats.created, 1)
+        self.assertEqual(stats.readCalls, 1)
+        self.assertEqual(stats.meshCalls, 1)
+        self.assertEqual(stats.createCalls, 1)
+        self.assertGreaterEqual(stats.readMs, 0)
+        self.assertGreaterEqual(stats.meshMs, 0)
+        self.assertGreaterEqual(stats.createMs, 0)
+        self.assertGreaterEqual(stats.updateMs, 0)
 
     def test_empty_selection_is_never_ready_for_handoff(self):
         descriptor, manifest = self.fixture()

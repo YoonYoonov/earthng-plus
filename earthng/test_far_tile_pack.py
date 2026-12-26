@@ -142,7 +142,7 @@ class CoveragePlannerTests(unittest.TestCase):
     def test_plans_aligned_tiles_for_negative_and_positive_coordinates(self):
         tiles = pack.plan_coverage_tiles([[-300.0, -10.0, 300.0, 300.0]], level=0)
         keys = {(tile["x"], tile["y"]) for tile in tiles}
-        self.assertEqual(keys, {(-2, -1), (-1, -1), (0, -1),
+        self.assertEqual(keys, {(-2, -1), (-1, -1), (0, -1), (1, -1),
                                 (-2, 0), (-1, 0), (0, 0), (1, 0)})
         self.assertEqual(tiles, sorted(tiles, key=lambda tile: (tile["y"], tile["x"])))
         self.assertTrue(all(tile["origin"] == (tile["x"] * 256.0, tile["y"] * 256.0) for tile in tiles))

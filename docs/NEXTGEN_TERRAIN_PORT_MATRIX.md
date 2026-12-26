@@ -24,7 +24,7 @@ This is a file-level port ledger, not a claim that the listed code has already b
 | Upstream source | Responsibility established from source | EarthNG destination / action | Status |
 |---|---|---|---|
 | `server/heightmap.py` | World-locked near physics heightmap sampling and export | Move producer into existing offline country build; output EarthNG-packaged heightmaps | Not ported |
-| `server/farfield.py` | Dynamic quadtree selection, tile mesh construction, LOD error and swap groups | Port selection/mesh rules; prebuild or locally generate tile products during map export | Selector, RTIN local mesh kernel and versioned EGFT tile/manifest serializer implemented; mapbuilder producer and Lua reader remain open |
+| `server/farfield.py` | Dynamic quadtree selection, tile mesh construction, LOD error and swap groups | Port selection/mesh rules; prebuild or locally generate tile products during map export | Selector, RTIN local mesh kernel, DEM-sampling tile producer and versioned EGFT tile/manifest serializer implemented; country-pack integration and Lua reader remain open |
 | `server/farpvs.py` | Potentially-visible-set selection using terrain occlusion | Adapt to offline precomputation plus client-local visibility queries where feasible | Not ported |
 | `server/dem.py` | Mapterhorn/AWS source acquisition, cache, source classes and fallback | Compare directly with current `mapterhorn_*.py`; reuse upstream behaviour where stronger | Partial independent prototype exists |
 | `server/dsmground.py` | DSM-to-ground filtering | Replace/validate current `mapterhorn_ground.py` against upstream implementation and source classes | Partial independent prototype exists |
@@ -103,3 +103,14 @@ Added `earthng/far_tile_pack.py` as an opt-in offline serialization layer for th
 - Writer rejects duplicate tile keys, existing manifests, invalid bounds, non-finite geometry and out-of-range indices. Validator checks schema, tile identity, hashes, header and payload lengths.
 
 This defines the serialization boundary only. It is not yet called by `build_country._add_far`, does not acquire/sample DEMs, and has no Lua reader. Existing EGF1 raster members and active clipmap remain unchanged. Do not mark the quadtree renderer as installed or enable it until the producer, runtime reader, asset manifest/version checks and installer exclusions are updated together.
+
+
+The offline tile producer is now present in `earthng/far_tile_pack.py`:
+
+- `build_terrain_tile(terrain, kernels, ...)` samples the existing `fast_sources.Terrain` in projected frame coordinates.
+- It creates the RTIN elevation lattice from raw DEM samples, a same-resolution smoothed geometry lattice, and a smoothed half-spacing reference lattice for normal-space error.
+- It calls `Kernels.far_local_mesh()` and returns a complete tile record including projected bounds and LOD parameters.
+- `build_and_append_terrain_tiles()` materializes all requested tile records before writing, then appends the binary payloads and manifest. A failed DEM/native build therefore does not leave a half-written manifest.
+- Manifest records preserve `zOrigin`, since mesh Z positions are relative to the native mesh's vertical origin.
+
+This is a callable offline DEM-to-tile producer, but it is not yet invoked by `build_country`: no country coverage/quadtree selection is fed into it, and current country packs continue to use EGF1 far rasters. Lua loading and installer compatibility remain open.

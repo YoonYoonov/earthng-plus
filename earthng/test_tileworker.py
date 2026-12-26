@@ -362,7 +362,7 @@ class PoolTests(unittest.TestCase):
           settle(8)
           local parts = workers.parts(id)
           assert(parts and #parts == 2, 'far result and completion are returned')
-          assert(parts[1].kind == 'far' and parts[1].a:match('%.egft
+          assert(parts[1].kind == 'far' and parts[1].a:sub(-5) == '.egft', 'staged payload path')
           assert(parts[1].bytes == #source, 'staged byte count')
           assert(parts[2].kind == 'done', 'worker completion')
           assert(written[parts[1].a] == source, 'worker wrote the exact payload')
@@ -370,15 +370,6 @@ class PoolTests(unittest.TestCase):
           io.open = realOpen
         """)
 
-if __name__ == '__main__':
-    unittest.main()
-), 'staged payload path')
-          assert(parts[1].bytes == #source, 'staged byte count')
-          assert(parts[2].kind == 'done', 'worker completion')
-          assert(written[parts[1].a] == source, 'worker wrote the exact payload')
-          assert(workers.stats().done == 1, 'worker pool records completion')
-          io.open = realOpen
-        """)
 
 if __name__ == '__main__':
     unittest.main()

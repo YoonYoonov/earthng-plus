@@ -1,6 +1,18 @@
 -- Experimental EGFT tile streamer. The active far.lua renderer is not replaced.
 -- This owner performs synchronous bounded IO/object work; callers invoke update once per frame.
 local M = {}
+
+local function clockMs()
+  return os.clock() * 1000
+end
+
+local function recordPhase(stats, name, elapsed)
+  local totalKey, maxKey, callsKey = name .. 'TotalMs', name .. 'MaxMs', name .. 'Calls'
+  stats[name .. 'Ms'] = elapsed
+  stats[totalKey] = (stats[totalKey] or 0) + elapsed
+  stats[maxKey] = math.max(stats[maxKey] or 0, elapsed)
+  stats[callsKey] = (stats[callsKey] or 0) + 1
+end
 local stream = require('ge.extensions.e2r.far_quadtree_stream')
 local pack = require('ge.extensions.e2r.far_tile_pack')
 local meshAdapter = require('ge.extensions.e2r.far_quadtree_runtime')
@@ -95,6 +107,7 @@ function M.new(config)
 end
 
 function M:update(cameraX, cameraY)
+  local updateStarted = clockMs()
   local selected, selectionStats = stream.selectAvailable(self.index, cameraX, cameraY,
     {radius = self.radius})
   if not selected then return nil, selectionStats end
@@ -109,21 +122,27 @@ function M:update(cameraX, cameraY)
     local read = self.readTile or function(descriptor, level, x, y)
       return self.reader.readTile(descriptor, level, x, y)
     end
+    local readStarted = clockMs()
     local ok, decoded, readError = pcall(read, self.descriptor, tile.level, tile.i, tile.j)
+    recordPhase(self.stats, 'read', clockMs() - readStarted)
     if not ok or not decoded then
       self.stats.failed = self.stats.failed + 1
       self.stats.lastError = tostring(ok and readError or decoded)
       self.pending[key] = nil
     else
       local record = tile.record
+      local meshStarted = clockMs()
       local mesh, meshError = meshAdapter.toMesh(decoded, record, self.meshOptions)
+      recordPhase(self.stats, 'mesh', clockMs() - meshStarted)
       if not mesh then
         self.stats.failed = self.stats.failed + 1
         self.stats.lastError = tostring(meshError)
         self.pending[key] = nil
       else
         local name = 'E2R_NG_' .. self.descriptor.id .. '_' .. key:gsub('[^%w_]', '_')
+        local createStarted = clockMs()
         local made, handle = pcall(self.engine.create, self.engine, name, mesh.mesh, mesh.position)
+        recordPhase(self.stats, 'create', clockMs() - createStarted)
         if not made or not handle then
           self.stats.failed = self.stats.failed + 1
           self.stats.lastError = tostring(made and 'engine adapter returned no object' or handle)
@@ -154,6 +173,7 @@ function M:update(cameraX, cameraY)
   -- intact. Once every desired tile exists, reveal the new set and hide stale
   -- tiles as one visibility transaction, then retire stale objects.
   local visibilityOk = true
+  local visibilityStarted = clockMs()
   if self.visible and selectedComplete then
     local changed = {}
     for key, entry in pairs(self.cache) do
@@ -186,6 +206,8 @@ function M:update(cameraX, cameraY)
     end
   end
 
+  recordPhase(self.stats, 'visibility', clockMs() - visibilityStarted)
+  local removeStarted = clockMs()
   local removedNow = 0
   if selectedComplete and visibilityOk then
     for _, key in ipairs(plan.remove) do
@@ -260,6 +282,10 @@ function M:update(cameraX, cameraY)
     and staleCached == 0
     and visibilityOk
     and visibilityConsistent
+  recordPhase(self.stats, 'remove', clockMs() - removeStarted)
+  recordPhase(self.stats, 'update', clockMs() - updateStarted)
+  self.stats.createBudget = self.createBudget
+  self.stats.removeBudget = self.removeBudget
   return self.stats
 end
 

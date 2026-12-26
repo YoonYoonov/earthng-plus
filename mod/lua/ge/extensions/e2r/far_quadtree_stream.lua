@@ -111,6 +111,9 @@ function M.selectAvailable(index, cameraX, cameraY, opts)
   local candidates = selector.select(worldX, worldY, {
     radius = radius, min_level = index.minLevel, max_level = index.maxLevel,
     hysteresis = 0,
+    has_tile = function(level, x, y)
+      return index.tiles[key(level, x, y)] ~= nil
+    end,
   })
   local available, missing = {}, 0
   for _, tile in ipairs(candidates) do

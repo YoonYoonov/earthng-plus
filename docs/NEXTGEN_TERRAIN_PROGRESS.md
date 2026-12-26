@@ -227,3 +227,8 @@ Tightened the hand-off readiness gate: a complete tile selection is not enough i
 Fixed an EGFT encoder validation bug: negative signed triangle indices were previously converted to uint32 before the negative check, allowing NumPy to wrap them into huge positive indices. Triangle indices are now validated in their original numeric representation for finite, integral, non-negative values and uint32 range before conversion. Added negative, fractional and overflow regression tests.
 
 CI is still queued; these changes are not yet reported as passing.
+
+
+## 2026-12-26 — Recoverable visibility state
+
+The streamer now marks a tile's visibility state as uncertain if an engine visibility call fails, including when rollback itself fails. Readiness remains false while any cached tile has an uncertain visibility state. Subsequent visibility reconciliation retries the engine call even if the last tracked boolean already matches the requested value, allowing recovery instead of trusting stale bookkeeping. Added a regression assertion that a failed reveal can be reconciled by a later successful hide.

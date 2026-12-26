@@ -607,3 +607,21 @@ Port the upstream algorithms, client behaviour, data formats and required native
 5. Start with a vertical-slice port for Switzerland/Alps: DEM -> near terrain -> far quadtree -> local packaged runtime -> preserved EarthNG roads/buildings/bridges.
 
 No code from the upstream project has been copied into runtime yet. No executable was rebuilt and no BeamNG in-game test was run during this audit. `development` remains untouched.
+
+
+---
+
+## 2026-12-26 — First quadtree selector slice imported
+
+Added `mod/lua/ge/extensions/e2r/far_quadtree.lua`, adapted from the pinned upstream `server/farfield.py` selection contract:
+- 256 m L0 tile lattice; standard levels L0–L9 and optional horizon L10 roots.
+- Reference K(L) refinement thresholds and exact near levels L-1/L-2.
+- 25% refined-node hysteresis.
+- Optional horizon-disc selection and per-node line-of-sight culling using the refraction-adjusted Earth radius.
+- Deterministic output tile keys/order and a diagnostic coverage validator.
+
+Added `earthng/test_far_quadtree.py` for single-coverage, near-level, hysteresis, horizon-culling and horizon-radius checks. The tests are authored but have not been run in this environment; no claim of passing tests is made.
+
+Retained the upstream MIT licence at `third_party/beamng-earth/LICENSE`. The selector is a first isolated code slice, not yet wired into `e2r/far.lua`. It does not create meshes, textures, global geotiles, PVS, vegetation/object LOD or local-pack tile assets. The existing clipmap remains the active renderer until the reference-compatible producer and runtime are ready to switch atomically.
+
+Next: port the geometry/error/skirt contract and offline tile builder; then implement a local-pack reader and wire the selector to real assets. Do not raise visibleDistance alone or claim horizon reach until tiles exist to fill it.

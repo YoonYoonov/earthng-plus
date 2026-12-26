@@ -214,6 +214,21 @@ def stitch_tile(item, neighbours):
                 raise ValueError("mixed-LOD stitch found no surface triangle on constrained edge")
             triangles = new_faces
 
+    # Verify the stitched top boundary against every canonical finer sample.
+    # This checks actual geometry vertices rather than interpolating a coarse DEM grid.
+    for axis, coordinate, along, world_z, side in constraints.values():
+        boundary_axis = 0 if axis == "v" else 1
+        along_axis = 1 if axis == "v" else 0
+        local_boundary = coordinate - (x0 if axis == "v" else y0)
+        candidates = [p for p in positions
+                      if abs(p[boundary_axis] - local_boundary) <= _EPS
+                      and abs(p[along_axis] - along) <= _EPS]
+        if not candidates:
+            raise ValueError("mixed-LOD stitch omitted a canonical boundary sample")
+        observed = max(float(p[2]) for p in candidates) + z_origin
+        if abs(observed - world_z) > 1e-4:
+            raise ValueError("mixed-LOD stitched boundary does not match canonical fine elevation")
+
     # Remove old skirts, identified by triangles that reference vertices below the
     # original surface at a duplicated XY. Keep all surface topology, then regenerate
     # skirts from the complete boundary lattice including newly inserted vertices.

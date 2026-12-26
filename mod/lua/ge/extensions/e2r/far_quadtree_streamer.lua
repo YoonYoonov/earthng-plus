@@ -71,9 +71,18 @@ function M.new(config)
       or type(engine.destroy) ~= 'function' then
     return nil, 'engine adapter must implement create, setVisible and destroy'
   end
+  local radius = tonumber(config.radius) or 80000
+  local farDescriptor = descriptor.farQuadtree or {}
+  -- Tile residency is not horizon coverage. A regional pack may intentionally
+  -- contain only a few sparse tiles; it must not be allowed to replace the legacy
+  -- renderer's full 80 km envelope unless the offline exporter explicitly proves
+  -- that the declared footprint covers at least this runtime radius.
+  local horizonRadius = tonumber(farDescriptor.horizonRadius) or 0
+  local horizonReady = farDescriptor.horizonComplete == true
+    and horizonRadius >= radius
   local self = {
     descriptor = descriptor, index = index, reader = reader, engine = engine,
-    radius = tonumber(config.radius) or 80000,
+    radius = radius, horizonRadius = horizonRadius, horizonReady = horizonReady,
     createBudget = math.max(0, math.floor(tonumber(config.createBudget) or 1)),
     removeBudget = math.max(0, math.floor(tonumber(config.removeBudget) or 2)),
     meshOptions = {uvMode = uvMode, material = config.material, sink = config.sink,
@@ -226,6 +235,18 @@ function M:update(cameraX, cameraY)
   self.stats.pending = pendingCount
   self.stats.staleCached = staleCached
   self.stats.visibilityConsistent = visibilityConsistent
+  -- Keep regional asset readiness separate from full far-field coverage. The
+  -- latter is an explicit offline-build guarantee, never inferred from sparse
+  -- manifest records or a non-empty selection.
+  self.stats.assetsReady = #selected > 0
+    and selectionStats.missing == 0
+    and selectedCached == #selected
+    and plan.queuedCreate == 0
+    and pendingCount == 0
+    and visibilityOk
+    and visibilityConsistent
+  self.stats.horizonRadius = self.horizonRadius
+  self.stats.horizonReady = self.horizonReady
   -- An empty selection is not a valid hand-off: it can mean the camera is
   -- outside the exported region, not that an empty world is fully loaded.
   -- Visibility consistency matters too: a failed reveal/hide must never allow

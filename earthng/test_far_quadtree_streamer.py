@@ -204,6 +204,35 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertGreaterEqual(stats.createMs, 0)
         self.assertGreaterEqual(stats.updateMs, 0)
 
+    def test_worker_preparation_applies_height_offset_and_affine_colour_uv(self):
+        result = self.lua.execute("""
+          local ffi = require('ffi')
+          local prepare = require('ge.extensions.e2r.far_quadtree_prepare')
+          local tile = {
+            level = 3, x = -2, y = 4, vertexCount = 1, triangleCount = 1,
+            positions = ffi.new('float[3]', {10, 20, 5}),
+            normals = ffi.new('float[3]', {0, 0, 1}),
+            paletteUV = ffi.new('float[2]', {0.25, 0.5}),
+            planarUV = ffi.new('float[2]', {0.1, 0.2}),
+            indices = ffi.new('uint32_t[3]', {0, 0, 0}),
+          }
+          local chunks = assert(prepare.encode(tile,
+            {bounds = {1000, 2000, 2024, 3024}, zOrigin = 50},
+            {sink = 2, uvMode = 'planar',
+             uvTransform = {u0 = 0.1, v0 = 0.2, ux = 0.001, vx = 0,
+                            uy = 0, vy = -0.001}}))
+          local decoded = assert(prepare.parse(table.concat(chunks),
+            {level = 3, x = -2, y = 4}))
+          return decoded.positions[0], decoded.positions[1], decoded.positions[2],
+            decoded.uvs[0], decoded.uvs[1], decoded.prepared
+        """)
+        self.assertAlmostEqual(result[0], 10)
+        self.assertAlmostEqual(result[1], 20)
+        self.assertAlmostEqual(result[2], 53)
+        self.assertAlmostEqual(result[3], 1.12, places=5)
+        self.assertAlmostEqual(result[4], -1.8, places=5)
+        self.assertTrue(result[5])
+
     def test_decoded_tile_cache_is_byte_bounded_and_evicts_oldest(self):
         cache = self.lua.table()
         stats = self.lua.table()
@@ -229,7 +258,9 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         engine = self.lua.execute("""
           local E = {created = {}, visible = {}}
           function E:create(name, mesh, position)
-            local obj = {name = name}; self.created[#self.created + 1] = obj; return obj
+            local obj = {name = name, mesh = mesh, position = position}
+            self.created[#self.created + 1] = obj
+            return obj
           end
           function E:setVisible(obj, visible) self.visible[obj.name] = visible end
           function E:destroy(obj) end
@@ -292,7 +323,12 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertEqual(second.created, 1)
         self.assertEqual(second.workerCompleted, 1)
         self.assertEqual(len(engine.created), 1)
+        self.assertAlmostEqual(engine.created[1].mesh.verts[1].z, 98)
         self.assertEqual(len(pool.forgotten), 1)
+        self.assertEqual(pool.args.kind, "farPrepare")
+        self.assertEqual(pool.args.i, 2)
+        self.assertEqual(pool.args.j, 0)
+        self.assertEqual(pool.args.k, 0)
 
     def test_empty_selection_is_never_ready_for_handoff(self):
         descriptor, manifest = self.fixture()

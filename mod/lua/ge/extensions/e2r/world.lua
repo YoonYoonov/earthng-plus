@@ -177,7 +177,11 @@ function M.updateNextGenFarPreview(p, source)
   if streamer then
     local stats, err = streamer:update(p.x, p.y)
     if stats then
-      stats.state = stats.ready and 'coverage ready (still hidden)' or 'prewarming hidden EGFT meshes'
+      if M.nextGenFarHandoffEnabled then
+        stats.state = 'NextGen visible; legacy far renderer suspended'
+      else
+        stats.state = stats.ready and 'coverage ready (still hidden)' or 'prewarming hidden EGFT meshes'
+      end
       M.nextGenFarPreviewStats = stats
     else
       M.nextGenFarPreviewStats = {state = 'streamer update failed', error = tostring(err)}

@@ -87,7 +87,7 @@ function M.setNextGenFarHandoffEnabled(enabled)
   enabled = enabled == true
   local streamer = M.nextGenFarStreamer
   if enabled then
-    if not (M.far and M.far.reset and M.far.setNextGenVisibility) then
+    if not (M.far and M.far.reset and M.far.setNextGenVisibility and M.far.setContentOnly) then
       return false, 'legacy far renderer visibility controls are unavailable'
     end
     if not M.nextGenFarPreviewEnabled or not streamer then

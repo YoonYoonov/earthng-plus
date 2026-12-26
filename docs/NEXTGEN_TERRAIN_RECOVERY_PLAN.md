@@ -1,0 +1,131 @@
+# NextGen Terrain: recovery and completion plan
+
+Status: active implementation plan for `feature/nextgen-terrain`. This document supersedes any assumption that the first 13-tile Dublin EGFT pack is a playable replacement for the legacy far renderer.
+
+## Product target
+
+Replace the legacy far-landscape subsystem with a BeamNG.Earth-quality terrain pipeline while retaining EarthNG Plus content and runtime:
+
+- Keep EarthNG roads, road markings, buildings, bridges, tunnels, infrastructure, materials, vegetation assets, and the existing Lua/native runtime.
+- Improve elevation fidelity, terrain geometry, horizon visibility, far-field LOD, and terrain texturing using audited BeamNG.Earth algorithms and compatible source data.
+- Ship offline-built, versioned terrain assets in ordinary EarthNG ZIP mods. No companion server is required while driving.
+- Keep the near physical TerrainBlock and its collision authoritative. Far terrain is visual-only.
+
+## What the Dublin test actually proved
+
+The first regional pack contains 13 EGFT tiles (11 L5 and 2 L6). The runtime successfully read and created the selected meshes, and the handoff code accepted the current selection. That proves the binary reader, native mesh conversion, object creation, and basic visibility path can run in BeamNG.
+
+It does **not** prove:
+- continuous terrain coverage beyond the small Dublin export;
+- a complete 80 km far-field footprint or a real horizon;
+- robust transitions between the near TerrainBlock and EGFT meshes;
+- safe collision isolation;
+- correct vegetation/building silhouettes or final visual quality;
+- acceptable streaming time, frame pacing, or memory use.
+
+The current exporter only writes a tile when its full square plus sampling halo is covered by the region DEM store. On the small Dublin extract, that leaves 11 L5 and 2 L6 tiles; no usable L7-L9 tiles fit. The runtime's 80 km selection radius is therefore much larger than the actual data footprint. A regional selection can be internally ready while the surrounding world is still outside the pack. Readiness must never be confused with horizon completeness.
+
+## Work sequence
+
+### 1. Physics isolation — critical first fix
+
+NextGen far tiles are visual-only and must never enter BeamNG static collision.
+
+- Set `collisionType = None` on each NextGen `ProceduralMesh` before `createMesh`. BeamNG's existing `collision.lua` documents that visible ProceduralMesh objects are otherwise included in `be:reloadCollision` regardless of scene group or material.
+- Keep near TerrainBlock, road collision, building collision proxies, and existing collision ownership unchanged.
+- Add a regression test that verifies the collision field is set before mesh creation.
+- Verify in BeamNG that NextGen mesh creation/reveal does not add far triangles to collision rebuilds, does not trigger extra far collision work, and produces no invisible impacts or vehicle impulses.
+
+Acceptance: no NextGen far mesh contributes to static collision; near driving collision remains unchanged.
+
+### 2. Honest coverage model and safe renderer handoff
+
+Separate these states in code and telemetry:
+
+- `assetsReady`: all EGFT records selected for the current camera position are decoded and resident.
+- `regionCovered`: the selected surface covers the declared regional footprint without holes.
+- `horizonReady`: the data covers the configured far-field/horizon envelope, including required coarse LODs and boundary transitions.
+- `handoffSafe`: all geometry, material, visibility, seam, and near/far transition gates pass.
+
+The existing `ready` field currently describes only the selected in-pack tiles. It must not authorize retiring the legacy horizon by itself.
+
+- Derive a validated coverage footprint from EGFT tile bounds and the parent/descendant index.
+- Carry explicit region coverage bounds/masks in the manifest; do not treat unindexed space as if it were rendered.
+- Make the runtime selector clip to the actual regional footprint and expose outside-coverage distance/area separately from missing/corrupt assets.
+- Keep legacy horizon available outside the NextGen footprint until a deliberate hybrid composition or full replacement is implemented.
+- Make handoff atomic and reversible. Do not delete the legacy renderer before the new renderer owns every pixel in the replacement envelope.
+
+Acceptance: a partial regional ZIP can be previewed without falsely claiming full horizon coverage or leaving the rest of the world empty.
+
+### 3. Offline DEM footprint and LOD pyramid
+
+The OSM/content region and the far-terrain DEM footprint are different products. Far terrain must extend beyond the detailed road/building region.
+
+- Add an explicit far-data coverage target around the region, initially configurable (for example 80 km), rather than deriving it only from OSM cells.
+- Fetch/cache DEM data for that footprint, with source provenance and vertical datum metadata.
+- Generate coarse parent levels over the full available far footprint and progressively finer levels toward the detailed region.
+- Permit coarse tiles at the edge where source data exists by using an explicit valid-data mask and clipped/transition boundaries. Do not fabricate elevations outside source coverage.
+- Preserve canonical shared-edge samples across adjacent tiles and levels.
+- Validate that each child replacement has a complete parent fallback and that every declared coverage component has a valid coarse root.
+- Export in resumable, bounded-memory batches. Use available CPU workers for independent DEM sampling/mesh builds, but cap memory and disk throughput.
+
+Acceptance: the pack has a continuous coarse surface across its declared footprint, with no gaps at parent/child transitions and no claim beyond actual DEM coverage.
+
+### 4. Runtime streaming and frame pacing
+
+The current BeamNG streamer performs ZIP reads, decoding, mesh adaptation, and object creation synchronously in its update path, with a creation budget of one tile per update. This is a prototype, not the final high-throughput streamer.
+
+- Measure time separately for archive read, decompression, mesh conversion, object creation, visibility swaps, and deletion.
+- Move CPU-heavy decode/conversion into bounded worker jobs where BeamNG's Lua VM ownership rules permit it; keep engine object creation on the engine thread.
+- Add a RAM cache with byte limits, predictable eviction, and reuse across camera movement.
+- Prefetch tiles by camera velocity/direction and distance, prioritizing the near edge of the far field.
+- Use adaptive per-frame creation budgets based on frame time and queue depth, not a fixed unmeasured limit.
+- Keep make-before-break transitions, but only within verified coverage; do not evict the last valid fallback surface.
+- Report queue depth, bytes resident, read/decode/create milliseconds, cache hits, and outside-coverage metrics.
+
+Acceptance: no multi-second empty squares during camera movement; bounded frame-time spikes and bounded memory.
+
+### 5. Far-field visual content
+
+Terrain geometry alone is not the complete BeamNG.Earth appearance.
+
+- Preserve near EarthNG roads/buildings/bridges/tunnels and recompute their terrain clearances where the improved DEM changes the ground.
+- Add far terrain colour/land-cover data with consistent UVs, normals, haze, and Earth curvature.
+- Add low-cost far representations for built-up areas and major structures so towns do not disappear into empty fields at distance.
+- Add far forest/canopy silhouettes and density/height representation, while retaining the existing detailed vegetation near the player.
+- Keep coastlines, lakes, rivers, ridges, and mountain silhouettes consistent between adjacent LODs.
+- Treat imagery, DEM, land-cover and vegetation assets as separately licensed data inputs; the upstream MIT code license does not grant rights to third-party datasets.
+
+Acceptance: from ground level and high altitude, the far landscape reads as continuous geography, with recognizable mountain silhouettes, forests, water and built-up areas.
+
+### 6. Near/far terrain and curvature integration
+
+- Define one coordinate, vertical datum, curvature, refraction, and camera-height contract shared by near TerrainBlock and far mesh placement.
+- Ensure the far mesh sink/overlap closes visual seams without changing physics height.
+- Add edge profile, normal, T-junction, and mixed-LOD transition tests.
+- Validate the near-to-far ring while stationary, moving, climbing, and flying.
+- Never solve a seam by arbitrarily raising seam tolerance or smoothing away real DEM features.
+
+Acceptance: no visible cracks, floating sheets, sudden steps, or disagreement between visible ground and near physics.
+
+### 7. Release gates
+
+Do not replace the legacy renderer by default until all gates pass:
+
+1. Rust/native and Python test suites pass.
+2. ZIP/manifest/coverage validation passes for real regional packs.
+3. Physics isolation is verified in BeamNG.
+4. Same-LOD and mixed-LOD seams pass automated and visual tests.
+5. Regional coverage, coarse fallback, and horizon extent are truthful and continuous.
+6. Streaming and memory budgets are measured on representative hardware.
+7. Visual comparison against BeamNG.Earth is completed from matched camera positions and altitudes.
+8. Existing EarthNG roads, structures, vegetation, and BeamMP/multiplayer behaviour remain intact.
+9. Rollback to the legacy renderer remains available until the replacement is proven.
+
+## Current implementation state
+
+- EGFT v1 serializer/reader, native RTIN far-mesh kernel, seam checks, sparse quadtree selection, and a BeamNG preview streamer exist.
+- Dublin's 13-tile pack validates the basic data path only.
+- The latest runtime test exposed a physics-isolation defect: visible NextGen ProceduralMesh objects were not registered with the collision manager and therefore were not hidden during static collision rebuilds. The streamer now sets `collisionType=None` before `createMesh`; this change has a regression test and still needs an in-game physics verification.
+- The current regional pack cannot replace the legacy 80 km horizon. Full DEM footprint, coarse coverage, safe hybrid rendering, and performance work remain outstanding.
+- All work stays on `feature/nextgen-terrain`. Stable `development` is not to be merged, reset, or otherwise changed during this experiment.

@@ -23,7 +23,7 @@ HEADER = struct.Struct("<4sHHiiiii")
 ARRAY_ORDER = ("positions", "normals", "palette_uv", "planar_uv", "triangles")
 TILE_ROOT = "earthng/far/v1/tiles"
 MANIFEST_PATH = "earthng/far/v1/manifest.json"
-_KEY = re.compile(r"[a-z0-9][a-z0-9_-]{0,95}\\Z")
+_KEY = re.compile(r"[a-z0-9][a-z0-9_-]{0,95}\Z")
 
 
 def _finite_scalar(value, label, *, positive=False, nonnegative=False):
@@ -129,7 +129,7 @@ def append_tiles(archive, tiles, *, generator="earthng-nextgen"):
         "schema": SCHEMA, "formatVersion": FORMAT_VERSION, "generator": generator,
         "tileCount": len(records), "tiles": records,
     }
-    encoded = (json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\\n").encode("utf-8")
+    encoded = (json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
     for path, payload in sorted(payloads):
         info = zipfile.ZipInfo(path, date_time=(2020, 1, 1, 0, 0, 0))
         info.compress_type = zipfile.ZIP_STORED

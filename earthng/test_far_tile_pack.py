@@ -175,6 +175,19 @@ class TerrainTileProducerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "seam.*differs"):
             pack.validate_tile_seams([item(0, 0, left), item(1, 0, right)])
 
+    def test_shared_edge_coordinate_roundoff_is_normalized(self):
+        left = np.zeros((3, 3))
+        right = np.zeros((3, 3))
+        a, b = mesh(), mesh()
+        a["surface"], b["surface"] = left, right
+        items = [
+            {"level": 4, "bounds": [0.0, 0.0, 4.0, 4.0], "max_error": 0.1, "mesh": a},
+            {"level": 4, "bounds": [4.0000001, 0.0, 8.0000001, 4.0], "max_error": 0.1, "mesh": b},
+        ]
+        report = pack.validate_tile_seams(items, tolerance=0.01)
+        self.assertEqual(report["pairs"], 1)
+        self.assertAlmostEqual(report["maxDifference"], 0.0)
+
     def test_mixed_lod_edges_are_compared_at_union_of_sample_positions(self):
         coarse = np.tile(np.array([0.0, 2.0, 4.0])[:, None], (1, 3))
         fine = np.tile(np.array([0.0, 1.0, 2.0])[:, None], (1, 3))

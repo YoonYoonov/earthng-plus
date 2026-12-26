@@ -49,6 +49,23 @@ class FarQuadtreeRuntimeTests(unittest.TestCase):
         self.assertAlmostEqual(result.mesh.uvs[1].u, 0.1)
         self.assertEqual(result.mesh.material, "testMaterial")
 
+    def test_region_colour_uv_transform_overrides_tile_local_uvs(self):
+        opts = self.lua.table_from({
+            "uvAt": self.lua.eval("function(x, y) return x / 1000, y / 1000 end")
+        })
+        result, error = self.runtime.toMesh(self.fixture(), self.record, opts)
+        self.assertIsNone(error)
+        self.assertAlmostEqual(result.mesh.uvs[1].u, 0.101)
+        self.assertAlmostEqual(result.mesh.uvs[1].v, 0.202)
+
+    def test_rejects_failed_region_colour_uv_transform(self):
+        opts = self.lua.table_from({
+            "uvAt": self.lua.eval("function() error('no texture transform') end")
+        })
+        result, error = self.runtime.toMesh(self.fixture(), self.record, opts)
+        self.assertIsNone(result)
+        self.assertIn("UV transform failed", error)
+
     def test_faces_use_zero_based_corner_indices(self):
         result, error = self.runtime.toMesh(self.fixture(), self.record)
         self.assertIsNone(error)

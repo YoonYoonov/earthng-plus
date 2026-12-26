@@ -110,18 +110,23 @@ end
 -- (read in parts under 128 KB: LuaJIT takes a bigger block straight from the system and gives it
 -- back at its sweep, ~0.55 ms a MB in the game, a part at a time in one collector step)
 local READ_PART = 61440
-local function readBytes(path, pause)
+local function readParts(path, pause)
   local f = io.open(path, 'rb')
   if not f then error('e2r worker: cannot open ' .. tostring(path)) end
-  local parts = {}
+  local parts, total = {}, 0
   while true do
     local s = f:read(READ_PART)
     if not s then break end
-    parts[#parts + 1] = s
+    parts[#parts + 1], total = s, total + #s
     if #s < READ_PART then break end
     if #parts % 4 == 0 then pause() end
   end
   f:close()
+  return parts, total
+end
+
+local function readBytes(path, pause)
+  local parts = readParts(path, pause)
   return table.concat(parts)
 end
 
@@ -413,12 +418,13 @@ local function run(job, pause)
   -- exclusively owned by GE Lua.
   if job.kind == 'farRead' then
     local started = clock()
-    local bytes = readBytes(job.source, pause)
+    local chunks, byteCount = readParts(job.source, pause)
     local output = job.out .. '.egft'
-    writeFile_(output, bytes, pause)
+    writeFile_(output, chunks, pause)
+    chunks = nil
     job.where = 'far-read'
-    say(job, '"far", %q, %d, %.1f', output, #bytes, (clock() - started) * 1000)
-    say(job, '"done", %q, %d, %.1f, {ms = %.1f}', '', #bytes, (clock() - started) * 1000,
+    say(job, '"far", %q, %d, %.1f', output, byteCount, (clock() - started) * 1000)
+    say(job, '"done", %q, %d, %.1f, {ms = %.1f}', '', byteCount, (clock() - started) * 1000,
       (clock() - started) * 1000)
     return
   end

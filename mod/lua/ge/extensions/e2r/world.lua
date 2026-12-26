@@ -86,6 +86,9 @@ function M.setNextGenFarHandoffEnabled(enabled)
   enabled = enabled == true
   local streamer = M.nextGenFarStreamer
   if enabled then
+    if not (M.far and M.far.reset and M.far.setNextGenVisibility) then
+      return false, 'legacy far renderer visibility controls are unavailable'
+    end
     if not M.nextGenFarPreviewEnabled or not streamer then
       return false, 'NextGen hidden prewarm is not running'
     end
@@ -111,8 +114,6 @@ function M.setNextGenFarHandoffEnabled(enabled)
     return true
   end
 
-  M.nextGenFarHandoffEnabled = false
-  M.farEnabled = true
   if streamer then
     local hidden, hideError = streamer:setVisible(false)
     if not hidden then return false, 'could not hide NextGen meshes: ' .. tostring(hideError) end
@@ -121,6 +122,8 @@ function M.setNextGenFarHandoffEnabled(enabled)
     local restored, restoreError = pcall(M.far.setNextGenVisibility, false)
     if not restored then return false, 'could not restore legacy visibility envelope: ' .. tostring(restoreError) end
   end
+  M.nextGenFarHandoffEnabled = false
+  M.farEnabled = true
   M.nextGenFarPreviewStats = {state = 'legacy far renderer restoring'}
   return true
 end
@@ -129,9 +132,19 @@ function M.setNextGenFarPreviewEnabled(enabled)
   enabled = enabled == true
   M.nextGenFarPreviewEnabled = enabled
   if not enabled then
-    if M.nextGenFarHandoffEnabled then M.setNextGenFarHandoffEnabled(false) end
+    local rollbackOk = true
+    if M.nextGenFarHandoffEnabled then
+      rollbackOk = M.setNextGenFarHandoffEnabled(false)
+    end
     local streamer = M.nextGenFarStreamer
     if streamer then pcall(streamer.shutdown, streamer) end
+    if not rollbackOk then
+      -- The streamer is being destroyed anyway; make sure legacy far can rebuild
+      -- on the next world update rather than leaving the horizon empty.
+      M.farEnabled = true
+      if M.far and M.far.setNextGenVisibility then pcall(M.far.setNextGenVisibility, false) end
+    end
+    M.nextGenFarHandoffEnabled = false
     M.nextGenFarStreamer, M.nextGenFarRegion = nil, nil
     M.nextGenFarRetryAt = nil
     M.nextGenFarPreviewStats = {state = 'disabled'}

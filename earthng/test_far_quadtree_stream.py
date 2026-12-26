@@ -40,7 +40,7 @@ class FarQuadtreeStreamTests(unittest.TestCase):
         for x, y in [(2, -1), (3, -1), (2, 0), (3, 0)]:
             records.append(self.lua.table_from({
                 "level": 2, "x": x, "y": y,
-                "path": f"/earthng/countries/ua/far/v1/regions/test-region/tiles/2/{x}/{y}.egft",
+                "path": f"earthng/countries/ua/far/v1/regions/test-region/tiles/2/{x}/{y}.egft",
                 "bounds": self.lua.table_from([x * 1024, y * 1024, (x + 1) * 1024, (y + 1) * 1024]),
                 "zOrigin": 100,
             }))
@@ -52,8 +52,8 @@ class FarQuadtreeStreamTests(unittest.TestCase):
     def test_builds_index_and_maps_region_camera_to_projected_world(self):
         index, error = self.stream.buildIndex(self.descriptor, self.manifest())
         self.assertIsNone(error)
-        selected, stats = self.stream.selectAvailable(index, 1800, 1200, self.lua.table_from({"radius": 200}))
-        self.assertEqual((stats.worldX, stats.worldY), (2312, 944))
+        selected, stats = self.stream.selectAvailable(index, 1800, 768, self.lua.table_from({"radius": 200}))
+        self.assertEqual((stats.worldX, stats.worldY), (2312, 512))
         self.assertGreater(stats.availableCount, 0)
         self.assertEqual(stats.missing, 0)
 
@@ -72,7 +72,7 @@ class FarQuadtreeStreamTests(unittest.TestCase):
         self.assertIn("duplicate", error)
 
         manifest = self.manifest()
-        manifest.tiles[1].path = "/wrong/path.egft"
+        manifest.tiles[1].path = "wrong/path.egft"
         index, error = self.stream.buildIndex(self.descriptor, manifest)
         self.assertIsNone(index)
         self.assertIn("namespace", error)

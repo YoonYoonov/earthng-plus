@@ -72,6 +72,7 @@ function M.new(config)
     createBudget = math.max(0, math.floor(tonumber(config.createBudget) or 1)),
     removeBudget = math.max(0, math.floor(tonumber(config.removeBudget) or 2)),
     meshOptions = {uvMode = uvMode, material = config.material, sink = config.sink,
+      anchorX = index.anchor[1], anchorY = index.anchor[2],
       point = config.point, corner = config.corner, uv = config.uv, uvAt = config.uvAt},
     cache = {}, pending = {}, stats = {created = 0, removed = 0, failed = 0, missing = 0},
     readTile = config.readTile,

@@ -321,3 +321,16 @@ Fixes on `feature/nextgen-terrain`:
 - Regression tests also assert visual-only ProceduralMesh collision is disabled before geometry creation.
 
 This is a safety gate, not the finished terrain solution. Next work is to build a far DEM footprint independent of OSM/content coverage, export its coarse LOD pyramid, validate continuous tile coverage and transitions, then issue the horizon certificate only after those offline checks pass.
+
+
+## 2026-12-27 — Independent far DEM acquisition and terrain-only LOD footprint
+
+Implemented the first exporter stage that separates far terrain from OSM content bounds:
+- `far_tile_pack.expand_dem_index()` adds a synthetic DEM-only coverage entry to a copy of the source index. It expands the source footprint by 80 km plus a 20 km fetch margin, accounting for Web Mercator scale at latitude. The original OSM index is not mutated.
+- `country_fetch._build_rest()` fetches global z12 DEM and available Mapterhorn regional detail against that expanded DEM-only index whenever NextGen far export is requested.
+- `far_tile_pack.expand_geographic_coverage()` expands the region's content bounds in its projected frame by the 80 km runtime horizon.
+- `fast_sources.Terrain.covers()` verifies every required global z12 fallback tile (including the bilinear tile halo) is actually present. It does not confuse OSM coverage with terrain coverage.
+- `build_country._region_end()` plans each requested LOD through L9 over the expanded footprint, exports only tiles with complete DEM source coverage, and writes `horizonComplete` only if every planned tile at every requested level is covered.
+- Added `earthng/test_nextgen_far_coverage.py` for expansion, non-mutating DEM index, and missing-source coverage checks.
+
+Important limits: the new code has not yet been run on a real Dublin pack; GitHub Actions verification is pending. A full horizon can still be uncertified if any global source tile is missing. The first expanded pack must be audited for tile counts, archive size, LOD parent/child coverage, seams and performance before any in-game handoff. Stable `development` remains untouched.

@@ -27,9 +27,12 @@ class FarTileReaderTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(encoding="latin-1", unpack_returned_tuples=True)
         self.reader = self.lua.execute(MODULE.read_text(encoding="utf-8"))
+        self.parse = self.lua.eval(
+            "function(reader, data) local tile, err = reader.parse(data); return tile, err end"
+        )
 
     def test_decodes_header_and_all_little_endian_arrays(self):
-        tile, error = self.reader.parse(payload().decode("latin-1"))
+        tile, error = self.parse(self.reader, payload().decode("latin-1"))
         self.assertIsNone(error)
         self.assertEqual((tile.level, tile.x, tile.y), (4, -2, 7))
         self.assertEqual((tile.vertexCount, tile.triangleCount), (3, 1))
@@ -42,13 +45,13 @@ class FarTileReaderTests(unittest.TestCase):
     def test_rejects_bad_version_trailing_bytes_and_out_of_range_indices(self):
         bad_version = bytearray(payload())
         bad_version[4] = 2
-        tile, error = self.reader.parse(bytes(bad_version).decode("latin-1"))
+        tile, error = self.parse(self.reader, bytes(bad_version).decode("latin-1"))
         self.assertIsNone(tile)
         self.assertIn("version", error)
-        tile, error = self.reader.parse(payload(trailing=b"x").decode("latin-1"))
+        tile, error = self.parse(self.reader, payload(trailing=b"x").decode("latin-1"))
         self.assertIsNone(tile)
         self.assertIn("trailing", error)
-        tile, error = self.reader.parse(payload(indices=(0, 1, 3)).decode("latin-1"))
+        tile, error = self.parse(self.reader, payload(indices=(0, 1, 3)).decode("latin-1"))
         self.assertIsNone(tile)
         self.assertIn("index", error)
 

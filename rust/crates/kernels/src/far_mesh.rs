@@ -234,3 +234,43 @@ pub unsafe extern "C" fn earthng_far_local_mesh(
     }
     0
 }
+
+
+#[cfg(test)]
+mod ffi_tests {
+    use super::earthng_far_local_mesh;
+
+    #[test]
+    fn ctypes_abi_writes_complete_tile_mesh() {
+        let n = 9usize;
+        let elev: Vec<f64> = (0..n*n).map(|k| 100.0 + 2.0*(k%n) as f64 + 3.0*(k/n) as f64).collect();
+        let full = elev.clone();
+        let half = 2*n-1;
+        let reference: Vec<f64> = (0..half*half).map(|k| 100.0 + (k%half) as f64 + 1.5*(k/half) as f64).collect();
+        let vc = n*n + 4*n;
+        let tc = 2*(n-1)*(n-1) + 8*(n-1);
+        let mut positions = vec![0.0; vc*3];
+        let mut normals = vec![0.0; vc*3];
+        let mut palette = vec![0.0; vc*2];
+        let mut planar = vec![0.0; vc*2];
+        let mut triangles = vec![0u32; tc*3];
+        let mut surface = vec![0.0; n*n];
+        let (mut nv, mut nt) = (0usize, 0usize);
+        let (mut pz, mut ev, mut en, mut skirt) = (0.0, 0.0, 0.0, 0.0);
+        let status = unsafe {
+            earthng_far_local_mesh(
+                n, elev.as_ptr(), full.as_ptr(), reference.as_ptr(),
+                0.0, 0.0, 256.0, 32.0, 0.0,
+                positions.as_mut_ptr(), normals.as_mut_ptr(), palette.as_mut_ptr(),
+                planar.as_mut_ptr(), triangles.as_mut_ptr(), surface.as_mut_ptr(),
+                vc, tc, &mut nv, &mut nt, &mut pz, &mut ev, &mut en, &mut skirt,
+            )
+        };
+        assert_eq!(status, 0);
+        assert_eq!(nv, n*n + 4*n);
+        assert_eq!(nt, 2 + 8*(n-1));
+        assert!(ev < 1e-8 && en < 1e-8);
+        assert!((skirt - 5.12).abs() < 1e-10);
+        assert!(triangles[..nt*3].iter().all(|&i| (i as usize) < nv));
+    }
+}

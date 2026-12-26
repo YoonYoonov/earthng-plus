@@ -302,7 +302,7 @@ class Kernels:
             terrain_n = int(terrain_grid.shape[0])
             terrain_ptr = terrain_grid.ctypes.data
         vertex_capacity = n * n + 4 * n
-        triangle_capacity = 2 * (n - 1) ** 2 + 8 * (n - 1)
+        triangle_capacity = 2 * (n - 1) ** 2 + 12 * (n - 1)
         positions = np.empty((vertex_capacity, 3), dtype=np.float64)
         normals = np.empty((vertex_capacity, 3), dtype=np.float64)
         palette_uv = np.empty((vertex_capacity, 2), dtype=np.float64)

@@ -95,6 +95,15 @@ class FarQuadtreeStreamTests(unittest.TestCase):
         self.assertGreaterEqual(len(levels), 2)
         self.assertTrue(levels.issubset({4, 5, 6}))
 
+    def test_rejects_manifest_level_list_mismatch(self):
+        descriptor = self.descriptor
+        descriptor.farQuadtree.levels = self.lua.table_from([2])
+        manifest = self.manifest()
+        manifest.levels = self.lua.table_from([1])
+        index, error = self.stream.buildIndex(descriptor, manifest)
+        self.assertIsNone(index)
+        self.assertIn("LOD levels do not match", error)
+
     def test_rejects_duplicate_or_misnamespaced_records(self):
         manifest = self.manifest()
         manifest.tiles[2] = manifest.tiles[1]

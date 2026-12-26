@@ -74,7 +74,7 @@ function M.buildIndex(descriptor, manifest)
         or type(record.y) ~= 'number' or record.y ~= math.floor(record.y) then
       return nil, 'far manifest contains a tile with an unexpected key or LOD'
     end
-    local tileKey = key(level, record.x, record.y)
+    local tileKey = key(record.level, record.x, record.y)
     if index.tiles[tileKey] then return nil, 'far manifest contains duplicate tile keys' end
     local bounds = record.bounds
     if type(bounds) ~= 'table' or #bounds ~= 4
@@ -84,7 +84,7 @@ function M.buildIndex(descriptor, manifest)
         or not finite(tonumber(record.zOrigin)) then
       return nil, 'far manifest contains invalid tile bounds or vertical origin'
     end
-    local expectedPath, pathError = reader.tilePath(descriptor, level, record.x, record.y)
+    local expectedPath, pathError = reader.tilePath(descriptor, record.level, record.x, record.y)
     if not expectedPath then return nil, pathError end
     if record.path ~= expectedPath:gsub('^/', '') then return nil, 'far tile path does not match its region namespace' end
     index.tiles[tileKey] = record

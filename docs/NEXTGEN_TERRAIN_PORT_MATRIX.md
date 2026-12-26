@@ -31,3 +31,12 @@ The actual frame hand-off is `world.lua`'s existing `M.far.update(..., native.fa
 **Do not activate the streamer until the material contract is implemented.** The Rust producer's `paletteUV` encodes elevation in U and slope in V (including a water special case), so it needs a matching palette lookup material/shader. `planarUV` only repeats a tile-local 0..1 coordinate and carries no satellite/land-cover colour. The current legacy renderer instead samples each region's colour raster and dynamically binds a per-region material with transformed `texUV` coordinates. A flat legacy class material is not a valid substitute.
 
 The first live integration must therefore be gated on a versioned colour/land-cover texture channel and a verified BeamNG material, followed by a default-off A/B switch at the existing world update call. The old renderer must remain visible until NextGen coverage is valid and must be restored on disable, region change or extension unload. Current export is a single selected LOD per region, not yet the full adaptive L0-L9 hierarchy.
+
+
+## 17. Existing aerial-colour material bridge
+
+The existing pack already ships a region-wide aerial colour DDS beside the EGF1 far raster (`far/<region>.color.dds`, optionally `far/<region>.s2.color.dds`). The legacy renderer creates the corresponding region material and maps projected local XY through `texUV`. Copying that material contract is preferable to creating a second colour product.
+
+Added `far.textureBinding(region)`, which exposes the already-loaded active home-region material and its region-wide UV transform without performing IO or yielding. The EGFT mesh adapter accepts an optional `uvAt(x,y)` callback and uses it to map tile vertices into the existing region DDS. The BeamNG streamer can derive its compact reader descriptor from the native runtime region object and obtain this material/UV binding automatically.
+
+This resolves the colour mapping for the active region only after the legacy far raster has loaded and only when its colour DDS exists. It is not yet a live renderer switch. Remaining gates: default-off A/B integration at the world update call, visibility hand-off without overlap/gaps, lifecycle cleanup, no-colour fallback, and multi-level export/selection. The old renderer remains the default and rollback path.

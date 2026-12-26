@@ -141,6 +141,12 @@ def stitch_tile(item, neighbours):
         samples = sorted(values, key=lambda v: v[2])
         for u, v in zip(vertices, vertices[1:]):
             au, av = positions[u][along_axis], positions[v][along_axis]
+            # Snap existing coarse lattice vertices to the canonical fine-edge
+            # elevations as well as inserting fine-only coordinates.
+            for vertex, along in ((u, au), (v, av)):
+                match = next((s for s in samples if abs(s[2] - along) <= _EPS), None)
+                if match is not None:
+                    positions[vertex][2] = match[3] - z_origin
             inserts = [s for s in samples if au + _EPS < s[2] < av - _EPS]
             if not inserts:
                 continue

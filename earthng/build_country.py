@@ -1069,7 +1069,7 @@ def _region_end(archive, ctx, emit, cover_meta=None, vegetation=None, look=None,
             if not tile_specs:
                 raise RuntimeError(f'{region_id}: no complete DEM-covered NextGen far tiles at L{nextgen_far_level}')
             far_pack = far_tile_pack.build_and_append_terrain_tiles(
-                archive, store.terrain, kernels, tile_specs, namespace=region_id, record=record)
+                archive, store.terrain, kernels, tile_specs, namespace=(ctx['country_id'], region_id), record=record)
             manifest['farQuadtree'] = {
                 'schema': far_tile_pack.SCHEMA,
                 'manifest': '/' + far_tile_pack.manifest_path(region_id),

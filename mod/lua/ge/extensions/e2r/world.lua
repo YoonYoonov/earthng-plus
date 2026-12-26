@@ -111,6 +111,7 @@ function M.setNextGenFarHandoffEnabled(enabled)
     local visibilityOk, visibilityApplied = pcall(M.far.setNextGenVisibility, true, 80000)
     if not visibilityOk or visibilityApplied ~= true then
       pcall(streamer.setVisible, streamer, false)
+      pcall(M.far.setContentOnly, false)
       M.farEnabled = true
       return false, 'could not apply NextGen visibility envelope: ' .. tostring(visibilityApplied)
     end

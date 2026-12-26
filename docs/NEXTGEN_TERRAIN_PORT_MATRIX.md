@@ -95,7 +95,7 @@ This constrains same-lattice tile boundaries and reduces same-level T-junction r
 
 `build_and_append_terrain_tiles` now has a validation pass and a serialization pass. The first pass retains only each tile's source surface grid and seam metadata, not its complete RTIN vertex/normal/UV/index buffers. After the full set passes seam validation, the second pass rebuilds and serializes one tile at a time. `append_tiles` writes each encoded member immediately and no longer holds a duplicate list of all payloads in addition to the manifest records.
 
-This deliberately trades a second DEM/native-kernel pass for lower peak geometry memory. Tests cover two builds per tile and verify that a seam failure leaves the ZIP untouched. The resumable country-part recorder still stores payload bytes in memory until its part is persisted; a disk-backed spool remains future work. CI and BeamNG validation are pending.
+This deliberately trades a second DEM/native-kernel pass for lower peak geometry memory. Tests cover two builds per tile and verify that a seam failure leaves the ZIP untouched. The country-part recorder was subsequently converted to disk-backed per-part spools (section 25); only the currently encoded member remains transiently resident. CI and BeamNG validation are pending.
 
 
 ## 25. Disk-backed resumable part payloads
@@ -119,3 +119,9 @@ Added `earthng/far_tile_stitch.py`, called by the second pass of the offline EGF
 Initial tests cover a 2:1 edge with an inserted midpoint, canonical elevation snapping, positive surface winding/index bounds, all four edge orientations, multiple fine neighbours along one coarse edge, conflicting canonical heights, deterministic output/attribute alignment, non-adjacent/same-level no-op, and negative world coordinates.
 
 Status is **initial implementation, CI/BeamNG validation pending**. The first-pass compact seam records retain surface grids plus z-origin/skirt metadata; full mesh geometry is still rebuilt and serialized one tile at a time. Remaining acceptance tests: all four edge orientations, multiple fine neighbours per coarse edge, partial overlaps, corner adjacency, conflicting neighbour heights, deterministic bytes, and visual/performance checks. Keep the preview hidden until all gates pass.
+
+
+
+## 28. Runtime coverage readiness gate
+
+The EGFT streamer reports a strict readiness state for the current camera selection. It requires every selected tile to be present in the manifest and successfully created, with no pending/queued creates and no stale cached meshes left from the previous selection. Stale meshes are counted separately from selected cached meshes, so camera movement or LOD changes cannot be reported ready while old geometry is still resident. World telemetry reports `coverage ready (still hidden)` when the gate is satisfied. This is not a visible hand-off: per-parent/child atomic reveal, material/normal validation, successful CI and BeamNG performance/visual acceptance remain mandatory before the legacy far renderer can be disabled.

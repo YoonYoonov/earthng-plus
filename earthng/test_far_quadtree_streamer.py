@@ -132,6 +132,68 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertEqual(engine.visible[engine.created[1].name], True)
         self.assertLessEqual(stats.created, 1)
 
+    def test_empty_selection_is_never_ready_for_handoff(self):
+        descriptor, manifest = self.fixture()
+        engine = self.lua.execute("""
+          local E = {}
+          function E:create(name, mesh, position) return {name = name} end
+          function E:setVisible(obj, visible) end
+          function E:destroy(obj) end
+          return E
+        """)
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "material": "e2rfar_grass", "visible": False,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        stream = self.lua.eval("require('ge.extensions.e2r.far_quadtree_stream')")
+        stream.selectAvailable = self.lua.eval(
+            "function() return {}, {missing = 0, availableCount = 0} end"
+        )
+        stats, update_error = instance.update(instance, 0, 0)
+        self.assertIsNone(update_error)
+        self.assertEqual(stats.selected, 0)
+        self.assertFalse(stats.ready)
+
+    def test_visibility_failure_does_not_claim_handoff_success(self):
+        descriptor, manifest = self.fixture()
+        engine = self.lua.execute("""
+          local E = {created = {}}
+          function E:create(name, mesh, position)
+            local obj = {name = name}; self.created[#self.created + 1] = obj; return obj
+          end
+          function E:setVisible(obj, visible)
+            if visible then error('synthetic reveal failure') end
+          end
+          function E:destroy(obj) end
+          return E
+        """)
+        tile_payload = self.lua.execute("""
+          local ffi = require('ffi')
+          return {
+            vertexCount = 3, triangleCount = 1,
+            positions = ffi.new('float[9]', {0,0,0, 100,0,0, 0,100,0}),
+            normals = ffi.new('float[9]', {0,0,1, 0,0,1, 0,0,1}),
+            paletteUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            planarUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            indices = ffi.new('uint32_t[3]', {0,1,2})
+          }
+        """)
+        read = self.lua.eval("function(payload) return function() return payload end end")(tile_payload)
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "material": "e2rfar_grass", "radius": 120,
+            "createBudget": 1, "visible": False, "readTile": read,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        instance.update(instance, 0, 0)
+        ok, errors = instance.setVisible(instance, True)
+        self.assertFalse(ok)
+        self.assertGreater(errors, 0)
+        self.assertFalse(instance.visible)
+
     def test_readiness_waits_for_every_selected_tile(self):
         descriptor, manifest = self.fixture()
         engine = self.lua.execute("""

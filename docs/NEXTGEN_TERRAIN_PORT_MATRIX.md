@@ -38,11 +38,11 @@ This is a file-level port ledger, not a claim that the listed code has already b
 |---|---|---|---|
 | `native/earthfast/src/terrainblock.rs` | TerrainBlock lattice and Torque terrain file | Port compatible kernel/build integration | Not ported |
 | `native/earthfast/src/farglobal.rs` | Global quadtree mesh, clipping, normals and geometric error | Port as core far-mesh kernel | Not ported |
-| `native/earthfast/src/farlocal.rs` | Local anchor-plane far mesh | Port as core local mesh kernel | RTIN simplifier, split45 surface sampler, normal-space error and skirt-depth metrics ported into Rust kernels; full far-local mesh assembly still open |
+| `native/earthfast/src/farlocal.rs` | Local anchor-plane far mesh | Port as core local mesh kernel | RTIN simplifier, split45 surface sampler, normal-space error, palette UVs, full-resolution normals, indexed mesh, four independent skirts, height quantisation and TerrainBlock sink ported into Rust kernels; producer/runtime integration remains open |
 | `native/earthfast/src/fartex.rs` | Texture warp/mip/encode kernels | Port as far texture kernel | Not ported |
 | `native/earthfast/src/demtiles.rs` | DEM tile selection/decoding | Port where current Python/native adapters do not match | Not ported |
 
-The upstream RTIN kernel from `native/earthfast/src/lib.rs` is adapted into `rust/crates/kernels/src/far_rtin.rs`, registered in the existing EarthNG kernels crate, and exported through `earthng_far_rtin` for ctypes. `earthng/native_tool.py` exposes it as `Kernels.far_rtin` when a new native library is present. This is the adaptive triangulation primitive, not yet the complete far-local mesh or its producer integration.
+The upstream RTIN kernel from `native/earthfast/src/lib.rs` is adapted into `rust/crates/kernels/src/far_rtin.rs`. `rust/crates/kernels/src/far_mesh.rs` now assembles the full local tile payload: adaptive faces, full-grid shading normals, palette and planar UVs, four independently closed edge skirts, quantised geometry and optional TerrainBlock sink. The mesh is exported through `earthng_far_local_mesh`; `earthng/native_tool.py` exposes it as `Kernels.far_local_mesh()` when a rebuilt native DLL is present. This is a callable offline mesh primitive, not yet invoked by `earthng-mapbuilder far` or written into the country ZIP.
 
 The `earthfast` crate contains additional supporting modules. The dependency closure must be determined from Rust module declarations and Python call sites before copying/building the crate; the table above is only the first directly relevant slice.
 

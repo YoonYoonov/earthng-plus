@@ -604,7 +604,7 @@ if __name__ == '__main__':
 class ResumablePartTests(unittest.TestCase):
 
     def test_large_region_members_are_spooled_outside_the_pickle(self):
-        import hashlib
+        import zlib
         import build_country
 
         with tempfile.TemporaryDirectory() as tmp:

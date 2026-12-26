@@ -1,0 +1,182 @@
+//! Adaptive far-terrain triangulation, ported from BeamNG.Earth's RTIN kernel.
+//!
+//! Reference: TecnaGamer/BeamNG.Earth, native/earthfast/src/lib.rs,
+//! commit 8c09ea1d64a49fd1f9ee9e0eda95ba7edce76d9b (MIT; see
+//! third_party/beamng-earth/LICENSE).
+//!
+//! A 4-8 right-triangulated irregular network over a (2^k + 1)^2 height grid.
+//! Unlike midpoint-only Martini error, each candidate triangle is checked against
+//! every source grid point it contains. The resulting mesh stays within max_error
+//! metres of the source samples and has no T-junctions.
+
+/// Build an adaptive RTIN mesh.
+///
+/// heights is row-major, south-to-north, with n*n finite DEM samples.
+/// Triangle indices address the original grid (row*n + column) and are
+/// counter-clockwise when viewed from +Z. surface contains the piecewise
+/// planar mesh height at every source grid point.
+///
+/// The input lattice must be square with n - 1 a power of two.
+pub fn build(heights: &[f64], n: usize, max_error: f64) -> Result<(Vec<[u32; 3]>, Vec<f64>, f64), &'static str> {
+    if n < 3 || !(n - 1).is_power_of_two() {
+        return Err("RTIN grid edge must be a power of two");
+    }
+    if heights.len() != n * n {
+        return Err("RTIN height grid dimensions do not match");
+    }
+    if !max_error.is_finite() || max_error < 0.0 {
+        return Err("RTIN error tolerance must be finite and non-negative");
+    }
+    if heights.iter().any(|h| !h.is_finite()) {
+        return Err("RTIN heights must be finite");
+    }
+
+    let cells = n - 1;
+    let count = 2 * cells * cells - 2;
+    let parents = count - cells * cells;
+    let mut coords = vec![0usize; count * 4];
+
+    for i in 0..count {
+        let mut id = i + 2;
+        let (mut ax, mut ay, mut bx, mut by, mut cx, mut cy);
+        if id & 1 != 0 {
+            ax = 0; ay = 0; bx = cells; by = cells; cx = cells; cy = 0;
+        } else {
+            ax = cells; ay = cells; bx = 0; by = 0; cx = 0; cy = cells;
+        }
+        id >>= 1;
+        while id > 1 {
+            let (mx, my) = ((ax + bx) >> 1, (ay + by) >> 1);
+            if id & 1 != 0 {
+                bx = ax; by = ay; ax = cx; ay = cy;
+            } else {
+                ax = bx; ay = by; bx = cx; by = cy;
+            }
+            cx = mx; cy = my;
+            id >>= 1;
+        }
+        coords[i * 4..i * 4 + 4].copy_from_slice(&[ax, ay, bx, by]);
+    }
+
+    let at = |x: usize, y: usize| heights[y * n + x];
+    let mut errors = vec![0.0f64; n * n];
+
+    // Bottom-up true error: inspect all lattice samples inside each triangle,
+    // then propagate child errors to the parent so refinement is crack-free.
+    for i in (0..count).rev() {
+        let (ax, ay, bx, by) = (coords[i * 4], coords[i * 4 + 1], coords[i * 4 + 2], coords[i * 4 + 3]);
+        let (mx, my) = ((ax + bx) >> 1, (ay + by) >> 1);
+        let cx = (mx as isize + my as isize) - ay as isize;
+        let cy = (my as isize + ax as isize) - mx as isize;
+        let (cx, cy) = (cx as usize, cy as usize);
+        let mid = my * n + mx;
+        let (za, zb, zc) = (at(ax, ay), at(bx, by), at(cx, cy));
+        let (fax, fay, fbx, fby, fcx, fcy) = (ax as f64, ay as f64, bx as f64, by as f64, cx as f64, cy as f64);
+        let det = (fbx - fax) * (fcy - fay) - (fby - fay) * (fcx - fax);
+        let mut error = 0.0f64;
+        if det != 0.0 {
+            let (x0, x1) = (ax.min(bx).min(cx), ax.max(bx).max(cx));
+            let (y0, y1) = (ay.min(by).min(cy), ay.max(by).max(cy));
+            for y in y0..=y1 {
+                for x in x0..=x1 {
+                    let (fx, fy) = (x as f64, y as f64);
+                    let w1 = ((fx - fax) * (fcy - fay) - (fy - fay) * (fcx - fax)) / det;
+                    let w2 = ((fbx - fax) * (fy - fay) - (fby - fay) * (fx - fax)) / det;
+                    let w0 = 1.0 - w1 - w2;
+                    if w0 < -1e-9 || w1 < -1e-9 || w2 < -1e-9 { continue; }
+                    error = error.max((w0 * za + w1 * zb + w2 * zc - at(x, y)).abs());
+                }
+            }
+        }
+        errors[mid] = errors[mid].max(error);
+        if i < parents {
+            let left = ((ay + cy) >> 1) * n + ((ax + cx) >> 1);
+            let right = ((by + cy) >> 1) * n + ((bx + cx) >> 1);
+            errors[mid] = errors[mid].max(errors[left]).max(errors[right]);
+        }
+    }
+
+    let mut triangles = Vec::new();
+    let mut surface = vec![f64::NAN; n * n];
+    let mut stack = vec![(0usize, 0usize, cells, cells, cells, 0usize),
+                         (cells, cells, 0usize, 0usize, 0usize, cells)];
+    while let Some((ax, ay, bx, by, cx, cy)) = stack.pop() {
+        let (mx, my) = ((ax + bx) >> 1, (ay + by) >> 1);
+        let leg = ax.abs_diff(cx) + ay.abs_diff(cy);
+        if leg > 1 && errors[my * n + mx] > max_error {
+            stack.push((cx, cy, ax, ay, mx, my));
+            stack.push((bx, by, cx, cy, mx, my));
+            continue;
+        }
+        let points = [(ax, ay), (bx, by), (cx, cy)];
+        let z = [at(ax, ay), at(bx, by), at(cx, cy)];
+        let cross = (bx as f64 - ax as f64) * (cy as f64 - ay as f64)
+            - (by as f64 - ay as f64) * (cx as f64 - ax as f64);
+        let index = |k: usize| (points[k].1 * n + points[k].0) as u32;
+        triangles.push(if cross > 0.0 { [index(0), index(1), index(2)] } else { [index(0), index(2), index(1)] });
+
+        let (x0, x1) = (ax.min(bx).min(cx), ax.max(bx).max(cx));
+        let (y0, y1) = (ay.min(by).min(cy), ay.max(by).max(cy));
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                let (fx, fy) = (x as f64, y as f64);
+                let det = cross;
+                let w1 = ((fx - ax as f64) * (cy as f64 - ay as f64)
+                    - (fy - ay as f64) * (cx as f64 - ax as f64)) / det;
+                let w2 = ((bx as f64 - ax as f64) * (fy - ay as f64)
+                    - (by as f64 - ay as f64) * (fx - ax as f64)) / det;
+                let w0 = 1.0 - w1 - w2;
+                if w0 < -1e-9 || w1 < -1e-9 || w2 < -1e-9 { continue; }
+                surface[y * n + x] = w0 * z[0] + w1 * z[1] + w2 * z[2];
+            }
+        }
+    }
+    let worst = surface.iter().zip(heights).fold(0.0f64, |m, (s, h)| m.max((s - h).abs()));
+    if surface.iter().any(|v| !v.is_finite()) {
+        return Err("RTIN did not cover the complete height grid");
+    }
+    Ok((triangles, surface, worst))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn grid(n: usize, f: impl Fn(f64, f64) -> f64) -> Vec<f64> {
+        (0..n).flat_map(|y| (0..n).map(move |x| f(x as f64, y as f64))).collect()
+    }
+
+    #[test]
+    fn flat_plane_is_two_triangles_with_zero_error() {
+        let h = grid(9, |x, y| 12.0 + 2.0 * x - 3.0 * y);
+        let (tris, surface, worst) = build(&h, 9, 0.0).unwrap();
+        assert_eq!(tris.len(), 2);
+        assert!(worst < 1e-10);
+        assert!(surface.iter().zip(&h).all(|(a, b)| (a - b).abs() < 1e-10));
+    }
+
+    #[test]
+    fn curved_surface_respects_requested_error() {
+        let h = grid(17, |x, y| 0.4 * x * x + 0.2 * y * y + (x * y * 0.1).sin());
+        let tolerance = 0.75;
+        let (tris, _, worst) = build(&h, 17, tolerance).unwrap();
+        assert!(tris.len() > 2);
+        assert!(worst <= tolerance + 1e-9, "worst={worst}, tolerance={tolerance}");
+    }
+
+    #[test]
+    fn zero_tolerance_keeps_full_regular_lattice() {
+        let h = grid(9, |x, y| (x * y).sin() + x * x);
+        let (tris, _, worst) = build(&h, 9, 0.0).unwrap();
+        assert_eq!(tris.len(), 2 * 8 * 8);
+        assert!(worst < 1e-9);
+    }
+
+    #[test]
+    fn invalid_grid_and_nonfinite_samples_are_rejected() {
+        assert!(build(&vec![0.0; 16], 4, 0.1).is_err());
+        let mut h = vec![0.0; 81];
+        h[7] = f64::NAN;
+        assert!(build(&h, 9, 0.1).is_err());
+    }
+}

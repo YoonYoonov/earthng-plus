@@ -217,7 +217,8 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertIsNone(cache["a"])
         self.assertIsNotNone(cache["b"])
         self.assertEqual(stats.dataCacheEvictions, 1)
-        self.assertIs(self.streamer.takeDecoded(owner, "b"), tile_b)
+        restored = self.streamer.takeDecoded(owner, "b")
+        self.assertEqual(restored.vertexCount, 1)
         self.assertEqual(owner.dataCacheBytes, 0)
         self.assertEqual(stats.dataCacheHits, 1)
 

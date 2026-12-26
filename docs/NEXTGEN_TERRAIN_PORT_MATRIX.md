@@ -162,3 +162,9 @@ The streamer readiness contract includes successful visibility application and v
 ## 35. Recoverable visibility state
 
 Visibility failures and failed rollback attempts mark cached tile visibility as uncertain. The readiness gate rejects uncertain state, and later reconciliation retries engine calls even if the last tracked boolean matches the target. A regression test covers recovery after a failed reveal.
+
+## 36. Sparse regional pack selection
+
+The runtime index now records every quadtree ancestor containing an EGFT tile. If a coarse parent is absent but has indexed descendants, the selector descends through those sparse children and ignores quadrants with no tile descendants (outside this regional pack). If a parent exists, it is still retained unless all four immediate children exist, preserving the no-hole parent fallback. This prevents a small regional pack from being treated as 108 missing asset requests merely because the selector's nominal radius extends beyond the pack.
+
+Regression coverage includes a missing L6 parent with three L5 children and a large selection radius. This is regional coverage handling, not a substitute for exporting additional DEM/EGFT tiles beyond the pack boundary. Keep visible hand-off gated.

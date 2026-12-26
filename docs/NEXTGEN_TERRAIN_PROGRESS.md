@@ -334,3 +334,10 @@ Implemented the first exporter stage that separates far terrain from OSM content
 - Added `earthng/test_nextgen_far_coverage.py` for expansion, non-mutating DEM index, and missing-source coverage checks.
 
 Important limits: the new code has not yet been run on a real Dublin pack; GitHub Actions verification is pending. A full horizon can still be uncertified if any global source tile is missing. The first expanded pack must be audited for tile counts, archive size, LOD parent/child coverage, seams and performance before any in-game handoff. Stable `development` remains untouched.
+
+## 2026-12-27 — Runtime streaming telemetry and polar coverage guard
+
+- Added per-stage EGFT streamer timings: archive read/decode, mesh conversion, engine object creation, visibility changes, removals, and whole update. Stats include last, cumulative, max and call counts plus active budgets.
+- Added Lua lifecycle assertions for the telemetry fields. This is measurement groundwork; no unsafe increase to synchronous create budget or worker load was made.
+- The far DEM planner now rejects a requested footprint beyond the global Mercator elevation source limit instead of clipping it and issuing a false complete-coverage certificate.
+

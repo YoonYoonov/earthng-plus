@@ -132,7 +132,7 @@ function M.updateNextGenFarPreview(p, source)
   if streamer then
     local stats, err = streamer:update(p.x, p.y)
     if stats then
-      stats.state = 'prewarming hidden EGFT meshes'
+      stats.state = stats.ready and 'coverage ready (still hidden)' or 'prewarming hidden EGFT meshes'
       M.nextGenFarPreviewStats = stats
     else
       M.nextGenFarPreviewStats = {state = 'streamer update failed', error = tostring(err)}

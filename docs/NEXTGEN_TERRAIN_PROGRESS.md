@@ -101,3 +101,9 @@ The local RTIN mesh builder now expands any triangle edge that lies along a tile
 
 The native C ABI and Python wrapper triangle capacities were increased to account for the additional constrained boundary triangles. A Rust regression test checks that all boundary lattice samples exist in the mesh and every consecutive perimeter segment is represented by a surface triangle. This does not yet solve mixed-resolution LOD stitching: a coarse tile and a fine tile still have different perimeter lattices, so a transition/stitch strategy is required there. CI and BeamNG checks remain pending.
 
+## 2026-12-26 — Mixed-LOD seam skirt safety gate
+
+The offline seam validator now also requires each compared tile to declare a finite positive skirt depth. After checking the shared surface profiles against the LOD error budget, it verifies that the shallower of the two skirts extends at least 5 cm beyond the measured edge mismatch. A regression test rejects a mixed-LOD pair whose surface difference is within its configured profile tolerance but whose skirts are too shallow to cover that difference.
+
+This is a defensive crack-mitigation contract, not a true coarse/fine transition mesh. Mixed-LOD boundaries still have different perimeter sampling densities; the current strategy keeps both boundaries explicit and verifies that the serialized skirts can cover the measured height mismatch. A dedicated transition strip or edge-snapping implementation remains a separate future improvement, followed by visual validation in BeamNG.
+

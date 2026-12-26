@@ -100,6 +100,26 @@ class MixedLodStitchTests(unittest.TestCase):
         stitch_tile(coarse, [same])
         np.testing.assert_array_equal(coarse["mesh"]["positions"], before)
 
+
+    def test_multiple_fine_neighbours_expand_one_coarse_edge(self):
+        coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
+        lower = tile(4, (4.0, 0.0, 6.0, 2.0), [100.0, 101.0, 102.0])
+        upper = tile(4, (4.0, 2.0, 6.0, 4.0), [102.0, 103.0, 104.0])
+        stitch_tile(coarse, [lower, upper])
+        positions = coarse["mesh"]["positions"]
+        for y, z in ((1.0, 1.0), (3.0, 3.0)):
+            self.assertTrue(any(abs(p[0]-4.0)<1e-8 and abs(p[1]-y)<1e-8
+                                and abs(p[2]-z)<1e-8 for p in positions))
+
+    def test_conflicting_fine_neighbours_are_rejected(self):
+        coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
+        first = tile(4, (4.0, 0.0, 6.0, 2.0), [100.0, 101.0, 102.0])
+        second = tile(4, (4.0, 2.0, 6.0, 4.0), [102.0, 103.0, 104.0])
+        # Two fine tiles overlap at the join but disagree on its canonical elevation.
+        second["mesh"]["surface"][0, 0] += 1.0
+        with self.assertRaisesRegex(ValueError, "disagree"):
+            stitch_tile(coarse, [first, second])
+
     def test_negative_world_coordinates_are_converted_to_local_mesh_space(self):
         coarse = tile(5, (-8.0, -4.0, -4.0, 0.0), [100.0, 102.0, 104.0])
         fine = tile(4, (-4.0, -4.0, -2.0, -2.0), [100.0, 101.0, 102.0])

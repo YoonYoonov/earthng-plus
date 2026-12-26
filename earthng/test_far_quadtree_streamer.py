@@ -251,7 +251,7 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         reader, pool = support[1], support[2]
         config = self.lua.table_from({
             "descriptor": descriptor, "manifest": manifest, "engine": engine,
-            "reader": reader, "workerPool": pool, "workerReadBudget": 2,
+            "reader": reader, "workerPool": pool, "workerReadBudget": 1,
             "material": "e2rfar_grass", "radius": 120,
             "createBudget": 1, "removeBudget": 1,
         })

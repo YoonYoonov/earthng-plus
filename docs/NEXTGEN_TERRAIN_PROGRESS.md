@@ -201,3 +201,8 @@ The runtime adapter now keeps decoded vertex XY tile-local and places the Proced
 Added `--nextgen-far-level 0..9` to `earthng/country_fetch.py build`. The named-place build path forwards the option through `build_place` into the offline country exporter; planned route/box builds forward it through `selection_build` to every selected region. The selection receipt identity now includes the requested finest NextGen LOD, preventing an installed EGF1-only section from being reused as if it contained an EGFT pack. The option is rejected for non-build commands. Added a regression test that verifies selected-region builds pass the requested level through to the country builder.
 
 This makes EGFT generation invocable when the required source DEM coverage and native far-mesh kernel are available. It does not generate data automatically during `install.py`; that installer still overlays runtime files onto the installed planet baseline when private developer assets are absent.
+
+
+## 2026-12-26 — Installer validates NextGen runtime packaging
+
+The planet installer now verifies that the ZIP contains the quadtree selector, EGFT Lua reader, mesh adapter, stream planner and streamer, and that `world.lua` includes the NextGen preview integration hooks. A planet archive with the legacy far renderer and HUD markers but a missing NextGen runtime module now fails verification before installation. Added a test for both a complete runtime module set and a deliberately incomplete archive.

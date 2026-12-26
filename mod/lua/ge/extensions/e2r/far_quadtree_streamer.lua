@@ -173,31 +173,42 @@ end
 local function submitWorkerReads(self, selected)
   local pool = self.workerPool
   if not pool or type(pool.submit) ~= 'function' or self.workerReadBudget <= 0 then return end
-  local submitted = 0
+  local candidates = {}
   for _, tile in ipairs(selected) do
-    if submitted >= self.workerReadBudget then break end
     local key = tile.key
     if not self.cache[key] and not self.pending[key] and not self.readyFiles[key] then
-      local path, pathError = self.reader.tilePath(self.descriptor, tile.level, tile.i, tile.j)
-      if not path then
-        self.stats.failed = self.stats.failed + 1
-        self.stats.lastError = tostring(pathError)
+      candidates[#candidates + 1] = tile
+    end
+  end
+  -- Match planQueue's nearest-first order so the first completed worker read is
+  -- also the first payload eligible for bounded GE-side mesh creation.
+  table.sort(candidates, function(a, b)
+    if a.distance ~= b.distance then return a.distance < b.distance end
+    return a.key < b.key
+  end)
+  local submitted = 0
+  for _, tile in ipairs(candidates) do
+    if submitted >= self.workerReadBudget then break end
+    local key = tile.key
+    local path, pathError = self.reader.tilePath(self.descriptor, tile.level, tile.i, tile.j)
+    if not path then
+      self.stats.failed = self.stats.failed + 1
+      self.stats.lastError = tostring(pathError)
+    else
+      local ok, id = pcall(pool.submit, {
+        kind = 'farRead', source = path, manifest = self.descriptor.manifest,
+        i = tile.level, j = tile.i, size = 1,
+      })
+      if ok and id then
+        self.pending[key], self.workerJobs[key] = true, id
+        submitted = submitted + 1
+        self.stats.workerSubmitted = (self.stats.workerSubmitted or 0) + 1
+      elseif not ok then
+        self.stats.lastError = tostring(id)
       else
-        local ok, id = pcall(pool.submit, {
-          kind = 'farRead', source = path, manifest = self.descriptor.manifest,
-          i = tile.level, j = tile.i, size = 1,
-        })
-        if ok and id then
-          self.pending[key], self.workerJobs[key] = true, id
-          submitted = submitted + 1
-          self.stats.workerSubmitted = (self.stats.workerSubmitted or 0) + 1
-        elseif not ok then
-          self.stats.lastError = tostring(id)
-        else
-          -- No idle worker right now. Leave the tile queued; never fall back to a
-          -- synchronous archive read while a worker pool is configured.
-          break
-        end
+        -- No idle worker right now. Leave the tile queued; never fall back to
+        -- synchronous archive IO while a worker pool is configured.
+        break
       end
     end
   end

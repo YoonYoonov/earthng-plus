@@ -158,7 +158,7 @@ Jobs are submitted nearest-first. If the configured pool has no free worker, the
 
 ### Bounded decoded-tile cache
 
-The streamer now retains decoded EGFT arrays after a mesh is unloaded, using a byte-accounted LRU capped at 128 MiB by default. It accounts for raw EGFT arrays (including both UV sets) and prepared EGM1 arrays (one UV set), plus indices; it refuses oversized entries, evicts oldest entries to stay within the cap, and releases everything on streamer shutdown. A camera revisit can therefore reuse decoded geometry rather than reading and parsing the same archive tile again. This cache is an optimization, not a substitute for the planned worker-side mesh preparation; engine mesh construction and object creation remain on GE Lua. Tests have been added, but CI and in-game memory measurements are still pending.
+The streamer now retains decoded EGFT arrays after a mesh is unloaded, using a byte-accounted LRU capped at 128 MiB by default. It accounts for raw EGFT arrays (including both UV sets) and prepared EGM1 arrays (one UV set), plus indices; it refuses oversized entries, evicts oldest entries to stay within the cap, and releases everything on streamer shutdown. A camera revisit can therefore reuse decoded geometry rather than reading and parsing the same archive tile again. This cache is an optimization alongside worker-side mesh preparation; engine-specific mesh value construction and object creation remain on GE Lua. Tests have been added, but CI and in-game memory measurements are still pending.
 
 ### Worker-side EGFT preparation
 

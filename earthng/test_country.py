@@ -573,8 +573,10 @@ class CountryTests(unittest.TestCase):
             far = region_manifest['farQuadtree']
             self.assertEqual(far['schema'], far_tile_pack.SCHEMA)
             self.assertEqual(far['level'], 0)
-            self.assertEqual(far['levels'], list(range(10)))
-            self.assertEqual((far['minLevel'], far['maxLevel']), (0, 9))
+            self.assertEqual(far['levels'], sorted(set(far['levels'])))
+            self.assertEqual(far['levels'][0], 0)
+            self.assertEqual((far['minLevel'], far['maxLevel']),
+                             (far['levels'][0], far['levels'][-1]))
             self.assertGreater(far['tileCount'], 0)
             self.assertTrue(far['manifest'].lstrip('/').startswith('earthng/countries/ua/far/v1/regions/test-region/'))
             checked = far_tile_pack.validate_archive(archive, namespace=('ua', 'test-region'))

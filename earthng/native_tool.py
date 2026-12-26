@@ -192,6 +192,19 @@ class Kernels:
                                                     ctypes.POINTER(ctypes.c_double)]
             lib.earthng_far_skirt_depth.restype = ctypes.c_int32
 
+        self.has_far_mesh = hasattr(lib, 'earthng_far_local_mesh')
+        if self.has_far_mesh:
+            lib.earthng_far_local_mesh.argtypes = [
+                ctypes.c_size_t, P, P, P,
+                ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+                P, P, P, P, P, P,
+                ctypes.c_size_t, ctypes.c_size_t,
+                ctypes.POINTER(ctypes.c_size_t), ctypes.POINTER(ctypes.c_size_t),
+                ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double),
+                ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double),
+            ]
+            lib.earthng_far_local_mesh.restype = ctypes.c_int32
+
         D = ctypes.c_void_p
         lib.earthng_dem_open.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_int32, ctypes.c_uint32,
                                          ctypes.c_double, ctypes.c_double, ctypes.c_double]
@@ -258,6 +271,61 @@ class Kernels:
         if status:
             raise ValueError('invalid far skirt arguments')
         return out.value
+
+    def far_local_mesh(self, elev, full, reference, origin, size, spacing, max_error):
+        """Build a complete BeamNG.Earth-style local far tile mesh using the native RTIN kernel."""
+        import numpy as np
+        if not self.has_far_mesh:
+            raise RuntimeError('loaded native library does not export earthng_far_local_mesh')
+        elev = np.ascontiguousarray(elev, dtype=np.float64)
+        full = np.ascontiguousarray(full, dtype=np.float64)
+        reference = np.ascontiguousarray(reference, dtype=np.float64)
+        if elev.ndim != 2 or elev.shape[0] != elev.shape[1] or elev.shape[0] < 3:
+            raise ValueError('far mesh expects square elevation and geometry grids')
+        n = int(elev.shape[0])
+        if full.shape != (n, n) or reference.shape != (2 * n - 1, 2 * n - 1):
+            raise ValueError('far mesh reference must be a (2*n-1) square half-spacing grid')
+        if (n - 1) & (n - 2):
+            raise ValueError('far mesh grid edge must be a power of two')
+        if len(origin) != 2:
+            raise ValueError('far mesh origin must contain projected x and y')
+        vertex_capacity = n * n + 4 * (n - 1)
+        triangle_capacity = 2 * (n - 1) ** 2 + 8 * (n - 1)
+        positions = np.empty((vertex_capacity, 3), dtype=np.float64)
+        normals = np.empty((vertex_capacity, 3), dtype=np.float64)
+        palette_uv = np.empty((vertex_capacity, 2), dtype=np.float64)
+        planar_uv = np.empty((vertex_capacity, 2), dtype=np.float64)
+        triangles = np.empty((triangle_capacity, 3), dtype=np.uint32)
+        surface = np.empty((n, n), dtype=np.float64)
+        vertex_count = self.ctypes.c_size_t()
+        triangle_count = self.ctypes.c_size_t()
+        metrics = [self.ctypes.c_double() for _ in range(4)]
+        status = self.lib.earthng_far_local_mesh(
+            n, elev.ctypes.data, full.ctypes.data, reference.ctypes.data,
+            float(origin[0]), float(origin[1]), float(size), float(spacing), float(max_error),
+            positions.ctypes.data, normals.ctypes.data, palette_uv.ctypes.data,
+            planar_uv.ctypes.data, triangles.ctypes.data, surface.ctypes.data,
+            vertex_capacity, triangle_capacity, self.ctypes.byref(vertex_count),
+            self.ctypes.byref(triangle_count), *(self.ctypes.byref(v) for v in metrics))
+        if status == 1:
+            raise ValueError('invalid far-local mesh inputs')
+        if status == 2:
+            raise RuntimeError('far-local mesh output buffers are too small')
+        if status != 0:
+            raise RuntimeError(f'far-local mesh kernel failed (status {status})')
+        nv, nt = vertex_count.value, triangle_count.value
+        return {
+            'positions': positions[:nv].copy(),
+            'normals': normals[:nv].copy(),
+            'palette_uv': palette_uv[:nv].copy(),
+            'planar_uv': planar_uv[:nv].copy(),
+            'triangles': triangles[:nt].copy(),
+            'surface': surface,
+            'z_origin': metrics[0].value,
+            'vertical_error': metrics[1].value,
+            'normal_error': metrics[2].value,
+            'skirt_depth': metrics[3].value,
+        }
 
     def dem(self, cache, zoom, crs, cx, cy, lift):
         """A native fast_sources.Terrain (and Despiked) of the frame crs, or None for a CRS

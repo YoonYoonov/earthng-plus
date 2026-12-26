@@ -42,6 +42,13 @@ EXPECTED_BUILD_ID = "1"
 EXPECTED_GRASS_EVENT = "EarthNGGrassDebugUpdate"
 RELEASE_INFO_PATH = "lua/ge/extensions/e2r/release_info.lua"
 WORLD_LUA_PATH = "lua/ge/extensions/e2r/world.lua"
+NEXTGEN_RUNTIME_FILES = (
+    "lua/ge/extensions/e2r/far_quadtree.lua",
+    "lua/ge/extensions/e2r/far_tile_pack.lua",
+    "lua/ge/extensions/e2r/far_quadtree_runtime.lua",
+    "lua/ge/extensions/e2r/far_quadtree_stream.lua",
+    "lua/ge/extensions/e2r/far_quadtree_streamer.lua",
+)
 
 
 def say(message: str) -> None:
@@ -236,6 +243,7 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
             release_info = archive.read(RELEASE_INFO_PATH).decode("utf-8")
             world_lua = archive.read(WORLD_LUA_PATH).decode("utf-8")
             far_lua = archive.read("lua/ge/extensions/e2r/far.lua").decode("utf-8")
+            names = set(archive.namelist())
         except KeyError as exc:
             raise RuntimeError(f"{stage}: archive is missing {exc.args[0]}") from exc
     missing = []
@@ -243,6 +251,12 @@ def verify_archive_markers(archive_path: Path, stage: str) -> None:
         missing.append(f"{RELEASE_INFO_PATH} does not contain {EXPECTED_BUILD_ID}")
     if EXPECTED_GRASS_EVENT not in world_lua:
         missing.append(f"{WORLD_LUA_PATH} does not contain {EXPECTED_GRASS_EVENT}")
+    for marker in ("setNextGenFarPreviewEnabled", "updateNextGenFarPreview"):
+        if marker not in world_lua:
+            missing.append(f"{WORLD_LUA_PATH} is missing NextGen integration marker {marker!r}")
+    for member in NEXTGEN_RUNTIME_FILES:
+        if member not in names:
+            missing.append(f"planet ZIP is missing NextGen runtime module {member!r}")
     for marker in ("BASE = 100", "LEVELS = 5", "meshMs = stats.meshMs"):
         if marker not in far_lua:
             missing.append(f"far.lua is missing NextGen runtime marker {marker!r}")

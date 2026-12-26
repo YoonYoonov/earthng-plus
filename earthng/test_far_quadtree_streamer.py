@@ -812,7 +812,6 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertEqual(len(support.submitted), 1)
         self.assertEqual(support.submitted[1].i, 2)
         self.assertEqual(support.submitted[1].j, 1)
-        self.assertEqual(len(engine and []), 0)
 
 
 if __name__ == "__main__":

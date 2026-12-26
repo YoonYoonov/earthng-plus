@@ -185,7 +185,7 @@ function M:update(cameraX, cameraY)
   self.stats.missing = selectionStats.missing
   self.stats.selected = selectionStats.availableCount
   self.stats.queuedCreate = plan.queuedCreate
-  self.stats.queuedRemove = math.max(0, #plan.remove - removedNow)
+  self.stats.queuedRemove = plan.queuedRemove + math.max(0, #plan.remove - removedNow)
   self.stats.cached = 0
   for _ in pairs(self.cache) do self.stats.cached = self.stats.cached + 1 end
 

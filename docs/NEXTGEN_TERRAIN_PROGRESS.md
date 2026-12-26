@@ -175,3 +175,10 @@ The same review found that far_tile_stitch.py was missing from the country build
 The EGFT streamer now reports a strict `ready` state for the current camera selection. Readiness is true only when every tile selected by the coverage-aware quadtree has a successfully created mesh, no selected tile is missing from the manifest, no creation remains queued, and no operation remains pending. It counts cached selected keys explicitly; the total object cache is not used because it can contain stale tiles left behind after camera movement.
 
 This is a prerequisite signal for a future renderer hand-off, not an automatic switch. The hidden prewarm remains opt-in and the legacy far renderer remains visible. Tests cover multi-frame bounded prewarm before readiness and reject readiness when a selected root tile is absent. CI and BeamNG runtime verification are pending.
+
+
+## 2026-12-26 — Mixed-LOD corner consistency and readiness telemetry
+
+The stitcher now validates corner elevations across different edge groups before snapping either edge. This closes an order-dependent case where two finer neighbours could meet at one coarse corner, disagree in height, and otherwise overwrite the same coarse vertex in whichever order the groups happened to be processed. Added a regression test with a right-side and bottom-side fine neighbour that report different elevations at the shared coarse corner; the build must reject it.
+
+The runtime streamer now reports `ready=true` only when every currently selected tile has a successfully created mesh, no selected tile is missing from the manifest, and there are no queued or pending creates. It explicitly counts selected cached keys rather than total cache size, since the latter may include stale tiles after camera movement. The world preview telemetry reports `coverage ready (still hidden)` when this gate is met. This does not trigger a renderer hand-off; the preview remains hidden until the remaining geometry, CI, and in-game acceptance gates pass.

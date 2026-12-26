@@ -66,5 +66,36 @@ class FarQuadtreeTests(unittest.TestCase):
         self.assertGreater(self.q.horizonRadius(2.0, 3000.0), 200000.0)
 
 
+    def test_adjacent_lods_are_balanced_when_child_tiles_exist(self):
+        tiles = self.lua.table_from([
+            self.lua.table_from({"level": 3, "i": 0, "j": 0, "key": "3_0_0",
+                "x0": 0, "y0": 0, "x1": 2048, "y1": 2048, "size": 2048, "distance": 0}),
+            self.lua.table_from({"level": 1, "i": 2, "j": 0, "key": "1_2_0",
+                "x0": 1024, "y0": 0, "x1": 1536, "y1": 512, "size": 512, "distance": 0}),
+        ])
+        has_tile = self.lua.eval("function(level, x, y) return level == 2 end")
+        balanced, stats = self.q.balance(tiles, has_tile, 0, 0)
+        self.assertEqual(stats.refined, 1)
+        self.assertEqual(stats.unresolved, 0)
+        self.assertEqual(len(balanced), 5)
+        levels = [balanced[i].level for i in range(1, len(balanced) + 1)]
+        self.assertTrue(all(abs(levels[i] - levels[j]) <= 1
+            for i in range(len(levels)) for j in range(i + 1, len(levels))
+            if self.lua.eval("function(a,b) return a.x1 == b.x0 or b.x1 == a.x0 or a.y1 == b.y0 or b.y1 == a.y0 end")(
+                balanced[i+1], balanced[j+1])))
+
+    def test_unavailable_children_leave_original_coarse_tile_untouched(self):
+        tiles = self.lua.table_from([
+            self.lua.table_from({"level": 3, "i": 0, "j": 0, "key": "3_0_0",
+                "x0": 0, "y0": 0, "x1": 2048, "y1": 2048, "size": 2048, "distance": 0}),
+            self.lua.table_from({"level": 1, "i": 2, "j": 0, "key": "1_2_0",
+                "x0": 1024, "y0": 0, "x1": 1536, "y1": 512, "size": 512, "distance": 0}),
+        ])
+        has_tile = self.lua.eval("function(level, x, y) return level == 2 and not (x == 1 and y == 1) end")
+        balanced, stats = self.q.balance(tiles, has_tile, 0, 0)
+        self.assertEqual(len(balanced), 2)
+        self.assertEqual(balanced[1].level, 3)
+        self.assertGreater(stats.unresolved, 0)
+
 if __name__ == "__main__":
     unittest.main()

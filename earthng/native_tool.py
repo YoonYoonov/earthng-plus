@@ -289,7 +289,7 @@ class Kernels:
             raise ValueError('far mesh grid edge must be a power of two')
         if len(origin) != 2:
             raise ValueError('far mesh origin must contain projected x and y')
-        vertex_capacity = n * n + 4 * (n - 1)
+        vertex_capacity = n * n + 4 * n
         triangle_capacity = 2 * (n - 1) ** 2 + 8 * (n - 1)
         positions = np.empty((vertex_capacity, 3), dtype=np.float64)
         normals = np.empty((vertex_capacity, 3), dtype=np.float64)

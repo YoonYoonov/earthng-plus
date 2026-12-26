@@ -70,6 +70,7 @@ class FarTilePackTests(unittest.TestCase):
                     pack.append_tiles(archive, [self.item(), self.item()])
             tmp.seek(0)
             with zipfile.ZipFile(tmp, "a") as archive:
+                archive.writestr(pack.MANIFEST_PATH, b"{}")
                 with self.assertRaisesRegex(ValueError, "already exists"):
                     pack.append_tiles(archive, [self.item()])
 

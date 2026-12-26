@@ -98,6 +98,21 @@ class MixedLodStitchTests(unittest.TestCase):
                 )
 
 
+    def test_partial_edge_overlap_uses_bracketing_coarse_vertices(self):
+        coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
+        fine = tile(4, (4.0, 1.0, 6.0, 3.0), [100.0, 101.0, 102.0])
+        # The fine tile touches only the middle half of the coarse max-X edge.
+        fine["mesh"]["surface"][:, 0] = [101.0, 102.0, 103.0]
+        fine["mesh"]["positions"][[0, 3, 6], 2] = [1.0, 2.0, 3.0]
+        stitch_tile(coarse, [fine])
+        positions = coarse["mesh"]["positions"]
+        for y, z in ((1.0, 1.0), (2.0, 2.0), (3.0, 3.0)):
+            self.assertTrue(any(abs(p[0] - 4.0) < 1e-8
+                                and abs(p[1] - y) < 1e-8
+                                and abs(p[2] - z) < 1e-8 for p in positions),
+                            f"missing canonical partial-overlap sample at y={y}")
+        self.assertTrue(all(int(i) < len(positions) for i in coarse["mesh"]["triangles"].ravel()))
+
     def test_stitch_output_is_deterministic_and_attribute_arrays_stay_aligned(self):
         def build():
             coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])

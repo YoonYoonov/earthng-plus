@@ -25,6 +25,7 @@ if (-not (Test-Path .\\rust\\target\\release\\earthng-mapbuilder.exe)) {
 ```
 
 The Python producer loads `earthng_native.dll` through `earthng/native_tool.py`. Having only the standalone `EarthNG.exe` app is not sufficient unless its bundled runtime is being used; the checkout build expects the DLL in `rust/target/release` or `bin`.
+The `country_fetch.py build --nextgen-far-level ...` path now checks for `earthng_far_local_mesh` before it downloads/cuts source data or starts DEM acquisition. If the DLL or symbol is missing, it stops immediately with the build command instead of wasting hours and failing at the final export stage.
 
 ## Prepare Python
 

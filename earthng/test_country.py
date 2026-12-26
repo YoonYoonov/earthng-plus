@@ -549,6 +549,8 @@ class CountryTests(unittest.TestCase):
         import native_tool
 
         class FakeKernels:
+            has_far_mesh = True
+
             def far_local_mesh(self, elev, full, reference, origin, size, spacing, max_error, quantum=None):
                 return {
                     'positions': np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]], dtype=float),

@@ -60,3 +60,14 @@ Extended `far_quadtree_runtime.toMesh` with an optional checked `uvAt(x, y)` tra
 This removes the previous colour-map blocker for the active region when its legacy far colour texture is present. It does not yet switch the renderer: the next integration must wait for `far.textureBinding` to become available, create the streamer from the actual `native.farSource().region`, coordinate legacy/NextGen visibility without z-fighting or holes, and clean up on toggle-off, region change and extension unload. Regions without a far colour DDS still need a defined fallback. The exporter also remains single-LOD per region.
 
 No CI result or in-game render is claimed; GitHub Actions was still queued at the last check. Stable `development` remains unchanged.
+
+
+## 2026-12-26 — First live-world EGFT integration (hidden prewarm)
+
+Added a default-off integration point to the existing `world.lua` frame update. Enable it from the in-game Lua console with `extensions.e2r_world.setNextGenFarPreviewEnabled(true)`; disable it with `extensions.e2r_world.setNextGenFarPreviewEnabled(false)`.
+
+When enabled, the code waits for the active legacy far renderer to load the region's colour DDS/material, derives the EGFT descriptor from the active native region, loads the local EGFT manifest, and incrementally creates up to one real `ProceduralMesh` per frame within a 12 km radius. Newly created objects remain hidden. This deliberately tests the actual BeamNG mesh constructors, material assignment, region-wide UV transform, mounted ZIP reader and object lifecycle without overlapping/z-fighting the production far terrain.
+
+The streamer now supports explicit visibility control for cached meshes. The world integration shuts down and recreates its owner on region changes, retries missing/unready pack assets at a bounded two-second interval, and destroys its objects when the preview is disabled, the extension unloads or the mission ends. The old far renderer remains enabled and untouched throughout. The integration status is available in `extensions.e2r_world.nextGenFarPreviewStats`.
+
+This is a live engine prewarm, not yet a visible terrain replacement or a beta. The remaining gates are: run the hidden prewarm in BeamNG against a region with an EGFT pack, inspect engine errors and mesh counters, then implement multi-level export and a tested coverage-aware visible hand-off. Do not set streamer visibility true from the world integration yet.

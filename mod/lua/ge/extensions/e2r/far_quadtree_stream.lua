@@ -1,6 +1,5 @@
 -- Manifest index and bounded streaming plan for the offline EGFT far tiles.
--- The current exporter emits one LOD level per region. This planner deliberately
--- requests only that level; it never invents missing parent/child tiles.
+-- The exporter writes the requested finest LOD and available coarser parents through L9.
 local M = {}
 local selector = require('ge.extensions.e2r.far_quadtree')
 local reader = require('ge.extensions.e2r.far_tile_pack')
@@ -22,11 +21,32 @@ function M.buildIndex(descriptor, manifest)
   if type(far) ~= 'table' or far.schema ~= 'earthng-far-quadtree-v1' then
     return nil, 'region has no supported NextGen far descriptor'
   end
-  local level = tonumber(far.level)
+  local levels, levelSet = {}, {}
+  if type(far.levels) == 'table' then
+    for _, raw in ipairs(far.levels) do
+      local level = tonumber(raw)
+      if not (level and level == math.floor(level) and level >= 0 and level <= 9)
+          or levelSet[level] then
+        return nil, 'NextGen far LOD level list is invalid'
+      end
+      levels[#levels + 1], levelSet[level] = level, true
+    end
+    table.sort(levels)
+  else
+    local level = tonumber(far.level)
+    if level and level == math.floor(level) and level >= 0 and level <= 9 then
+      levels[1], levelSet[level] = level, true
+    end
+  end
   local anchor = far.gridAnchor
-  if not (level and level == math.floor(level) and level >= 0 and level <= 9
-      and type(anchor) == 'table' and finite(tonumber(anchor[1])) and finite(tonumber(anchor[2]))) then
-    return nil, 'NextGen far level or projected grid anchor is invalid'
+  if #levels < 1 or type(anchor) ~= 'table'
+      or not (finite(tonumber(anchor[1])) and finite(tonumber(anchor[2]))) then
+    return nil, 'NextGen far levels or projected grid anchor are invalid'
+  end
+  local minLevel, maxLevel = levels[1], levels[#levels]
+  if far.minLevel ~= nil and tonumber(far.minLevel) ~= minLevel
+      or far.maxLevel ~= nil and tonumber(far.maxLevel) ~= maxLevel then
+    return nil, 'NextGen far level range does not match its level list'
   end
   if type(manifest) ~= 'table' or manifest.schema ~= far.schema
       or manifest.formatVersion ~= 1 or type(manifest.tiles) ~= 'table'
@@ -34,10 +54,11 @@ function M.buildIndex(descriptor, manifest)
     return nil, 'NextGen far tile manifest is invalid'
   end
 
-  local index = {level = level, anchor = {tonumber(anchor[1]), tonumber(anchor[2])},
+  local index = {level = minLevel, minLevel = minLevel, maxLevel = maxLevel, levels = levels,
+    levelSet = levelSet, anchor = {tonumber(anchor[1]), tonumber(anchor[2])},
     tiles = {}, count = #manifest.tiles, descriptor = descriptor}
   for _, record in ipairs(manifest.tiles) do
-    if type(record) ~= 'table' or record.level ~= level
+    if type(record) ~= 'table' or not levelSet[record.level]
         or type(record.x) ~= 'number' or record.x ~= math.floor(record.x)
         or type(record.y) ~= 'number' or record.y ~= math.floor(record.y) then
       return nil, 'far manifest contains a tile with an unexpected key or LOD'
@@ -73,7 +94,7 @@ function M.selectAvailable(index, cameraX, cameraY, opts)
   if not finite(radius) or radius <= 0 then return nil, 'selection radius must be positive and finite' end
   local worldX, worldY = cameraX + index.anchor[1], cameraY + index.anchor[2]
   local candidates = selector.select(worldX, worldY, {
-    radius = radius, min_level = index.level, max_level = index.level,
+    radius = radius, min_level = index.minLevel, max_level = index.maxLevel,
     hysteresis = 0,
   })
   local available, missing = {}, 0

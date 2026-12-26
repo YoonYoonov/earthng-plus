@@ -47,3 +47,16 @@ The audit found a blocking visual contract that must be solved before enabling a
 Decision: do not wire a visually incorrect material or activate the new owner merely to claim an integration milestone. The next implementation slice is a real far-colour/material bridge: either bake/reuse the existing region colour raster as a tile-compatible texture channel, or produce a versioned per-tile colour/land-cover atlas with matching UVs and a verified BeamNG material. Then add the opt-in A/B hand-off at the existing world update call, with the legacy renderer remaining the default and rollback path.
 
 The feature branch HEAD at this audit was `822216bd6394249e6b5d23252a434d8f6230b493`. Latest GitHub Actions runs were still queued; no CI success or in-game NextGen render is claimed. Stable `development` was not modified.
+
+
+## 2026-12-26 — Reuse the existing region far-colour map for EGFT meshes
+
+The material audit found that the current pack already contains the correct aerial colour product beside the legacy EGF1 far raster: `far/<region>.color.dds`, optionally replaced by `far/<region>.s2.color.dds` when the real-colour product is installed. Rather than inventing a second colour pipeline or shipping another texture copy, the EGFT runtime can reuse the active legacy far renderer's loaded region material.
+
+Added `far.textureBinding(region)`. It exposes the already-loaded home-region material and a closure over the exact existing `texUV` transform. It deliberately performs no disk IO and does not yield from the world update thread. The binding is available only for the active home region after its legacy far raster and colour material have loaded.
+
+Extended `far_quadtree_runtime.toMesh` with an optional checked `uvAt(x, y)` transform. The EGFT tile's projected XY is mapped into the region-wide colour DDS coordinates, rather than incorrectly using its tile-local 0..1 UVs. `far_quadtree_streamer.newBeamNG` can now accept the full native runtime region object, derive the compact EGFT descriptor from `region.descriptor` and `region.data.farQuadtree`, and acquire the matching legacy material/UV binding. Tests cover UV transformation, transform failures, automatic material binding and the native region descriptor adaptation.
+
+This removes the previous colour-map blocker for the active region when its legacy far colour texture is present. It does not yet switch the renderer: the next integration must wait for `far.textureBinding` to become available, create the streamer from the actual `native.farSource().region`, coordinate legacy/NextGen visibility without z-fighting or holes, and clean up on toggle-off, region change and extension unload. Regions without a far colour DDS still need a defined fallback. The exporter also remains single-LOD per region.
+
+No CI result or in-game render is claimed; GitHub Actions was still queued at the last check. Stable `development` remains unchanged.

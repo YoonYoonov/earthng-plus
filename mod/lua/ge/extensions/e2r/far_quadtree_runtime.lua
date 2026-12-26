@@ -23,10 +23,16 @@ function M.toMesh(tile, record, opts)
   local x1, y1 = tonumber(bounds[3]), tonumber(bounds[4])
   local zOrigin = tonumber(record.zOrigin)
   local sink = tonumber(opts.sink) or 0
+  local anchorX = tonumber(opts.anchorX) or 0
+  local anchorY = tonumber(opts.anchorY) or 0
   if not (finite(x0) and finite(y0) and finite(x1) and finite(y1)
-      and x1 > x0 and y1 > y0 and finite(zOrigin) and finite(sink)) then
-    return nil, 'manifest bounds, zOrigin or sink are invalid'
+      and x1 > x0 and y1 > y0 and finite(zOrigin) and finite(sink)
+      and finite(anchorX) and finite(anchorY)) then
+    return nil, 'manifest bounds, zOrigin, sink or projected grid anchor are invalid'
   end
+  -- EGFT bounds live on the shared projected-world lattice. BeamNG meshes and
+  -- the active far colour map use landing-region-local coordinates instead.
+  local localOriginX, localOriginY = x0 - anchorX, y0 - anchorY
   local count, triangles = tonumber(tile.vertexCount), tonumber(tile.triangleCount)
   if not (count and triangles and count >= 1 and triangles >= 1
       and count == math.floor(count) and triangles == math.floor(triangles)) then
@@ -50,9 +56,9 @@ function M.toMesh(tile, record, opts)
     local x, y, z = tonumber(tile.positions[p]), tonumber(tile.positions[p + 1]), tonumber(tile.positions[p + 2])
     local nx, ny, nz = tonumber(tile.normals[n]), tonumber(tile.normals[n + 1]), tonumber(tile.normals[n + 2])
     local u, v = tonumber(uvSource[t]), tonumber(uvSource[t + 1])
-    local worldX, worldY = x0 + x, y0 + y
+    local regionX, regionY = localOriginX + x, localOriginY + y
     if type(opts.uvAt) == 'function' then
-      local ok, mappedU, mappedV = pcall(opts.uvAt, worldX, worldY)
+      local ok, mappedU, mappedV = pcall(opts.uvAt, regionX, regionY)
       if not ok then return nil, 'region colour UV transform failed: ' .. tostring(mappedU) end
       u, v = tonumber(mappedU), tonumber(mappedV)
     end
@@ -60,7 +66,8 @@ function M.toMesh(tile, record, opts)
         and finite(nz) and finite(u) and finite(v)) then
       return nil, 'decoded tile contains non-finite vertex attributes'
     end
-    mesh.verts[i + 1] = Point(worldX, worldY, zOrigin + z - sink)
+    -- Keep vertex XY tile-local to preserve float precision at large projected offsets.
+    mesh.verts[i + 1] = Point(x, y, zOrigin + z - sink)
     mesh.normals[i + 1] = Point(nx, ny, nz)
     mesh.uvs[i + 1] = UV(u, v)
   end
@@ -78,7 +85,7 @@ function M.toMesh(tile, record, opts)
   end
   return {
     mesh = mesh,
-    position = {0, 0, 0},
+    position = {localOriginX, localOriginY, 0},
     vertexCount = count,
     triangleCount = triangles,
     bounds = {x0, y0, x1, y1},

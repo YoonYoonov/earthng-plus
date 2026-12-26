@@ -423,3 +423,11 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - EGFT v1 currently contains terrain geometry only. It does not replace the legacy canopy/roof/wall/landmark layer.
 - The next integration step is to split legacy far output into independently owned terrain and content meshes, keep EGF1 raster loading active in a content-only mode, and make the transition reversible. The detailed design and acceptance tests are recorded in `NEXTGEN_TERRAIN_RECOVERY_PLAN.md`.
 - No code or runtime behaviour changed in this audit. NextGen handoff remains gated and must not be treated as a complete world-content replacement. Stable `development` remains untouched.
+
+
+### Legacy far-content retention during NextGen terrain handoff
+- Added `far.lua` content-only generation: existing EGF1-derived forest canopy, built-up roofs/walls and landmark code remain available, while legacy ground material quads and terrain skirts are suppressed.
+- Added reversible `setContentOnly` mode. Existing combined legacy batches are hidden and retired through the existing bounded deletion queue; the next update rebuilds the content-only batches from the retained raster state.
+- NextGen handoff no longer calls `far.reset()` to discard the entire legacy renderer. It keeps the EGF1 content path alive while EGFT owns the terrain surface; rollback hides NextGen and restores full legacy terrain generation.
+- Added LuaJIT regression coverage for content-only canopy generation and the reversible object-retirement switch.
+- Tests/CI and in-game validation are pending. This does not yet prove all distant town/forest silhouettes are correct, and the Dublin pack still lacks the certified horizon coverage required for handoff. Stable `development` remains untouched.

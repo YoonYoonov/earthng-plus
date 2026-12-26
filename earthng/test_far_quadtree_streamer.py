@@ -239,6 +239,11 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertGreater(errors, 0)
         self.assertFalse(instance.visible)
+        # A failed operation is retried even when the last tracked state already
+        # equals the requested value; the engine's actual state may be unknown.
+        recovered, recovery_errors = instance.setVisible(instance, False)
+        self.assertTrue(recovered)
+        self.assertEqual(recovery_errors, 0)
 
     def test_visible_lod_swap_keeps_old_coverage_until_replacement_is_complete(self):
         descriptor, manifest = self.fixture()

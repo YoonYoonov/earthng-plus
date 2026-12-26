@@ -128,6 +128,34 @@ class FarQuadtreeStreamTests(unittest.TestCase):
         self.assertTrue(any(tile.level == 6 and tile.i == 0 and tile.j == 0 for tile in selected))
         self.assertFalse(any(tile.level == 5 for tile in selected))
 
+    def test_sparse_region_descends_to_present_children_and_ignores_outside_pack(self):
+        descriptor = self.descriptor
+        descriptor.farQuadtree.level = 5
+        descriptor.farQuadtree.levels = self.lua.table_from([5, 6])
+        descriptor.farQuadtree.minLevel = 5
+        descriptor.farQuadtree.maxLevel = 6
+        records = []
+        # The L6 parent is absent, but three L5 children belong to this regional pack.
+        for x, y in [(0, 0), (1, 0), (0, 1)]:
+            records.append(self.lua.table_from({
+                "level": 5, "x": x, "y": y,
+                "path": f"earthng/countries/ua/far/v1/regions/test-region/tiles/5/{x}/{y}.egft",
+                "bounds": self.lua.table_from([x*8192, y*8192, (x+1)*8192, (y+1)*8192]),
+                "zOrigin": 100,
+            }))
+        manifest = self.lua.table_from({
+            "schema": "earthng-far-quadtree-v1", "formatVersion": 1,
+            "tileCount": len(records), "tiles": self.lua.table_from(records),
+            "levels": self.lua.table_from([5, 6]), "minLevel": 5, "maxLevel": 6,
+        })
+        index, error = self.stream.buildIndex(descriptor, manifest)
+        self.assertIsNone(error)
+        selected, stats = self.stream.selectAvailable(index, 0, 0, self.lua.table_from({"radius": 80000}))
+        self.assertEqual(stats.missing, 0)
+        self.assertEqual(stats.availableCount, 3)
+        self.assertEqual({tile.level for tile in selected}, {5})
+        self.assertEqual({(tile.i, tile.j) for tile in selected}, {(0, 0), (1, 0), (0, 1)})
+
     def test_rejects_manifest_level_list_mismatch(self):
         descriptor = self.descriptor
         descriptor.farQuadtree.levels = self.lua.table_from([2])

@@ -161,5 +161,32 @@ class CoveragePlannerTests(unittest.TestCase):
             pack.plan_coverage_tiles([[0, 0, 100, 100]], level=10)
 
 
+    def test_region_namespaces_and_part_records_round_trip(self):
+        record = []
+        with tempfile.TemporaryFile() as tmp:
+            with zipfile.ZipFile(tmp, "w") as archive:
+                manifest = pack.append_tiles(archive, [self.item()], namespace="north-region", record=record)
+            tmp.seek(0)
+            with zipfile.ZipFile(tmp) as archive:
+                checked = pack.validate_archive(archive, namespace="north-region")
+                self.assertEqual(checked["tileCount"], 1)
+                self.assertTrue(checked["tiles"][0]["path"].startswith(
+                    "earthng/far/v1/regions/north-region/tiles/"))
+                self.assertEqual(manifest["tileCount"], 1)
+                self.assertEqual([entry[0] for entry in record], ["stored", "deflated"])
+                self.assertNotIn(pack.MANIFEST_PATH, archive.namelist())
+
+    def test_geographic_planner_uses_projected_world_anchor(self):
+        class Frame:
+            cx, cy = 1000.0, -500.0
+            def local(self, lon, lat):
+                return np.asarray(lon), np.asarray(lat)
+        tiles = pack.plan_geographic_coverage(Frame(), [[-100.0, -100.0, 100.0, 100.0]], level=0)
+        keys = {(tile["x"], tile["y"]) for tile in tiles}
+        self.assertEqual(keys, {(3, -3), (4, -3), (3, -2), (4, -2)})
+        self.assertEqual(tiles[0]["origin"], (-232.0, -268.0))
+        self.assertEqual(tiles[0]["bounds"], [-232.0, -268.0, 24.0, -12.0])
+
+
 if __name__ == "__main__":
     unittest.main()

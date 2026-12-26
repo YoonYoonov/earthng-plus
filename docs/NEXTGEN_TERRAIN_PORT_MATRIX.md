@@ -42,7 +42,9 @@ This is a file-level port ledger, not a claim that the listed code has already b
 | `native/earthfast/src/fartex.rs` | Texture warp/mip/encode kernels | Port as far texture kernel | Not ported |
 | `native/earthfast/src/demtiles.rs` | DEM tile selection/decoding | Port where current Python/native adapters do not match | Not ported |
 
-The upstream RTIN kernel from `native/earthfast/src/lib.rs` is adapted into `rust/crates/kernels/src/far_rtin.rs`, registered in the existing EarthNG kernels crate, and exported through `earthng_far_rtin` for ctypes. `earthng/native_tool.py` exposes it as `Kernels.far_rtin` when a new native library is present. This is the adaptive triangulation primitive, not yet the complete far-local mesh or its producer integration.\n\nThe `earthfast` crate contains additional supporting modules. The dependency closure must be determined from Rust module declarations and Python call sites before copying/building the crate; the table above is only the first directly relevant slice.
+The upstream RTIN kernel from `native/earthfast/src/lib.rs` is adapted into `rust/crates/kernels/src/far_rtin.rs`, registered in the existing EarthNG kernels crate, and exported through `earthng_far_rtin` for ctypes. `earthng/native_tool.py` exposes it as `Kernels.far_rtin` when a new native library is present. This is the adaptive triangulation primitive, not yet the complete far-local mesh or its producer integration.
+
+The `earthfast` crate contains additional supporting modules. The dependency closure must be determined from Rust module declarations and Python call sites before copying/building the crate; the table above is only the first directly relevant slice.
 
 ## 4. Offline runtime adaptation
 

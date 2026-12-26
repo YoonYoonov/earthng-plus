@@ -65,6 +65,42 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         })
         return descriptor, manifest
 
+    def test_regional_tile_readiness_does_not_certify_horizon_coverage(self):
+        descriptor, manifest = self.fixture()
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest,
+            "material": "e2rfar_grass", "radius": 80000,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        self.assertFalse(instance.horizonReady)
+        self.assertEqual(instance.horizonRadius, 0)
+
+    def test_horizon_coverage_requires_explicit_complete_radius_certificate(self):
+        descriptor, manifest = self.fixture()
+        descriptor.farQuadtree.horizonComplete = True
+        descriptor.farQuadtree.horizonRadius = 80000
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest,
+            "material": "e2rfar_grass", "radius": 80000,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        self.assertTrue(instance.horizonReady)
+        self.assertEqual(instance.horizonRadius, 80000)
+
+    def test_horizon_certificate_must_cover_requested_runtime_radius(self):
+        descriptor, manifest = self.fixture()
+        descriptor.farQuadtree.horizonComplete = True
+        descriptor.farQuadtree.horizonRadius = 20000
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest,
+            "material": "e2rfar_grass", "radius": 80000,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        self.assertFalse(instance.horizonReady)
+
     def test_beamng_engine_disables_collision_before_creating_far_mesh(self):
         log = self.lua.execute("""
           local events = {}

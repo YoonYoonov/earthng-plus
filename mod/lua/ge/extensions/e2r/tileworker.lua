@@ -413,9 +413,34 @@ end
 -- functions), roadEarly, sceneEarly, out (the path the files' names start with), shapes (false:
 -- meshes stay tables)}
 local function run(job, pause)
-  -- Far EGFT payloads are already generated offline. Use the existing worker VMs
-  -- only for archive IO/decompression and staging the bytes; scene objects remain
-  -- exclusively owned by GE Lua.
+  -- Prepare far terrain entirely as plain binary data in a worker VM. The game
+  -- engine's ProceduralMesh objects and its FFI value constructors remain GE-only.
+  if job.kind == 'farPrepare' then
+    local started = clock()
+    local chunks, byteCount = readParts(job.source, pause)
+    local bytes = table.concat(chunks)
+    chunks = nil
+    pause()
+    local reader = require('ge/extensions/e2r/far_tile_pack')
+    local prepare = require('ge/extensions/e2r/far_quadtree_prepare')
+    local tile, parseError = reader.parse(bytes, {level = job.i, x = job.j, y = job.k})
+    bytes = nil
+    if not tile then error('far EGFT decode failed: ' .. tostring(parseError)) end
+    local prepared, preparedBytes = prepare.encode(tile, job.record, {
+      sink = job.sink, uvMode = job.uvMode, uvTransform = job.uvTransform, pause = pause,
+    })
+    tile = nil
+    if not prepared then error('far mesh preparation failed: ' .. tostring(preparedBytes)) end
+    local output = job.out .. '.egm'
+    writeFile_(output, prepared, pause)
+    prepared = nil
+    job.where = 'far-prepared'
+    say(job, '"farPrepared", %q, %d, %.1f', output, preparedBytes, (clock() - started) * 1000)
+    say(job, '"done", %q, %d, %.1f, {ms = %.1f}', '', preparedBytes, (clock() - started) * 1000,
+      (clock() - started) * 1000)
+    return
+  end
+  -- Backwards-compatible archive staging path; newer streamer jobs use farPrepare.
   if job.kind == 'farRead' then
     local started = clock()
     local chunks, byteCount = readParts(job.source, pause)

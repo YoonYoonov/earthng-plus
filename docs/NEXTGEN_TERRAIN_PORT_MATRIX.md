@@ -157,3 +157,8 @@ During active NextGen streaming, new tile objects remain hidden until the full c
 ## 34. Visibility-consistent readiness and safe EGFT indices
 
 The streamer readiness contract includes successful visibility application and verifies that tracked visibility matches the desired set for every cached tile. The EGFT encoder validates triangle indices before uint32 conversion, rejecting negative, fractional, non-finite and out-of-range values. Regression tests cover both safeguards.
+
+
+## 35. Recoverable visibility state
+
+Visibility failures and failed rollback attempts mark cached tile visibility as uncertain. The readiness gate rejects uncertain state, and later reconciliation retries engine calls even if the last tracked boolean matches the target. A regression test covers recovery after a failed reveal.

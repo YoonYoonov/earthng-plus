@@ -50,7 +50,7 @@ The existing frame update invokes the preview owner only after the legacy far re
 
 The first in-game mode is intentionally **hidden prewarm**, not visible terrain replacement:
 - The streamer creates real `ProceduralMesh` objects with the active region colour material and global region UVs, but leaves them hidden.
-- A 12 km radius and one-mesh-per-frame creation budget limit the initial engine workload.
+- An 80 km radius and one-mesh-per-frame creation budget limit the initial engine workload.
 - Region changes shut down the old owner before constructing a new one.
 - Disabling the switch, mission end and extension unload destroy the preview objects.
 - The legacy far renderer remains fully enabled and visible.

@@ -174,3 +174,48 @@ def validate_archive(archive):
         if len(payload) != expected or vertices != record["vertexCount"] or triangles != record["triangleCount"]:
             raise ValueError(f"far tile payload size/count mismatch: {path}")
     return manifest
+
+
+def build_terrain_tile(terrain, kernels, *, level, x, y, origin, size, max_error,
+                       samples=33, quantum=None):
+    """Sample an offline fast_sources.Terrain and build one native local far tile.
+
+    origin is the projected lower-left corner in the Terrain frame. The coarse RTIN
+    lattice uses unsmoothed DEM samples, its companion lattice uses the runtime's
+    five-tap smooth filter, and the half-spacing reference drives normal-space error.
+    """
+    if not isinstance(samples, int) or isinstance(samples, bool) or samples < 3 or samples > 257 or (samples - 1) & (samples - 2):
+        raise ValueError("samples must be 2^k + 1 in [3, 257]")
+    size = _finite_scalar(size, "tile size", positive=True)
+    max_error = _finite_scalar(max_error, "maximum error", nonnegative=True)
+    if len(origin) != 2:
+        raise ValueError("tile origin must contain projected x and y")
+    ox, oy = (_finite_scalar(v, "tile origin") for v in origin)
+    spacing = size / (samples - 1)
+    axis = np.linspace(0.0, size, samples, dtype=np.float64)
+    xx, yy = np.meshgrid(ox + axis, oy + axis)
+    points = np.column_stack((xx.ravel(), yy.ravel()))
+    elev = np.asarray(terrain.sample(points, smooth=False), dtype=np.float64).reshape(samples, samples)
+    full = np.asarray(terrain.sample(points, smooth=True), dtype=np.float64).reshape(samples, samples)
+    half_axis = np.linspace(0.0, size, 2 * samples - 1, dtype=np.float64)
+    hx, hy = np.meshgrid(ox + half_axis, oy + half_axis)
+    reference = np.asarray(terrain.sample(np.column_stack((hx.ravel(), hy.ravel())), smooth=True),
+                           dtype=np.float64).reshape(2 * samples - 1, 2 * samples - 1)
+    if not (np.isfinite(elev).all() and np.isfinite(full).all() and np.isfinite(reference).all()):
+        raise ValueError("terrain sampler returned non-finite elevations")
+    mesh = kernels.far_local_mesh(elev, full, reference, (ox, oy), size, spacing,
+                                  max_error, quantum=quantum)
+    return {
+        "level": level, "x": x, "y": y,
+        "bounds": [ox, oy, ox + size, oy + size],
+        "size": size, "spacing": spacing, "max_error": max_error, "mesh": mesh,
+    }
+
+
+def build_and_append_terrain_tiles(archive, terrain, kernels, tile_specs, *,
+                                   samples=33, quantum=None, generator="earthng-nextgen"):
+    """Build and append a non-empty iterable of {level,x,y,origin,size,max_error} specs."""
+    items = (build_terrain_tile(terrain, kernels, samples=samples, quantum=quantum, **spec)
+             for spec in tile_specs)
+    # Materialize before writing so a DEM/native failure cannot leave a partial manifest.
+    return append_tiles(archive, list(items), generator=generator)

@@ -110,8 +110,20 @@ pub fn build(
     if let Some(q) = quantum {
         for h in &mut geometry { *h = (*h / q).round_ties_even() * q; }
     }
-    let (faces, surface, _) = build_rtin(&geometry, n, max_error)?;
+    let (faces, mut surface, _) = build_rtin(&geometry, n, max_error)?;
     let faces = constrain_boundary_edges(faces, n);
+
+    // Every perimeter lattice point is an explicit vertex after boundary
+    // constraints are applied. Keep those vertices on the canonical source
+    // surface, not on this tile's independently simplified RTIN plane. Without
+    // this, neighbouring tiles can choose different boundary triangles and
+    // disagree by as much as their individual RTIN error budgets.
+    for i in 0..n {
+        for k in [i, (n - 1) * n + i, i * n, i * n + (n - 1)] {
+            surface[k] = geometry[k];
+        }
+    }
+
     let half = 2 * n - 1;
     let mut reference_model = Vec::with_capacity(half * half);
     let mut vertical_error = 0.0f64;
@@ -246,6 +258,29 @@ mod tests {
                          Some(0.5), Some((&terrain, n, 32.0, 0.5))).unwrap();
         assert_eq!(mesh.sink, Some(3.0));
         assert!(mesh.surface.iter().all(|z| (*z * 2.0 - (*z * 2.0).round()).abs() < 1e-10));
+    }
+
+    #[test]
+    fn shared_boundary_uses_source_heights_independent_of_interior_lod() {
+        let n = 17usize;
+        let shared = |y: f64| 80.0 + 0.4 * y + 2.0 * (y * 0.3).sin();
+        let a = grid(n, |x, y| if x == (n - 1) as f64 { shared(y) }
+                             else { shared(y) + 8.0 * (x * 0.4).sin() });
+        let b = grid(n, |x, y| if x == 0.0 { shared(y) }
+                             else { shared(y) - 11.0 * (x * 0.35).cos() });
+        let half = 2 * n - 1;
+        let reference_a = grid(half, |x, y| 80.0 + 0.2 * y + 2.0 * (y * 0.15).sin());
+        let reference_b = reference_a.clone();
+        let left = build(&a, &a, &reference_a, n, [0.0, 0.0], 512.0, 32.0,
+                         4.0, None, None).unwrap();
+        let right = build(&b, &b, &reference_b, n, [512.0, 0.0], 512.0, 32.0,
+                          4.0, None, None).unwrap();
+        for y in 0..n {
+            let expected = shared(y as f64);
+            assert!((left.surface[y * n + (n - 1)] - expected).abs() < 1e-10);
+            assert!((right.surface[y * n] - expected).abs() < 1e-10);
+            assert!((left.surface[y * n + (n - 1)] - right.surface[y * n]).abs() < 1e-10);
+        }
     }
 
     #[test]

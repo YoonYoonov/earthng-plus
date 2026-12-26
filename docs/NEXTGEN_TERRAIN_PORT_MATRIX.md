@@ -24,7 +24,7 @@ This is a file-level port ledger, not a claim that the listed code has already b
 | Upstream source | Responsibility established from source | EarthNG destination / action | Status |
 |---|---|---|---|
 | `server/heightmap.py` | World-locked near physics heightmap sampling and export | Move producer into existing offline country build; output EarthNG-packaged heightmaps | Not ported |
-| `server/farfield.py` | Dynamic quadtree selection, tile mesh construction, LOD error and swap groups | Port selection/mesh rules; prebuild or locally generate tile products during map export | Not ported |
+| `server/farfield.py` | Dynamic quadtree selection, tile mesh construction, LOD error and swap groups | Port selection/mesh rules; prebuild or locally generate tile products during map export | Selector and first regular-grid mesh/skirt contract slices implemented; native RTIN/error parity and runtime integration remain open |
 | `server/farpvs.py` | Potentially-visible-set selection using terrain occlusion | Adapt to offline precomputation plus client-local visibility queries where feasible | Not ported |
 | `server/dem.py` | Mapterhorn/AWS source acquisition, cache, source classes and fallback | Compare directly with current `mapterhorn_*.py`; reuse upstream behaviour where stronger | Partial independent prototype exists |
 | `server/dsmground.py` | DSM-to-ground filtering | Replace/validate current `mapterhorn_ground.py` against upstream implementation and source classes | Partial independent prototype exists |
@@ -80,8 +80,9 @@ Required chain:
 ## 7. First imported implementation slice
 
 - `mod/lua/ge/extensions/e2r/far_quadtree.lua` ports the upstream distance-based quadtree selection contract: 256 m L0 base, L0–L9 standard levels, K(L) refinement thresholds, near exact levels L-1/L-2, 25% refinement hysteresis, optional horizon-disc selection and per-node line-of-sight culling.
-- The module is deliberately standalone. It is not yet called by `e2r/far.lua`; no reference-compatible mesh/texture assets are generated or streamed yet.
-- `earthng/test_far_quadtree.py` adds coverage, exact near-level, hysteresis, horizon-cull and curvature-radius tests. These tests have not yet been executed in this environment.
+- `mod/lua/ge/extensions/e2r/far_quadtree_mesh.lua` adds a standalone regular-grid tile builder using the EarthNG `createMesh` record shape, alternating TerrainBlock split45 triangulation, sampled normals, a 2x reference-surface error estimate and perimeter skirts. It is a compatible first geometry slice, not yet the upstream native RTIN mesh or full `far_local_mesh` implementation.
+- Both modules are deliberately standalone. Neither is called by `e2r/far.lua`; no packaged quadtree tiles or far textures are generated or streamed yet.
+- `earthng/test_far_quadtree.py` adds coverage, exact near-level, hysteresis, horizon-cull and curvature-radius tests. `earthng/test_far_quadtree_mesh.py` adds mesh counts, skirt depth, geometric error, plane normals and missing-sample checks. Tests are authored but have not yet been executed in this environment.
 - Upstream MIT licence text is retained at `third_party/beamng-earth/LICENSE`.
 
 ## 8. Known implementation mismatch

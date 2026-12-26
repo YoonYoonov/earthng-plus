@@ -100,6 +100,10 @@ def stitch_tile(item, neighbours):
     planar = np.asarray(mesh["planar_uv"], dtype=np.float64).tolist()
     triangles = np.asarray(mesh["triangles"], dtype=np.uint32).tolist()
     z_origin = float(mesh["z_origin"])
+    surface_grid = np.asarray(mesh["surface"])
+    top_vertex_limit = len(positions) - 4 * surface_grid.shape[0]
+    if top_vertex_limit <= 0:
+        raise ValueError("mixed-LOD stitch could not identify the original surface vertices")
     constraints = {}
 
     for neighbour in neighbours:

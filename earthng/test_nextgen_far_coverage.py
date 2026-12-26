@@ -57,6 +57,12 @@ class NextGenFarCoverageTests(unittest.TestCase):
         self.assertLess(south, 53.2)
         self.assertGreater(east, -6.1)
         self.assertGreater(north, 53.4)
+        from pyproj import Geod
+        geod = Geod(ellps="WGS84")
+        _, _, west_distance = geod.inv(-6.4, 53.3, west, 53.3)
+        _, _, east_distance = geod.inv(-6.1, 53.3, east, 53.3)
+        self.assertGreaterEqual(abs(west_distance), 99_000.0)
+        self.assertGreaterEqual(abs(east_distance), 99_000.0)
 
     def test_terrain_coverage_requires_every_global_fallback_tile(self):
         bounds = (-6.4, 53.2, -6.1, 53.4)

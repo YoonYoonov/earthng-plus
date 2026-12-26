@@ -144,6 +144,54 @@ class TerrainTileProducerTests(unittest.TestCase):
         self.assertEqual((origin, size, spacing, error, quantum), ((1000.0, 2000.0), 256.0, 32.0, 0.75, 0.25))
         self.assertEqual(item["bounds"], [1000.0, 2000.0, 1256.0, 2256.0])
 
+    def test_dem_producer_uses_two_pass_bounded_geometry_build(self):
+        class CountingKernels(CapturingKernels):
+            def __init__(self):
+                super().__init__()
+                self.builds = 0
+            def far_local_mesh(self, *args, **kwargs):
+                self.builds += 1
+                return super().far_local_mesh(*args, **kwargs)
+
+        kernels = CountingKernels()
+        specs = [
+            {"level": 1, "x": 0, "y": 0, "origin": (0.0, 0.0),
+             "size": 64.0, "max_error": 1.0},
+            {"level": 1, "x": 1, "y": 0, "origin": (64.0, 0.0),
+             "size": 64.0, "max_error": 1.0},
+        ]
+        with tempfile.TemporaryFile() as tmp:
+            with zipfile.ZipFile(tmp, "w") as archive:
+                result = pack.build_and_append_terrain_tiles(
+                    archive, SyntheticTerrain(), kernels, specs, samples=9)
+                self.assertEqual(result["tileCount"], 2)
+            tmp.seek(0)
+            with zipfile.ZipFile(tmp) as archive:
+                self.assertEqual(pack.validate_archive(archive)["tileCount"], 2)
+        self.assertEqual(kernels.builds, 4)
+
+    def test_seam_failure_happens_before_any_tile_is_written(self):
+        class DiscontinuousTerrain(SyntheticTerrain):
+            def sample(self, points, smooth=False):
+                values = super().sample(points, smooth=smooth)
+                points = np.asarray(points)
+                values = values.copy()
+                values[points[:, 0] >= 64.0] += 10.0
+                return values
+
+        with tempfile.TemporaryFile() as tmp:
+            with zipfile.ZipFile(tmp, "w") as archive:
+                with self.assertRaisesRegex(ValueError, "seam.*differs"):
+                    pack.build_and_append_terrain_tiles(
+                        archive, DiscontinuousTerrain(), CapturingKernels(),
+                        [
+                            {"level": 1, "x": 0, "y": 0, "origin": (0.0, 0.0),
+                             "size": 64.0, "max_error": 0.1},
+                            {"level": 1, "x": 1, "y": 0, "origin": (64.0, 0.0),
+                             "size": 64.0, "max_error": 0.1},
+                        ], samples=9)
+                self.assertEqual(archive.namelist(), [])
+
     def test_dem_producer_writes_complete_versioned_tile_pack(self):
         terrain, kernels = SyntheticTerrain(), CapturingKernels()
         with tempfile.TemporaryFile() as tmp:

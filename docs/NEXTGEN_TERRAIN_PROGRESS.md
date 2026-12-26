@@ -71,3 +71,12 @@ When enabled, the code waits for the active legacy far renderer to load the regi
 The streamer now supports explicit visibility control for cached meshes. The world integration shuts down and recreates its owner on region changes, retries missing/unready pack assets at a bounded two-second interval, and destroys its objects when the preview is disabled, the extension unloads or the mission ends. The old far renderer remains enabled and untouched throughout. The integration status is available in `extensions.e2r_world.nextGenFarPreviewStats`.
 
 This is a live engine prewarm, not yet a visible terrain replacement or a beta. The remaining gates are: run the hidden prewarm in BeamNG against a region with an EGFT pack, inspect engine errors and mesh counters, then implement multi-level export and a tested coverage-aware visible hand-off. Do not set streamer visibility true from the world integration yet.
+
+
+## 2026-12-26 — Multi-level offline EGFT hierarchy
+
+The country exporter now interprets `--nextgen-far-level` as the finest exported far LOD and builds every coarser level through L9. Each level is planned on the same projected-world 256 m quadtree lattice, then independently filtered for complete DEM coverage including the existing 75 m smoothing/despike halo. Levels with no fully covered tiles are omitted; the export fails only if no level contains any complete tile. The EGFT manifest records its sorted level list and min/max range, while the region descriptor carries the same range and retains the legacy `level` field as the finest-level compatibility value.
+
+The Lua stream index now validates every tile against the declared level set and invokes the quadtree selector over the exported min/max range. This allows the selector to choose fine available tiles near the camera and progressively coarser parents at distance, instead of pinning every region to one LOD. Existing one-level EGFT manifests remain readable through the legacy `level` fallback.
+
+The finest level is configurable because L0-L4 coverage can be too expensive for large countries; L5 is an 8.2 km tile and is a more realistic first far-field export for large regions. The current selector/runtime is still prewarm-only, and coverage holes, cross-region edge ownership, per-level DEM errors and full in-game transition behaviour remain to be validated. CI and BeamNG results are not claimed.

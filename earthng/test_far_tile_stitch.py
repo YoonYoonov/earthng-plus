@@ -98,6 +98,26 @@ class MixedLodStitchTests(unittest.TestCase):
                 )
 
 
+    def test_boundary_edge_chain_has_no_t_junction_after_stitch(self):
+        coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
+        fine = tile(4, (4.0, 0.0, 6.0, 2.0), [100.0, 101.0, 102.0])
+        stitch_tile(coarse, [fine])
+        mesh = coarse["mesh"]
+        boundary_edges = set()
+        for face in mesh["triangles"]:
+            points = mesh["positions"][face]
+            for a, b in zip(points, np.roll(points, -1, axis=0)):
+                if (abs(a[0] - 4.0) < 1e-8 and abs(b[0] - 4.0) < 1e-8
+                        and a[2] >= -1e-8 and b[2] >= -1e-8):
+                    lo, hi = sorted((round(float(a[1]), 6), round(float(b[1]), 6)))
+                    if hi - lo > 1e-8:
+                        boundary_edges.add((lo, hi))
+        self.assertEqual(boundary_edges, {(0.0, 1.0), (1.0, 2.0), (2.0, 4.0)})
+        # Every finer-neighbour knot must be a true endpoint in the coarse surface.
+        endpoints = {v for edge in boundary_edges for v in edge}
+        self.assertTrue({0.0, 1.0, 2.0, 4.0}.issubset(endpoints))
+
+
     def test_partial_edge_overlap_uses_bracketing_coarse_vertices(self):
         coarse = tile(5, (0.0, 0.0, 4.0, 4.0), [100.0, 102.0, 104.0])
         fine = tile(4, (4.0, 1.0, 6.0, 3.0), [100.0, 101.0, 102.0])

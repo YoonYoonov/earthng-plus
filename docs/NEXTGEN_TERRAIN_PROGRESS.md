@@ -439,3 +439,12 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - Added a regression fixture with a synthetic textured EGF1 raster containing both forest and built-up cells. It asserts canopy, canopy-side, roof and wall meshes are emitted and the legacy colour-map ground mesh is not.
 - The current implementation still retires combined legacy objects before rebuilt content-only batches are revealed, so a temporary content gap is possible. Content does not yet have an independent scene ownership group, and landmark continuity still needs a dedicated test and in-game verification. This is not yet a make-before-break content handoff.
 - CI for the latest commits is queued; no test result is claimed yet. Stable development remains untouched.
+
+
+### Independent far terrain/content scene ownership (2026-12-27)
+- `far.lua` now partitions each completed far band by material: ground and legacy terrain skirts remain in `E2R_far`; forest canopy, canopy sides, town roofs/walls, and landmark meshes are submitted to a separate `E2R_far_content` SimGroup.
+- The staged batch keeps the existing one-object-per-frame creation budget. Content and terrain are independent objects, not merely two material lists inside one ProceduralMesh.
+- During a switch to content-only mode, existing content objects remain visible while legacy terrain objects are hidden and queued for bounded deletion. The replacement content batches are built and revealed before the previous content objects are retired. This removes the previously documented content-gap window for batches already owned by the new split renderer.
+- Rollback remains reversible: full legacy terrain batches are built, revealed, and then replace retained content-only objects. Reset explicitly deletes both ownership groups.
+- Regression coverage now checks terrain/content batch partitioning, content-first retention during the switch, and actual SimGroup ownership for spawned ProceduralMesh objects. Landmark parts are included in the content group.
+- CI and BeamNG validation are pending. Existing saves/sessions must be restarted with the updated Lua module so the scene is initially built with split ownership. Collision policy for the new content group still needs in-game verification. Stable development remains untouched.

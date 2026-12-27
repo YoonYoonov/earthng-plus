@@ -1558,9 +1558,10 @@ function M.setContentOnly(enabled)
   for key, names in pairs(current) do
     local kept = {}
     for _, name in ipairs(names) do
-      if enabled and isContentName(name) then
-        -- Content is already in its own scene group. Keep it visible as the
-        -- replacement content-only batches are built in the background.
+      if isContentName(name) then
+        -- Keep the content group visible in both directions. On handoff it bridges
+        -- to content-only batches; on rollback it bridges until full legacy batches
+        -- are revealed. reveal() retires these objects only after replacements exist.
         kept[#kept + 1] = name
       else
         local obj = scenetree.findObject(name)

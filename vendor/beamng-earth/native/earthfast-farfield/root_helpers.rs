@@ -376,3 +376,21 @@ pub(crate) fn view_distances<'py>(py: Python<'py>, bboxes: PyReadonlyArray2<'py,
     });
     numpy::ndarray::Array1::from(out).into_pyarray(py)
 }
+
+
+#[cfg(test)]
+mod upstream_enu_tests {
+    use super::{e2g_one, g2e_one};
+
+    #[test]
+    fn wgs84_enu_forward_inverse_round_trip() {
+        // WGS84 equator frame at (0°, 0°, 0 m): E, N, U rows in ECEF.
+        let origin = [6_378_137.0, 0.0, 0.0];
+        let rot = [[0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]];
+        let (e, n, u) = g2e_one(0.0, 0.01, 10.0, &origin, &rot);
+        let (lat, lon, h) = e2g_one(e, n, u, &origin, &rot);
+        assert!(lat.abs() < 1e-10, "latitude round-trip: {lat}");
+        assert!((lon - 0.01).abs() < 1e-10, "longitude round-trip: {lon}");
+        assert!((h - 10.0).abs() < 1e-5, "height round-trip: {h}");
+    }
+}

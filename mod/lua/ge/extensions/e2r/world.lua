@@ -4561,7 +4561,7 @@ local function updateTiles()
       if not okFar then result.farError = tostring(errFar) end
       -- NextGen is deliberately prewarmed hidden: it exercises the real pack reader,
       -- material binding and ProceduralMesh creation without z-fighting the legacy terrain.
-      if M.nextGenFarPreviewEnabled then
+      if M.nextGenFarPreviewEnabled or M.nextGenFarRollbackPending then
         local okNext, errNext = pcall(M.updateNextGenFarPreview, p, native.farSource())
         if not okNext then M.nextGenFarPreviewStats = {state = 'integration error', error = tostring(errNext)} end
       end

@@ -93,6 +93,39 @@ class FarCurveTests(unittest.TestCase):
         self.assertIn('e2rfar_walls', materials)
         self.assertNotIn('e2rfar_town', materials)
 
+    def test_content_only_textured_far_rasters_emit_raised_content_meshes(self):
+        n = 300
+        blob = bytearray(flat_raster(30000, cls=5, forest_box=(-12000, 6000, -8000, 9000)))
+        elevation_bytes = (n + 1) * (n + 1) * 2
+        class_bytes = n * n
+        built_at = 29 + elevation_bytes + class_bytes
+        roof_at = built_at + class_bytes
+        built = bytearray(class_bytes)
+        roof = bytearray(class_bytes)
+        for v in range(n):
+            for u in range(n):
+                x, y = (u - n // 2 + .5) * 200, (v - n // 2 + .5) * 200
+                if -12000 <= x <= -8000 and 6000 <= y <= 9000:
+                    built[v * n + u] = 255
+                    roof[v * n + u] = 18
+        blob[built_at:built_at + class_bytes] = built
+        blob[roof_at:roof_at + class_bytes] = roof
+        self.lua.globals().blob = bytes(blob)
+        self.lua.execute('R = far.parse(blob); R.texMat = "synthetic_far_colour"')
+        self.lua.execute('out, P = far.buildContentLevels(R, {x = 150, y = -90, z = 102}, 4600, 2)')
+        materials = set()
+        for level in range(2):
+            built_level = self.lua.globals().out[level]
+            if built_level:
+                for band in built_level.bands.values():
+                    for mesh in band.meshes.values():
+                        materials.add(mesh.material)
+        self.assertIn('e2rfar_canopy', materials)
+        self.assertIn('e2rfar_canopy_side', materials)
+        self.assertIn('e2rfar_roofs', materials)
+        self.assertIn('e2rfar_walls', materials)
+        self.assertNotIn('synthetic_far_colour', materials)
+
     def test_content_only_switch_hides_combined_legacy_objects_and_is_reversible(self):
         self.lua.execute('''
           local function up(name, value, set)

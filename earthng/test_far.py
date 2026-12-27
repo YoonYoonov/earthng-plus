@@ -105,7 +105,7 @@ class FarCurveTests(unittest.TestCase):
         for v in range(n):
             for u in range(n):
                 x, y = (u - n // 2 + .5) * 200, (v - n // 2 + .5) * 200
-                if -12000 <= x <= -8000 and 6000 <= y <= 9000:
+                if 0 <= x <= 4000 and 6000 <= y <= 9000:
                     built[v * n + u] = 255
                     roof[v * n + u] = 18
         blob[built_at:built_at + class_bytes] = built

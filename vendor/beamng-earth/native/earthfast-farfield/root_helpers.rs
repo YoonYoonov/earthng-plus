@@ -355,3 +355,22 @@ pub(crate) fn enu_to_geodetic_c<'py>(py: Python<'py>, e: PyReadonlyArray1<'py, f
     }
     Ok(three(py, ea, na, |_| u, 60, |a, b, c| e2g_one(a, b, c, &o, &r)))
 }
+
+
+// Exact upstream vectorized farfield view-priority function.
+/// farfield.view_distance for many tiles: bboxes (n, 4) [x0, y0, x1, y1]; the horizontal distance from (px, py) to
+/// each footprint, times `penalty` when the tile's centre is outside the view cone (cone = [cx, cy, fx, fy, cosmax]
+/// with a unit forward; empty: no cone) and farther from the camera than its own width. The build queue's order.
+/// A 3D cone (the 3D map, 2026-11-07: a tilted view built the ground under the camera, off the screen, before the
+/// far half of the screen): cone = [cx, cy, cz, fx, fy, fz, cosmax, gz], the tile's centre at height gz; a tile
+/// holding (px, py) (the view's target) always counts as in view.
+#[pyfunction]
+pub(crate) fn view_distances<'py>(py: Python<'py>, bboxes: PyReadonlyArray2<'py, f64>, px: f64, py_: f64, cone: Vec<f64>,
+                       penalty: f64) -> Bound<'py, PyArray1<f64>> {
+    let b = bboxes.as_array();
+    let n = b.shape()[0];
+    let out: Vec<f64> = release(py, n * cone.len().max(1), || {
+        (0..n).map(|k| view_distance([b[[k, 0]], b[[k, 1]], b[[k, 2]], b[[k, 3]]], px, py_, &cone, penalty)).collect()
+    });
+    numpy::ndarray::Array1::from(out).into_pyarray(py)
+}

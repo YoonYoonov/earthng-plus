@@ -32,7 +32,9 @@ local FAR = {
   DRIFT = 180,             -- the camera moves this far before level 0 is rebuilt (its snap, 2 * BASE)
   DROP = 6,                -- level 0 under the DEM horizon where both are, m
   CANOPY = 16,             -- forest over its ground, m
-  RAISED = 3,              -- levels up to this one stand forests and towns up
+  RAISED = 3,              -- levels up to this one stand towns and detailed forest geometry
+  FOREST_RAISED = 4,       -- the coarsest level keeps a low-poly forest canopy silhouette
+  FOREST_CANOPY_COARSE = 6, -- coarse forest proxy height, m; avoids 16 m slabs at 1.6 km cells
   BUDGET = 2.2,            -- ms a frame for building
   BAND = 32,               -- rows of a level in one object (~8k triangles: ~15 ms of createMesh)
   -- level 0 in thinner bands: it is planned again whenever the built ground round the car changes
@@ -820,6 +822,8 @@ local function buildLevel(L, P, cam, pause, out)
   local Q, T = {}, {}       -- class (or false: skip), raised top over the ground (0: flat)
   local RQ, LQ = {}, {}     -- a textured quad's raster, and how far its land stands up (canopy, roofs)
   local raised = L <= FAR.RAISED
+  local forestRaised = L <= (FAR.FOREST_RAISED or FAR.RAISED)
+  local canopyHeight = L > FAR.RAISED and (FAR.FOREST_CANOPY_COARSE or FAR.CANOPY) or FAR.CANOPY
   local inHole = {}         -- quads skipped for the finer level (their rim gets a skirt)
   for b = 0, ny - 1 do
     local y0 = sq[2] + b * s
@@ -856,10 +860,9 @@ local function buildLevel(L, P, cam, pause, out)
             if R.texMat then
               -- the colour map draws the land; forests and towns only swell up (see the lift below)
               RQ[k] = R
-              if raised then
-                if c == FOREST then
-                  LQ[k] = FAR.CANOPY
-                elseif mip.built[at] > 12 then
+              if forestRaised and c == FOREST then
+                LQ[k] = canopyHeight
+              elseif raised and mip.built[at] > 12 then
                   LQ[k] = min(18, mip.roof[at] * mip.built[at] / 255 * .8)
                 end
                 -- Textured legacy terrain normally represents this lift as a smooth
@@ -867,10 +870,10 @@ local function buildLevel(L, P, cam, pause, out)
                 -- expose the same lift as raised canopy/roof/wall geometry instead.
                 if contentOnly and LQ[k] and LQ[k] > 0 then top = LQ[k] end
               end
-            elseif raised then
-              if c == FOREST then
-                top = FAR.CANOPY
-              elseif (c == TOWN or c == PAVED) and mip.built[at] > 12 then
+            else
+              if forestRaised and c == FOREST then
+                top = canopyHeight
+              elseif raised and (c == TOWN or c == PAVED) and mip.built[at] > 12 then
                 local share = mip.built[at] / 255
                 top = mip.roof[at] * min(1, .45 + share * 1.6)
                 if top < 3 then top = 0 end
@@ -1245,7 +1248,10 @@ local function buildLevel(L, P, cam, pause, out)
     if set then
       -- the forest canopy's nodes sit CANOPY over the ground
       local canopy, water = set.meshes.e2rfar_canopy, set.meshes.e2rfar_water
-      if canopy then for _, v in ipairs(canopy.verts) do v.z = v.z + FAR.CANOPY end end
+      if canopy then
+        local canopyHeight = L > FAR.RAISED and (FAR.FOREST_CANOPY_COARSE or FAR.CANOPY) or FAR.CANOPY
+        for _, v in ipairs(canopy.verts) do v.z = v.z + canopyHeight end
+      end
       if water then for _, v in ipairs(water.verts) do v.z = v.z - 2 end end
       local list, verts, faces = finish(set.meshes, set.order)
       if #list > 0 then

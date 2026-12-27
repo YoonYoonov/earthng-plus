@@ -160,6 +160,45 @@ class FarCurveTests(unittest.TestCase):
           assert(far.status().contentOnly == false)
         ''')
 
+    def test_far_content_objects_have_independent_scene_group_ownership(self):
+        self.lua.execute('''
+          local function up(name)
+            for i=1,200 do
+              local n, value = debug.getupvalue(far.update, i)
+              if not n then break end
+              if n == name then return value end
+            end
+            error('missing upvalue: '..name)
+          end
+          local objects, groups, nextId = {}, {}, 0
+          scenetree = {findObject=function(name) return objects[name] end}
+          createObject = function(kind)
+            local obj = {kind=kind, children={}}
+            obj.obj = obj
+            function obj:registerObject(name)
+              self.name = name
+              objects[name] = self
+              if self.kind == 'SimGroup' then groups[name] = self end
+            end
+            function obj:addObject(child) self.children[#self.children + 1] = child end
+            function obj:setHidden(value) self.hidden = value end
+            function obj:createMesh() self.created = true end
+            function obj:setPosition(value) self.position = value end
+            function obj:getID() nextId = nextId + 1; return nextId end
+            function obj:delete() objects[self.name] = nil end
+            return obj
+          end
+          hptimer = function() return {stop=function() return 0 end} end
+          vec3 = function(x,y,z) return {x=x,y=y,z=z} end
+          local spawn = up('spawnHidden')
+          spawn('legacy_ground_test', {{material='e2rfar_grass', faces={1,2,3}}}, {0,0,0}, 1, false)
+          spawn('legacy_content_test', {{material='e2rfar_canopy', faces={1,2,3}}}, {0,0,0}, 1, true)
+          assert(groups.E2R_far and #groups.E2R_far.children == 1)
+          assert(groups.E2R_far_content and #groups.E2R_far_content.children == 1)
+          assert(groups.E2R_far.children[1] == objects.legacy_ground_test)
+          assert(groups.E2R_far_content.children[1] == objects.legacy_content_test)
+        ''')
+
     def test_flat_inside_the_near_world_then_a_sphere(self):
         r_eff = float(self.far.FAR.R_EFF)
         self.assertEqual(float(self.far.curve(3000, 5000)), 0)

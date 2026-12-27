@@ -202,3 +202,13 @@ The 18 Lua runtime files are intentionally not loaded. `farfield.lua` is not com
 | `server/farfield.py`, `server/farpvs.py`, `server/genground.py`, `server/heightmap.py`, `server/dem.py`, `server/dsmground.py`, `server/hrdem.py` | `vendor/beamng-earth/server/` | OFFLINE PRODUCER ADAPTATION | 7 source files preserved verbatim; dependency closure and EarthNG pack-builder adapter pending |
 
 These modules are source references for offline ZIP pack generation only. Their upstream imports include provider/cache/imagery/DAE helpers and cannot be executed as a standalone subset. They must not be launched as a companion service during gameplay.
+
+
+## 38. Expanded upstream source dependency closure
+
+| Source group | Snapshot | Classification | Status |
+|---|---|---|---|
+| Farfield Python producer and its DEM/imagery/heightmap/DAE/cache/staging/geodesy dependencies | `vendor/beamng-earth/server/` (40 Python modules) | OFFLINE PRODUCER ADAPTATION | Broad dependency closure preserved verbatim; further import closure and EarthNG I/O adapter pending |
+| Farfield native selector/state/mesh/geotile/texture/DEM dependencies | `vendor/beamng-earth/native/earthfast/` (26 Rust files) | COPY AS-IS reference | Source dependencies preserved; no integration into EarthNG kernels or successful build claimed |
+
+Upstream `farfield.build_tile` calls `earthfast.far_local_mesh`; horizon and global selection use additional upstream native functions. EarthNG's current native library is not API-compatible. Do not activate upstream producer modules until a dedicated compatibility FFI is implemented and tested.

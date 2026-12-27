@@ -79,3 +79,29 @@ These are **offline producer references**, not a gameplay server. Their imports 
 - Source inspection confirms the upstream `farfield.build_tile` requires `earthfast.far_local_mesh` and DEM/heightmap APIs; global far and horizon selection require further upstream native APIs. It is not safe to activate the Lua or Python modules against EarthNG's existing kernels yet.
 - The current phase preserves algorithms verbatim and maps dependency boundaries. Runtime activation remains disabled pending the EarthNG offline-pack adapter and compatible native FFI.
 - No CI or in-game verification is claimed.
+
+
+## Native far-field ABI boundary audit (2026-12-27)
+
+### Exact upstream local-mesh contract
+
+The pinned `native/earthfast/src/farlocal.rs::far_local_mesh` signature is:
+
+```text
+far_local_mesh(elev, full, reference, origin, size, spacing, eps,
+               fine_limit, precision, terrain, terrain_spacing, margin, quantum)
+    -> (positions, normals, palette_uv, planar_uv, triangles, grid,
+        z_origin, vertical_error, sink, skirt_depth, normal_error)
+```
+
+This is not the current EarthNG `Kernels.far_local_mesh` ABI. EarthNG currently exposes a custom `earthng_far_local_mesh` C ABI with different inputs, capacity management, and a dictionary-shaped Python result. In particular, upstream has explicit `eps`, optional `fine_limit`, `precision`, and `quantum` semantics; these must not be silently mapped onto `max_error` or discarded. The original `farfield.build_tile` calls the upstream tuple API and stores the returned full-grid surface, error, sink, skirt and normal-error fields in its `Built` object.
+
+### Selection contract
+
+Upstream Python `farfield.select` is not a direct call to `farsel::far_select_nodes`. It resolves `fast._ef.far_select`, which is registered by `native/earthfast/src/host/farselect.rs` and coordinates the traversal in `farsel.rs` with the host far-state/swap-group model in `host/farstate.rs`. The selection closure therefore includes the complete upstream `host/` Rust subtree (29 files, including its nested tracker and credits modules), not just the standalone traversal kernel. All 29 host source files are now vendored pristine and SHA-verified against the pinned revision.
+
+The native crate root `lib.rs` is also now preserved pristine. It contains the PyO3 registration table, the `rtin_core` implementation used by `farlocal.rs`, the crate-level release helper, and the authoritative module declarations. This is a reference snapshot, not an instruction to compile the entire 1,184-file crate into EarthNG unchanged.
+
+### Integration decision
+
+Do not route the upstream Python producer through EarthNG's existing custom RTIN ABI. The compatibility boundary must expose the upstream function names, argument ordering, tuple shapes, dtypes, and semantic options exactly, while forwarding to the original upstream Rust implementations. The offline pack adapter may then translate the upstream `Built` record into the EGFT serialization schema; it must not alter mesh selection or simplification semantics. The host state bridge must persist/restore the upstream refined/hold/swap state without requiring the companion network server. The host's network listener is not to be started by EarthNG.

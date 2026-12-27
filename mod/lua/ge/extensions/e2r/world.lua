@@ -259,14 +259,14 @@ function M.updateNextGenFarPreview(p, source)
     local ok, module = pcall(require, 'ge/extensions/e2r/far_quadtree_streamer')
     if ok and type(module) == 'table' and type(module.newBeamNG) == 'function' then
       local instance, err = module.newBeamNG({
-        region = region, uvMode = 'planar', visible = false,
-        radius = 80000, createBudget = 1, removeBudget = 2,
+        region = region, uvMode = 'planar', visible = false, prepareOnly = true,
+        radius = 80000, createBudget = 1, removeBudget = 0,
         workerPool = (M.workers and S.poolStarted) and M.workers or nil,
-        workerReadBudget = 4,
+        workerReadBudget = 1, prefetchBudget = 0,
       })
       if instance then
         M.nextGenFarStreamer = instance
-        M.nextGenFarPreviewStats = {state = 'prewarming hidden EGFT meshes'}
+        M.nextGenFarPreviewStats = {state = 'preparing EGFT data only; scene creation disabled'}
       else
         M.nextGenFarPreviewStats = {state = 'waiting for EGFT assets', error = tostring(err)}
       end
@@ -288,7 +288,7 @@ function M.updateNextGenFarPreview(p, source)
       if M.nextGenFarHandoffEnabled then
         stats.state = 'NextGen visible; legacy far renderer suspended'
       else
-        stats.state = stats.ready and 'regional EGFT tiles ready (horizon incomplete; legacy retained)' or 'prewarming hidden EGFT meshes'
+        stats.state = stats.preparedReady and 'EGFT data prepared; scene creation intentionally disabled' or 'preparing EGFT data; legacy renderer retained'
       end
       M.nextGenFarPreviewStats = stats
     else
@@ -4587,8 +4587,14 @@ local function updateTiles()
       -- NextGen is deliberately prewarmed hidden: it exercises the real pack reader,
       -- material binding and ProceduralMesh creation without z-fighting the legacy terrain.
       if M.nextGenFarPreviewEnabled or M.nextGenFarRollbackPending then
-        local okNext, errNext = pcall(M.updateNextGenFarPreview, p, native.farSource())
-        if not okNext then M.nextGenFarPreviewStats = {state = 'integration error', error = tostring(errNext)} end
+        -- Preview work is deliberately sampled at 10 Hz. It only prepares tile data;
+        -- it must not add another per-frame scene-object workload to the legacy renderer.
+        local previewNow = os.clock()
+        if previewNow >= (M.nextGenFarPreviewNextAt or 0) then
+          M.nextGenFarPreviewNextAt = previewNow + 0.1
+          local okNext, errNext = pcall(M.updateNextGenFarPreview, p, native.farSource())
+          if not okNext then M.nextGenFarPreviewStats = {state = 'integration error', error = tostring(errNext)} end
+        end
       end
       LIMIT.releaseHeld()
       result.far = M.far.status()

@@ -82,6 +82,32 @@ M.far = NATIVE and require('ge/extensions/e2r/far') or nil   -- the land to the 
 -- complete coverage. Enable prewarm with setNextGenFarPreviewEnabled(true), then use
 -- setNextGenFarHandoffEnabled(true) only after nextGenFarPreviewStats.ready becomes true.
 M.nextGenFarPreviewEnabled = false
+M.nextGenFarRollbackPending = false
+
+local function finishNextGenFarRollback()
+  local streamer = M.nextGenFarStreamer
+  if streamer then
+    local hidden, hideError = streamer:setVisible(false)
+    if not hidden then return false, 'could not hide NextGen meshes: ' .. tostring(hideError) end
+  end
+  if M.far and M.far.setNextGenVisibility then
+    local restored, visibilityRestored = pcall(M.far.setNextGenVisibility, false)
+    if not restored or visibilityRestored ~= true then
+      return false, 'could not restore legacy visibility envelope: ' .. tostring(visibilityRestored)
+    end
+  end
+  M.nextGenFarRollbackPending = false
+  M.nextGenFarHandoffEnabled = false
+  if not M.nextGenFarPreviewEnabled then
+    if streamer then pcall(streamer.shutdown, streamer) end
+    M.nextGenFarStreamer, M.nextGenFarRegion = nil, nil
+    M.nextGenFarRetryAt = nil
+    M.nextGenFarPreviewStats = {state = 'disabled'}
+  else
+    M.nextGenFarPreviewStats = {state = 'legacy far restored; NextGen hidden'}
+  end
+  return true
+end
 
 function M.setNextGenFarHandoffEnabled(enabled)
   enabled = enabled == true
@@ -121,27 +147,21 @@ function M.setNextGenFarHandoffEnabled(enabled)
     return true
   end
 
-  if streamer then
-    local hidden, hideError = streamer:setVisible(false)
-    if not hidden then return false, 'could not hide NextGen meshes: ' .. tostring(hideError) end
+  if not M.nextGenFarHandoffEnabled then
+    M.farEnabled = true
+    return true
   end
   if M.far and M.far.setContentOnly then
     local contentRestored, contentResult = pcall(M.far.setContentOnly, false)
     if not contentRestored or contentResult ~= true then
-      -- A batch may have started between frames. Reset is the safe rollback:
-      -- it clears the partial content-only scene and lets the full legacy renderer rebuild.
+      -- A legacy batch may be in flight. Reset it while NextGen remains visible;
+      -- the normal world update will rebuild the complete legacy terrain.
       pcall(M.far.reset)
     end
   end
-  if M.far and M.far.setNextGenVisibility then
-    local restored, visibilityRestored = pcall(M.far.setNextGenVisibility, false)
-    if not restored or visibilityRestored ~= true then
-      return false, 'could not restore legacy visibility envelope: ' .. tostring(visibilityRestored)
-    end
-  end
-  M.nextGenFarHandoffEnabled = false
   M.farEnabled = true
-  M.nextGenFarPreviewStats = {state = 'legacy far renderer restoring'}
+  M.nextGenFarRollbackPending = true
+  M.nextGenFarPreviewStats = {state = 'restoring legacy terrain; NextGen remains visible'}
   return true
 end
 
@@ -154,22 +174,37 @@ function M.setNextGenFarPreviewEnabled(enabled)
       rollbackOk = M.setNextGenFarHandoffEnabled(false)
     end
     local streamer = M.nextGenFarStreamer
-    if streamer then pcall(streamer.shutdown, streamer) end
+    if not M.nextGenFarRollbackPending then
+      if streamer then pcall(streamer.shutdown, streamer) end
+      M.nextGenFarStreamer, M.nextGenFarRegion = nil, nil
+      M.nextGenFarRetryAt = nil
+      M.nextGenFarPreviewStats = {state = 'disabled'}
+    end
     if not rollbackOk then
-      -- The streamer is being destroyed anyway; make sure legacy far can rebuild
-      -- on the next world update rather than leaving the horizon empty.
       M.farEnabled = true
       if M.far and M.far.setNextGenVisibility then pcall(M.far.setNextGenVisibility, false) end
     end
-    M.nextGenFarHandoffEnabled = false
-    M.nextGenFarStreamer, M.nextGenFarRegion = nil, nil
-    M.nextGenFarRetryAt = nil
-    M.nextGenFarPreviewStats = {state = 'disabled'}
   end
   return M.nextGenFarPreviewEnabled
 end
 
 function M.updateNextGenFarPreview(p, source)
+  if M.nextGenFarRollbackPending then
+    local farStatus = M.far and M.far.status and M.far.status() or nil
+    local required = M.far and M.far.FAR and M.far.FAR.LEVELS or 5
+    if farStatus and not farStatus.building and (tonumber(farStatus.levels) or 0) >= required then
+      local ok, err = finishNextGenFarRollback()
+      if not ok then
+        M.nextGenFarPreviewStats = {state = 'rollback waiting for safe visibility restore', error = tostring(err)}
+        return
+      end
+      if not M.nextGenFarPreviewEnabled then return end
+    else
+      M.nextGenFarPreviewStats = {state = 'restoring legacy terrain; NextGen remains visible',
+        legacyLevels = farStatus and farStatus.levels or 0, legacyBuilding = farStatus and farStatus.building or false}
+      if not M.nextGenFarPreviewEnabled then return end
+    end
+  end
   if not M.nextGenFarPreviewEnabled then return end
   local region = source and source.region
   if not (region and p and type(p.x) == 'number' and type(p.y) == 'number') then
@@ -179,6 +214,7 @@ function M.updateNextGenFarPreview(p, source)
   if M.nextGenFarRegion ~= region then
     if M.nextGenFarHandoffEnabled then
       local rolledBack = M.setNextGenFarHandoffEnabled(false)
+      if rolledBack and M.nextGenFarRollbackPending then return end
       if not rolledBack then
         local active = M.nextGenFarStreamer
         if active then pcall(active.shutdown, active) end

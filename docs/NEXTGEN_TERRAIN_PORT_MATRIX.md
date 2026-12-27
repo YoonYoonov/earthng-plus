@@ -181,3 +181,15 @@ mod/lua/ge/extensions/e2r/far_quadtree_streamer.lua previously called discardUns
 The per-frame cancellation call has been removed. In-flight worker jobs now finish, and completed staged files remain available until consumed or the region/streamer is shut down. Decoded geometry remains subject to the separate byte-bounded LRU. A regression test verifies that changing the selected camera tile does not cancel the previous tile's worker job.
 
 This is a targeted correctness fix, not a claim that the full upstream streaming/cache implementation has been ported. Disk-backed staged-file retention still needs an explicit bounded cache policy and stress testing. The current 10 Hz preview and low worker submission budget are safety settings, not final throughput targets.
+
+
+## 36. Pinned upstream client Lua source installation
+
+| Upstream source group | EarthNG destination | Classification | Status |
+|---|---|---|---|
+| `farfield.lua`, `terrain.lua`, `terrainpatch.lua`, `terrainfiles.lua`, `geotile.lua`, `tileindex.lua`, `horizon.lua`, `farcars.lua`, `plantstream.lua`, `groundcover.lua` | `mod/lua/ge/extensions/beamngEarth/` | COPY AS-IS, dormant | 10/10 installed; blob-identical to pristine vendor snapshot |
+| `geodesy.lua`, `crossover.lua`, `lattice.lua`, `satmat.lua`, `governor.lua`, `stopwatch.lua`, `collisionfoci.lua`, `texdbg.lua` | `mod/lua/ge/extensions/beamngEarth/` | COPY AS-IS, dormant | 8/8 direct dependencies installed; blob-identical to pristine vendor snapshot |
+| Upstream protocol-4 socket/session and `.cdae` tile transport | No gameplay destination | EXCLUDED from gameplay runtime | Offline ZIP/EGFT is the only supported runtime data source |
+| Upstream native far/terrain Rust modules | `vendor/beamng-earth/native/earthfast/` pristine reference | COPY AS-IS reference; integration pending | Dependency closure identified; not yet compiled in EarthNG |
+
+The 18 Lua runtime files are intentionally not loaded. `farfield.lua` is not compatible with EGFT by simply changing its require path: its tile transport, shape/material lifecycle and server protocol require an explicit EarthNG adapter. See `docs/NEXTGEN_TERRAIN_UPSTREAM_PORT_STATUS.md`.

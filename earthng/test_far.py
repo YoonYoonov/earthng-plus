@@ -156,7 +156,8 @@ class FarCurveTests(unittest.TestCase):
           assert(#current[0] == 1 and current[0][1] == 'legacy_content_canopy')
           assert(far.status().contentOnly == true)
           assert(far.setContentOnly(false) == true)
-          assert(hidden['legacy_content_canopy'] == true, 'rollback hides retained content only after legacy mode is restored')
+          assert(hidden['legacy_content_canopy'] == nil, 'rollback keeps old content visible until full legacy replacements are revealed')
+          assert(#up('doomed') == 1, 'content is not queued for deletion before replacement')
           assert(far.status().contentOnly == false)
         ''')
 

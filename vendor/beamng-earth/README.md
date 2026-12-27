@@ -67,3 +67,8 @@ The pristine `server/` snapshot now contains the upstream far-field producer and
 ## Expanded native dependency snapshot
 
 The native source inventory now contains 26 Rust files beneath `vendor/beamng-earth/native/earthfast/`, including the far selector/state machine, global/local mesh kernels, DEM tile helpers, geotile frame logic, imagery/texture helpers, and shared dependencies. These are preserved references; no EarthNG native crate replacement or build is claimed.
+
+
+## Native far-field host state and ABI
+
+The full upstream native crate root and all 29 files under `native/earthfast/src/host/` are now preserved. The host selection API is the stateful `earthfast.far_select` wrapper, not merely the low-level `farsel::far_select_nodes` function. The local far-mesh API also has a specific upstream signature with `eps`, `fine_limit`, `precision`, `quantum` and an 11-item result; EarthNG's current native C ABI is not interchangeable. See `docs/NEXTGEN_TERRAIN_UPSTREAM_PORT_STATUS.md` for the boundary contract.

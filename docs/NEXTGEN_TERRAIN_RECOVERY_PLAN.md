@@ -208,3 +208,16 @@ The first implementation stage now exists on `feature/nextgen-terrain`:
 - Added regression tests for canopy-only mesh output and reversible retirement of combined legacy objects.
 
 This is the first source-level split, not yet proof that every building/forest class survives visually. The tests must pass, the installed Lua modules must be refreshed, and BeamNG must verify content density, camera movement, collision rebuilds and the terrain/content overlap. NextGen handoff remains blocked by the existing incomplete 80 km horizon certificate in the current Dublin pack.
+
+
+### Follow-up findings: textured rasters and remaining handoff gaps (2026-12-27)
+
+A further audit found that textured EGF1 rasters encode raised forest/building influence as a smooth terrain displacement. When the legacy ground mesh is suppressed, that displacement must be materialized as content geometry. far.lua now does this only in content-only mode, and a regression fixture covers a textured raster containing both forest and built-up cells.
+
+The first implementation is deliberately narrower than the target design above:
+- Content-only batches still use the legacy far scene ownership. They are not yet in an independent E2R_far_content group.
+- Existing combined batches are hidden/retired before replacement content-only batches are revealed. A temporary content gap is possible; make-before-break is not complete.
+- Landmark generation remains in the normal far update path, but dedicated continuity tests and in-game verification are still pending.
+- Legacy content collision behaviour has not been independently verified in BeamNG.
+
+Therefore this work is an intermediate content-retention step, not completion of the content-layer split or proof of visual parity. The 80 km horizon certificate, full regional pack, CI, and in-game checks remain release gates.

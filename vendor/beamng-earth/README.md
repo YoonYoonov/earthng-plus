@@ -83,3 +83,6 @@ WGS84 ENU conversion and vectorized view-distance helpers have now been extracte
 
 
 The isolated crate now wires only the original farfield host-state modules, not the full upstream Host listener / companion-server implementation. The upstream `farlocal.rs` remains pristine; a separate build copy contains one iterator compatibility adjustment required by the CI compiler. The first compile exposed and helped remove unrelated host dependencies; the narrowed crate is queued for a fresh Linux/Windows compile.
+
+
+CI checkpoint: the isolated crate has passed Ubuntu `cargo check`, release build, and capability-shim unit tests. Windows `cargo check` has passed; Windows release build and the newly added native import/export smoke tests are still pending. The smoke test also enforces that the build-only `farlocal_compat.rs` differs from the pristine source by exactly one documented line.

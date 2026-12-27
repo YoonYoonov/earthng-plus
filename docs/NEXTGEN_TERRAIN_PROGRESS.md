@@ -458,3 +458,8 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - This source-level gate still needs runtime verification, especially when legacy EGF1 data is missing or a region change occurs mid-build. It intentionally prefers keeping the last visible terrain over forcing a potentially empty rollback.
 
 - The rollback readiness check also requires non-zero terrain face counts at every configured legacy LOD, not merely level-plan entries. `far.status()` now exposes per-level face counts so an empty placeholder level cannot satisfy the gate.
+
+
+### Deferred content-mode rollback (2026-12-27)
+
+The rollback controller no longer resets the legacy far renderer when a content-only build/staging batch is active. It keeps NextGen visible, records a pending content-mode restore, and retries `setContentOnly(false)` from the normal update loop after the in-flight legacy batch becomes idle. Only then does the controller wait for populated legacy terrain faces at every configured LOD before hiding NextGen. This avoids discarding in-flight content, prematurely clearing the shared fog/visible-distance envelope, and forcing an unnecessary raster reload during rollback. Runtime verification and CI remain pending.

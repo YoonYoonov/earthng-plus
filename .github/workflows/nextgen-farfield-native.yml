@@ -1,0 +1,39 @@
+name: NextGen farfield native closure
+
+on:
+  push:
+    branches:
+      - feature/nextgen-terrain
+    paths:
+      - "vendor/beamng-earth/native/earthfast-farfield/**"
+      - "vendor/beamng-earth/native/earthfast/src/**"
+      - "earthng/beamng_earth_farfield_compat.py"
+      - "earthng/test_beamng_earth_farfield_compat.py"
+      - ".github/workflows/nextgen-farfield-native.yml"
+  pull_request:
+    paths:
+      - "vendor/beamng-earth/native/earthfast-farfield/**"
+      - "vendor/beamng-earth/native/earthfast/src/**"
+      - "earthng/beamng_earth_farfield_compat.py"
+      - "earthng/test_beamng_earth_farfield_compat.py"
+      - ".github/workflows/nextgen-farfield-native.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check isolated upstream farfield crate
+        run: cargo check --manifest-path vendor/beamng-earth/native/earthfast-farfield/Cargo.toml
+      - name: Build isolated upstream farfield extension
+        run: cargo build --release --manifest-path vendor/beamng-earth/native/earthfast-farfield/Cargo.toml
+      - name: Test capability adapter
+        run: python -m unittest earthng.test_beamng_earth_farfield_compat -v

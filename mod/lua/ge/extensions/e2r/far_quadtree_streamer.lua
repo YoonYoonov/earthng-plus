@@ -397,7 +397,8 @@ function M:update(cameraX, cameraY)
       end
     end
   end
-  discardUnselectedWorkerReads(self, selected, prefetched)
+  -- Do not cancel useful tile work when the camera turns away. Jobs finish
+  -- into staged payloads and remain reusable until consumed or shutdown.
   submitWorkerReads(self, selected, prefetched)
   self.stats.prefetchCandidates = #prefetched
 

@@ -553,3 +553,12 @@ The previous 85-file verification was the pre-host snapshot. After adding the pr
 - Audited every `fast.*` call made by upstream `farfield.py`. Added a capability-based compatibility shim rather than setting a fake global `VERSION`: only the farfield-specific named checks are satisfied by the isolated module, and all unrelated version checks still delegate to original `fast.require`.
 - Added unit tests for the adapter's success, missing API, and strict passthrough cases.
 - Added Linux + Windows GitHub Actions workflow for `cargo check`, release build, and Python adapter tests. First run is pending; compilation is not yet verified.
+
+
+## 2026-12-27: narrowing native host closure after first compiler feedback
+
+- First CI run confirmed the manifest path issue; fixed `[lib].path = "lib.rs"`.
+- The next compile showed that wiring all of upstream `host/mod.rs` pulled unrelated modules (CDAE, GPU, compressed recording/staging, far-restore) and dependencies. Replaced that broad registration with a dedicated host-state module including only the original `farselect`, `farstate`, `msgs`, `pyjson`, `restore`, and `restore_tiles` modules. No Host listener or network server is registered.
+- The host far-state source still contains its optional `conn_send` helper. A non-constructible `Wire` sentinel satisfies its type-level branch; it cannot match an actual runtime connection, so the existing Python writer fallback is used. This keeps the original far selection and swap-group algorithms without enabling a companion server.
+- The compiler identified one iterator type issue in upstream `farlocal.rs`. Preserved the pristine original file unchanged and added a build-only copy differing at one line: borrowed iteration with explicit dereference before f32 conversion. No algorithm or numerical order change.
+- The corrected closure is queued for another Linux/Windows CI pass.

@@ -478,3 +478,10 @@ The EGFT streamer already measures read, mesh conversion, scene creation, visibi
 ## Distant building silhouette proxies (2026-12-27)
 
 The legacy EGF1 landmark path now uses a distance-based detail tier. Towers within 20 km retain their window-band geometry; beyond 20 km they keep the existing low-poly box walls and roof but omit window rows, which do not contribute readable detail at that range. The builder reports the number of distant proxy landmarks in `far.status().landmarkProxies`. A regression test verifies that a 40 km landmark produces a visible box/roof proxy with zero glass faces, while the existing near-landmark glass tests remain in place. This is a first building-silhouette optimization, not yet a full proxy system for ordinary low-rise buildings or distant forests. CI and in-game visual/performance checks are pending.
+
+
+## Coarse far-forest silhouette tier (2026-12-27)
+
+The legacy EGF1 far renderer now retains forest canopy geometry through L4, the coarsest 1.6 km mesh level. L0-L3 keep the existing 16 m canopy treatment; L4 uses a deliberately low 6 m canopy proxy so kilometre-scale forest cells preserve a readable raised silhouette without becoming 16 m vertical slabs. Town/building raising remains capped at L3 and is not expanded to kilometre-wide cells. The textured-raster content-only path uses the same coarse forest lift.
+
+Added a LuaJIT regression fixture with a 1.6 km EGF1 raster. It verifies that L4 emits canopy and canopy-side meshes, uses the 6 m proxy tier, and does not accidentally emit town roofs. CI and BeamNG visual/performance validation are pending; no FPS or forest-distance improvement is claimed until tested in-game. Stable `development` remains untouched.

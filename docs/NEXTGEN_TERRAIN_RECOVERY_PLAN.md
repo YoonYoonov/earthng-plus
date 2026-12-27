@@ -233,3 +233,10 @@ The legacy far builder now separates completed band meshes by material before sc
 - Rollback rebuilds/reveals full legacy terrain and then retires the content-only set. Reset removes both scene groups.
 
 Regression tests cover material partitioning, separate SimGroup ownership, retention of existing content during replacement, and landmark parts being routed through the content path. This is now a source-level make-before-break content handoff for newly built split batches. It is not yet a BeamNG runtime proof: restart with the updated Lua, inspect forest/town/landmark continuity, and verify collision rebuild behaviour for the separate content group. The horizon certificate and complete regional terrain pack remain independent blockers for NextGen handoff.
+
+
+### Implemented: wait for legacy terrain before hiding NextGen on rollback (2026-12-27)
+
+Rollback previously hid NextGen before the full legacy terrain renderer had rebuilt, which could create an empty horizon. The handoff controller now requests full legacy mode first and keeps NextGen visible. It waits until `far.status()` reports every configured legacy level present and no build/staged batch active, then hides NextGen, restores the prior visibility/fog envelope, and shuts down the streamer if preview was disabled. The world update continues this gate after preview disable; region changes also wait rather than immediately destroying the old streamer.
+
+This is a source-level readiness gate, not a guarantee under missing/corrupt legacy EGF1 data. In that case the controller deliberately keeps the currently visible NextGen surface rather than hiding it and exposing an empty horizon. BeamNG runtime validation remains required.

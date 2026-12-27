@@ -205,3 +205,153 @@ pub(crate) fn ldexp1(e: i32) -> f64 {
         0.0
     }
 }
+
+
+// Exact upstream WGS84 ENU frame helpers and vector kernels from earthfast/src/lib.rs.
+// Upstream revision: 8c09ea1d64a49fd1f9ee9e0eda95ba7edce76d9. Function bodies and numerical operation order are retained.
+use numpy::{IntoPyArray, PyArray1, PyReadonlyArray1, PyReadonlyArray2};
+
+/// geodesy.EnuFrame.geodetic_to_enu's maths for one point (lat, lon degrees, h m): WGS84 to ECEF, then into the frame
+/// (origin (3,) ECEF, rot (3, 3) rows E, N, U). The one copy every entry below uses (their numbers the same).
+#[inline]
+fn g2e_one(lat: f64, lon: f64, hv: f64, o: &[f64; 3], r: &[[f64; 3]; 3]) -> (f64, f64, f64) {
+    const A: f64 = 6378137.0;
+    const F: f64 = 1.0 / 298.257223563;
+    const E2: f64 = F * (2.0 - F);
+    let (phi, lam) = (lat.to_radians(), lon.to_radians());
+    let (sl, cl) = (phi.dsin(), phi.dcos());
+    let nr = A / (1.0 - E2 * sl * sl).sqrt();
+    let rr = (nr + hv) * cl;
+    let x = rr * lam.dcos() - o[0];
+    let y = rr * lam.dsin() - o[1];
+    let z = (nr * (1.0 - E2) + hv) * sl - o[2];
+    (r[0][0] * x + r[0][1] * y + r[0][2] * z, r[1][0] * x + r[1][1] * y + r[1][2] * z,
+     r[2][0] * x + r[2][1] * y + r[2][2] * z)
+}
+
+/// geodesy.EnuFrame.enu_to_geodetic's maths for one point: ENU (e, n, u) -> ECEF through the frame -> (lat, lon, h)
+/// by Heikkinen's closed form (the polar axis included).
+#[inline]
+fn e2g_one(ev: f64, nv: f64, uv: f64, o: &[f64; 3], r: &[[f64; 3]; 3]) -> (f64, f64, f64) {
+    const A: f64 = 6378137.0;
+    const F: f64 = 1.0 / 298.257223563;
+    const B: f64 = A * (1.0 - F);
+    const E2: f64 = F * (2.0 - F);
+    const EP2: f64 = E2 / (1.0 - E2);
+    let x = o[0] + r[0][0] * ev + r[1][0] * nv + r[2][0] * uv;
+    let y = o[1] + r[0][1] * ev + r[1][1] * nv + r[2][1] * uv;
+    let z = o[2] + r[0][2] * ev + r[1][2] * nv + r[2][2] * uv;
+    let p2 = x * x + y * y;
+    let p = p2.sqrt();
+    let z2 = z * z;
+    let (la, h);
+    if p < 1e-6 {
+        la = if z >= 0.0 { 90.0 } else { -90.0 };
+        h = z.abs() - B;
+    } else {
+        let f_ = 54.0 * B * B * z2;
+        let g = p2 + (1.0 - E2) * z2 - E2 * (A * A - B * B);
+        let c = E2 * E2 * f_ * p2 / (g * g * g);
+        let s = (1.0 + c + (c * c + 2.0 * c).sqrt()).dcbrt();
+        let k = s + 1.0 + 1.0 / s;
+        let pp = f_ / (3.0 * k * k * g * g);
+        let q = (1.0 + 2.0 * E2 * E2 * pp).sqrt();
+        let r0 = -pp * E2 * p / (1.0 + q)
+            + (0.5 * A * A * (1.0 + 1.0 / q) - pp * (1.0 - E2) * z2 / (q * (1.0 + q)) - 0.5 * pp * p2).max(0.0).sqrt();
+        let t = (p - E2 * r0) * (p - E2 * r0);
+        let uu = (t + z2).sqrt();
+        let vv = (t + (1.0 - E2) * z2).sqrt();
+        let z0 = B * B * z / (A * vv);
+        h = uu * (1.0 - B * B / (A * vv));
+        la = (z + EP2 * z0).datan2(p).to_degrees();
+    }
+    (la, y.datan2(x).to_degrees(), h)
+}
+
+fn frame_of(origin: &PyReadonlyArray1<'_, f64>, rot: &PyReadonlyArray2<'_, f64>) -> PyResult<([f64; 3], [[f64; 3]; 3])> {
+    let (o, r) = (origin.as_array(), rot.as_array());
+    if o.len() < 3 || r.nrows() < 3 || r.ncols() < 3 {
+        return Err(pyo3::exceptions::PyValueError::new_err("a frame: origin (3,), rot (3, 3)"));
+    }
+    Ok(([o[0], o[1], o[2]], [[r[[0, 0]], r[[0, 1]], r[[0, 2]]], [r[[1, 0]], r[[1, 1]], r[[1, 2]]],
+                             [r[[2, 0]], r[[2, 1]], r[[2, 2]]]]))
+}
+
+type Three<'py> = (Bound<'py, PyArray1<f64>>, Bound<'py, PyArray1<f64>>, Bound<'py, PyArray1<f64>>);
+
+/// (x, y, z) of every point i by one(a[i], b[i], c(i)), the GIL let go for long lists.
+fn three<'py, C, O>(py: Python<'py>, a: numpy::ndarray::ArrayView1<f64>, b: numpy::ndarray::ArrayView1<f64>, c: C,
+                    cost: usize, one: O) -> Three<'py>
+where
+    C: Fn(usize) -> f64 + Sync,
+    O: Fn(f64, f64, f64) -> (f64, f64, f64) + Sync,
+{
+    let n = a.len();
+    let (x, y, z) = release(py, n * cost, || {
+        let (mut x, mut y, mut z) = (Vec::with_capacity(n), Vec::with_capacity(n), Vec::with_capacity(n));
+        for i in 0..n {
+            let v = one(a[i], b[i], c(i));
+            x.push(v.0);
+            y.push(v.1);
+            z.push(v.2);
+        }
+        (x, y, z)
+    });
+    (x.into_pyarray(py), y.into_pyarray(py), z.into_pyarray(py))
+}
+
+/// geodesy.EnuFrame.geodetic_to_enu for 1-D lat, lon, h (degrees, metres): WGS84 to ECEF, then into the frame
+/// (origin (3,) ECEF, rot (3, 3) rows E, N, U). -> (e, n, u).
+#[pyfunction]
+fn geodetic_to_enu<'py>(py: Python<'py>, lat: PyReadonlyArray1<'py, f64>, lon: PyReadonlyArray1<'py, f64>,
+                        h: PyReadonlyArray1<'py, f64>, origin: PyReadonlyArray1<'py, f64>,
+                        rot: PyReadonlyArray2<'py, f64>) -> PyResult<Three<'py>> {
+    let (o, r) = frame_of(&origin, &rot)?;
+    let (la, lo, hh) = (lat.as_array(), lon.as_array(), h.as_array());
+    if lo.len() != la.len() || hh.len() != la.len() {
+        return Err(pyo3::exceptions::PyValueError::new_err("geodetic_to_enu: arrays of different lengths"));
+    }
+    Ok(three(py, la, lo, |i| hh[i], 40, |a, b, c| g2e_one(a, b, c, &o, &r)))
+}
+
+/// geodetic_to_enu with one height for every point (geodesy._rust3's common call: the same numbers, no array of
+/// heights made and broadcast for it).
+#[pyfunction]
+fn geodetic_to_enu_c<'py>(py: Python<'py>, lat: PyReadonlyArray1<'py, f64>, lon: PyReadonlyArray1<'py, f64>, h: f64,
+                          origin: PyReadonlyArray1<'py, f64>, rot: PyReadonlyArray2<'py, f64>)
+                          -> PyResult<Three<'py>> {
+    let (o, r) = frame_of(&origin, &rot)?;
+    let (la, lo) = (lat.as_array(), lon.as_array());
+    if lo.len() != la.len() {
+        return Err(pyo3::exceptions::PyValueError::new_err("geodetic_to_enu_c: arrays of different lengths"));
+    }
+    Ok(three(py, la, lo, |_| h, 40, |a, b, c| g2e_one(a, b, c, &o, &r)))
+}
+
+/// geodesy.EnuFrame.enu_to_geodetic for point lists: ENU (e, n, u) -> ECEF through the frame (origin, rot rows =
+/// E, N, U in ECEF) -> (lat, lon, h) by Heikkinen's closed form, the same float64 maths as geodesy.ecef_to_geodetic
+/// (the polar axis included), without the GIL. The ground-ahead / far-tile threads made many small numpy calls.
+#[pyfunction]
+fn enu_to_geodetic<'py>(py: Python<'py>, e: PyReadonlyArray1<'py, f64>, n: PyReadonlyArray1<'py, f64>,
+                        u: PyReadonlyArray1<'py, f64>, origin: PyReadonlyArray1<'py, f64>,
+                        rot: PyReadonlyArray2<'py, f64>) -> PyResult<Three<'py>> {
+    let (o, r) = frame_of(&origin, &rot)?;
+    let (ea, na, ua) = (e.as_array(), n.as_array(), u.as_array());
+    if na.len() != ea.len() || ua.len() != ea.len() {
+        return Err(pyo3::exceptions::PyValueError::new_err("enu_to_geodetic: arrays of different lengths"));
+    }
+    Ok(three(py, ea, na, |i| ua[i], 60, |a, b, c| e2g_one(a, b, c, &o, &r)))
+}
+
+/// enu_to_geodetic with one up value for every point (geodesy._rust3's common call).
+#[pyfunction]
+fn enu_to_geodetic_c<'py>(py: Python<'py>, e: PyReadonlyArray1<'py, f64>, n: PyReadonlyArray1<'py, f64>, u: f64,
+                          origin: PyReadonlyArray1<'py, f64>, rot: PyReadonlyArray2<'py, f64>)
+                          -> PyResult<Three<'py>> {
+    let (o, r) = frame_of(&origin, &rot)?;
+    let (ea, na) = (e.as_array(), n.as_array());
+    if na.len() != ea.len() {
+        return Err(pyo3::exceptions::PyValueError::new_err("enu_to_geodetic_c: arrays of different lengths"));
+    }
+    Ok(three(py, ea, na, |_| u, 60, |a, b, c| e2g_one(a, b, c, &o, &r)))
+}

@@ -242,3 +242,8 @@ Rollback previously hid NextGen before the full legacy terrain renderer had rebu
 This is a source-level readiness gate, not a guarantee under missing/corrupt legacy EGF1 data. In that case the controller deliberately keeps the currently visible NextGen surface rather than hiding it and exposing an empty horizon. BeamNG runtime validation remains required.
 
 The rollback gate is stricter than a level-count check: every configured legacy LOD must report actual non-zero terrain faces, and the renderer must have no active build/staged batch. An empty plan entry or a level with no terrain geometry cannot authorize hiding NextGen.
+
+
+### Implemented: defer content-mode rollback until legacy batches are idle (2026-12-27)
+
+`world.lua` no longer calls `far.reset()` when `setContentOnly(false)` refuses a switch because a legacy build/staging batch is active. Instead it records `nextGenFarRestoreContentPending`, keeps NextGen visible, and retries the mode switch from `updateNextGenFarPreview` on subsequent frames. Once the legacy renderer is idle, it restores full legacy mode and waits for every configured LOD to contain real terrain faces before hiding NextGen. This preserves the active content batch and avoids clearing the shared far fog/visibility envelope during rollback. This is a source-level lifecycle fix; CI and in-game rollback testing are still required.

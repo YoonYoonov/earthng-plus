@@ -95,7 +95,9 @@ function M.new(config)
   local self = {
     descriptor = descriptor, index = index, reader = reader, engine = engine,
     radius = radius, horizonRadius = horizonRadius, horizonReady = horizonReady,
-    createBudget = math.max(0, math.floor(tonumber(config.createBudget) or 1)),
+    createBudgetMax = math.max(1, math.floor(tonumber(config.createBudget) or 4)),
+    createBudgetMs = math.max(0.5, tonumber(config.createBudgetMs) or 4),
+    createBudget = 1, createEmaMs = nil,
     removeBudget = math.max(0, math.floor(tonumber(config.removeBudget) or 2)),
     meshOptions = {uvMode = uvMode, material = config.material, sink = config.sink,
       point = config.point, corner = config.corner, uv = config.uv, uvAt = config.uvAt},
@@ -396,6 +398,15 @@ function M:update(cameraX, cameraY)
 
   local cacheKeys = {}
   for key in pairs(self.cache) do cacheKeys[key] = true end
+  -- Scene object creation must stay on the GE thread, but cheap tiles should not
+  -- be artificially limited to one per frame. Estimate the next frame's count
+  -- from measured createMesh cost, with a strict millisecond target and cap.
+  if self.createEmaMs and self.createEmaMs > 0 then
+    self.createBudget = math.max(1, math.min(self.createBudgetMax,
+      math.floor(self.createBudgetMs / math.max(0.25, self.createEmaMs))))
+  else
+    self.createBudget = 1
+  end
   local plan = stream.planQueue(selected, cacheKeys, self.pending,
     {create = self.createBudget, remove = self.removeBudget})
 
@@ -437,7 +448,10 @@ function M:update(cameraX, cameraY)
         local name = 'E2R_NG_' .. self.descriptor.id .. '_' .. key:gsub('[^%w_]', '_')
         local createStarted = clockMs()
         local made, handle = pcall(self.engine.create, self.engine, name, mesh.mesh, mesh.position)
-        recordPhase(self.stats, 'create', clockMs() - createStarted)
+        local createElapsed = clockMs() - createStarted
+        recordPhase(self.stats, 'create', createElapsed)
+        self.createEmaMs = self.createEmaMs
+          and (self.createEmaMs * 0.75 + createElapsed * 0.25) or createElapsed
         if not made or not handle then
           -- Keep a valid decoded tile for a later retry; the failure was in
           -- engine object creation, not in the archive payload.
@@ -596,6 +610,9 @@ function M:update(cameraX, cameraY)
   for _ in pairs(self.dataCache) do self.stats.dataCacheTiles = self.stats.dataCacheTiles + 1 end
   self.stats.dataCacheLimit = self.dataCacheLimit
   self.stats.createBudget = self.createBudget
+  self.stats.createBudgetMax = self.createBudgetMax
+  self.stats.createBudgetMs = self.createBudgetMs
+  self.stats.createEmaMs = self.createEmaMs or 0
   self.stats.removeBudget = self.removeBudget
   return self.stats
 end

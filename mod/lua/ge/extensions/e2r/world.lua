@@ -83,6 +83,7 @@ M.far = NATIVE and require('ge/extensions/e2r/far') or nil   -- the land to the 
 -- setNextGenFarHandoffEnabled(true) only after nextGenFarPreviewStats.ready becomes true.
 M.nextGenFarPreviewEnabled = false
 M.nextGenFarRollbackPending = false
+M.nextGenFarRestoreContentPending = false
 
 local function finishNextGenFarRollback()
   local streamer = M.nextGenFarStreamer
@@ -97,6 +98,7 @@ local function finishNextGenFarRollback()
     end
   end
   M.nextGenFarRollbackPending = false
+  M.nextGenFarRestoreContentPending = false
   M.nextGenFarHandoffEnabled = false
   if not M.nextGenFarPreviewEnabled then
     if streamer then pcall(streamer.shutdown, streamer) end
@@ -156,12 +158,11 @@ function M.setNextGenFarHandoffEnabled(enabled)
   end
   if M.far and M.far.setContentOnly then
     local contentRestored, contentResult = pcall(M.far.setContentOnly, false)
-    if not contentRestored or contentResult ~= true then
-      -- A legacy batch may be in flight. Reset it while NextGen remains visible;
-      -- the normal world update will rebuild the complete legacy terrain.
-      pcall(M.far.reset)
-    end
+    M.nextGenFarRestoreContentPending = not contentRestored or contentResult ~= true
   end
+  -- If a legacy content batch is in flight, let it finish. The update loop will
+  -- switch back to full legacy terrain mode when the batch is idle; resetting here
+  -- would discard the visible content and clear the shared fog envelope mid-rollback.
   M.farEnabled = true
   M.nextGenFarRollbackPending = true
   M.nextGenFarPreviewStats = {state = 'restoring legacy terrain; NextGen remains visible'}
@@ -193,6 +194,16 @@ end
 
 function M.updateNextGenFarPreview(p, source)
   if M.nextGenFarRollbackPending then
+    if M.nextGenFarRestoreContentPending then
+      local ok, restored, restoreError = pcall(M.far.setContentOnly, false)
+      if ok and restored == true then
+        M.nextGenFarRestoreContentPending = false
+      else
+        M.nextGenFarPreviewStats = {state = 'waiting for legacy content batch before rollback',
+          error = tostring(restoreError or restored)}
+        return
+      end
+    end
     local farStatus = M.far and M.far.status and M.far.status() or nil
     local required = M.far and M.far.FAR and M.far.FAR.LEVELS or 5
     local terrainReady = farStatus ~= nil and not farStatus.building

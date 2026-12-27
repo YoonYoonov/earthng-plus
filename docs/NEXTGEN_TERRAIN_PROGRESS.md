@@ -502,3 +502,12 @@ Added a LuaJIT regression using a textured 1.6 km raster with one built-up cell.
 - Added `docs/NEXTGEN_TERRAIN_UPSTREAM_PORT_STATUS.md` describing the exact compatibility boundary and native dependency findings.
 - Native core sources remain pristine references. Full upstream `earthfast` is a 355-source-file PyO3 crate with sibling `roadsys`/`radio` crates and GPU/codec dependencies. Its far modules depend on shared geometry, imagery and terrain helpers; they cannot be dropped into EarthNG `kernels` as isolated files.
 - No test/CI or in-game pass is claimed for this source-copy phase. Visible hand-off remains gated off.
+
+
+## 2026-12-27: Far-field producer dependency closure expanded
+
+- Added upstream Python producer dependencies under `vendor/beamng-earth/server/`: DEM, imagery, DAE/CDAE, fast/native facade, dmath/dnp, heightmap, geodesy, mapcells, season, staging, revisit/revisitpack, cache, netfetch, regional imagery, tilepack/aerial packs, DEM provider helpers, profiling and related support. Total pristine vendor snapshot: 40 Python modules.
+- Added upstream native dependencies under `vendor/beamng-earth/native/earthfast/`: selector/state machine, global/local far mesh, PVS, horizon/geotile frames, levels, far content/restore/stand-in, DEM/terrain helpers, texture/imagery and shared kernels. Total pristine native source snapshot: 26 Rust files.
+- Verified all 85 vendored source files (Lua, Python and Rust) against the pinned upstream Git tree by Git blob SHA: 85/85 exact matches, zero mismatches.
+- Critical compatibility finding: upstream `farfield.build_tile` calls `earthfast.far_local_mesh`; upstream far selection/horizon/global tile paths call additional upstream native APIs. EarthNG's existing `earthng_native.dll` is not an API-compatible drop-in. The upstream Python dependency layer therefore remains vendor-only and dormant until its native ABI and offline EGFT writer boundary are implemented.
+- No gameplay companion server is introduced. No CI or BeamNG in-game pass is claimed. Visible handoff remains gated off.

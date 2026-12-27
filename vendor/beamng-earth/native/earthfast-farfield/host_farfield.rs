@@ -24,7 +24,6 @@ impl WireCore {
 #[path = "../earthfast/src/host/msgs.rs"] mod msgs;
 #[path = "../earthfast/src/host/restore_tiles.rs"] mod restore_tiles;
 #[path = "../earthfast/src/host/restore.rs"] mod restore;
-#[path = "../earthfast/src/host/farselect.rs"] mod farselect;
 #[path = "../earthfast/src/host/farstate.rs"] mod farstate;
 
 pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {

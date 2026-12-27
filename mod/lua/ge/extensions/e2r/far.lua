@@ -883,7 +883,6 @@ local function buildLevel(L, P, cam, pause, out)
                 if top < 3 then top = 0 end
               end
             end
-        end
         if R and at and L == FAR.BUILDING_PROXY_LEVEL and (not R.texMat or contentOnly)
             and (c == TOWN or c == PAVED) and mip.built[at] > 12 then
           proxyShare[k], proxyHeight[k] = mip.built[at] / 255, mip.roof[at]

@@ -456,3 +456,5 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - Disabling preview during handoff no longer shuts down the streamer immediately. The world update continues the rollback check even after preview is disabled, then shuts down the streamer after the legacy terrain is ready.
 - Region changes use the same gate before retiring the old NextGen streamer, avoiding an unconditional hide during the legacy rebuild.
 - This source-level gate still needs runtime verification, especially when legacy EGF1 data is missing or a region change occurs mid-build. It intentionally prefers keeping the last visible terrain over forcing a potentially empty rollback.
+
+- The rollback readiness check also requires non-zero terrain face counts at every configured legacy LOD, not merely level-plan entries. `far.status()` now exposes per-level face counts so an empty placeholder level cannot satisfy the gate.

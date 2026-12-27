@@ -263,3 +263,16 @@ The compatibility shim is intended to be installed after importing the original 
 | Original `farlocal.rs` | `native/earthfast/src/farlocal.rs` pristine; build copy `farlocal_compat.rs` | COPY + COMPILER COMPATIBILITY PATCH | One iterator expression only; original source SHA preserved |
 
 The first compiler run also showed why the full host root must not be blindly linked: unrelated CDAE, GPU, recording/staging, far-restore, and zstd/libc dependencies were pulled in. The narrowed module closure avoids those unrelated systems while retaining the original farfield selection/state logic.
+
+
+## 43. Native CI verification checkpoint
+
+| Check | Ubuntu | Windows |
+|---|---|---|
+| `cargo check` isolated farfield crate | PASS | PASS |
+| `cargo build --release` | PASS | In progress at checkpoint |
+| Capability adapter unit tests | PASS | Pending in second run |
+| Native import/export smoke test | Pending in second run | Pending in second run |
+| Pristine-vs-build-copy one-line audit | Included in smoke test | Included in smoke test |
+
+The Ubuntu native crate is now compile- and link-verified. Cross-platform verification remains incomplete until Windows release build and both smoke-test jobs finish.

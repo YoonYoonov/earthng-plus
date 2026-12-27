@@ -61,3 +61,12 @@ The original crate also depends on sibling `roadsys` and `radio` crates, PyO3, N
 - Native source: 8 exact core source files plus original manifest preserved; dependency closure not yet ported.
 - Visible terrain hand-off: remains gated off.
 - Tests and BeamNG runtime: not yet run for this source-copy phase.
+
+
+## Offline producer source snapshot
+
+The following upstream server-side terrain producer modules are now preserved verbatim under `vendor/beamng-earth/server/`:
+
+- `farfield.py`, `farpvs.py`, `genground.py`, `heightmap.py`, `dem.py`, `dsmground.py`, `hrdem.py`.
+
+These are **offline producer references**, not a gameplay server. Their imports show a much wider closure (`fast`, `dmath`, `dnp`, `imagery`, `cdae`, `dae`, `mapcells`, `season`, DEM provider/cache/staging modules and others). The correct next step is to map their functions and dependencies onto the existing EarthNG country/region pack build, keeping the original producer algorithms and adapting only input/output/storage boundaries. No new companion service is introduced.

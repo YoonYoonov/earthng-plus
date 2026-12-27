@@ -192,7 +192,17 @@ function M.updateNextGenFarPreview(p, source)
   if M.nextGenFarRollbackPending then
     local farStatus = M.far and M.far.status and M.far.status() or nil
     local required = M.far and M.far.FAR and M.far.FAR.LEVELS or 5
-    if farStatus and not farStatus.building and (tonumber(farStatus.levels) or 0) >= required then
+    local terrainReady = farStatus ~= nil and not farStatus.building
+      and (tonumber(farStatus.levels) or 0) >= required
+    if terrainReady then
+      for level = 0, required - 1 do
+        if not (farStatus.faces and (tonumber(farStatus.faces['L' .. level]) or 0) > 0) then
+          terrainReady = false
+          break
+        end
+      end
+    end
+    if terrainReady then
       local ok, err = finishNextGenFarRollback()
       if not ok then
         M.nextGenFarPreviewStats = {state = 'rollback waiting for safe visibility restore', error = tostring(err)}

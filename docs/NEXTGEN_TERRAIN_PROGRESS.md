@@ -448,3 +448,11 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - Rollback remains reversible: full legacy terrain batches are built, revealed, and then replace retained content-only objects. Reset explicitly deletes both ownership groups.
 - Regression coverage now checks terrain/content batch partitioning, content-first retention during the switch, and actual SimGroup ownership for spawned ProceduralMesh objects. Landmark parts are included in the content group.
 - CI and BeamNG validation are pending. Existing saves/sessions must be restarted with the updated Lua module so the scene is initially built with split ownership. Collision policy for the new content group still needs in-game verification. Stable development remains untouched.
+
+
+### Make-before-break rollback gate
+- The previous rollback hid NextGen immediately after requesting legacy content-only mode to be disabled. That could leave a temporary hole while the full legacy terrain bands were still rebuilding.
+- Rollback is now staged: request full legacy mode while NextGen remains visible; keep the NextGen streamer alive and visible; wait until the legacy renderer reports all configured levels present and no active build/staging job; only then hide NextGen and restore the previous visibility/fog envelope.
+- Disabling preview during handoff no longer shuts down the streamer immediately. The world update continues the rollback check even after preview is disabled, then shuts down the streamer after the legacy terrain is ready.
+- Region changes use the same gate before retiring the old NextGen streamer, avoiding an unconditional hide during the legacy rebuild.
+- This source-level gate still needs runtime verification, especially when legacy EGF1 data is missing or a region change occurs mid-build. It intentionally prefers keeping the last visible terrain over forcing a potentially empty rollback.

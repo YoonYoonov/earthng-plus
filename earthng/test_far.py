@@ -640,6 +640,42 @@ class FarTexturedTests(unittest.TestCase):
         self.assertEqual(float(self.far.FAR.FOREST_CANOPY_COARSE), 6.0)
         self.assertNotIn('e2rfar_roofs', materials)
 
+    def test_coarsest_far_lod_uses_bounded_lowrise_building_proxies(self):
+        n = 128
+        blob = bytearray(flat_raster(102400, step=1600.0, cls=5))
+        elevation_bytes = (n + 1) * (n + 1) * 2
+        class_bytes = n * n
+        built_at = 29 + elevation_bytes + class_bytes
+        roof_at = built_at + class_bytes
+        cell = 64 * n + 64
+        blob[built_at + cell] = 255
+        blob[roof_at + cell] = 24
+        self.lua.globals().blob = bytes(blob)
+        self.lua.execute(
+            "R = far.parse(blob); R.texMat = 'e2rfar_tex_test'; "
+            "out, P = far.buildContentLevels(R, {x=0, y=0, z=100}, 4600, 5)")
+        built = self.lua.globals().out[4]
+        roofs = []
+        materials = set()
+        for band_index in range(1, len(built.bands) + 1):
+            band = built.bands[band_index]
+            for mesh_index in range(1, len(band.meshes) + 1):
+                mesh = band.meshes[mesh_index]
+                name = str(mesh.material)
+                materials.add(name)
+                if name == 'e2rfar_roofs':
+                    roofs.append(mesh)
+        self.assertIn('e2rfar_roofs', materials)
+        self.assertIn('e2rfar_walls', materials)
+        self.assertNotIn('e2rfar_tex_test', materials, 'content-only mode must not emit legacy ground')
+        self.assertEqual(len(roofs), 1)
+        xs = [float(roofs[0].verts[i].x) for i in range(1, len(roofs[0].verts) + 1)]
+        ys = [float(roofs[0].verts[i].y) for i in range(1, len(roofs[0].verts) + 1)]
+        zs = [float(roofs[0].verts[i].z) for i in range(1, len(roofs[0].verts) + 1)]
+        self.assertLessEqual(max(xs) - min(xs), 160.001, 'proxy footprint must not span the 1.6 km cell')
+        self.assertLessEqual(max(ys) - min(ys), 160.001, 'proxy footprint must not span the 1.6 km cell')
+        self.assertLessEqual(max(zs) - min(zs), 0.001)
+
     @property
     def far(self):
         return self.lua.globals().far

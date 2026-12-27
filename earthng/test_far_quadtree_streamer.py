@@ -260,6 +260,18 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertEqual(len(engine.created), 3, "cheap scene creation should use the measured budget")
         self.assertGreaterEqual(second.createBudgetMs, 4)
 
+        disabled_config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "material": "e2rfar_grass", "radius": 120, "readTile": read,
+            "createBudget": 0, "removeBudget": 0,
+        })
+        disabled, error = self.streamer.new(disabled_config)
+        self.assertIsNone(error)
+        disabled_stats, update_error = disabled.update(disabled, 0, 0)
+        self.assertIsNone(update_error)
+        self.assertEqual(disabled_stats.createBudget, 0)
+        self.assertEqual(disabled_stats.created, 0)
+
     def test_worker_preparation_applies_height_offset_and_affine_colour_uv(self):
         result = self.lua.execute("""
           local ffi = require('ffi')

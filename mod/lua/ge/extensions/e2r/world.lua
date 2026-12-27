@@ -2,6 +2,7 @@
 -- country source packs, generates 500m tiles in Lua and streams them over several
 -- frames. See docs/NATIVE_MODS.md. Native is the only supported release runtime.
 local M = {}
+local S -- forward-declared world state; early NextGen helpers close over this local
 local loadNewMaterials
 local AP = nil   -- autopilot state (route test); read by writePose for the route ahead
 local im = ui_imgui
@@ -406,7 +407,7 @@ local PRESETS = {
   {'Transfagarasan', 45.6030, 24.6170, 'romania'}, {'Bran Castle', 45.5150, 25.3672, 'romania'},
   {'Tulcea', 45.1790, 28.8050, 'romania'},
 }
-local S = {
+S = {
   widgetHidden = false, pickerOpen = false,
   state = 'off', center = {lat = 50.4501, lon = 30.5234}, zoom = 11, marker = nil,
   seq = 0, viewDirty = true, lastViewAt = -1, tex = nil, texView = nil, status = nil,

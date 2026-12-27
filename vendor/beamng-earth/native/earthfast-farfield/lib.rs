@@ -21,6 +21,8 @@ use pyo3::wrap_pyfunction;
 
 #[pymodule]
 fn earthfast(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(root_helpers::view_distances, m)?)?;
+    m.add_function(wrap_pyfunction!(geotiles::geo_tile_info, m)?)?;
     m.add_function(wrap_pyfunction!(root_helpers::geodetic_to_enu, m)?)?;
     m.add_function(wrap_pyfunction!(root_helpers::geodetic_to_enu_c, m)?)?;
     m.add_function(wrap_pyfunction!(root_helpers::enu_to_geodetic, m)?)?;
@@ -35,6 +37,7 @@ fn earthfast(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(farglobal::far_box_cover, m)?)?;
     m.add_function(wrap_pyfunction!(farglobal::far_overlap_pairs, m)?)?;
     m.add_function(wrap_pyfunction!(farpvs::far_pvs, m)?)?;
+    m.add_function(wrap_pyfunction!(farpvs::far_pvs_tex_px, m)?)?;
     m.add_function(wrap_pyfunction!(farpvs::far_pvs_tex_px, m)?)?;
     Ok(())
 }

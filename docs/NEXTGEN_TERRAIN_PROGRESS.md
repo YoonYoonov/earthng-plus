@@ -463,3 +463,8 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 ### Deferred content-mode rollback (2026-12-27)
 
 The rollback controller no longer resets the legacy far renderer when a content-only build/staging batch is active. It keeps NextGen visible, records a pending content-mode restore, and retries `setContentOnly(false)` from the normal update loop after the in-flight legacy batch becomes idle. Only then does the controller wait for populated legacy terrain faces at every configured LOD before hiding NextGen. This avoids discarding in-flight content, prematurely clearing the shared fog/visible-distance envelope, and forcing an unnecessary raster reload during rollback. Runtime verification and CI remain pending.
+
+
+## Preserve far-content continuity during rollback (2026-12-27)
+
+A follow-up lifecycle check found that `far.setContentOnly(false)` hid and queued the currently visible content-only objects before the full legacy terrain/content replacement batch had been built. The NextGen terrain stayed visible, so this did not expose a ground hole, but distant forest/town/landmark silhouettes could disappear during rollback. The content ownership filter now retains existing `_content_` objects in both directions. The normal batch reveal publishes the replacement set first, then hides and queues the previous content set. The regression test now verifies that rollback leaves old content visible and does not enqueue it for deletion before replacement. CI is pending; BeamNG runtime continuity remains unverified.

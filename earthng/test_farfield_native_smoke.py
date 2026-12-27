@@ -9,7 +9,15 @@ import tempfile
 
 def main():
     root = pathlib.Path(__file__).resolve().parents[1]
-    build = root / "vendor" / "beamng-earth" / "native" / "earthfast-farfield" / "target" / "release"
+    vendor = root / "vendor" / "beamng-earth" / "native"
+    pristine = (vendor / "earthfast" / "src" / "farlocal.rs").read_text(encoding="utf-8")
+    compat = (vendor / "earthfast-farfield" / "farlocal_compat.rs").read_text(encoding="utf-8")
+    old = "grid: grid.into_iter().map(|x| x as f32).collect(),"
+    new = "grid: grid.iter().map(|&x| x as f32).collect(),"
+    if pristine.count(old) != 1 or compat != pristine.replace(old, new):
+        raise SystemExit("farlocal_compat.rs must differ from pristine upstream by exactly the documented iterator line")
+
+    build = vendor / "earthfast-farfield" / "target" / "release"
     candidates = (build / "earthfast.dll", build / "libearthfast.so", build / "libearthfast.dylib")
     binary = next((p for p in candidates if p.is_file()), None)
     if binary is None:

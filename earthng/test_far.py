@@ -620,6 +620,26 @@ class FarTexturedTests(unittest.TestCase):
         self.assertGreater(uvs, 1000)
         self.assertGreater(top, float(self.far.FAR.CANOPY) - 1, 'the wood stands up as a dome')
 
+    def test_coarsest_far_lod_keeps_a_low_profile_forest_canopy_proxy(self):
+        # L4 is a 1.6 km cell. Preserve the forest outline there, but do not
+        # carry the detailed 16 m canopy height into kilometre-wide raster cells.
+        self.lua.globals().blob = flat_raster(
+            102400, step=1600.0, forest_box=(-20000, -20000, 20000, 20000))
+        self.lua.execute(
+            'R = far.parse(blob); out, P = far.buildContentLevels(R, '
+            '{x=0, y=0, z=100}, 4600, 5)')
+        built = self.lua.globals().out[4]
+        materials = set()
+        for band_index in range(1, len(built.bands) + 1):
+            band = built.bands[band_index]
+            for mesh_index in range(1, len(band.meshes) + 1):
+                materials.add(str(band.meshes[mesh_index].material))
+        self.assertIn('e2rfar_canopy', materials)
+        self.assertIn('e2rfar_canopy_side', materials)
+        self.assertEqual(int(self.far.FAR.FOREST_RAISED), 4)
+        self.assertEqual(float(self.far.FAR.FOREST_CANOPY_COARSE), 6.0)
+        self.assertNotIn('e2rfar_roofs', materials)
+
     @property
     def far(self):
         return self.lua.globals().far

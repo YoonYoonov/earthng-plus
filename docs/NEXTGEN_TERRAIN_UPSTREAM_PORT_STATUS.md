@@ -129,3 +129,14 @@ A separate `vendor/beamng-earth/native/earthfast-farfield/` crate now wires the 
 - Added `.github/workflows/nextgen-farfield-native.yml` to compile/check the isolated crate on Linux and Windows and run the capability adapter tests.
 
 **Verification status:** the workflow has been triggered and is still running at the time of this update. No compile success is claimed until both platform jobs finish. The full upstream `fast.py` is not replaced, and the isolated extension does not claim to implement unrelated road, radio, GPU, or server APIs.
+
+
+## First native compile feedback and narrowed host closure (2026-12-27)
+
+The first CI compile exposed that including the entire upstream `host/mod.rs` pulled in unrelated host recording/staging, compressed Cdae, far-restore, and GPU modules. That expanded the dependency graph beyond the farfield API and would have dragged in the companion-server transport surface. The isolated crate now includes only the original farfield host-state dependency closure:
+
+- pristine upstream `host/farselect.rs`, `host/farstate.rs`, `host/msgs.rs`, `host/pyjson.rs`, `host/restore.rs`, and `host/restore_tiles.rs`;
+- a small `host_farfield.rs` parent module which supplies the original sibling-module layout and a non-constructible `Wire` sentinel. No `Host` class, listener, accept loop, or companion-server transport is registered. The optional `conn_send` Wire fast-path cannot match a live connection; Python's ordinary writer fallback remains available.
+- The first compile also identified one upstream `farlocal.rs` expression where the selected toolchain inferred a borrowed grid iterator. The pristine source remains untouched at `native/earthfast/src/farlocal.rs`; a build-only `farlocal_compat.rs` copy differs at exactly one line, changing `grid.into_iter().map(|x| ...)` to `grid.iter().map(|&x| ...)`. The numerical values and ordering are unchanged. This is recorded as COPY + COMPILER COMPATIBILITY PATCH, not an algorithm rewrite.
+
+The CI failure before this narrowing was useful: it found a manifest path issue, then exposed the dependency boundary and the one-line iterator compatibility issue. The corrected isolated closure has been pushed for another Linux/Windows run; no success is claimed until it finishes.

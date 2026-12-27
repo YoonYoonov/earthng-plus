@@ -1,0 +1,63 @@
+# BeamNG.Earth source-port status
+
+Pinned upstream: `TecnaGamer/BeamNG.Earth@8c09ea1d64a49fd1f9ee9e0eda95ba7edce76d9`.
+
+This document separates source preservation from runtime integration. A pristine source copy is not, by itself, a working port.
+
+## Client Lua
+
+### Original source installed into the mod tree, unchanged, but dormant
+
+The following 18 files are present both in `vendor/beamng-earth/` and in the original BeamNG extension namespace under `mod/lua/ge/extensions/beamngEarth/`:
+
+- `farfield.lua`, `terrain.lua`, `terrainpatch.lua`, `terrainfiles.lua`
+- `geotile.lua`, `tileindex.lua`, `horizon.lua`, `farcars.lua`
+- `plantstream.lua`, `groundcover.lua`
+- Direct dependency set: `geodesy.lua`, `crossover.lua`, `lattice.lua`, `satmat.lua`, `governor.lua`, `stopwatch.lua`, `collisionfoci.lua`, `texdbg.lua`
+
+The active-path copies are byte-identical to the pinned upstream originals. They are intentionally **not required/activated by EarthNG Plus yet**. This prevents accidental startup of the upstream protocol-4 companion-server client against EarthNG's offline EGFT pack. The BeamNG.Earth extension namespace remains separate from `e2r`.
+
+### Compatibility boundary required before activation
+
+- Upstream `farfield.lua` consumes protocol-4 far-tile/shape/material lifecycle and upstream governor scheduling. EarthNG's installed content is ZIP/EGFT, not upstream .cdae/TSStatic tile delivery.
+- Upstream `terrain.lua` and `terrainpatch.lua` own TerrainBlock/physics lifecycle. They must not replace EarthNG's existing terrain, road, bridge, tunnel or scenery content wholesale.
+- Upstream `satmat.lua` expects upstream material/texture naming and lifecycle. EarthNG must map its own region DDS/materials through a narrow adapter.
+- Upstream `geotile.lua` is origin-independent geographic content placement. It is not interchangeable with EarthNG's current projected region-local EGFT coordinate contract without an explicit frame adapter.
+- No upstream companion socket/server client is to be activated in gameplay.
+
+## Native Rust
+
+### Pristine reference files
+
+The following eight files and original `Cargo.toml` are preserved under `vendor/beamng-earth/native/earthfast/`:
+
+- `src/demtiles.rs`, `src/farglobal.rs`, `src/farlocal.rs`, `src/farpvs.rs`
+- `src/fartex.rs`, `src/genground.rs`, `src/terrainblock.rs`
+- `Cargo.toml`
+
+### Dependency findings
+
+The upstream native crate is a 355-source-file PyO3 cdylib, not a standalone far-mesh crate. Its `lib.rs` declares far-field modules alongside shared modules and exposes them through the Python module. Direct source references include:
+
+- Far geometry: `dm`, `geotiles`, `levels`, `rtin_core`, `farglobal`
+- Far imagery: `finished_tile`, `photomesh`, `leafon`, `paintlist`, `snowlook`, `bc1fast`, `gpu`, `texdds`, and shared colour/season helpers
+- DEM tiles: `dm`, `texdds`, Terrarium helpers, `fartex`
+- Ground producer: `groundpaint`, `par`, frame conversion helpers
+- TerrainBlock: frame conversion and parallel sampling helpers
+
+The original crate also depends on sibling `roadsys` and `radio` crates, PyO3, NumPy, wgpu, JPEG/texture codecs and other dependencies. Copying only the selected .rs files into EarthNG's existing `kernels` crate would not preserve source behavior and would not compile.
+
+### Integration decision
+
+- Do not replace EarthNG's existing native crate wholesale: it owns unrelated EarthNG map-builder kernels and its ABI is already consumed by Python.
+- Port upstream far-field modules with their full dependency closure, retaining upstream source and APIs wherever possible.
+- Add a narrow EarthNG FFI adapter for the offline ZIP/EGFT producer. Do not import upstream socket/server runtime or require a companion service in-game.
+- Keep existing EarthNG road, building, bridge, tunnel, vegetation and other content pipelines intact unless a specific upstream module is proven to be a terrain-only producer dependency.
+
+## Current state
+
+- Source snapshot: 26 upstream files, all blob hashes verified against the pinned upstream Git tree.
+- Runtime Lua namespace: 18 exact copies installed, dormant.
+- Native source: 8 exact core source files plus original manifest preserved; dependency closure not yet ported.
+- Visible terrain hand-off: remains gated off.
+- Tests and BeamNG runtime: not yet run for this source-copy phase.

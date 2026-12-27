@@ -882,5 +882,55 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertEqual(support.submitted[1].j, 1)
 
 
+    def test_worker_jobs_survive_camera_turn_away(self):
+        descriptor, manifest = self.fixture()
+        engine = self.lua.execute("""
+          local E = {}
+          function E:create(name, mesh, position) return {name = name} end
+          function E:setVisible(obj, visible) end
+          function E:destroy(obj) end
+          return E
+        """)
+        support = self.lua.execute("""
+          local pool = {submitted = {}, cancelled = {}, forgotten = {}}
+          function pool.submit(args)
+            self.submitted[#self.submitted + 1] = args
+            return #self.submitted
+          end
+          function pool.parts(id) return {} end
+          function pool.cancel(id) self.cancelled[#self.cancelled + 1] = id end
+          function pool.forget(path) self.forgotten[#self.forgotten + 1] = path end
+          return pool
+        """)
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "workerPool": support, "workerReadBudget": 2,
+            "prefetchBudget": 0, "material": "e2rfar_grass",
+            "radius": 120, "visible": False,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        stream = self.lua.eval("require('ge.extensions.e2r.far_quadtree_stream')")
+        stream.selectAvailable = self.lua.eval("""
+          function(index, x)
+            local key = x == 0 and 'tile-a' or 'tile-b'
+            local i = x == 0 and 0 or 1
+            return {{key = key, level = 2, i = i, j = 0, distance = 0,
+              record = {bounds = {i * 100, 0, (i + 1) * 100, 100}, zOrigin = 0}}},
+              {missing = 0, availableCount = 1}
+          end
+        """)
+        first, update_error = instance.update(instance, 0, 0)
+        self.assertIsNone(update_error)
+        self.assertTrue(instance.pending["tile-a"])
+        second, update_error = instance.update(instance, 1, 0)
+        self.assertIsNone(update_error)
+        self.assertTrue(instance.pending["tile-a"],
+                        "turning away must not discard an in-flight tile job")
+        self.assertTrue(instance.pending["tile-b"])
+        self.assertEqual(len(support.cancelled), 0)
+        self.assertEqual(len(support.submitted), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

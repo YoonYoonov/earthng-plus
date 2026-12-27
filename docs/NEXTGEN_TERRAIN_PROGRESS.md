@@ -544,3 +544,12 @@ The previous 85-file verification was the pre-host snapshot. After adding the pr
 - The upstream `native/earthfast/src/` snapshot now contains 54 Rust files including the newly copied `clearance.rs`; 29/29 host subtree files remain present.
 - Isolated native crate source wiring has no GitHub Actions run and has not been compiled. Do not mark the native port build-verified.
 - Stable `development` branch remains at `6577959173a2e2fa505afacb09ce9ed3f855cc75`.
+
+
+## 2026-12-27: WGS84 ENU closure and farfield-only capability adapter
+
+- Copied the exact upstream WGS84 ENU frame helpers and vector kernels from `lib.rs` into `root_helpers.rs`, preserving formulas, Heikkinen inverse conversion, array-length checks, and operation order. Registered all four original Python entry points.
+- Added exact upstream vectorized `view_distances`; registered `geotiles::geo_tile_info` and the second PVS texture-query function after auditing the actual `farfield.py` call surface.
+- Audited every `fast.*` call made by upstream `farfield.py`. Added a capability-based compatibility shim rather than setting a fake global `VERSION`: only the farfield-specific named checks are satisfied by the isolated module, and all unrelated version checks still delegate to original `fast.require`.
+- Added unit tests for the adapter's success, missing API, and strict passthrough cases.
+- Added Linux + Windows GitHub Actions workflow for `cargo check`, release build, and Python adapter tests. First run is pending; compilation is not yet verified.

@@ -536,3 +536,11 @@ The previous 85-file verification was the pre-host snapshot. After adding the pr
 - Added `root_helpers.rs` containing exact source excerpts for the original `release`, `view_distance`, `rtin_core`, and `py_hypot` helpers (including `frexp_exp` and `ldexp1`). The pristine full upstream `lib.rs` remains untouched alongside these excerpts.
 - Registered the upstream Python-facing mesh, selection, horizon, host-state and PVS entry points in the isolated module. This is source wiring only; compilation has not been run.
 - Remaining hard dependency before producer use: exact WGS84 ENU conversion helper closure (`geodetic_to_enu`, `enu_to_geodetic`) plus the upstream fast-module version/capability contract. Until these are ported and the crate compiles, do not load this partial module as a drop-in `earthfast` replacement.
+
+
+### Native farfield source wiring verification
+
+- Current vendor subtree contains 120 files. Of these, 116 files whose paths correspond to pinned upstream files are exact Git-blob matches; the four non-matches are the maintained vendor README and the three intentionally authored isolated-crate files (`Cargo.toml`, `lib.rs`, `root_helpers.rs`). Zero copied upstream files mismatch.
+- The upstream `native/earthfast/src/` snapshot now contains 54 Rust files including the newly copied `clearance.rs`; 29/29 host subtree files remain present.
+- Isolated native crate source wiring has no GitHub Actions run and has not been compiled. Do not mark the native port build-verified.
+- Stable `development` branch remains at `6577959173a2e2fa505afacb09ce9ed3f855cc75`.

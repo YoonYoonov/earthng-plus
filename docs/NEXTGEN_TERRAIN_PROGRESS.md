@@ -526,3 +526,13 @@ Added a LuaJIT regression using a textured 1.6 km raster with one built-up cell.
 ### Source inventory verification after host closure
 
 The previous 85-file verification was the pre-host snapshot. After adding the pristine native crate root and the complete host subtree, the current verified vendor inventory is **112 upstream source files**: 18 Lua, 40 Python, and 53 Rust files, plus the separately authored vendor README and upstream MIT LICENSE. All 112 source blobs match the pinned upstream tree exactly (112/112, zero mismatches). The complete host subtree accounts for 29/29 exact Rust files. Current feature HEAD: `ee2310346d315a68618998bfed15c155341d8285`. The stable `development` branch remains unchanged at `6577959173a2e2fa505afacb09ce9ed3f855cc75`.
+
+
+## 2026-12-27: isolated native far-terrain crate wiring
+
+- Added `vendor/beamng-earth/native/earthfast/clearance.rs` as an exact upstream source file, required by `host/farselect.rs`.
+- Preserved upstream Cargo manifests for the sibling `roadsys` and `radio` crates to document the original full-crate dependency boundary.
+- Added `vendor/beamng-earth/native/earthfast-farfield/Cargo.toml` with the minimal dependencies for the farfield module closure, and `lib.rs` path-including the original far-local, far-global, quadtree selection, PVS, geotile, level, deterministic-math and complete host modules.
+- Added `root_helpers.rs` containing exact source excerpts for the original `release`, `view_distance`, `rtin_core`, and `py_hypot` helpers (including `frexp_exp` and `ldexp1`). The pristine full upstream `lib.rs` remains untouched alongside these excerpts.
+- Registered the upstream Python-facing mesh, selection, horizon, host-state and PVS entry points in the isolated module. This is source wiring only; compilation has not been run.
+- Remaining hard dependency before producer use: exact WGS84 ENU conversion helper closure (`geodetic_to_enu`, `enu_to_geodetic`) plus the upstream fast-module version/capability contract. Until these are ported and the crate compiles, do not load this partial module as a drop-in `earthfast` replacement.

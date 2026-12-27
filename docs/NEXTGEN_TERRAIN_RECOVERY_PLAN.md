@@ -221,3 +221,15 @@ The first implementation is deliberately narrower than the target design above:
 - Legacy content collision behaviour has not been independently verified in BeamNG.
 
 Therefore this work is an intermediate content-retention step, not completion of the content-layer split or proof of visual parity. The 80 km horizon certificate, full regional pack, CI, and in-game checks remain release gates.
+
+
+### Implemented: independent far terrain/content ownership (2026-12-27)
+
+The legacy far builder now separates completed band meshes by material before scene creation:
+- Ground classes, colour-map ground and legacy terrain skirts are owned by `E2R_far`.
+- Forest canopy/canopy sides, town roofs/walls, and landmark tower/glass parts are owned by `E2R_far_content`.
+- The existing staged one-object-per-frame creation path is retained; each object is assigned to its owning SimGroup before mesh creation.
+- Entering content-only mode keeps existing `_content_` objects visible, hides/queues only terrain objects, and rebuilds the content-only batches. At reveal, replacements become visible before old content is hidden and queued for deletion.
+- Rollback rebuilds/reveals full legacy terrain and then retires the content-only set. Reset removes both scene groups.
+
+Regression tests cover material partitioning, separate SimGroup ownership, retention of existing content during replacement, and landmark parts being routed through the content path. This is now a source-level make-before-break content handoff for newly built split batches. It is not yet a BeamNG runtime proof: restart with the updated Lua, inspect forest/town/landmark continuity, and verify collision rebuild behaviour for the separate content group. The horizon certificate and complete regional terrain pack remain independent blockers for NextGen handoff.

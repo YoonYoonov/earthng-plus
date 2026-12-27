@@ -8,10 +8,10 @@
 #[path = "../earthfast/src/levels.rs"] mod levels;
 #[path = "../earthfast/src/clearance.rs"] mod clearance;
 #[path = "../earthfast/src/farglobal.rs"] mod farglobal;
-#[path = "../earthfast/src/farlocal.rs"] mod farlocal;
+#[path = "farlocal_compat.rs"] mod farlocal;
 #[path = "../earthfast/src/farsel.rs"] mod farsel;
 #[path = "../earthfast/src/farpvs.rs"] mod farpvs;
-#[path = "../earthfast/src/host/mod.rs"] mod host;
+#[path = "host_farfield.rs"] mod host_farfield;
 #[path = "root_helpers.rs"] mod root_helpers;
 
 pub(crate) use root_helpers::{py_hypot, release, rtin_core, view_distance};
@@ -29,7 +29,7 @@ fn earthfast(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(root_helpers::enu_to_geodetic_c, m)?)?;
     farlocal::register(m)?;
     farsel::register(m)?;
-    host::register(m)?;
+    host_farfield::register(m)?;
     m.add_function(wrap_pyfunction!(farglobal::far_global_select, m)?)?;
     m.add_function(wrap_pyfunction!(farglobal::far_global_mesh, m)?)?;
     m.add_function(wrap_pyfunction!(farglobal::far_normal_err, m)?)?;

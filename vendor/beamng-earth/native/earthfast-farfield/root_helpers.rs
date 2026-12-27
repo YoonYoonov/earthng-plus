@@ -14,7 +14,7 @@ where
     if work >= RELEASE_MIN { py.detach(f) } else { f() }
 }
 
-pub pub(crate) fn view_distance(bb: [f64; 4], px: f64, py_: f64, cone: &[f64], penalty: f64) -> f64 {
+pub(crate) fn view_distance(bb: [f64; 4], px: f64, py_: f64, cone: &[f64], penalty: f64) -> f64 {
     let (x0, y0, x1, y1) = (bb[0], bb[1], bb[2], bb[3]);
     let dx = (x0 - px).max(0.0).max(px - x1);
     let dy = (y0 - py_).max(0.0).max(py_ - y1);

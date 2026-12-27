@@ -168,3 +168,16 @@ Visibility failures and failed rollback attempts mark cached tile visibility as 
 The runtime index now records every quadtree ancestor containing an EGFT tile. If a coarse parent is absent but has indexed descendants, the selector descends through those sparse children and ignores quadrants with no tile descendants (outside this regional pack). If a parent exists, it is still retained unless all four immediate children exist, preserving the no-hole parent fallback. This prevents a small regional pack from being treated as 108 missing asset requests merely because the selector's nominal radius extends beyond the pack.
 
 Regression coverage includes a missing L6 parent with three L5 children and a large selection radius. This is regional coverage handling, not a substitute for exporting additional DEM/EGFT tiles beyond the pack boundary. Keep visible hand-off gated.
+
+
+## 32. Mandatory source-copy policy and current divergence
+
+The project follows the source-first rule in NEXTGEN_TERRAIN_PLAN.md section 0.8. The pinned upstream revision is the implementation source of truth. For every required upstream module, the ledger must record original path, destination, upstream commit/blob, dependency closure, exact adaptation, and verification status. Compatible files are copied whole; adapters stay at EarthNG API boundaries. A locally authored equivalent does not count as a port.
+
+### Confirmed runtime divergence found during gameplay review
+
+mod/lua/ge/extensions/e2r/far_quadtree_streamer.lua previously called discardUnselectedWorkerReads() on every camera update. That function cancelled in-flight jobs and forgot completed staged files whenever a tile fell outside the current selection/prefetch set. This discarded useful work when the camera turned away and forced repeated reads/preparation when it returned.
+
+The per-frame cancellation call has been removed. In-flight worker jobs now finish, and completed staged files remain available until consumed or the region/streamer is shut down. Decoded geometry remains subject to the separate byte-bounded LRU. A regression test verifies that changing the selected camera tile does not cancel the previous tile's worker job.
+
+This is a targeted correctness fix, not a claim that the full upstream streaming/cache implementation has been ported. Disk-backed staged-file retention still needs an explicit bounded cache policy and stress testing. The current 10 Hz preview and low worker submission budget are safety settings, not final throughput targets.

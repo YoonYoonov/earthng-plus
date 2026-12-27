@@ -237,6 +237,8 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         instance, error = self.streamer.new(config)
         self.assertIsNone(error)
         self.lua.execute("""
+          local ticks = 0
+          os.clock = function() ticks = ticks + 0.0001; return ticks end
           local stream = require('ge.extensions.e2r.far_quadtree_stream')
           stream.selectAvailable = function()
             local tiles = {}

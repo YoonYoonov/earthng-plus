@@ -224,3 +224,17 @@ Upstream `farfield.build_tile` calls `earthfast.far_local_mesh`; horizon and glo
 | `host/farselect.rs` + `farsel.rs` + `host/farstate.rs` | Upstream selection/state bridge | COPY + COMPATIBILITY SHIM | Complete host subtree vendored; offline state adapter not yet implemented |
 
 **ABI guard:** upstream `far_local_mesh(elev, full, reference, origin, size, spacing, eps, fine_limit, precision, terrain, terrain_spacing, margin, quantum)` returns positions, normals, palette UV, planar UV, triangles, full surface grid, z origin, vertical error, sink, skirt depth and normal error. EarthNG's current custom `earthng_far_local_mesh` does not implement this signature. Do not treat it as a drop-in replacement or discard upstream options.
+
+
+## 40. Isolated native far-terrain source closure
+
+| Source / integration | Destination | Classification | Status |
+|---|---|---|---|
+| `clearance.rs` | `vendor/beamng-earth/native/earthfast/src/clearance.rs` | COPY AS-IS | Exact upstream source copied; host farselect dependency |
+| `dm.rs`, `par.rs`, `geotiles.rs`, `levels.rs`, `farglobal.rs`, `farlocal.rs`, `farsel.rs`, `farpvs.rs` | Existing pristine vendor paths | COPY AS-IS | Path-included by isolated farfield crate |
+| `host/` subtree (29 files) | Existing pristine vendor paths | COPY AS-IS | Full subtree path-included; includes stateful `far_select` bridge |
+| Root `release`, `view_distance`, `rtin_core`, `py_hypot`, `frexp_exp`, `ldexp1` | `earthfast-farfield/root_helpers.rs` | EXTRACTED UPSTREAM HELPERS | Function bodies copied verbatim from pristine `lib.rs`; only visibility/module placement changed |
+| Minimal native crate manifest and module root | `earthfast-farfield/Cargo.toml`, `lib.rs` | COMPATIBILITY BRIDGE | Wires original modules and registers farfield APIs; not yet compiled |
+| WGS84 ENU native functions and fast-module version contract | Pending | COPY + COMPATIBILITY SHIM | Required before upstream Python producer can import/use this crate; not implemented yet |
+
+The isolated crate deliberately avoids linking unrelated upstream `roadsys`, `radio`, GPU and image pipelines. This is a dependency boundary, not a rewrite of the far-terrain algorithms. The pristine full upstream crate root and original sibling manifests remain available for comparison. No build/test success is implied.

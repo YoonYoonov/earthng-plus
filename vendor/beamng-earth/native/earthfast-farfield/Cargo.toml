@@ -8,6 +8,7 @@ description = "Isolated upstream BeamNG.Earth far-terrain native API closure"
 [lib]
 name = "earthfast"
 crate-type = ["cdylib"]
+path = "lib.rs"
 
 [dependencies]
 pyo3 = { version = "=0.30.1", features = ["extension-module", "abi3-py310"] }

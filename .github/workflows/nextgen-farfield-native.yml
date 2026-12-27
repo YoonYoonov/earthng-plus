@@ -35,5 +35,7 @@ jobs:
         run: cargo check --manifest-path vendor/beamng-earth/native/earthfast-farfield/Cargo.toml
       - name: Build isolated upstream farfield extension
         run: cargo build --release --manifest-path vendor/beamng-earth/native/earthfast-farfield/Cargo.toml
+      - name: Smoke-test native farfield exports
+        run: python earthng/test_farfield_native_smoke.py
       - name: Test capability adapter
         run: python -m unittest earthng.test_beamng_earth_farfield_compat -v

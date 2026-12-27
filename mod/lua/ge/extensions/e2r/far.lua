@@ -35,6 +35,9 @@ local FAR = {
   RAISED = 3,              -- levels up to this one stand towns and detailed forest geometry
   FOREST_RAISED = 4,       -- the coarsest level keeps a low-poly forest canopy silhouette
   FOREST_CANOPY_COARSE = 6, -- coarse forest proxy height, m; avoids 16 m slabs at 1.6 km cells
+  BUILDING_PROXY_LEVEL = 4, -- aggregate low-rise buildings into sparse boxes at the coarsest level
+  BUILDING_PROXY_MAX_SIZE = 160, -- maximum footprint of one coarse built-up proxy, m
+  BUILDING_PROXY_MAX_HEIGHT = 24, -- cap coarse building silhouettes, m
   BUDGET = 2.2,            -- ms a frame for building
   BAND = 32,               -- rows of a level in one object (~8k triangles: ~15 ms of createMesh)
   -- level 0 in thinner bands: it is planned again whenever the built ground round the car changes
@@ -821,6 +824,7 @@ local function buildLevel(L, P, cam, pause, out)
   -- pixel classes, built share, roofs per quad
   local Q, T = {}, {}       -- class (or false: skip), raised top over the ground (0: flat)
   local RQ, LQ = {}, {}     -- a textured quad's raster, and how far its land stands up (canopy, roofs)
+  local proxyShare, proxyHeight = {}, {} -- sparse low-rise building proxies on the coarsest LOD
   local raised = L <= FAR.RAISED
   local forestRaised = L <= (FAR.FOREST_RAISED or FAR.RAISED)
   local canopyHeight = L > FAR.RAISED and (FAR.FOREST_CANOPY_COARSE or FAR.CANOPY) or FAR.CANOPY
@@ -879,6 +883,10 @@ local function buildLevel(L, P, cam, pause, out)
                 if top < 3 then top = 0 end
               end
             end
+        end
+        if R and at and L == FAR.BUILDING_PROXY_LEVEL and (not R.texMat or contentOnly)
+            and (c == TOWN or c == PAVED) and mip.built[at] > 12 then
+          proxyShare[k], proxyHeight[k] = mip.built[at] / 255, mip.roof[at]
         end
         Q[k], T[k] = c, top
       end
@@ -1007,6 +1015,8 @@ local function buildLevel(L, P, cam, pause, out)
             if b == 0 or not Q[k - nx] or T[k - nx] < t - .5 then n = n + 2 end
             if b == ny - 1 or not Q[k + nx] or T[k + nx] < t - .5 then n = n + 2 end
           end
+        elseif Q[k] and proxyShare[k] then
+          n = n + 10 -- four box walls plus a roof
         end
       end
       if rows > 0 and (rows >= BAND or acc + n > cap) then cur, acc, rows = cur + 1, 0, 0 end
@@ -1113,7 +1123,8 @@ local function buildLevel(L, P, cam, pause, out)
         if not contentOnly then
           quad(mesh(R.texMat, true), tnode(R, a, b), tnode(R, a + 1, b), tnode(R, a + 1, b + 1), tnode(R, a, b + 1))
         end
-      elseif c and T[k] == 0 then
+        if proxyShare[k] then tops = tops + 1 end
+      elseif c and T[k] == 0 and not proxyShare[k] then
         if not contentOnly then
           local name = CLASS[c] and CLASS[c][1] or CLASS[0][1]
           quad(mesh(name), node(name, a, b), node(name, a + 1, b), node(name, a + 1, b + 1), node(name, a, b + 1))
@@ -1173,6 +1184,26 @@ local function buildLevel(L, P, cam, pause, out)
           if ke then wall(sideM, x1, y0, h10 - sink, h10 + t, x1, y1, h11 - sink, h11 + t) end
           if ks then wall(sideM, x1, y1, h11 - sink, h11 + t, x0, y1, h01 - sink, h01 + t) end
           if kw then wall(sideM, x0, y1, h01 - sink, h01 + t, x0, y0, h00 - sink, h00 + t) end
+        elseif Q[k] and proxyShare[k] then
+          -- A 1.6 km raster cell only tells us how much of it is built up, not
+          -- individual footprints. Represent that share as one bounded low-rise
+          -- cluster instead of stretching a roof/wall slab across the whole cell.
+          local topM, sideM = mesh('e2rfar_roofs'), mesh('e2rfar_walls')
+          local wx, wy = sq[1] + (a + .5) * s, sq[2] + (b + .5) * s
+          local ground = terrainAt(wx, wy) or (H[b * w + a + 1] + H[b * w + a + 2]
+            + H[(b + 1) * w + a + 2] + H[(b + 1) * w + a + 1]) * .25
+          local size = min(FAR.BUILDING_PROXY_MAX_SIZE or 160,
+            max(18, s * .35 * sqrt(proxyShare[k])))
+          local half = size * .5
+          local x0, y0, x1, y1 = wx - half - ox, wy - half - oy, wx + half - ox, wy + half - oy
+          local z0 = ground - 1
+          local z1 = z0 + min(FAR.BUILDING_PROXY_MAX_HEIGHT or 24, max(4, proxyHeight[k] * .65))
+          wall(sideM, x0, y0, z0, z1, x1, y0, z0, z1)
+          wall(sideM, x1, y0, z0, z1, x1, y1, z0, z1)
+          wall(sideM, x1, y1, z0, z1, x0, y1, z0, z1)
+          wall(sideM, x0, y1, z0, z1, x0, y0, z0, z1)
+          quad(topM, vert(topM, x0, y0, z1, 0, 0, 1), vert(topM, x1, y0, z1, 0, 0, 1),
+            vert(topM, x1, y1, z1, 0, 0, 1), vert(topM, x0, y1, z1, 0, 0, 1))
         end
       end
       if b % 8 == 7 then pause() end

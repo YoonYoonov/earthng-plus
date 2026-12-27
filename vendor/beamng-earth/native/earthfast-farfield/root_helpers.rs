@@ -142,7 +142,7 @@ pub(crate) fn rtin_core(hv: &[f64], n: usize, max_err: f64) -> (Vec<[i64; 3]>, V
 }
 
 
-pub pub(crate) fn py_hypot(x: f64, y: f64) -> f64 {
+pub(crate) fn py_hypot(x: f64, y: f64) -> f64 {
     let (ax, ay) = (x.abs(), y.abs());
     if ax.is_infinite() || ay.is_infinite() {
         return f64::INFINITY;

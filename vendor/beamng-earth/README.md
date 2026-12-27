@@ -58,3 +58,12 @@ The following native terrain/far-field source files and their original crate man
 - `native/earthfast/src/terrainblock.rs`
 
 These modules are reference inputs, not yet linked into the EarthNG native crate. Their `crate::` module dependencies, PyO3/API surface, build features, and transitive source dependencies must be mapped before integration. Copying these isolated files into the active Rust crate would be misleading and likely fail to compile.
+
+
+## Expanded Python offline producer dependency snapshot
+
+The pristine `server/` snapshot now contains the upstream far-field producer and a broad dependency closure, including DEM, imagery, geometry, DAE/CDAE, staging, cache, revisit, geodesy, map-cell, seasonal, and provider helpers. The exact current inventory is 40 Python modules. Every file retains its upstream path beneath `vendor/beamng-earth/server/` and is copied without edits. This is a source snapshot, not an executable standalone EarthNG producer yet: some modules still depend on upstream `earthfast`, provider/cache infrastructure, and additional modules outside the current closure.
+
+## Expanded native dependency snapshot
+
+The native source inventory now contains 26 Rust files beneath `vendor/beamng-earth/native/earthfast/`, including the far selector/state machine, global/local mesh kernels, DEM tile helpers, geotile frame logic, imagery/texture helpers, and shared dependencies. These are preserved references; no EarthNG native crate replacement or build is claimed.

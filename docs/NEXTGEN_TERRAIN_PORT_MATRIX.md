@@ -238,3 +238,16 @@ Upstream `farfield.build_tile` calls `earthfast.far_local_mesh`; horizon and glo
 | WGS84 ENU native functions and fast-module version contract | Pending | COPY + COMPATIBILITY SHIM | Required before upstream Python producer can import/use this crate; not implemented yet |
 
 The isolated crate deliberately avoids linking unrelated upstream `roadsys`, `radio`, GPU and image pipelines. This is a dependency boundary, not a rewrite of the far-terrain algorithms. The pristine full upstream crate root and original sibling manifests remain available for comparison. No build/test success is implied.
+
+
+## 41. WGS84 ENU closure and capability-gated producer boundary
+
+| Upstream source/API | Destination | Classification | Status |
+|---|---|---|---|
+| WGS84 ENU point formulas, frame validation, vectorized forward/inverse kernels | `earthfast-farfield/root_helpers.rs` | EXTRACTED UPSTREAM HELPERS | Exact function bodies retained; registered four Python functions |
+| `view_distances` | `earthfast-farfield/root_helpers.rs` | EXTRACTED UPSTREAM HELPER | Exact upstream vector kernel; registered |
+| `geotiles::geo_tile_info`, `farpvs::far_pvs_tex_px` | Isolated crate root | COPY AS-IS / REGISTRATION | Registered after call-surface audit |
+| Upstream farfield native capability checks | `earthng/beamng_earth_farfield_compat.py` | COMPATIBILITY SHIM | Checks named APIs; does not impersonate full upstream VERSION 703 |
+| Native build verification | `.github/workflows/nextgen-farfield-native.yml` | TEST INFRASTRUCTURE | Linux + Windows jobs triggered; result pending |
+
+The compatibility shim is intended to be installed after importing the original `fast` module and before importing pristine `farfield.py`. It changes only named farfield capability checks. This prevents a partial native module from being accepted as the complete upstream extension.

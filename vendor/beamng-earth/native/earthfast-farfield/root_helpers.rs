@@ -6,6 +6,8 @@
 use crate::dm::Dm;
 use pyo3::prelude::*;
 
+const RELEASE_MIN: usize = 200_000;
+
 pub(crate) fn release<T, F>(py: Python<'_>, work: usize, f: F) -> T
 where
     F: pyo3::marker::Ungil + FnOnce() -> T,

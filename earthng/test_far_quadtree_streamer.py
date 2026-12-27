@@ -204,6 +204,60 @@ class FarQuadtreeStreamerTests(unittest.TestCase):
         self.assertGreaterEqual(stats.createMs, 0)
         self.assertGreaterEqual(stats.updateMs, 0)
 
+    def test_mesh_creation_budget_adapts_to_measured_scene_cost(self):
+        descriptor, manifest = self.fixture()
+        engine = self.lua.execute("""
+          local E = {created = {}, visible = {}}
+          function E:create(name, mesh, position)
+            local obj = {name = name, mesh = mesh}
+            self.created[#self.created + 1] = obj
+            return obj
+          end
+          function E:setVisible(obj, visible) self.visible[obj.name] = visible end
+          function E:destroy(obj) end
+          return E
+        """)
+        tile_payload = self.lua.execute("""
+          local ffi = require('ffi')
+          return {
+            level = 2, x = 0, y = 0, vertexCount = 3, triangleCount = 1,
+            positions = ffi.new('float[9]', {0,0,0, 100,0,0, 0,100,0}),
+            normals = ffi.new('float[9]', {0,0,1, 0,0,1, 0,0,1}),
+            paletteUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            planarUV = ffi.new('float[6]', {0,0, 1,0, 0,1}),
+            indices = ffi.new('uint32_t[3]', {0,1,2})
+          }
+        """)
+        read = self.lua.eval("function(payload) return function() return payload end end")(tile_payload)
+        config = self.lua.table_from({
+            "descriptor": descriptor, "manifest": manifest, "engine": engine,
+            "material": "e2rfar_grass", "radius": 120, "readTile": read,
+            "createBudgetMs": 4, "removeBudget": 0,
+        })
+        instance, error = self.streamer.new(config)
+        self.assertIsNone(error)
+        self.lua.execute("""
+          local stream = require('ge.extensions.e2r.far_quadtree_stream')
+          stream.selectAvailable = function()
+            local tiles = {}
+            for i = 1, 3 do
+              tiles[i] = {key = 'adaptive-' .. i, level = 2, i = i, j = 0, distance = i,
+                record = {bounds = {(i - 1) * 100, 0, i * 100, 100}, zOrigin = 0}}
+            end
+            return tiles, {missing = 0, availableCount = 3}
+          end
+        """)
+        first, update_error = instance.update(instance, 0, 0)
+        self.assertIsNone(update_error)
+        self.assertEqual(len(engine.created), 1, "start conservatively with one scene object")
+        self.assertEqual(first.createBudget, 1)
+        second, update_error = instance.update(instance, 0, 0)
+        self.assertIsNone(update_error)
+        self.assertGreaterEqual(second.createBudget, 1)
+        self.assertLessEqual(second.createBudget, second.createBudgetMax)
+        self.assertEqual(len(engine.created), 3, "cheap scene creation should use the measured budget")
+        self.assertGreaterEqual(second.createBudgetMs, 4)
+
     def test_worker_preparation_applies_height_offset_and_affine_colour_uv(self):
         result = self.lua.execute("""
           local ffi = require('ffi')

@@ -180,3 +180,28 @@ pub fn py_hypot(x: f64, y: f64) -> f64 {
     h += x / (2.0 * h);
     h / scale
 }
+
+
+fn frexp_exp(x: f64) -> i32 {
+    let bits = x.to_bits();
+    let e = ((bits >> 52) & 0x7ff) as i32;
+    if e == 0 {
+        // subnormal: normalise first
+        let y = x * f64::from_bits(0x4350000000000000);  // 2^54
+        return frexp_exp(y) - 54;
+    }
+    e - 1022
+}
+
+/// ldexp(1.0, e) for the exponents vector_norm uses (-1022 ..= 1024).
+fn ldexp1(e: i32) -> f64 {
+    if e >= -1022 && e <= 1023 {
+        f64::from_bits(((e + 1023) as u64) << 52)
+    } else if e > 1023 {
+        f64::INFINITY
+    } else if e >= -1074 {
+        f64::from_bits(1u64 << (e + 1074))          // (subnormal: 2^-1024 for a max near f64::MAX)
+    } else {
+        0.0
+    }
+}

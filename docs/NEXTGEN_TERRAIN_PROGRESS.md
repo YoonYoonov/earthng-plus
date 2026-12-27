@@ -492,3 +492,13 @@ Added a LuaJIT regression fixture with a 1.6 km EGF1 raster. It verifies that L4
 L4 no longer has to choose between a flat town-colour pixel and a kilometre-wide roof slab. When the EGF1 built-up share indicates development, the coarsest 1.6 km level now emits one bounded low-rise cluster proxy for that cell. Its footprint scales with built-up share and is capped at 160 m; its height is capped at 24 m. The proxy uses the existing far roof/wall materials and is emitted in content-only mode even when the raster uses a satellite colour texture. Detailed town raising remains unchanged at L0-L3.
 
 Added a LuaJIT regression using a textured 1.6 km raster with one built-up cell. It verifies roof/wall proxy output, absence of the legacy ground texture in content-only mode, and a footprint no larger than 160 m rather than the full 1.6 km cell. CI and in-game appearance/performance checks are pending. Stable `development` remains untouched.
+
+
+## 2026-12-27: Upstream source installed into dormant runtime namespace
+
+- Preserved pristine BeamNG.Earth source at pinned revision `8c09ea1d64a49fd1f9ee9e0eda95ba7edce76d9`.
+- Installed 18 original client Lua files under `mod/lua/ge/extensions/beamngEarth/` without edits. All 18 active-path blob hashes were checked against the pristine vendor copies and match.
+- These modules are dormant: no EarthNG extension requires them yet. This is deliberate because upstream farfield consumes protocol-4 `.cdae`/TSStatic/material lifecycle, while EarthNG uses local ZIP/EGFT. No companion server is introduced.
+- Added `docs/NEXTGEN_TERRAIN_UPSTREAM_PORT_STATUS.md` describing the exact compatibility boundary and native dependency findings.
+- Native core sources remain pristine references. Full upstream `earthfast` is a 355-source-file PyO3 crate with sibling `roadsys`/`radio` crates and GPU/codec dependencies. Its far modules depend on shared geometry, imagery and terrain helpers; they cannot be dropped into EarthNG `kernels` as isolated files.
+- No test/CI or in-game pass is claimed for this source-copy phase. Visible hand-off remains gated off.

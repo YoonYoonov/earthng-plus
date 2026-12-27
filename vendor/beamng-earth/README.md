@@ -80,3 +80,6 @@ The full upstream native crate root and all 29 files under `native/earthfast/src
 
 
 WGS84 ENU conversion and vectorized view-distance helpers have now been extracted verbatim from the preserved upstream root module and registered. The offline producer compatibility shim uses explicit symbol capabilities rather than claiming the full upstream native version. Linux/Windows build verification is in progress; the isolated crate remains unapproved for runtime activation until CI passes.
+
+
+The isolated crate now wires only the original farfield host-state modules, not the full upstream Host listener / companion-server implementation. The upstream `farlocal.rs` remains pristine; a separate build copy contains one iterator compatibility adjustment required by the CI compiler. The first compile exposed and helped remove unrelated host dependencies; the narrowed crate is queued for a fresh Linux/Windows compile.

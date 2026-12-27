@@ -6,7 +6,7 @@
 use crate::dm::Dm;
 use pyo3::prelude::*;
 
-fn release<T, F>(py: Python<'_>, work: usize, f: F) -> T
+pub(crate) fn release<T, F>(py: Python<'_>, work: usize, f: F) -> T
 where
     F: pyo3::marker::Ungil + FnOnce() -> T,
     T: pyo3::marker::Ungil,
@@ -14,7 +14,7 @@ where
     if work >= RELEASE_MIN { py.detach(f) } else { f() }
 }
 
-pub fn view_distance(bb: [f64; 4], px: f64, py_: f64, cone: &[f64], penalty: f64) -> f64 {
+pub pub(crate) fn view_distance(bb: [f64; 4], px: f64, py_: f64, cone: &[f64], penalty: f64) -> f64 {
     let (x0, y0, x1, y1) = (bb[0], bb[1], bb[2], bb[3]);
     let dx = (x0 - px).max(0.0).max(px - x1);
     let dy = (y0 - py_).max(0.0).max(py_ - y1);
@@ -142,7 +142,7 @@ pub(crate) fn rtin_core(hv: &[f64], n: usize, max_err: f64) -> (Vec<[i64; 3]>, V
 }
 
 
-pub fn py_hypot(x: f64, y: f64) -> f64 {
+pub pub(crate) fn py_hypot(x: f64, y: f64) -> f64 {
     let (ax, ay) = (x.abs(), y.abs());
     if ax.is_infinite() || ay.is_infinite() {
         return f64::INFINITY;
@@ -182,7 +182,7 @@ pub fn py_hypot(x: f64, y: f64) -> f64 {
 }
 
 
-fn frexp_exp(x: f64) -> i32 {
+pub(crate) fn frexp_exp(x: f64) -> i32 {
     let bits = x.to_bits();
     let e = ((bits >> 52) & 0x7ff) as i32;
     if e == 0 {
@@ -194,7 +194,7 @@ fn frexp_exp(x: f64) -> i32 {
 }
 
 /// ldexp(1.0, e) for the exponents vector_norm uses (-1022 ..= 1024).
-fn ldexp1(e: i32) -> f64 {
+pub(crate) fn ldexp1(e: i32) -> f64 {
     if e >= -1022 && e <= 1023 {
         f64::from_bits(((e + 1023) as u64) << 52)
     } else if e > 1023 {

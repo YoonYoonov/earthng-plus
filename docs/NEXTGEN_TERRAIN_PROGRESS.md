@@ -511,3 +511,13 @@ Added a LuaJIT regression using a textured 1.6 km raster with one built-up cell.
 - Verified all 85 vendored source files (Lua, Python and Rust) against the pinned upstream Git tree by Git blob SHA: 85/85 exact matches, zero mismatches.
 - Critical compatibility finding: upstream `farfield.build_tile` calls `earthfast.far_local_mesh`; upstream far selection/horizon/global tile paths call additional upstream native APIs. EarthNG's existing `earthng_native.dll` is not an API-compatible drop-in. The upstream Python dependency layer therefore remains vendor-only and dormant until its native ABI and offline EGFT writer boundary are implemented.
 - No gameplay companion server is introduced. No CI or BeamNG in-game pass is claimed. Visible handoff remains gated off.
+
+
+## 2026-12-27: Native far-field host closure and ABI audit
+
+- Vendored the full upstream native `lib.rs` root (436 KB) byte-for-byte, preserving the PyO3 registration table and the original `rtin_core` implementation.
+- Vendored the complete upstream `native/earthfast/src/host/` subtree: 29 Rust files including nested trackers and credits. Verified 29/29 Git blob SHA matches against pinned upstream.
+- Confirmed the upstream selection API used by `farfield.select` is `earthfast.far_select` from `host/farselect.rs`, not a direct call to `farsel::far_select_nodes`. The wrapper coordinates the farstate/swap-group lifecycle.
+- Confirmed upstream `far_local_mesh` signature and return contract differs from EarthNG's current `earthng_far_local_mesh`: upstream includes `eps`, optional `fine_limit`, `precision`, `quantum` and returns an 11-item tuple including full grid, sink, skirt depth and normal error. Do not silently adapt by mapping `eps` to EarthNG `max_error`.
+- Integration boundary is now explicitly documented: expose original upstream Python/Rust ABI, then adapt only the final `Built` record to EGFT. The offline build may use host state but must not start the companion network listener.
+- No native build, CI run or in-game verification is claimed in this phase.

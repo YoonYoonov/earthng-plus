@@ -105,3 +105,16 @@ The native crate root `lib.rs` is also now preserved pristine. It contains the P
 ### Integration decision
 
 Do not route the upstream Python producer through EarthNG's existing custom RTIN ABI. The compatibility boundary must expose the upstream function names, argument ordering, tuple shapes, dtypes, and semantic options exactly, while forwarding to the original upstream Rust implementations. The offline pack adapter may then translate the upstream `Built` record into the EGFT serialization schema; it must not alter mesh selection or simplification semantics. The host state bridge must persist/restore the upstream refined/hold/swap state without requiring the companion network server. The host's network listener is not to be started by EarthNG.
+
+
+## Isolated native far-terrain crate (2026-12-27)
+
+A separate `vendor/beamng-earth/native/earthfast-farfield/` crate now wires the original far-terrain modules without pulling the entire upstream world-server crate and its unrelated road/radio/GPU/image dependencies into EarthNG's native workspace.
+
+- `Cargo.toml`: minimal dependency set for the selected original modules (PyO3, NumPy, libm, serde/serde_json, sha2, and the upstream Windows host-file APIs).
+- `lib.rs`: path-includes pristine upstream `dm.rs`, `par.rs`, `geotiles.rs`, `levels.rs`, `clearance.rs`, `farglobal.rs`, `farlocal.rs`, `farsel.rs`, `farpvs.rs`, and the complete 29-file `host/` subtree. It registers the original local mesh, global mesh/selection, horizon/quadtree selection, host far-select/state, and PVS Python entry points.
+- `root_helpers.rs`: exact upstream helper bodies extracted from the retained pristine `lib.rs`: `release`, `view_distance`, `rtin_core`, `py_hypot`, and its `frexp_exp`/`ldexp1` helpers. Only visibility/module placement is adapted; the algorithm bodies are preserved. Source provenance is recorded in-file.
+- `clearance.rs` was added as a missing exact dependency of `host/farselect.rs`.
+- Upstream `roadsys` and `radio` Cargo manifests are retained for dependency audit; the isolated far-terrain crate does not link either subsystem.
+
+**Not complete / not verified:** this crate has not yet been compiled. The upstream Python producer's WGS84 `geodesy.EnuFrame` still needs its exact native `geodetic_to_enu`/`enu_to_geodetic` root-helper closure and matching registration. Upstream `fast.py` version/capability negotiation also needs an explicit adapter; this partial crate must not be loaded as a complete upstream `earthfast` module yet. No CI or in-game pass is claimed.

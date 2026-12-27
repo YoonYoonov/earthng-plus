@@ -118,6 +118,9 @@ function M.new(config)
     prefetchMaxSpeed = math.max(0, tonumber(config.prefetchMaxSpeed) or 250),
     workerJobs = {}, workerFiles = {}, readyFiles = {},
     visible = config.visible ~= false,
+    -- Safe preview mode decodes and retains prepared tile data but never creates
+    -- scene objects. ProceduralMesh creation is a blocking GE-thread operation.
+    prepareOnly = config.prepareOnly == true,
   }
   return setmetatable(self, {__index = M})
 end
@@ -400,6 +403,9 @@ function M:update(cameraX, cameraY)
 
   local cacheKeys = {}
   for key in pairs(self.cache) do cacheKeys[key] = true end
+  if self.prepareOnly then
+    for key in pairs(self.dataCache) do cacheKeys[key] = true end
+  end
   -- Scene object creation must stay on the GE thread, but cheap tiles should not
   -- be artificially limited to one per frame. Estimate the next frame's count
   -- from measured createMesh cost, with a strict millisecond target and cap.
@@ -440,7 +446,14 @@ function M:update(cameraX, cameraY)
     end
     recordPhase(self.stats, 'read', clockMs() - readStarted)
     if fromDataCache then self.stats.dataCacheHitsLastUpdate = (self.stats.dataCacheHitsLastUpdate or 0) + 1 end
-    if decoded then
+    if decoded and self.prepareOnly then
+      if cacheDecoded(self, key, decoded) then
+        self.stats.prepared = (self.stats.prepared or 0) + 1
+      else
+        self.stats.failed = self.stats.failed + 1
+        self.stats.lastError = 'prepared tile exceeds the decoded-data cache limit'
+      end
+    elseif decoded then
       local record = tile.record
       local meshStarted = clockMs()
       local mesh, meshError = meshAdapter.toMesh(decoded, record, self.meshOptions)
@@ -578,6 +591,13 @@ function M:update(cameraX, cameraY)
       break
     end
   end
+  local selectedPrepared = 0
+  for _, tile in ipairs(selected) do
+    if self.dataCache[tile.key] then selectedPrepared = selectedPrepared + 1 end
+  end
+  self.stats.selectedPrepared = selectedPrepared
+  self.stats.preparedReady = self.prepareOnly and #selected > 0 and selectedPrepared == #selected
+  self.stats.prepareOnly = self.prepareOnly
   self.stats.selectedCached = selectedCached
   self.stats.pending = pendingCount
   self.stats.staleCached = staleCached

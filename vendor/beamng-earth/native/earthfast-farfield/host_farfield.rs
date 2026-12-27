@@ -27,5 +27,6 @@ impl WireCore {
 #[path = "../earthfast/src/host/farstate.rs"] mod farstate;
 
 pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_class::<Wire>()?;
     farstate::register(m)
 }

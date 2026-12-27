@@ -33,6 +33,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Check isolated upstream farfield crate
         run: cargo check --manifest-path vendor/beamng-earth/native/earthfast-farfield/Cargo.toml
+      - name: Test upstream WGS84 ENU kernels
+        run: cargo test --manifest-path vendor/beamng-earth/native/earthfast-farfield/Cargo.toml
       - name: Build isolated upstream farfield extension
         run: cargo build --release --manifest-path vendor/beamng-earth/native/earthfast-farfield/Cargo.toml
       - name: Smoke-test native farfield exports

@@ -669,6 +669,23 @@ class FarRasterTests(unittest.TestCase):
         self.assertEqual(self.glass_faces(42), 24)
         self.assertEqual(self.glass_faces(90), 72)
 
+    def test_distant_landmarks_use_box_proxies_without_window_geometry(self):
+        mark = struct.pack('<8f', 40000, 0, 100, 90, 18, 12, 0, 1)
+        blob = flat_raster(20000)[:-4] + struct.pack('<I', 1) + mark
+        lua = LuaRuntime()
+        lua.globals().far = lua.execute(ROOT.read_text(encoding='utf8'))
+        lua.globals().blob = blob
+        lua.execute('R = far.parse(blob); marks = far.buildMarks(R, {x=0, y=0, z=100}, 2000)')
+        self.assertEqual(int(lua.eval('marks.count')), 1)
+        self.assertEqual(int(lua.eval('marks.proxyCount')), 1)
+        glass = 0
+        for part in range(1, int(lua.eval('#marks.parts')) + 1):
+            meshes = lua.eval(f'marks.parts[{part}].meshes')
+            for index in range(1, len(meshes) + 1):
+                if str(lua.eval(f'marks.parts[{part}].meshes[{index}].material')) == 'e2rfar_glass':
+                    glass += int(lua.eval(f'#marks.parts[{part}].meshes[{index}].faces'))
+        self.assertEqual(glass, 0, "far building proxies retain only the low-poly box and roof")
+
     def test_a_city_of_towers_spawns_in_parts_the_game_can_take(self):
         # Kyiv: 1800 towers with glass were 94k vertices in one createMesh, and the game spun in
         # it (13.11). Every object stays under MARK_VERTS plus one box, every index list under 16 bits.

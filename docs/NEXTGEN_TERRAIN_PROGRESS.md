@@ -562,3 +562,11 @@ The previous 85-file verification was the pre-host snapshot. After adding the pr
 - The host far-state source still contains its optional `conn_send` helper. A non-constructible `Wire` sentinel satisfies its type-level branch; it cannot match an actual runtime connection, so the existing Python writer fallback is used. This keeps the original far selection and swap-group algorithms without enabling a companion server.
 - The compiler identified one iterator type issue in upstream `farlocal.rs`. Preserved the pristine original file unchanged and added a build-only copy differing at one line: borrowed iteration with explicit dereference before f32 conversion. No algorithm or numerical order change.
 - The corrected closure is queued for another Linux/Windows CI pass.
+
+
+## 2026-12-27: first isolated native CI results
+
+- Ubuntu: `cargo check` passed, release `cargo build` passed, and capability adapter unit tests passed.
+- Windows: `cargo check` passed; release build was still in progress at the time of this log update.
+- Added `earthng/test_farfield_native_smoke.py`: it imports the built extension, verifies the expected upstream farfield symbols, confirms the partial extension does not expose a fake `VERSION`, and verifies the compiler-compatibility copy differs from pristine upstream `farlocal.rs` at exactly one documented line.
+- Workflow now includes this native import/export smoke test on both operating systems. Second run is pending/in progress.

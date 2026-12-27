@@ -21,6 +21,10 @@ use pyo3::wrap_pyfunction;
 
 #[pymodule]
 fn earthfast(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(root_helpers::geodetic_to_enu, m)?)?;
+    m.add_function(wrap_pyfunction!(root_helpers::geodetic_to_enu_c, m)?)?;
+    m.add_function(wrap_pyfunction!(root_helpers::enu_to_geodetic, m)?)?;
+    m.add_function(wrap_pyfunction!(root_helpers::enu_to_geodetic_c, m)?)?;
     farlocal::register(m)?;
     farsel::register(m)?;
     host::register(m)?;

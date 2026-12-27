@@ -53,6 +53,7 @@ local FAR = {
   -- 199 of 252 batches in a 600 s city drive were for it (out/perf p47-user-s, far.why s0)
   STALE_GAP = 8,
   LANDMARK_SIGHT = .0006,  -- a tower is drawn while height / distance is over this (30 m: 50 km)
+  LANDMARK_DETAIL_DISTANCE = 20000, -- farther towers keep a box silhouette but drop window-band geometry
   LANDMARK_MAX = 1800,
   -- vertices in one landmark object. Kyiv's 1800 towers with their glass rows were 94k in one
   -- createMesh, and the game spun in it for good (16-bit counts); 36k without the glass passed.
@@ -1270,7 +1271,7 @@ local function buildLandmarks(p, cam, minD, pause, out)
   -- Keep only the best visible landmarks while scanning. Sorting every candidate
   -- before discarding all but LANDMARK_MAX made dense metro regions allocate and
   -- sort many thousands of records that could never reach the mesh.
-  local picked, limit = {}, FAR.LANDMARK_MAX
+  local picked, limit, proxyCount = {}, FAR.LANDMARK_MAX, 0
   local function keep(q)
     local score, n = q[9], #picked
     if n < limit then
@@ -1336,10 +1337,16 @@ local function buildLandmarks(p, cam, minD, pause, out)
     wall(m, bx, by, z0, z1, cx, cy, z0, z1)
     wall(m, cx, cy, z0, z1, dx, dy, z0, z1)
     wall(m, dx, dy, z0, z1, ax, ay, z0, z1)
-    windowBand(glass, ax, ay, bx, by, z0, h)
-    windowBand(glass, bx, by, cx, cy, z0, h)
-    windowBand(glass, cx, cy, dx, dy, z0, h)
-    windowBand(glass, dx, dy, ax, ay, z0, h)
+    if q[8] <= FAR.LANDMARK_DETAIL_DISTANCE then
+      windowBand(glass, ax, ay, bx, by, z0, h)
+      windowBand(glass, bx, by, cx, cy, z0, h)
+      windowBand(glass, cx, cy, dx, dy, z0, h)
+      windowBand(glass, dx, dy, ax, ay, z0, h)
+    else
+      -- At long range the box and roof are the useful silhouette. Window rows
+      -- alias into noise and multiply geometry cost without adding readable detail.
+      proxyCount = proxyCount + 1
+    end
     quad(top, vert(top, ax, ay, z1, 0, 0, 1), vert(top, bx, by, z1, 0, 0, 1),
       vert(top, cx, cy, z1, 0, 0, 1), vert(top, dx, dy, z1, 0, 0, 1))
     if #m.verts + #top.verts + #glass.verts >= FAR.MARK_VERTS then flush() end
@@ -1348,7 +1355,8 @@ local function buildLandmarks(p, cam, minD, pause, out)
   flush()
   local verts, faces = 0, 0
   for _, part in ipairs(parts) do verts, faces = verts + part.verts, faces + part.faces end
-  out.marks = {parts = parts, pos = {ox, oy, 0}, verts = verts, faces = faces, count = min(#picked, FAR.LANDMARK_MAX)}
+  out.marks = {parts = parts, pos = {ox, oy, 0}, verts = verts, faces = faces,
+    count = min(#picked, FAR.LANDMARK_MAX), proxyCount = proxyCount}
 end
 
 -- --- the game side -----------------------------------------------------------------------------
@@ -1782,6 +1790,7 @@ function M.update(p, source, holeR, track, enabled, dropR, built, cellT)
     if done.out.marks then
       LV.marks = {x = done.p.x, y = done.p.y}
       stats.landmarks = done.out.marks.count
+      stats.landmarkProxies = done.out.marks.proxyCount or 0
       stats.faces.marks = done.out.marks.faces
     end
     stats.triangles = 0
@@ -1900,7 +1909,8 @@ end
 function M.status()
   return {active = active, radius = M.radius(), levels = (function() local n = 0; for k in pairs(LV) do if type(k) == 'number' then n = n + 1 end end; return n end)(),
     building = job ~= nil or staged ~= nil, why = stats.why, spawns = stats.spawns, spawnMax = stats.spawnMax, spawnTop = stats.spawnTop, meshMs = stats.meshMs, meshMax = stats.meshMax, meshTop = stats.meshTop, revealMax = stats.revealMax, doomedLeft = stats.doomedLeft, rasters = stats.rasters, builds = stats.builds, buildMs = stats.buildMs, spawnMs = stats.spawnMs,
-    landmarks = stats.landmarks, triangles = stats.triangles, faces = stats.faces, state = stats.state, contentOnly = contentOnly, error = stats.error}
+    landmarks = stats.landmarks, landmarkProxies = stats.landmarkProxies or 0,
+    triangles = stats.triangles, faces = stats.faces, state = stats.state, contentOnly = contentOnly, error = stats.error}
 end
 
 M.parse = parse

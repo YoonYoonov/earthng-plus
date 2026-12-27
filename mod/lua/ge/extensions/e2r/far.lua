@@ -1420,12 +1420,17 @@ local function materials()
   M.materialsLoaded = ok
 end
 
-local function group()
-  local g = scenetree.findObject('E2R_far')
+local function group(name)
+  name = name or 'E2R_far'
+  local g = scenetree.findObject(name)
   if g then return g end
   g = createObject('SimGroup')
-  g:registerObject('E2R_far')
+  g:registerObject(name)
   return g
+end
+
+local function isContentName(name)
+  return type(name) == 'string' and name:find('_content_', 1, true) ~= nil
 end
 
 local function drop(name)
@@ -1437,13 +1442,13 @@ end
 -- one object, hidden until its whole batch is in (reveal()): createMesh costs ~1.7 us a
 -- triangle, so a band of ~8k triangles is one frame's work, and the old level stays in sight
 -- until every band of the new one is there
-local function spawnHidden(name, meshes, pos, faces)
+local function spawnHidden(name, meshes, pos, faces, content)
   drop(name)
   local t = hptimer()
   local obj = createObject('ProceduralMesh')
   obj:registerObject(name)
   obj.canSave = false
-  group():addObject(obj.obj)
+  group(content and 'E2R_far_content' or 'E2R_far'):addObject(obj.obj)
   obj:setHidden(true)
   -- Keep the engine call and table layout intact, but measure its copy/build cost
   -- separately from object registration and scene-tree bookkeeping.
@@ -1484,6 +1489,8 @@ local gen = 0
 -- every object of the batch in sight and the ones they replace gone, in one frame
 local function reveal(batch)
   for key, names in pairs(batch.names) do
+    -- Reveal the replacement first. In content-only mode the old content remains
+    -- visible until its new independent batch is ready; old terrain is already hidden.
     for _, name in ipairs(names) do
       local obj = scenetree.findObject(name)
       if obj then obj:setHidden(false) end
@@ -1522,6 +1529,8 @@ function M.reset()
   for name in pairs(spawned) do drop(name) end
   local g = scenetree.findObject('E2R_far')
   if g then g:delete() end
+  local cg = scenetree.findObject('E2R_far_content')
+  if cg then cg:delete() end
   spawned, LV, job, RS, staged, current, doomed = {}, {}, nil, nil, nil, {}, {}
   stats.faces, stats.triangles = {}, 0
   if active then apply(false) end
@@ -1546,14 +1555,22 @@ function M.setContentOnly(enabled)
   if job or staged then return false, 'legacy far batch is still building or staging' end
   if contentOnly == enabled then return true end
   contentOnly = enabled
-  for _, names in pairs(current) do
+  for key, names in pairs(current) do
+    local kept = {}
     for _, name in ipairs(names) do
-      local obj = scenetree.findObject(name)
-      if obj then obj:setHidden(true) end
-      doomed[#doomed + 1] = name
+      if enabled and isContentName(name) then
+        -- Content is already in its own scene group. Keep it visible as the
+        -- replacement content-only batches are built in the background.
+        kept[#kept + 1] = name
+      else
+        local obj = scenetree.findObject(name)
+        if obj then obj:setHidden(true) end
+        doomed[#doomed + 1] = name
+      end
     end
+    current[key] = #kept > 0 and kept or nil
   end
-  current, LV = {}, {}
+  LV = {}
   M.refresh = true
   return true
 end
@@ -1686,23 +1703,47 @@ function M.update(p, source, holeR, track, enabled, dropR, built, cellT)
       -- the batch goes in a band a frame, hidden; the levels it replaces stay until it is all in
       gen = gen + 1
       local batch = {items = {}, next = 1, names = {}, done = done}
+      local contentMaterials = {
+        e2rfar_canopy = true, e2rfar_canopy_side = true,
+        e2rfar_roofs = true, e2rfar_walls = true,
+        e2rfar_tower = true, e2rfar_tower_top = true, e2rfar_glass = true,
+      }
+      local function splitMeshes(meshes)
+        local terrain, content = {}, {}
+        local terrainFaces, contentFaces = 0, 0
+        for _, mesh in ipairs(meshes or {}) do
+          local isContent = contentMaterials[mesh.material] == true
+          local target = isContent and content or terrain
+          target[#target + 1] = mesh
+          local count = #(mesh.faces or {}) / 3
+          if isContent then contentFaces = contentFaces + count else terrainFaces = terrainFaces + count end
+        end
+        return terrain, terrainFaces, content, contentFaces
+      end
       for L, built in pairs(done.out) do
         if type(L) == 'number' then
           batch.names[L] = {}
           for k, band in ipairs(built.bands) do
-            local name = string.format('e2rfar_L%d_%d_g%d', L, k, gen)
-            batch.items[#batch.items + 1] = {name = name, meshes = band.meshes, pos = built.pos, faces = band.faces}
-            -- The queued item now owns the arrays; done.out only needs counts for reveal.
+            local terrain, terrainFaces, content, contentFaces = splitMeshes(band.meshes)
+            if #terrain > 0 then
+              local name = string.format('e2rfar_L%d_%d_g%d', L, k, gen)
+              batch.items[#batch.items + 1] = {name = name, meshes = terrain, pos = built.pos, faces = terrainFaces}
+              table.insert(batch.names[L], name)
+            end
+            if #content > 0 then
+              local name = string.format('e2rfar_content_L%d_%d_g%d', L, k, gen)
+              batch.items[#batch.items + 1] = {name = name, meshes = content, pos = built.pos, faces = contentFaces, content = true}
+              table.insert(batch.names[L], name)
+            end
             band.meshes = nil
-            table.insert(batch.names[L], name)
           end
         end
       end
       if done.out.marks then
         batch.names.marks = {}
         for k, part in ipairs(done.out.marks.parts) do
-          local name = string.format('e2rfar_marks_%d_g%d', k, gen)
-          batch.items[#batch.items + 1] = {name = name, meshes = part.meshes, pos = done.out.marks.pos, faces = part.faces}
+          local name = string.format('e2rfar_content_marks_%d_g%d', k, gen)
+          batch.items[#batch.items + 1] = {name = name, meshes = part.meshes, pos = done.out.marks.pos, faces = part.faces, content = true}
           part.meshes = nil
           batch.names.marks[k] = name
         end
@@ -1716,7 +1757,7 @@ function M.update(p, source, holeR, track, enabled, dropR, built, cellT)
     if M.gate and not M.gate() then return end
     local item = staged.items[staged.next]
     if item then
-      spawnHidden(item.name, item.meshes, item.pos, item.faces)
+      spawnHidden(item.name, item.meshes, item.pos, item.faces, item.content)
       -- createMesh has copied the arrays; keep only the objects and names for reveal.
       item.meshes = nil
       staged.next = staged.next + 1

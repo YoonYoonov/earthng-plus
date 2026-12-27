@@ -22,7 +22,7 @@ def main():
     binary = next((p for p in candidates if p.is_file()), None)
     if binary is None:
         raise SystemExit(f"built earthfast extension not found in {build}")
-    with tempfile.TemporaryDirectory(prefix="earthfast-smoke-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="earthfast-smoke-", ignore_cleanup_errors=True) as tmp:
         module_file = pathlib.Path(tmp) / ("earthfast" + importlib.machinery.EXTENSION_SUFFIXES[0])
         shutil.copy2(binary, module_file)
         sys.path.insert(0, tmp)

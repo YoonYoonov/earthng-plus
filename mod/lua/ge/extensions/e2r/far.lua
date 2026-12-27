@@ -1899,7 +1899,7 @@ end
 function M.status()
   return {active = active, radius = M.radius(), levels = (function() local n = 0; for k in pairs(LV) do if type(k) == 'number' then n = n + 1 end end; return n end)(),
     building = job ~= nil or staged ~= nil, why = stats.why, spawns = stats.spawns, spawnMax = stats.spawnMax, spawnTop = stats.spawnTop, meshMs = stats.meshMs, meshMax = stats.meshMax, meshTop = stats.meshTop, revealMax = stats.revealMax, doomedLeft = stats.doomedLeft, rasters = stats.rasters, builds = stats.builds, buildMs = stats.buildMs, spawnMs = stats.spawnMs,
-    landmarks = stats.landmarks, triangles = stats.triangles, state = stats.state, contentOnly = contentOnly, error = stats.error}
+    landmarks = stats.landmarks, triangles = stats.triangles, faces = stats.faces, state = stats.state, contentOnly = contentOnly, error = stats.error}
 end
 
 M.parse = parse

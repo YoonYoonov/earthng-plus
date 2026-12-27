@@ -431,3 +431,11 @@ Important limits: the new code has not yet been run on a real Dublin pack; GitHu
 - NextGen handoff no longer calls `far.reset()` to discard the entire legacy renderer. It keeps the EGF1 content path alive while EGFT owns the terrain surface; rollback hides NextGen and restores full legacy terrain generation.
 - Added LuaJIT regression coverage for content-only canopy generation and the reversible object-retirement switch.
 - Tests/CI and in-game validation are pending. This does not yet prove all distant town/forest silhouettes are correct, and the Dublin pack still lacks the certified horizon coverage required for handoff. Stable `development` remains untouched.
+
+
+### Textured far-content preservation follow-up
+- A follow-up source audit found that EGF1 rasters with a colour-map material represent forest/building lift as a smooth displacement (LQ) rather than the explicit raised-cell path used by untextured rasters.
+- Since content-only mode suppresses the textured ground mesh, that displacement alone would disappear and no canopy/roof/wall geometry would be emitted. far.lua now also exposes the existing lift as raised content geometry only while content-only mode is active; normal legacy rendering is unchanged.
+- Added a regression fixture with a synthetic textured EGF1 raster containing both forest and built-up cells. It asserts canopy, canopy-side, roof and wall meshes are emitted and the legacy colour-map ground mesh is not.
+- The current implementation still retires combined legacy objects before rebuilt content-only batches are revealed, so a temporary content gap is possible. Content does not yet have an independent scene ownership group, and landmark continuity still needs a dedicated test and in-game verification. This is not yet a make-before-break content handoff.
+- CI for the latest commits is queued; no test result is claimed yet. Stable development remains untouched.

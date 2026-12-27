@@ -727,3 +727,18 @@ The regional input is a 512×512 Terrarium WebP per Mapterhorn source tile. Spli
 Acquisition currently covers source z13–z15, producing EarthNG z14–z16. Source z16 is additionally enabled when no more than 4,096 source tiles with advertised archive coverage intersect the map; these produce EarthNG z17. The recursive sampler and source fingerprint support z17. The exported terrain lattice becomes 2.5 m when z16/z17 sampler data is available; z14/z15 use 5 m. This raises build and pack costs and must be measured on representative regions.
 
 Do not claim full BeamNG.Earth parity from source resolution alone. BeamNG.Earth also uses near/far terrain LOD and can use source z16 with an approximately 2 m near-terrain lattice. EarthNG Plus still needs runtime LOD work and broader, carefully bounded deep-zoom coverage. Keep the high-resolution source and its provenance; derive coarser levels rather than overwriting fine samples.
+
+
+## 0.8 Source-first port rule — 2026-12-27
+
+The implementation policy is mandatory:
+
+- For every pinned upstream file, copy the original source in full whenever its runtime/API/dependency contract is compatible. Preserve upstream structure, algorithms, control flow, names and behaviour; do not replace it with a newly authored approximation.
+- Port transitive upstream dependencies together. A module is not ported merely because a similarly named EarthNG implementation exists.
+- When incompatibility exists, keep the upstream file intact where practical and isolate EarthNG-specific changes in a narrow adapter/shim. If a minimal upstream patch is unavoidable, document the exact changed lines/reason and retain a pristine upstream copy or patch record for comparison.
+- Classify each upstream file as COPY AS-IS, COPY + COMPATIBILITY SHIM, OFFLINE PRODUCER ADAPTATION, EARTHNG CONTENT PRESERVED, or EXCLUDED WITH TECHNICAL/LICENCE REASON.
+- Existing experimental NextGen implementations are not presumptively authoritative. Compare them against the pinned upstream source and replace them where they diverge without a compatibility reason.
+- Keep upstream copyright headers and MIT notices in copied/substantially copied files.
+- Never describe the port as complete while required upstream modules or behaviours remain unported.
+
+This supersedes any interpretation of source-level port that permits redesigning compatible upstream modules for convenience. The only intentional architecture boundary is the no-companion-server runtime requirement; server-side producers are adapted to the offline pack build, while compatible client/native code is copied rather than reinvented.

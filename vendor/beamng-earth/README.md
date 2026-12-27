@@ -43,3 +43,18 @@ All 18 Lua files above were fetched from the pinned commit and committed without
 4. Keep original copyright notices and MIT license text.
 5. The upstream server producer cannot become a gameplay companion-server dependency. Adapt its offline producer path to the existing EarthNG ZIP pack build.
 6. This MIT license does not automatically license upstream DEM, imagery, textures, models, or other third-party assets.
+
+## Native Rust source snapshot
+
+The following native terrain/far-field source files and their original crate manifest were also copied verbatim:
+
+- `native/earthfast/Cargo.toml`
+- `native/earthfast/src/demtiles.rs`
+- `native/earthfast/src/farglobal.rs`
+- `native/earthfast/src/farlocal.rs`
+- `native/earthfast/src/farpvs.rs`
+- `native/earthfast/src/fartex.rs`
+- `native/earthfast/src/genground.rs`
+- `native/earthfast/src/terrainblock.rs`
+
+These modules are reference inputs, not yet linked into the EarthNG native crate. Their `crate::` module dependencies, PyO3/API surface, build features, and transitive source dependencies must be mapped before integration. Copying these isolated files into the active Rust crate would be misleading and likely fail to compile.

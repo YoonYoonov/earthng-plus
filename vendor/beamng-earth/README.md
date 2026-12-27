@@ -77,3 +77,6 @@ The full upstream native crate root and all 29 files under `native/earthfast/src
 ## Isolated far-terrain native crate
 
 `native/earthfast-farfield/` wires the original farfield modules from the pristine source snapshot into a smaller PyO3 crate, avoiding unrelated world-server road/radio/GPU/image dependencies. It includes the original local/global mesh, quadtree/horizon selection, PVS and full host-state modules. A small `root_helpers.rs` contains exact upstream helper excerpts from the preserved full `earthfast/src/lib.rs`; the original file is not modified. The isolated crate is currently source-wired but **not yet compiled**. WGS84 ENU native functions and the upstream fast-module version contract remain before producer activation.
+
+
+WGS84 ENU conversion and vectorized view-distance helpers have now been extracted verbatim from the preserved upstream root module and registered. The offline producer compatibility shim uses explicit symbol capabilities rather than claiming the full upstream native version. Linux/Windows build verification is in progress; the isolated crate remains unapproved for runtime activation until CI passes.

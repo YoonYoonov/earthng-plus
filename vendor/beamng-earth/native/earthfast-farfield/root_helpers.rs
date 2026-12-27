@@ -303,7 +303,7 @@ where
 /// geodesy.EnuFrame.geodetic_to_enu for 1-D lat, lon, h (degrees, metres): WGS84 to ECEF, then into the frame
 /// (origin (3,) ECEF, rot (3, 3) rows E, N, U). -> (e, n, u).
 #[pyfunction]
-fn geodetic_to_enu<'py>(py: Python<'py>, lat: PyReadonlyArray1<'py, f64>, lon: PyReadonlyArray1<'py, f64>,
+pub(crate) fn geodetic_to_enu<'py>(py: Python<'py>, lat: PyReadonlyArray1<'py, f64>, lon: PyReadonlyArray1<'py, f64>,
                         h: PyReadonlyArray1<'py, f64>, origin: PyReadonlyArray1<'py, f64>,
                         rot: PyReadonlyArray2<'py, f64>) -> PyResult<Three<'py>> {
     let (o, r) = frame_of(&origin, &rot)?;
@@ -317,7 +317,7 @@ fn geodetic_to_enu<'py>(py: Python<'py>, lat: PyReadonlyArray1<'py, f64>, lon: P
 /// geodetic_to_enu with one height for every point (geodesy._rust3's common call: the same numbers, no array of
 /// heights made and broadcast for it).
 #[pyfunction]
-fn geodetic_to_enu_c<'py>(py: Python<'py>, lat: PyReadonlyArray1<'py, f64>, lon: PyReadonlyArray1<'py, f64>, h: f64,
+pub(crate) fn geodetic_to_enu_c<'py>(py: Python<'py>, lat: PyReadonlyArray1<'py, f64>, lon: PyReadonlyArray1<'py, f64>, h: f64,
                           origin: PyReadonlyArray1<'py, f64>, rot: PyReadonlyArray2<'py, f64>)
                           -> PyResult<Three<'py>> {
     let (o, r) = frame_of(&origin, &rot)?;
@@ -332,7 +332,7 @@ fn geodetic_to_enu_c<'py>(py: Python<'py>, lat: PyReadonlyArray1<'py, f64>, lon:
 /// E, N, U in ECEF) -> (lat, lon, h) by Heikkinen's closed form, the same float64 maths as geodesy.ecef_to_geodetic
 /// (the polar axis included), without the GIL. The ground-ahead / far-tile threads made many small numpy calls.
 #[pyfunction]
-fn enu_to_geodetic<'py>(py: Python<'py>, e: PyReadonlyArray1<'py, f64>, n: PyReadonlyArray1<'py, f64>,
+pub(crate) fn enu_to_geodetic<'py>(py: Python<'py>, e: PyReadonlyArray1<'py, f64>, n: PyReadonlyArray1<'py, f64>,
                         u: PyReadonlyArray1<'py, f64>, origin: PyReadonlyArray1<'py, f64>,
                         rot: PyReadonlyArray2<'py, f64>) -> PyResult<Three<'py>> {
     let (o, r) = frame_of(&origin, &rot)?;
@@ -345,7 +345,7 @@ fn enu_to_geodetic<'py>(py: Python<'py>, e: PyReadonlyArray1<'py, f64>, n: PyRea
 
 /// enu_to_geodetic with one up value for every point (geodesy._rust3's common call).
 #[pyfunction]
-fn enu_to_geodetic_c<'py>(py: Python<'py>, e: PyReadonlyArray1<'py, f64>, n: PyReadonlyArray1<'py, f64>, u: f64,
+pub(crate) fn enu_to_geodetic_c<'py>(py: Python<'py>, e: PyReadonlyArray1<'py, f64>, n: PyReadonlyArray1<'py, f64>, u: f64,
                           origin: PyReadonlyArray1<'py, f64>, rot: PyReadonlyArray2<'py, f64>)
                           -> PyResult<Three<'py>> {
     let (o, r) = frame_of(&origin, &rot)?;

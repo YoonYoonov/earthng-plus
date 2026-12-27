@@ -193,3 +193,12 @@ This is a targeted correctness fix, not a claim that the full upstream streaming
 | Upstream native far/terrain Rust modules | `vendor/beamng-earth/native/earthfast/` pristine reference | COPY AS-IS reference; integration pending | Dependency closure identified; not yet compiled in EarthNG |
 
 The 18 Lua runtime files are intentionally not loaded. `farfield.lua` is not compatible with EGFT by simply changing its require path: its tile transport, shape/material lifecycle and server protocol require an explicit EarthNG adapter. See `docs/NEXTGEN_TERRAIN_UPSTREAM_PORT_STATUS.md`.
+
+
+## 37. Upstream offline terrain producer source
+
+| Upstream source | Destination | Classification | Status |
+|---|---|---|---|
+| `server/farfield.py`, `server/farpvs.py`, `server/genground.py`, `server/heightmap.py`, `server/dem.py`, `server/dsmground.py`, `server/hrdem.py` | `vendor/beamng-earth/server/` | OFFLINE PRODUCER ADAPTATION | 7 source files preserved verbatim; dependency closure and EarthNG pack-builder adapter pending |
+
+These modules are source references for offline ZIP pack generation only. Their upstream imports include provider/cache/imagery/DAE helpers and cannot be executed as a standalone subset. They must not be launched as a companion service during gameplay.

@@ -212,3 +212,15 @@ These modules are source references for offline ZIP pack generation only. Their 
 | Farfield native selector/state/mesh/geotile/texture/DEM dependencies | `vendor/beamng-earth/native/earthfast/` (26 Rust files) | COPY AS-IS reference | Source dependencies preserved; no integration into EarthNG kernels or successful build claimed |
 
 Upstream `farfield.build_tile` calls `earthfast.far_local_mesh`; horizon and global selection use additional upstream native functions. EarthNG's current native library is not API-compatible. Do not activate upstream producer modules until a dedicated compatibility FFI is implemented and tested.
+
+
+## 39. Native far-field host selection closure and ABI contract
+
+| Upstream source | Destination | Classification | Status |
+|---|---|---|---|
+| `native/earthfast/src/lib.rs` | `vendor/beamng-earth/native/earthfast/src/lib.rs` | COPY AS-IS reference | Pristine root, includes PyO3 registrations and `rtin_core`; vendored |
+| Entire `native/earthfast/src/host/` subtree | `vendor/beamng-earth/native/earthfast/src/host/` | COPY AS-IS reference | 29/29 files SHA-verified; includes farselect/farstate/swap groups and dependencies |
+| `farlocal.rs::far_local_mesh` | Upstream native ABI to EGFT `Built` adapter | COPY + COMPATIBILITY SHIM | Exact upstream 13-argument API and 11-item result documented; adapter not yet implemented |
+| `host/farselect.rs` + `farsel.rs` + `host/farstate.rs` | Upstream selection/state bridge | COPY + COMPATIBILITY SHIM | Complete host subtree vendored; offline state adapter not yet implemented |
+
+**ABI guard:** upstream `far_local_mesh(elev, full, reference, origin, size, spacing, eps, fine_limit, precision, terrain, terrain_spacing, margin, quantum)` returns positions, normals, palette UV, planar UV, triangles, full surface grid, z origin, vertical error, sink, skirt depth and normal error. EarthNG's current custom `earthng_far_local_mesh` does not implement this signature. Do not treat it as a drop-in replacement or discard upstream options.

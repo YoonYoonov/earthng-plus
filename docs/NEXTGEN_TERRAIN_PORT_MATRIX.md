@@ -251,3 +251,15 @@ The isolated crate deliberately avoids linking unrelated upstream `roadsys`, `ra
 | Native build verification | `.github/workflows/nextgen-farfield-native.yml` | TEST INFRASTRUCTURE | Linux + Windows jobs triggered; result pending |
 
 The compatibility shim is intended to be installed after importing the original `fast` module and before importing pristine `farfield.py`. It changes only named farfield capability checks. This prevents a partial native module from being accepted as the complete upstream extension.
+
+
+## 42. Native compiler compatibility and no-server host boundary
+
+| Source / integration | Destination | Classification | Status |
+|---|---|---|---|
+| Original `host/farselect.rs`, `farstate.rs`, `msgs.rs`, `pyjson.rs`, `restore.rs`, `restore_tiles.rs` | `earthfast-farfield/host_farfield.rs` path modules | COPY AS-IS | Only farfield host state and swap groups are wired |
+| Original `host/mod.rs` Host listener / accept loop / server registration | Not wired into isolated crate | EXCLUDED WITH TECHNICAL REASON | No companion server; no network listener registration |
+| Optional host `Wire` optimization branch | Non-constructible sentinel in `host_farfield.rs` | COMPATIBILITY SHIM | Cannot match a live transport; Python writer fallback remains |
+| Original `farlocal.rs` | `native/earthfast/src/farlocal.rs` pristine; build copy `farlocal_compat.rs` | COPY + COMPILER COMPATIBILITY PATCH | One iterator expression only; original source SHA preserved |
+
+The first compiler run also showed why the full host root must not be blindly linked: unrelated CDAE, GPU, recording/staging, far-restore, and zstd/libc dependencies were pulled in. The narrowed module closure avoids those unrelated systems while retaining the original farfield selection/state logic.

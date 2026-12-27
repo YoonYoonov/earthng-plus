@@ -70,3 +70,12 @@ The following upstream server-side terrain producer modules are now preserved ve
 - `farfield.py`, `farpvs.py`, `genground.py`, `heightmap.py`, `dem.py`, `dsmground.py`, `hrdem.py`.
 
 These are **offline producer references**, not a gameplay server. Their imports show a much wider closure (`fast`, `dmath`, `dnp`, `imagery`, `cdae`, `dae`, `mapcells`, `season`, DEM provider/cache/staging modules and others). The correct next step is to map their functions and dependencies onto the existing EarthNG country/region pack build, keeping the original producer algorithms and adapting only input/output/storage boundaries. No new companion service is introduced.
+
+
+## Expanded offline producer and native dependency closure (2026-12-27)
+
+- Expanded the pristine Python snapshot to 40 upstream server modules, covering the original farfield producer plus DEM/imagery/heightmap/DAE/CDAE, caching, staging, revisit, geodesy, mapcells, season and regional provider helpers.
+- Expanded native pristine references to 26 Rust source files, including `farsel.rs`, `geotiles.rs`, `levels.rs`, `farcontent.rs`, `farrestore.rs`, `farstandin.rs`, `host/farselect.rs`, `host/farstate.rs`, `host/pose_view.rs`, and shared dependencies `dm.rs`, `finished_tile.rs`, `groundpaint.rs`, `par.rs`, `photojpeg.rs`, `leafon.rs`, `snowlook.rs`, `bc1fast.rs`, `texdds.rs`, `gpu.rs`.
+- Source inspection confirms the upstream `farfield.build_tile` requires `earthfast.far_local_mesh` and DEM/heightmap APIs; global far and horizon selection require further upstream native APIs. It is not safe to activate the Lua or Python modules against EarthNG's existing kernels yet.
+- The current phase preserves algorithms verbatim and maps dependency boundaries. Runtime activation remains disabled pending the EarthNG offline-pack adapter and compatible native FFI.
+- No CI or in-game verification is claimed.

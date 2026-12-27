@@ -861,6 +861,10 @@ local function buildLevel(L, P, cam, pause, out)
                 elseif mip.built[at] > 12 then
                   LQ[k] = min(18, mip.roof[at] * mip.built[at] / 255 * .8)
                 end
+                -- Textured legacy terrain normally represents this lift as a smooth
+                -- displacement. In content-only mode that ground is suppressed, so
+                -- expose the same lift as raised canopy/roof/wall geometry instead.
+                if contentOnly and LQ[k] and LQ[k] > 0 then top = LQ[k] end
               end
             elseif raised then
               if c == FOREST then

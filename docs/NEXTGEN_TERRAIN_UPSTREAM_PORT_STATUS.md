@@ -140,3 +140,13 @@ The first CI compile exposed that including the entire upstream `host/mod.rs` pu
 - The first compile also identified one upstream `farlocal.rs` expression where the selected toolchain inferred a borrowed grid iterator. The pristine source remains untouched at `native/earthfast/src/farlocal.rs`; a build-only `farlocal_compat.rs` copy differs at exactly one line, changing `grid.into_iter().map(|x| ...)` to `grid.iter().map(|&x| ...)`. The numerical values and ordering are unchanged. This is recorded as COPY + COMPILER COMPATIBILITY PATCH, not an algorithm rewrite.
 
 The CI failure before this narrowing was useful: it found a manifest path issue, then exposed the dependency boundary and the one-line iterator compatibility issue. The corrected isolated closure has been pushed for another Linux/Windows run; no success is claimed until it finishes.
+
+
+## Native CI checkpoint (2026-12-27)
+
+- The narrowed isolated crate passed `cargo check` and `cargo build --release` on Ubuntu in workflow run `52043884457`.
+- The same run passed the Python farfield capability-adapter unit tests on Ubuntu.
+- Windows `cargo check` also passed in that run; its release build was still running at this checkpoint.
+- Added a native import/export smoke test. It loads the produced extension under the correct Python ABI suffix, checks the complete required farfield symbol surface, and rejects any fake global `VERSION` attribute.
+- The smoke test also compares `farlocal_compat.rs` against pristine upstream `farlocal.rs` and fails unless the one documented iterator line is the only difference.
+- A second Linux/Windows run including the new native smoke test is queued/running. Windows release build and the new smoke test remain pending; do not call the cross-platform port verified yet.

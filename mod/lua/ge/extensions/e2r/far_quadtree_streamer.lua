@@ -92,12 +92,14 @@ function M.new(config)
   local horizonRadius = tonumber(farDescriptor.horizonRadius) or 0
   local horizonReady = farDescriptor.horizonComplete == true
     and horizonRadius >= radius
+  local createBudgetMax = config.createBudget ~= nil
+    and math.max(0, math.floor(tonumber(config.createBudget) or 0)) or 4
   local self = {
     descriptor = descriptor, index = index, reader = reader, engine = engine,
     radius = radius, horizonRadius = horizonRadius, horizonReady = horizonReady,
-    createBudgetMax = math.max(1, math.floor(tonumber(config.createBudget) or 4)),
+    createBudgetMax = createBudgetMax,
     createBudgetMs = math.max(0.5, tonumber(config.createBudgetMs) or 4),
-    createBudget = 1, createEmaMs = nil,
+    createBudget = math.min(1, createBudgetMax), createEmaMs = nil,
     removeBudget = math.max(0, math.floor(tonumber(config.removeBudget) or 2)),
     meshOptions = {uvMode = uvMode, material = config.material, sink = config.sink,
       point = config.point, corner = config.corner, uv = config.uv, uvAt = config.uvAt},
@@ -401,7 +403,9 @@ function M:update(cameraX, cameraY)
   -- Scene object creation must stay on the GE thread, but cheap tiles should not
   -- be artificially limited to one per frame. Estimate the next frame's count
   -- from measured createMesh cost, with a strict millisecond target and cap.
-  if self.createEmaMs and self.createEmaMs > 0 then
+  if self.createBudgetMax <= 0 then
+    self.createBudget = 0
+  elseif self.createEmaMs and self.createEmaMs > 0 then
     self.createBudget = math.max(1, math.min(self.createBudgetMax,
       math.floor(self.createBudgetMs / math.max(0.25, self.createEmaMs))))
   else

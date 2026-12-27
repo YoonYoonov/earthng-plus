@@ -191,17 +191,20 @@ class FarCurveTests(unittest.TestCase):
           source.region = region
           up('RS', {source=source}, true)
           up('active', true, true)
-          local bands = {{meshes={{id=1}},faces=1},{meshes={{id=2}},faces=1}}
-          local parts = {{meshes={{id=3}},faces=1}}
+          local bands = {
+            {meshes={{id=1,material='e2rfar_grass',faces={1,2,3}},
+              {id=11,material='e2rfar_canopy',faces={1,2,3}}},faces=2},
+            {meshes={{id=2,material='e2rfar_roofs',faces={1,2,3}}},faces=1}}
+          local parts = {{meshes={{id=3,material='e2rfar_tower',faces={1,2,3}}},faces=1}}
           local done = {co=coroutine.create(function() end), p={x=0,y=0},
             plan={[0]={circle={0,0,1}}},
             out={[0]={bands=bands,pos={0,0,0},faces=2}, marks={parts=parts,pos={0,0,0},faces=1,count=1}}}
           up('job', done, true)
           hptimer = function() return {stop=function() return 0 end} end
           local spawned, fail = {}, true
-          up('spawnHidden', function(name, meshes)
+          up('spawnHidden', function(name, meshes, pos, faces, content)
             if fail then error('simulated spawn failure') end
-            assert(meshes and meshes[1]); spawned[#spawned+1] = meshes[1].id
+            assert(meshes and meshes[1]); spawned[#spawned+1] = {id=meshes[1].id, name=name, content=content}
           end, true)
           scenetree = {findObject=function() return {setHidden=function() end} end}
           far.applied = true
@@ -209,17 +212,23 @@ class FarCurveTests(unittest.TestCase):
           far.update(p, source, 1, nil, true)
           local staged = up('staged')
           assert(staged and not bands[1].meshes and not bands[2].meshes and not parts[1].meshes)
-          assert(staged.items[1].meshes and staged.items[2].meshes and staged.items[3].meshes)
+          assert(#staged.items == 4, 'terrain and content materials become separate objects')
+          assert(staged.items[1].name:find('_content_', 1, true) == nil and staged.items[1].content == nil)
+          assert(staged.items[2].name:find('_content_', 1, true) ~= nil and staged.items[2].content == true)
+          assert(staged.items[3].name:find('_content_', 1, true) ~= nil and staged.items[3].content == true)
+          assert(staged.items[4].name:find('_content_', 1, true) ~= nil and staged.items[4].content == true)
           assert(not pcall(far.update, p, source, 1, nil, true))
           assert(staged.items[1].meshes, 'failed spawn must retain its mesh for retry')
           fail = false
-          for i=1,3 do
+          for i=1,4 do
             far.update(p, source, 1, nil, true)
             assert(staged.items[i].meshes == nil, 'spawned mesh remains held')
-            if i < 3 then assert(staged.items[i+1].meshes, 'future mesh released early') end
+            if i < 4 then assert(staged.items[i+1].meshes, 'future mesh released early') end
           end
           far.update(p, source, 1, nil, true) -- reveal the complete batch
-          assert(up('staged') == nil and #spawned == 3)
+          assert(up('staged') == nil and #spawned == 4)
+          assert(spawned[1].content == false and spawned[2].content == true
+            and spawned[3].content == true and spawned[4].content == true)
         ''')
 
 

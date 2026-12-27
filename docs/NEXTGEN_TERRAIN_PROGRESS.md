@@ -521,3 +521,8 @@ Added a LuaJIT regression using a textured 1.6 km raster with one built-up cell.
 - Confirmed upstream `far_local_mesh` signature and return contract differs from EarthNG's current `earthng_far_local_mesh`: upstream includes `eps`, optional `fine_limit`, `precision`, `quantum` and returns an 11-item tuple including full grid, sink, skirt depth and normal error. Do not silently adapt by mapping `eps` to EarthNG `max_error`.
 - Integration boundary is now explicitly documented: expose original upstream Python/Rust ABI, then adapt only the final `Built` record to EGFT. The offline build may use host state but must not start the companion network listener.
 - No native build, CI run or in-game verification is claimed in this phase.
+
+
+### Source inventory verification after host closure
+
+The previous 85-file verification was the pre-host snapshot. After adding the pristine native crate root and the complete host subtree, the current verified vendor inventory is **112 upstream source files**: 18 Lua, 40 Python, and 53 Rust files, plus the separately authored vendor README and upstream MIT LICENSE. All 112 source blobs match the pinned upstream tree exactly (112/112, zero mismatches). The complete host subtree accounts for 29/29 exact Rust files. Current feature HEAD: `ee2310346d315a68618998bfed15c155341d8285`. The stable `development` branch remains unchanged at `6577959173a2e2fa505afacb09ce9ed3f855cc75`.

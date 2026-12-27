@@ -118,3 +118,14 @@ A separate `vendor/beamng-earth/native/earthfast-farfield/` crate now wires the 
 - Upstream `roadsys` and `radio` Cargo manifests are retained for dependency audit; the isolated far-terrain crate does not link either subsystem.
 
 **Not complete / not verified:** this crate has not yet been compiled. The upstream Python producer's WGS84 `geodesy.EnuFrame` still needs its exact native `geodetic_to_enu`/`enu_to_geodetic` root-helper closure and matching registration. Upstream `fast.py` version/capability negotiation also needs an explicit adapter; this partial crate must not be loaded as a complete upstream `earthfast` module yet. No CI or in-game pass is claimed.
+
+
+## WGS84 ENU and farfield capability contract (2026-12-27)
+
+- The original WGS84 conversion closure from upstream `lib.rs` is now present in `earthfast-farfield/root_helpers.rs`: `g2e_one`, `e2g_one`, `frame_of`, `three`, `geodetic_to_enu`, `geodetic_to_enu_c`, `enu_to_geodetic`, and `enu_to_geodetic_c`. Function bodies and floating-point operation order were copied verbatim; only module placement and crate visibility changed.
+- Added the exact upstream `view_distances` vector kernel. The isolated module now registers it, `geotiles::geo_tile_info`, and both `farpvs::far_pvs` / `far_pvs_tex_px` entry points. The existing original module registrations provide `far_local_mesh`, surface/grid/axes helpers, `far_skirt_depth`, `far_horizon_radius`, host `far_select` / `far_select_global` / `far_last_global_select`, and `far_swap_groups`.
+- Added `earthng/beamng_earth_farfield_compat.py`: a boundary shim that checks the actual named farfield symbols instead of falsely advertising the partial extension as upstream `VERSION=703`. It relaxes only the known farfield-specific `fast.require` calls; every unrelated upstream version check remains strict.
+- Added unit tests for capability acceptance, missing-symbol rejection, and preservation of non-farfield version checks.
+- Added `.github/workflows/nextgen-farfield-native.yml` to compile/check the isolated crate on Linux and Windows and run the capability adapter tests.
+
+**Verification status:** the workflow has been triggered and is still running at the time of this update. No compile success is claimed until both platform jobs finish. The full upstream `fast.py` is not replaced, and the isolated extension does not claim to implement unrelated road, radio, GPU, or server APIs.
